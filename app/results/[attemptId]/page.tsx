@@ -159,7 +159,7 @@ export default async function ResultsPage({
               className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line py-3 text-sm"
             >
               <span>{s.name}</span>
-              <span className="flex items-baseline gap-5 font-mono text-xs">
+              <span className="flex items-baseline gap-3 whitespace-nowrap font-mono text-xs sm:gap-5">
                 <span className="text-ok">{s.correct} ok</span>
                 <span className="text-bad">{s.wrong} wrong</span>
                 <span className="w-16 text-right text-[13px] text-[#17150f]">
