@@ -71,6 +71,7 @@ export default async function TakePage({
     <TestRunner
       attemptId={attemptId}
       testName={test.name}
+      candidate={(user.user_metadata?.full_name as string | undefined) || user.email || "Candidate"}
       sections={sections}
       initialAnswers={initialAnswers}
       initialMarked={initialMarked}

@@ -63,6 +63,15 @@ export default async function ResultsPage({
     questions: [...(s.questions ?? [])].sort((a, b) => a.position - b.position),
   }));
 
+  const sectionStart = new Map<string, number>();
+  {
+    let acc = 0;
+    for (const s of sections) {
+      sectionStart.set(s.id, acc);
+      acc += s.questions.length;
+    }
+  }
+
   const total = sections.reduce((n, s) => n + s.questions.length, 0);
   const score = Number(attempt.score ?? 0);
   const correct = attempt.correct_count ?? 0;
@@ -168,14 +177,16 @@ export default async function ResultsPage({
         {sections.map((s) => (
           <div key={s.id} className="space-y-4">
             <h3 className="text-sm font-medium uppercase tracking-wide text-mist">{s.name}</h3>
-            {s.questions.map((q) => {
+            {s.questions.map((q, qi) => {
               const sel = answers.get(q.id);
               const answered = sel !== null && sel !== undefined;
               const isCorrect = answered && sel === q.correct_index;
               return (
                 <div key={q.id} className="rounded-xl border border-line bg-panel p-5">
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="rounded-full bg-panel2 px-2 py-0.5 text-mist">Q {q.position}</span>
+                    <span className="rounded-full bg-panel2 px-2 py-0.5 text-mist">
+                      Q {(sectionStart.get(s.id) ?? 0) + qi + 1}
+                    </span>
                     {q.topic && <span className="rounded-full bg-panel2 px-2 py-0.5 text-mist">{q.topic}</span>}
                     <span
                       className={`ml-auto rounded-full px-2 py-0.5 font-medium ${

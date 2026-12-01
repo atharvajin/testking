@@ -1,0 +1,612 @@
+{
+  "slug": "snap-mock-5",
+  "name": "SNAP 2026 Mock Test 5",
+  "description": "Full-length SNAP 2026 simulation: time-work and boats arithmetic, series logic, verbal precision, values in practice.",
+  "sort_order": 5,
+  "sections": [
+    {
+      "slug": "english",
+      "name": "General English",
+      "questions": [
+        {
+          "stem": "Choose the word closest in meaning to METICULOUS.",
+          "options": ["Thorough", "Careless", "Impatient", "Generous"],
+          "answer": 0,
+          "explanation": "Meticulous means showing great attention to detail, i.e. thorough.",
+          "topic": "Vocabulary",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Choose the word most nearly opposite in meaning to BENEVOLENT.",
+          "options": ["Hostile", "Kind", "Wealthy", "Cautious"],
+          "answer": 0,
+          "explanation": "Benevolent means well-meaning and kind; its opposite is hostile.",
+          "topic": "Vocabulary",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "To \"burn the midnight oil\" means to:",
+          "options": [
+            "work or study late into the night",
+            "waste resources carelessly",
+            "argue late into the evening",
+            "celebrate a success at night"
+          ],
+          "answer": 0,
+          "explanation": "The idiom refers to working late by lamplight.",
+          "topic": "Idioms & Phrases",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "One word for \"a speech delivered without previous preparation\":",
+          "options": ["Extempore", "Verbose", "Soliloquy", "Eulogy"],
+          "answer": 0,
+          "explanation": "Extempore means spoken on the spur of the moment; a soliloquy is a dramatic monologue.",
+          "topic": "One Word Substitution",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Choose the grammatically correct sentence.",
+          "options": [
+            "He has been working here for five years.",
+            "He has been working here since five years.",
+            "He is working here since five years.",
+            "He works here since five years."
+          ],
+          "answer": 0,
+          "explanation": "A duration takes \"for\"; \"since\" would need a starting point such as 2021.",
+          "topic": "Grammar",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Choose the grammatically correct sentence.",
+          "options": [
+            "If I were you, I would apologise.",
+            "If I was you, I would apologise.",
+            "If I am you, I would apologise.",
+            "If I would be you, I apologise."
+          ],
+          "answer": 0,
+          "explanation": "Unreal conditions in the present take the subjunctive \"were\".",
+          "topic": "Grammar",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The scheme sounded ______ on paper, but its ______ costs made it unworkable in practice.",
+          "options": [
+            "plausible ... hidden",
+            "absurd ... obvious",
+            "simple ... transparent",
+            "generous ... negligible"
+          ],
+          "answer": 0,
+          "explanation": "The contrast is between apparent merit and concealed drawbacks.",
+          "topic": "Sentence Completion",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Arrange the sentences in the correct order to form a coherent paragraph.\nP. Reservoirs filled only in the last week of July.\nQ. The monsoon arrived on time this year.\nR. Farmers who had planted early lost their seedlings.\nS. But the rainfall was concentrated in three districts.",
+          "options": ["QSPR", "QPSR", "SQPR", "PQSR"],
+          "answer": 0,
+          "explanation": "The season begins on time (Q), but rain is uneven (S), so storage is late (P) and early planting fails (R).",
+          "topic": "Para Jumbles",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Reading on a screen is faster than reading on paper, but studies of comprehension find that scrolling weakens the mental map of a text. Readers remember less about where an argument was going, even when they recall individual facts. Print is not inherently superior; it simply makes the structure of a long document easier to hold in mind.\n\nThe passage argues that:",
+          "options": [
+            "screen reading trades depth of understanding for speed",
+            "print is always better than digital text",
+            "readers cannot recall facts from screens",
+            "scrolling should be replaced by page-turning software"
+          ],
+          "answer": 0,
+          "explanation": "The passage notes a speed advantage but a loss in structural comprehension.",
+          "topic": "Reading Comprehension",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Using the same passage, which conclusion is best supported?",
+          "options": [
+            "A student studying a long argument may benefit from reading it in print",
+            "Digital reading should be banned in schools",
+            "Comprehension depends only on reading speed",
+            "Page-turning software solves all recall problems"
+          ],
+          "answer": 0,
+          "explanation": "If print preserves structure, long argumentative texts suit print better, without implying a ban.",
+          "topic": "Reading Comprehension",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "slug": "reasoning",
+      "name": "Analytical & Logical Reasoning",
+      "questions": [
+        {
+          "stem": "Six friends A, B, C, D, E and F sit in a row facing north.\nA is at the extreme left. B sits fourth to the right of A. C sits immediately to the left of B. D is at the extreme right. E is adjacent to A.\nWho sits third from the right end?",
+          "options": ["B", "C", "D", "F"],
+          "answer": 1,
+          "explanation": "The row is A E F C B D, so the third from the right is C.",
+          "topic": "Seating Arrangement",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Five people live on floors 1 to 5, floor 1 being the lowest.\nP lives above Q but below R. S lives on floor 1. T lives immediately above S.\nWho lives on floor 4?",
+          "options": ["P", "Q", "R", "T"],
+          "answer": 0,
+          "explanation": "S=1, T=2, and R above P above Q fills 5, 4 and 3, so P is on floor 4.",
+          "topic": "Puzzles",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Five subjects are taught from Monday to Friday, one per day.\nPhysics is on Monday. Mathematics is on Thursday. Chemistry is taught immediately before Biology. English is not on Tuesday.\nWhich subject is taught on Friday?",
+          "options": ["Chemistry", "Biology", "English", "Mathematics"],
+          "answer": 2,
+          "explanation": "Chemistry and Biology take Tuesday and Wednesday, so English falls on Friday.",
+          "topic": "Scheduling",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Statements: All books are papers. No paper is plastic.\nConclusion:",
+          "options": [
+            "No book is plastic",
+            "Some books are plastic",
+            "All papers are books",
+            "Some plastics are books"
+          ],
+          "answer": 0,
+          "explanation": "Books fall entirely within papers, and no paper is plastic, so no book can be plastic.",
+          "topic": "Syllogisms",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Statements: Some roses are red. All red things are beautiful.\nConclusion:",
+          "options": [
+            "Some roses are beautiful",
+            "All roses are beautiful",
+            "No rose is beautiful",
+            "All beautiful things are roses"
+          ],
+          "answer": 0,
+          "explanation": "The roses that are red must also be beautiful.",
+          "topic": "Syllogisms",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A is the mother of B. C is B's sister. D is C's father. How is A related to D?",
+          "options": ["Wife", "Sister", "Daughter", "Mother"],
+          "answer": 0,
+          "explanation": "A and D are the parents of B and C, so A is D's wife.",
+          "topic": "Blood Relations",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "P is Q's mother's brother. How is P related to Q?",
+          "options": ["Maternal uncle", "Paternal uncle", "Cousin", "Brother"],
+          "answer": 0,
+          "explanation": "The brother of one's mother is the maternal uncle.",
+          "topic": "Blood Relations",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If LIGHT is written as MJHIU, how is SOUND written?",
+          "options": ["TPVOE", "TPVOF", "TPUOE", "RPVOE"],
+          "answer": 0,
+          "explanation": "Each letter shifts one place forward: S-T, O-P, U-V, N-O, D-E.",
+          "topic": "Coding-Decoding",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If 4 @ 5 = 41 and 6 @ 7 = 85, what is 8 @ 9?",
+          "options": ["125", "135", "145", "155"],
+          "answer": 2,
+          "explanation": "The rule is a² + b², so 64 + 81 = 145.",
+          "topic": "Coding-Decoding",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Find the next term: 3, 7, 16, 35, 74, ?",
+          "options": ["145", "149", "153", "157"],
+          "answer": 2,
+          "explanation": "The terms follow ×2 + 1, +2, +3, +4, so 74 × 2 + 5 = 153.",
+          "topic": "Number Series",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "Find the next term: 20, 19, 17, 14, 10, ?",
+          "options": ["4", "5", "6", "7"],
+          "answer": 1,
+          "explanation": "The differences are 1, 2, 3, 4 and then 5, so 10 − 5 = 5.",
+          "topic": "Number Series",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Complete the series: A, C, F, J, O, ?",
+          "options": ["T", "U", "V", "S"],
+          "answer": 1,
+          "explanation": "The gaps increase by one letter each time (+2, +3, +4, +5, +6), so O + 6 = U.",
+          "topic": "Letter Series",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A man walks 4 km south, turns left and walks 3 km, then turns left again and walks 4 km. Where is he with respect to the starting point?",
+          "options": ["3 km east", "3 km west", "4 km north", "4 km east"],
+          "answer": 0,
+          "explanation": "The southward legs cancel, leaving him 3 km to the east.",
+          "topic": "Direction Sense",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A person is 6th from the left and 9th from the right in a row. How many people are in the row?",
+          "options": ["13", "14", "15", "16"],
+          "answer": 1,
+          "explanation": "Total = 6 + 9 − 1 = 14.",
+          "topic": "Ranking",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "How many times do the hands of a clock overlap in 12 hours?",
+          "options": ["10", "11", "12", "13"],
+          "answer": 1,
+          "explanation": "The hands overlap once every 65 5/11 minutes, giving 11 overlaps in 12 hours.",
+          "topic": "Clocks",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "If 1 January 2026 is a Thursday, what day is 1 March 2026?",
+          "options": ["Saturday", "Sunday", "Monday", "Tuesday"],
+          "answer": 1,
+          "explanation": "January has 31 days (+3) and February 28 days (+0), so Thursday + 3 = Sunday.",
+          "topic": "Calendars",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A study finds that students who sleep at least seven hours score higher on average than those who sleep less. Which conclusion is best supported?",
+          "options": [
+            "Adequate sleep is associated with better academic performance",
+            "Sleeping more causes students to study less",
+            "Students who sleep less are lazier",
+            "Seven hours is the ideal sleep duration for everyone"
+          ],
+          "answer": 0,
+          "explanation": "A study of association supports an association, not causation or universal prescriptions.",
+          "topic": "Critical Reasoning",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "All the successful founders I met wake up at 5 a.m.; therefore waking early causes success. The flaw is that the argument:",
+          "options": [
+            "confuses correlation with causation and ignores other shared traits",
+            "uses too small a sample of founders",
+            "assumes founders are successful",
+            "generalises from non-founders"
+          ],
+          "answer": 0,
+          "explanation": "A shared habit among successful people does not show the habit produced the success.",
+          "topic": "Critical Reasoning",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Find the odd one out: 13, 17, 19, 23, 27, 29",
+          "options": ["17", "19", "23", "27"],
+          "answer": 3,
+          "explanation": "All the others are prime; 27 = 3 × 3 × 3.",
+          "topic": "Odd One Out",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Thermometer : Temperature :: Sphygmomanometer : ?",
+          "options": ["Blood pressure", "Heart rate", "Blood sugar", "Body temperature"],
+          "answer": 0,
+          "explanation": "A sphygmomanometer measures blood pressure.",
+          "topic": "Analogies",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "slug": "quant",
+      "name": "Quantitative, DI & DS",
+      "questions": [
+        {
+          "stem": "A man buys 11 oranges for ₹10 and sells 10 oranges for ₹11. What is his profit percentage?",
+          "options": ["10%", "20%", "21%", "25%"],
+          "answer": 2,
+          "explanation": "Cost per orange is 10/11 and selling price 11/10, so profit = (121 − 100)/100 = 21%.",
+          "topic": "Profit & Loss",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Two successive discounts of 20% and 10% are equivalent to a single discount of:",
+          "options": ["26%", "28%", "30%", "32%"],
+          "answer": 1,
+          "explanation": "0.8 × 0.9 = 0.72, which is a discount of 28%.",
+          "topic": "Percentages",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If A : B = 4 : 5 and B : C = 3 : 2, and the total of A, B and C is ₹740, what is A's share?",
+          "options": ["₹200", "₹220", "₹240", "₹260"],
+          "answer": 2,
+          "explanation": "A : B : C = 12 : 15 : 10, so each part is ₹20 and A gets ₹240.",
+          "topic": "Ratio & Proportion",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The average of 8 numbers is 25. When one number, 32, is removed, what is the new average?",
+          "options": ["23", "24", "25", "26"],
+          "answer": 1,
+          "explanation": "Total is 200; removing 32 leaves 168 over 7 numbers, an average of 24.",
+          "topic": "Averages",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "In what ratio must a 20% acid solution be mixed with a 50% acid solution to get a 30% solution?",
+          "options": ["1 : 2", "2 : 1", "3 : 2", "2 : 3"],
+          "answer": 1,
+          "explanation": "Alligation gives (50 − 30) : (30 − 20) = 20 : 10 = 2 : 1.",
+          "topic": "Mixtures",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Walking at 5 km/h, a man reaches his office 10 minutes late. At 6 km/h he reaches 5 minutes early. What is the distance to his office?",
+          "options": ["6.5 km", "7 km", "7.5 km", "8 km"],
+          "answer": 2,
+          "explanation": "d/5 − d/6 = 15/60 gives d/30 = 1/4, so d = 7.5 km.",
+          "topic": "Time, Speed & Distance",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "A boat covers 30 km downstream in 2 hours and returns the same distance in 3 hours. What is the speed of the stream?",
+          "options": ["1.5 km/h", "2 km/h", "2.5 km/h", "3 km/h"],
+          "answer": 2,
+          "explanation": "Downstream 15 km/h and upstream 10 km/h, so the stream speed is (15 − 10)/2 = 2.5 km/h.",
+          "topic": "Boats & Streams",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Fifteen workers can finish a job in 12 days. After 4 days, 5 workers leave. In how many days in total is the job completed?",
+          "options": ["14", "15", "16", "18"],
+          "answer": 2,
+          "explanation": "180 man-days total; 60 are done in 4 days, and the remaining 120 take 10 workers 12 more days, i.e. 16 in all.",
+          "topic": "Time & Work",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "Two pipes fill a tank in 20 and 30 minutes. Both are opened for 5 minutes, after which the first is closed. How long in total does the tank take to fill?",
+          "options": ["20 minutes", "22.5 minutes", "25 minutes", "27.5 minutes"],
+          "answer": 1,
+          "explanation": "In 5 minutes 5/12 of the tank fills; the rest at 1/30 per minute needs 17.5 minutes, so 22.5 in total.",
+          "topic": "Pipes & Cisterns",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "What is the difference between the compound interest and simple interest on ₹8,000 for 2 years at 5% per annum?",
+          "options": ["₹15", "₹20", "₹25", "₹40"],
+          "answer": 1,
+          "explanation": "The difference is P(r/100)² = 8000 × 0.0025 = ₹20.",
+          "topic": "Compound Interest",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "₹4,000 is invested at 10% per annum compounded half-yearly. What is the interest earned in one year?",
+          "options": ["₹400", "₹410", "₹420", "₹440"],
+          "answer": 1,
+          "explanation": "Amount = 4000 × 1.05² = 4,410, so the interest is ₹410.",
+          "topic": "Compound Interest",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "If a + b = 5 and ab = 6, what is a³ + b³?",
+          "options": ["25", "30", "35", "40"],
+          "answer": 2,
+          "explanation": "a³ + b³ = (a + b)³ − 3ab(a + b) = 125 − 90 = 35.",
+          "topic": "Algebra",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "How many terms of the arithmetic progression 5, 9, 13, ... are needed to give a sum of 495?",
+          "options": ["12", "13", "14", "15"],
+          "answer": 3,
+          "explanation": "n/2 × (10 + 4(n − 1)) = 495 gives n = 15.",
+          "topic": "Progressions",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "What is the largest three-digit number divisible by 8?",
+          "options": ["984", "988", "992", "996"],
+          "answer": 2,
+          "explanation": "999 ÷ 8 leaves a remainder of 7, so 999 − 7 = 992.",
+          "topic": "Number System",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "How many factors does 360 have?",
+          "options": ["18", "20", "24", "30"],
+          "answer": 2,
+          "explanation": "360 = 2³ × 3² × 5, so the number of factors is 4 × 3 × 2 = 24.",
+          "topic": "Number System",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A chord of length 24 cm is drawn in a circle of radius 13 cm. How far is it from the centre?",
+          "options": ["4 cm", "5 cm", "6 cm", "7 cm"],
+          "answer": 1,
+          "explanation": "Distance = √(13² − 12²) = √25 = 5 cm.",
+          "topic": "Geometry",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the volume of a sphere of radius 6 cm?",
+          "options": ["216π cm³", "252π cm³", "288π cm³", "324π cm³"],
+          "answer": 2,
+          "explanation": "V = 4/3 πr³ = 4/3 π × 216 = 288π cm³.",
+          "topic": "Mensuration",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The angles of a triangle are in the ratio 2 : 3 : 4. What is the largest angle?",
+          "options": ["60°", "70°", "80°", "90°"],
+          "answer": 2,
+          "explanation": "9 parts = 180°, so each part is 20° and the largest angle is 80°.",
+          "topic": "Geometry",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A family spends ₹50,000 a month, of which rent is 35%. How much is spent on rent?",
+          "options": ["₹15,000", "₹16,500", "₹17,500", "₹18,000"],
+          "answer": 2,
+          "explanation": "35% of ₹50,000 = ₹17,500.",
+          "topic": "Data Interpretation",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "In the same ₹50,000 budget, transport accounts for 12%. What is the amount spent on transport?",
+          "options": ["₹5,000", "₹5,500", "₹6,000", "₹6,500"],
+          "answer": 2,
+          "explanation": "12% of ₹50,000 = ₹6,000.",
+          "topic": "Data Interpretation",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "slug": "ethics",
+      "name": "Ethics, Morality & Values",
+      "questions": [
+        {
+          "stem": "An ethical dilemma is best described as a situation in which:",
+          "options": [
+            "every available option involves some moral cost",
+            "the law gives no guidance on what to do",
+            "one option is clearly right and the rest are wrong",
+            "no one is affected by the decision"
+          ],
+          "answer": 0,
+          "explanation": "A genuine dilemma pits competing moral values against each other.",
+          "topic": "Moral Reasoning",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Moral courage is the willingness to:",
+          "options": [
+            "act on ethical conviction despite personal risk or disapproval",
+            "follow orders even when they feel wrong",
+            "avoid conflict by remaining neutral",
+            "publicise other people's mistakes"
+          ],
+          "answer": 0,
+          "explanation": "Moral courage is doing what is right when doing so is costly.",
+          "topic": "Values",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Transparency in governance primarily requires that decisions and their reasons are:",
+          "options": [
+            "open to scrutiny by those affected",
+            "kept confidential to protect management",
+            "approved unanimously by the board",
+            "documented only after an audit"
+          ],
+          "answer": 0,
+          "explanation": "Transparency means affected parties can see and question the basis of decisions.",
+          "topic": "Corporate Governance",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Recusal in a decision-making process means that a person with a conflict of interest:",
+          "options": [
+            "steps aside from participating in that decision",
+            "discloses the interest but still votes",
+            "delegates the decision to a junior colleague",
+            "resigns from the organisation"
+          ],
+          "answer": 0,
+          "explanation": "Recusal removes the conflicted person from the decision altogether.",
+          "topic": "Conflict of Interest",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Retaliation against a whistleblower is harmful mainly because it:",
+          "options": [
+            "deters others from reporting serious wrongdoing",
+            "increases the company's legal fees",
+            "slows down routine decision-making",
+            "damages the whistleblower's career prospects only"
+          ],
+          "answer": 0,
+          "explanation": "The wider harm is the chilling effect on future reporting.",
+          "topic": "Whistleblowing",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Sustainable development, as defined by the Brundtland Commission, means development that:",
+          "options": [
+            "meets present needs without compromising the ability of future generations to meet theirs",
+            "maximises economic growth in the shortest possible time",
+            "preserves nature by preventing all industrial activity",
+            "relies entirely on renewable energy"
+          ],
+          "answer": 0,
+          "explanation": "The Brundtland definition centres on intergenerational equity.",
+          "topic": "Sustainability",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The triple bottom line approach measures organisational performance across:",
+          "options": [
+            "profit, people and planet",
+            "revenue, cost and tax",
+            "shareholders, lenders and customers",
+            "quality, quantity and speed"
+          ],
+          "answer": 0,
+          "explanation": "The three Ps are economic, social and environmental performance.",
+          "topic": "CSR",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A recruiter is pressured by a senior manager to hire the manager's friend's son, who is less qualified than two other candidates. The recruiter should:",
+          "options": [
+            "follow the merit-based process and report the pressure",
+            "hire the recommended candidate to protect their job",
+            "reject all candidates and restart the process",
+            "inform the other candidates about the pressure"
+          ],
+          "answer": 0,
+          "explanation": "Merit and disclosure are the only responses that protect fairness and the recruiter's integrity.",
+          "topic": "Case Study: Fairness",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A team leader presents the team's work to senior management as entirely their own. A team member should:",
+          "options": [
+            "raise the attribution issue directly with the leader and escalate if it continues",
+            "quietly stop contributing to future projects",
+            "complain about the leader to other teams",
+            "present their own work separately without informing anyone"
+          ],
+          "answer": 0,
+          "explanation": "Direct, proportionate escalation addresses the conduct without gossip or sabotage.",
+          "topic": "Case Study: Integrity",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A company discovers that a configuration error exposed customer records for three days. The most ethical response is to:",
+          "options": [
+            "fix the error, notify affected customers and report it to the regulator as required",
+            "fix the error quietly and monitor for misuse",
+            "wait to see whether any misuse occurs before notifying anyone",
+            "inform only the largest corporate clients"
+          ],
+          "answer": 0,
+          "explanation": "Affected people need to know so they can protect themselves; disclosure duties are not discretionary.",
+          "topic": "Case Study: Data Ethics",
+          "difficulty": "hard"
+        }
+      ]
+    }
+  ]
+}

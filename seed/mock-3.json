@@ -1,0 +1,607 @@
+{
+  "slug": "snap-mock-3",
+  "name": "SNAP 2026 Mock Test 3",
+  "description": "Full-length SNAP 2026 simulation with a slower mix of arrangement puzzles, number properties and ethics case studies.",
+  "sort_order": 3,
+  "sections": [
+    {
+      "slug": "english",
+      "name": "General English",
+      "questions": [
+        {
+          "stem": "Choose the word closest in meaning to CANDID.",
+          "options": ["Frank", "Secretive", "Harsh", "Careful"],
+          "answer": 0,
+          "explanation": "Candid means open and honest, i.e. frank.",
+          "topic": "Vocabulary",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Choose the word most nearly opposite in meaning to FRUGAL.",
+          "options": ["Extravagant", "Thrifty", "Careful", "Modest"],
+          "answer": 0,
+          "explanation": "Frugal means economical; its opposite is extravagant.",
+          "topic": "Vocabulary",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "The idiom \"to bite the bullet\" means to:",
+          "options": [
+            "face a painful situation with courage",
+            "speak without thinking",
+            "take an unnecessary risk",
+            "abandon a plan at the last moment"
+          ],
+          "answer": 0,
+          "explanation": "The idiom refers to enduring something unpleasant bravely.",
+          "topic": "Idioms & Phrases",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "One word for \"a person who speaks many languages\":",
+          "options": ["Polyglot", "Linguist", "Bilingual", "Orator"],
+          "answer": 0,
+          "explanation": "A polyglot knows or uses several languages; a linguist studies language.",
+          "topic": "One Word Substitution",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Each of the boys ______ given a prize.",
+          "options": ["was", "were", "have been", "are"],
+          "answer": 0,
+          "explanation": "\"Each\" is singular, so the verb must be singular despite \"boys\".",
+          "topic": "Grammar",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Choose the grammatically correct sentence.",
+          "options": [
+            "He is one of those managers who believe in delegation.",
+            "He is one of those managers who believes in delegation.",
+            "He is one of those manager who believe in delegation.",
+            "He is one of those managers which believe in delegation."
+          ],
+          "answer": 0,
+          "explanation": "The relative clause modifies \"managers\" (plural), so \"believe\" is correct.",
+          "topic": "Grammar",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "The report was so ______ that even the minister's aides struggled to ______ its central argument.",
+          "options": [
+            "convoluted ... discern",
+            "succinct ... follow",
+            "transparent ... decode",
+            "lengthy ... ignore"
+          ],
+          "answer": 0,
+          "explanation": "Difficulty in understanding implies tangled writing; only \"convoluted ... discern\" fits.",
+          "topic": "Sentence Completion",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Arrange the sentences in the correct order to form a coherent paragraph.\nP. The library was built in 1902 with a grant from a local merchant.\nQ. Today it lends more e-books than printed volumes.\nR. Its reading room still keeps the original oak tables.\nS. Over the decades it expanded with donations of private collections.",
+          "options": ["PSRQ", "PSQR", "SPRQ", "PRSQ"],
+          "answer": 0,
+          "explanation": "The paragraph moves chronologically: foundation (P), expansion (S), surviving detail (R), present (Q).",
+          "topic": "Para Jumbles",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Standardised tests measure a narrow band of skills, and coaching can lift scores without deepening understanding. Defenders reply that the tests are comparable across thousands of schools, which no teacher-made exam can claim. Both sides are right about their own evidence. What matters is not the test itself but the decision it is used to make: a score that ranks schools fairly may still be a poor basis for judging an individual child.\n\nThe passage argues that standardised tests:",
+          "options": [
+            "are valid only when the decisions they inform match what they measure",
+            "should be abolished because coaching inflates scores",
+            "are the fairest way to judge individual students",
+            "measure understanding better than teacher-made exams"
+          ],
+          "answer": 0,
+          "explanation": "The final sentence makes suitability for the decision the key criterion.",
+          "topic": "Reading Comprehension",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Using the same passage, which can be inferred about score gains from coaching?",
+          "options": [
+            "They may not reflect deeper understanding of the subject",
+            "They are proof that the tests are unfair",
+            "They occur only in schools with poor teaching",
+            "They disappear when tests are made comparable"
+          ],
+          "answer": 0,
+          "explanation": "The passage says coaching can lift scores \"without deepening understanding\".",
+          "topic": "Reading Comprehension",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "slug": "reasoning",
+      "name": "Analytical & Logical Reasoning",
+      "questions": [
+        {
+          "stem": "Six friends A, B, C, D, E and F sit in a row facing north.\nC is at the extreme left. A sits third to the right of C. B is adjacent to A. E is at the extreme right. D is immediately to the right of F.\nWho sits second to the right of A?",
+          "options": ["B", "D", "E", "F"],
+          "answer": 2,
+          "explanation": "C(1) A(4) B(5) E(6) F(2) D(3); second to the right of A is E.",
+          "topic": "Seating Arrangement",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "Five people live on floors 1 to 5, floor 1 being the lowest.\nC lives on floor 2. A lives immediately above C. D lives on the top floor. E lives below B.\nWho lives on floor 4?",
+          "options": ["A", "B", "D", "E"],
+          "answer": 1,
+          "explanation": "C=2, A=3, D=5, leaving E=1 and B=4.",
+          "topic": "Puzzles",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Five students present papers from Monday to Friday, one per day.\nR presents on Wednesday. P presents immediately before S. Q presents on Monday. T does not present on Friday.\nWho presents on Friday?",
+          "options": ["P", "S", "T", "Q"],
+          "answer": 1,
+          "explanation": "Q is Monday and R Wednesday; P and S must take Thursday and Friday, leaving T on Tuesday.",
+          "topic": "Scheduling",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Statements: All roses are flowers. Some flowers fade quickly.\nConclusions:\nI. Some roses fade quickly.\nII. Some flowers are roses.",
+          "options": [
+            "Only conclusion I follows",
+            "Only conclusion II follows",
+            "Both conclusions follow",
+            "Neither conclusion follows"
+          ],
+          "answer": 1,
+          "explanation": "The fading flowers need not be roses, but all roses are flowers, so II follows.",
+          "topic": "Syllogisms",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Statements: No pen is a pencil. Some pencils are erasers.\nConclusions:\nI. Some erasers are not pens.\nII. No eraser is a pen.",
+          "options": [
+            "Only conclusion I follows",
+            "Only conclusion II follows",
+            "Both conclusions follow",
+            "Neither conclusion follows"
+          ],
+          "answer": 0,
+          "explanation": "The erasers that are pencils cannot be pens, so I follows; II says all erasers, which is too strong.",
+          "topic": "Syllogisms",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "A is the son of B. B is the sister of C. C is the father of D. How is A related to D?",
+          "options": ["Brother", "Cousin", "Uncle", "Nephew"],
+          "answer": 1,
+          "explanation": "A's mother and D's father are siblings, so A and D are cousins.",
+          "topic": "Blood Relations",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "P's mother is the sister of Q. R is Q's father. How is R related to P?",
+          "options": ["Father", "Uncle", "Maternal grandfather", "Cousin"],
+          "answer": 2,
+          "explanation": "Q is P's maternal uncle, so Q's father is P's maternal grandfather.",
+          "topic": "Blood Relations",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "In a certain code, DELHI is written as EFMIJ. How is MUMBAI written in that code?",
+          "options": ["NVNCBJ", "NVNCBI", "NVOBJ", "NVMCAJ"],
+          "answer": 0,
+          "explanation": "Each letter moves one place forward: M-N, U-V, M-N, B-C, A-B, I-J.",
+          "topic": "Coding-Decoding",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If FRIEND is coded as HTKGPF, how is ENEMY coded?",
+          "options": ["GPGOC", "GPGOA", "GPGOCA", "GOGPC"],
+          "answer": 1,
+          "explanation": "Each letter shifts two places forward, wrapping around: Y becomes A, giving GPGOA.",
+          "topic": "Coding-Decoding",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Find the next term: 5, 11, 23, 47, 95, ?",
+          "options": ["189", "190", "191", "193"],
+          "answer": 2,
+          "explanation": "Each term is double the previous term plus one, so 2 × 95 + 1 = 191.",
+          "topic": "Number Series",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Find the next term: 2, 3, 5, 9, 17, ?",
+          "options": ["27", "31", "33", "35"],
+          "answer": 2,
+          "explanation": "Each term is double the previous minus one: 17 × 2 − 1 = 33.",
+          "topic": "Number Series",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Complete the series: AZ, BY, CX, DW, ?",
+          "options": ["EV", "EU", "FV", "DV"],
+          "answer": 0,
+          "explanation": "The first letter moves forward while the second moves backward, so the next pair is EV.",
+          "topic": "Letter Series",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A person walks 10 m north, turns left and walks 5 m, then turns left again and walks 10 m. Where is he now?",
+          "options": ["5 m west of the start", "5 m east of the start", "10 m south of the start", "At the start"],
+          "answer": 0,
+          "explanation": "The north and south legs cancel, leaving him 5 m to the west.",
+          "topic": "Direction Sense",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "In a row of 25 people, A is 12th from the left. B is five places to the right of A. What is B's position from the right?",
+          "options": ["7th", "8th", "9th", "10th"],
+          "answer": 2,
+          "explanation": "B is 17th from the left, so from the right B is 25 − 17 + 1 = 9th.",
+          "topic": "Ranking",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "At what time between 5 and 6 o'clock do the hands of a clock coincide?",
+          "options": ["5:25", "5:27 3/11", "5:30", "5:32 8/11"],
+          "answer": 1,
+          "explanation": "The hands coincide at 5 hours + 300/11 minutes, i.e. 27 3/11 minutes past 5.",
+          "topic": "Clocks",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "If today is Friday, what day of the week will it be after 100 days?",
+          "options": ["Saturday", "Sunday", "Monday", "Tuesday"],
+          "answer": 1,
+          "explanation": "100 = 14 × 7 + 2, so the day advances by two: Friday + 2 = Sunday.",
+          "topic": "Calendars",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A city introduced a congestion tax and traffic volume fell by 20% the following month. Which finding would most strengthen the claim that the tax caused the fall?",
+          "options": [
+            "Traffic on the same roads fell only after the tax began, with no change in holidays or fuel prices",
+            "Other cities also introduced congestion taxes",
+            "Public transport ridership rose after the tax",
+            "Drivers complained about the tax in surveys"
+          ],
+          "answer": 0,
+          "explanation": "Ruling out alternative causes isolates the tax as the reason for the decline.",
+          "topic": "Critical Reasoning",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Students who eat breakfast score higher than those who do not; therefore, breakfast improves scores. Which statement most weakens this argument?",
+          "options": [
+            "Students from stable, well-off homes are more likely to eat breakfast and to score higher",
+            "Some students dislike breakfast",
+            "Breakfast cereals are heavily advertised",
+            "Scores were measured at the end of the year"
+          ],
+          "answer": 0,
+          "explanation": "A common cause (home background) explains both breakfast and scores, breaking the causal claim.",
+          "topic": "Critical Reasoning",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Find the odd one out: 216, 343, 512, 729, 900",
+          "options": ["343", "512", "729", "900"],
+          "answer": 3,
+          "explanation": "The others are perfect cubes (6³ to 9³); 900 is not a cube.",
+          "topic": "Odd One Out",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Sculptor : Chisel :: Surgeon : ?",
+          "options": ["Hospital", "Scalpel", "Patient", "Diagnosis"],
+          "answer": 1,
+          "explanation": "A scalpel is the instrument a surgeon uses, as a chisel is for a sculptor.",
+          "topic": "Analogies",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "slug": "quant",
+      "name": "Quantitative, DI & DS",
+      "questions": [
+        {
+          "stem": "A number is increased by 25% and the result is then decreased by 20%. What is the net change?",
+          "options": ["No change", "5% increase", "5% decrease", "10% decrease"],
+          "answer": 0,
+          "explanation": "1.25 × 0.8 = 1.00, so there is no net change.",
+          "topic": "Percentages",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If 35% of a number is 210, what is 60% of the same number?",
+          "options": ["300", "330", "360", "390"],
+          "answer": 2,
+          "explanation": "The number is 210/0.35 = 600, and 60% of 600 = 360.",
+          "topic": "Percentages",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A invests ₹5,000 for 12 months and B invests ₹8,000 for 6 months. If the total profit is ₹9,000, what is A's share?",
+          "options": ["₹4,000", "₹4,500", "₹5,000", "₹5,400"],
+          "answer": 2,
+          "explanation": "Capital ratios are 60,000 : 48,000 = 5 : 4, so A receives 5/9 × 9,000 = ₹5,000.",
+          "topic": "Partnership",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The average of five numbers is 18. The average of the first three is 16 and of the last three is 20. What is the third number?",
+          "options": ["16", "18", "20", "22"],
+          "answer": 1,
+          "explanation": "Total = 90, first three = 48, last three = 60; the overlap is 48 + 60 − 90 = 18.",
+          "topic": "Averages",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A vessel has 60 litres of pure milk. 12 litres are removed and replaced with water, and the operation is repeated once more. How much milk remains?",
+          "options": ["36.0 litres", "38.4 litres", "40.0 litres", "42.5 litres"],
+          "answer": 1,
+          "explanation": "Milk left = 60 × (48/60)² = 60 × 0.64 = 38.4 litres.",
+          "topic": "Mixtures",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "A car travels 300 km at 60 km/h and returns along the same route at 40 km/h. What is its average speed for the whole journey?",
+          "options": ["46 km/h", "48 km/h", "50 km/h", "52 km/h"],
+          "answer": 1,
+          "explanation": "Average speed = 2 × 60 × 40 / (60 + 40) = 48 km/h.",
+          "topic": "Time, Speed & Distance",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A boat's speed in still water is 12 km/h and the stream flows at 3 km/h. How long does the boat take to cover 45 km downstream?",
+          "options": ["2 hours", "2.5 hours", "3 hours", "3.5 hours"],
+          "answer": 2,
+          "explanation": "Downstream speed = 15 km/h, so the time is 45/15 = 3 hours.",
+          "topic": "Boats & Streams",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Twelve men can complete a job in 15 days. How many days will nine men take?",
+          "options": ["18", "20", "22", "24"],
+          "answer": 1,
+          "explanation": "Work = 12 × 15 = 180 man-days, so nine men need 180/9 = 20 days.",
+          "topic": "Time & Work",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Pipes A and B together fill a tank in 10 hours, and A alone fills it in 15 hours. How long will B alone take?",
+          "options": ["20 hours", "25 hours", "30 hours", "35 hours"],
+          "answer": 2,
+          "explanation": "B's rate = 1/10 − 1/15 = 1/30, so B alone takes 30 hours.",
+          "topic": "Pipes & Cisterns",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A sum of money doubles in 8 years at simple interest. In how many years will it triple?",
+          "options": ["12 years", "16 years", "20 years", "24 years"],
+          "answer": 1,
+          "explanation": "Doubling means 100% interest in 8 years, so 200% needs 16 years.",
+          "topic": "Simple Interest",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the difference between the compound interest and simple interest on ₹5,000 for 2 years at 10% per annum?",
+          "options": ["₹25", "₹50", "₹75", "₹100"],
+          "answer": 1,
+          "explanation": "The difference is P(r/100)² = 5000 × 0.01 = ₹50.",
+          "topic": "Compound Interest",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "If a + b = 7 and ab = 10, what is a² + b²?",
+          "options": ["29", "39", "49", "59"],
+          "answer": 0,
+          "explanation": "a² + b² = (a + b)² − 2ab = 49 − 20 = 29.",
+          "topic": "Algebra",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If the roots of x² − 7x + 12 = 0 are p and q, what is p² + q²?",
+          "options": ["23", "25", "29", "37"],
+          "answer": 1,
+          "explanation": "p + q = 7 and pq = 12, so p² + q² = 49 − 24 = 25.",
+          "topic": "Algebra",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the sum of the first 20 terms of the arithmetic progression 3, 5, 7, ...?",
+          "options": ["400", "420", "440", "460"],
+          "answer": 2,
+          "explanation": "S = 20/2 × (2×3 + 19×2) = 10 × 44 = 440.",
+          "topic": "Progressions",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "What is the remainder when 3⁴⁰ is divided by 5?",
+          "options": ["0", "1", "2", "3"],
+          "answer": 1,
+          "explanation": "Powers of 3 cycle as 3, 4, 2, 1 modulo 5, and 40 is a multiple of 4, so the remainder is 1.",
+          "topic": "Number System",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The HCF of two numbers is 12 and their LCM is 336. If one number is 48, what is the other?",
+          "options": ["72", "84", "96", "108"],
+          "answer": 1,
+          "explanation": "The other number = HCF × LCM / 48 = 12 × 336 / 48 = 84.",
+          "topic": "Number System",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A chord is 6 cm from the centre of a circle of radius 10 cm. What is the length of the chord?",
+          "options": ["12 cm", "14 cm", "16 cm", "18 cm"],
+          "answer": 2,
+          "explanation": "Half-chord = √(10² − 6²) = 8, so the chord is 16 cm.",
+          "topic": "Geometry",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The total surface area of a cube is 486 cm². What is its volume?",
+          "options": ["629 cm³", "700 cm³", "729 cm³", "800 cm³"],
+          "answer": 2,
+          "explanation": "6a² = 486 gives a = 9, so the volume is 729 cm³.",
+          "topic": "Mensuration",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A family's monthly budget of ₹40,000 is spent as: rent 30%, food 25%, education 20%, transport 10% and savings 15%. How much is spent on food?",
+          "options": ["₹8,000", "₹9,000", "₹10,000", "₹12,000"],
+          "answer": 2,
+          "explanation": "25% of ₹40,000 = ₹10,000.",
+          "topic": "Data Interpretation",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Using the same budget, if rent rose to 35% of the total while savings stayed at 15%, how much more would be spent on rent than on savings?",
+          "options": ["₹6,000", "₹7,000", "₹8,000", "₹9,000"],
+          "answer": 2,
+          "explanation": "The gap is 20 percentage points of ₹40,000, i.e. ₹8,000.",
+          "topic": "Data Interpretation",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "slug": "ethics",
+      "name": "Ethics, Morality & Values",
+      "questions": [
+        {
+          "stem": "Ethical egoism is the view that:",
+          "options": [
+            "an action is right if it promotes the agent's own self-interest",
+            "an action is right if it maximises overall happiness",
+            "moral rules should apply to everyone equally",
+            "morality is entirely a matter of personal taste"
+          ],
+          "answer": 0,
+          "explanation": "Ethical egoism prescribes self-interest as the standard of right action.",
+          "topic": "Moral Theories",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Utilitarianism judges the morality of an action by:",
+          "options": [
+            "its consequences for overall well-being",
+            "the intention behind the action",
+            "whether it follows a universal duty",
+            "the character of the person acting"
+          ],
+          "answer": 0,
+          "explanation": "Utilitarianism is a consequentialist theory focused on the greatest overall good.",
+          "topic": "Moral Theories",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Kant's categorical imperative requires that we:",
+          "options": [
+            "act only on maxims we could will to become universal laws",
+            "maximise pleasure and minimise pain",
+            "follow the customs of our society",
+            "treat others as a means to our ends"
+          ],
+          "answer": 0,
+          "explanation": "Kant's test of universalisability is the core of the categorical imperative.",
+          "topic": "Moral Theories",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "A deontological approach to ethics focuses primarily on:",
+          "options": [
+            "duties and rules regardless of outcomes",
+            "the total happiness produced",
+            "the virtue of the actor",
+            "social approval of the act"
+          ],
+          "answer": 0,
+          "explanation": "Deontology holds that certain duties bind us whatever the consequences.",
+          "topic": "Moral Theories",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Corporate social responsibility differs from corporate philanthropy in that CSR:",
+          "options": [
+            "integrates social and environmental concerns into core business operations",
+            "is limited to donating a share of profits to charity",
+            "is voluntary publicity for the company",
+            "applies only to listed companies"
+          ],
+          "answer": 0,
+          "explanation": "CSR is embedded in how the business operates, not just in donations.",
+          "topic": "CSR",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Whistleblower protection laws exist mainly to:",
+          "options": [
+            "prevent retaliation against people who report wrongdoing",
+            "reward informants with a share of penalties",
+            "keep reports confidential from regulators",
+            "discourage employees from going public"
+          ],
+          "answer": 0,
+          "explanation": "Protection removes the fear of retaliation that would otherwise silence reporting.",
+          "topic": "Whistleblowing",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "When a manager has a personal stake in a decision, the most appropriate step is to:",
+          "options": [
+            "disclose the interest and recuse themselves from the decision",
+            "proceed but keep the interest private",
+            "delegate the decision to a subordinate who agrees with them",
+            "delay the decision indefinitely"
+          ],
+          "answer": 0,
+          "explanation": "Disclosure and recusal remove the conflict rather than hide it.",
+          "topic": "Conflict of Interest",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "An employee is offered a promotion in exchange for suppressing an audit finding. The most ethical response is to:",
+          "options": [
+            "refuse the offer and report the attempted inducement",
+            "accept the promotion and correct the finding quietly later",
+            "accept but tell a colleague informally",
+            "ask for the offer in writing before deciding"
+          ],
+          "answer": 0,
+          "explanation": "Accepting would trade integrity for personal gain and conceal wrongdoing.",
+          "topic": "Case Study: Integrity",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A junior colleague submits inflated expense claims for small amounts. What is the best first step?",
+          "options": [
+            "raise it privately with them and escalate if it continues",
+            "report them to the police immediately",
+            "ignore it because the amounts are small",
+            "mention it to other colleagues as a warning"
+          ],
+          "answer": 0,
+          "explanation": "Proportionate response starts with a private conversation, escalating only if the conduct persists.",
+          "topic": "Case Study: Misconduct",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "An engineer learns that the plant is discharging untreated waste into a river to cut costs. The engineer should:",
+          "options": [
+            "document the evidence and report it through internal and regulatory channels",
+            "wait for the annual compliance audit",
+            "resign quietly to avoid involvement",
+            "raise it only if local residents complain"
+          ],
+          "answer": 0,
+          "explanation": "Ongoing environmental harm creates a duty to report to those with power to stop it.",
+          "topic": "Case Study: Environmental Ethics",
+          "difficulty": "hard"
+        }
+      ]
+    }
+  ]
+}

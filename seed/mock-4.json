@@ -1,0 +1,607 @@
+{
+  "slug": "snap-mock-4",
+  "name": "SNAP 2026 Mock Test 4",
+  "description": "Full-length SNAP 2026 simulation with heavier geometry, partnership arithmetic and workplace-ethics scenarios.",
+  "sort_order": 4,
+  "sections": [
+    {
+      "slug": "english",
+      "name": "General English",
+      "questions": [
+        {
+          "stem": "Choose the word closest in meaning to PRUDENT.",
+          "options": ["Wise", "Reckless", "Wealthy", "Talkative"],
+          "answer": 0,
+          "explanation": "Prudent means showing careful judgement, i.e. wise.",
+          "topic": "Vocabulary",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Choose the word most nearly opposite in meaning to OBSOLETE.",
+          "options": ["Current", "Ancient", "Rusty", "Rare"],
+          "answer": 0,
+          "explanation": "Obsolete means out of date, so its opposite is current.",
+          "topic": "Vocabulary",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "To \"turn a blind eye\" to something is to:",
+          "options": [
+            "deliberately ignore it",
+            "examine it very closely",
+            "misunderstand it completely",
+            "refuse to discuss it in public"
+          ],
+          "answer": 0,
+          "explanation": "The phrase means to pretend not to notice something wrong.",
+          "topic": "Idioms & Phrases",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "One word for \"government by the wealthy\":",
+          "options": ["Plutocracy", "Oligarchy", "Meritocracy", "Autocracy"],
+          "answer": 0,
+          "explanation": "Plutocracy is rule by the rich; oligarchy is rule by a small group generally.",
+          "topic": "One Word Substitution",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The number of applicants ______ increased sharply this year.",
+          "options": ["has", "have", "were", "are"],
+          "answer": 0,
+          "explanation": "The subject is \"the number\" (singular); \"of applicants\" is a modifier.",
+          "topic": "Grammar",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Choose the grammatically correct sentence.",
+          "options": [
+            "She is senior to me in the department.",
+            "She is senior than me in the department.",
+            "She is more senior than me in the department.",
+            "She is seniorer than me in the department."
+          ],
+          "answer": 0,
+          "explanation": "Latinate comparatives such as senior take \"to\", not \"than\".",
+          "topic": "Grammar",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Her argument was ______ and well researched, yet the audience remained ______, swayed only by emotion.",
+          "options": [
+            "cogent ... unmoved",
+            "flimsy ... convinced",
+            "verbose ... persuaded",
+            "shallow ... delighted"
+          ],
+          "answer": 0,
+          "explanation": "The contrast needs a strong argument met with no response; \"cogent ... unmoved\" fits.",
+          "topic": "Sentence Completion",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Arrange the sentences in the correct order to form a coherent paragraph.\nP. Traffic on the parallel route rose by 40%.\nQ. The bridge was closed for repairs in March.\nR. The city has promised to reopen one lane by June.\nS. Commuters now face an hour longer each way.",
+          "options": ["QPSR", "PQSR", "QSPR", "PSQR"],
+          "answer": 0,
+          "explanation": "Closure (Q) causes the traffic rise (P) and delays (S), prompting the promise (R).",
+          "topic": "Para Jumbles",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Microfinance was promoted as credit for people banks would not serve. Repayment rates are indeed high, but largely because weekly meetings make default visible to neighbours. Careful studies find modest average income gains and a few borrowers expanding businesses substantially. What borrowers say they value most is not the loan size but its predictability: money available at the same time every cycle.\n\nThe passage suggests that microfinance:",
+          "options": [
+            "helps, but by less and in different ways than its champions claim",
+            "has failed to produce any measurable benefit",
+            "works mainly because interest rates are low",
+            "is valued mostly for the size of its loans"
+          ],
+          "answer": 0,
+          "explanation": "The passage acknowledges real gains while narrowing the claims about their scale and source.",
+          "topic": "Reading Comprehension",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Using the same passage, which can be inferred about high repayment rates?",
+          "options": [
+            "They may reflect social pressure as much as financial discipline",
+            "They prove that borrowers are financially sophisticated",
+            "They are achieved only by large loans",
+            "They are unrelated to the meeting structure"
+          ],
+          "answer": 0,
+          "explanation": "The passage links repayment to visibility in weekly meetings, i.e. social pressure.",
+          "topic": "Reading Comprehension",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "slug": "reasoning",
+      "name": "Analytical & Logical Reasoning",
+      "questions": [
+        {
+          "stem": "Five people P, Q, R, S and T sit in a row facing north.\nP sits second to the left of R. Q sits immediately to the left of R. T sits at the extreme right. S does not sit at either end.\nWho sits in the middle?",
+          "options": ["P", "Q", "R", "S"],
+          "answer": 2,
+          "explanation": "The only valid arrangement is P Q R S T, so R is in the middle.",
+          "topic": "Seating Arrangement",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Six people live on floors 1 to 6, floor 1 being the lowest.\nA lives two floors above D. B lives on floor 1. C lives immediately above B. E lives on the top floor. F lives below A.\nOn which floor does F live?",
+          "options": ["3rd", "4th", "5th", "6th"],
+          "answer": 1,
+          "explanation": "B=1, C=2, E=6; A and D are two apart on 3 and 5, leaving F on 4.",
+          "topic": "Puzzles",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Five meetings are held from Monday to Friday, one per day.\nFinance is on Tuesday. HR is held immediately after IT. Marketing is on Friday. IT is not on Monday.\nWhich meeting is on Monday?",
+          "options": ["Operations", "IT", "HR", "Marketing"],
+          "answer": 0,
+          "explanation": "IT and HR must take Wednesday and Thursday, leaving Operations on Monday.",
+          "topic": "Scheduling",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Statements: All chairs are tables. Some tables are wooden.\nConclusions:\nI. Some chairs are wooden.\nII. Some wooden things are tables.",
+          "options": [
+            "Only conclusion I follows",
+            "Only conclusion II follows",
+            "Both conclusions follow",
+            "Neither conclusion follows"
+          ],
+          "answer": 1,
+          "explanation": "The wooden tables need not be chairs, but II is the direct converse of the second statement.",
+          "topic": "Syllogisms",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Statements: Some doctors are women. All women are graduates.\nConclusions:\nI. Some graduates are doctors.\nII. All doctors are graduates.",
+          "options": [
+            "Only conclusion I follows",
+            "Only conclusion II follows",
+            "Both conclusions follow",
+            "Neither conclusion follows"
+          ],
+          "answer": 0,
+          "explanation": "The women doctors are graduates, so I follows; nothing is said about all doctors.",
+          "topic": "Syllogisms",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "X is Y's brother. Z is Y's mother. W is Z's husband. How is X related to W?",
+          "options": ["Son", "Brother", "Nephew", "Father"],
+          "answer": 0,
+          "explanation": "W is X's father, so X is W's son.",
+          "topic": "Blood Relations",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "M is the daughter of N. N is the son of O. How is M related to O?",
+          "options": ["Daughter", "Granddaughter", "Niece", "Sister"],
+          "answer": 1,
+          "explanation": "N is O's son, so N's daughter M is O's granddaughter.",
+          "topic": "Blood Relations",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If TEACHER is coded as VGCEJGT, how is STUDENT coded?",
+          "options": ["UVWFGPV", "UVWFGPW", "UVWEGPV", "UVWFGOW"],
+          "answer": 0,
+          "explanation": "Each letter moves two places forward: S-U, T-V, U-W, D-F, E-G, N-P, T-V.",
+          "topic": "Coding-Decoding",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If 3 is coded as 8, 5 as 12 and 7 as 16, how is 9 coded?",
+          "options": ["18", "20", "22", "24"],
+          "answer": 1,
+          "explanation": "The code is 2n + 2, so 9 becomes 20.",
+          "topic": "Coding-Decoding",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Find the next term: 4, 9, 19, 39, 79, ?",
+          "options": ["149", "159", "169", "179"],
+          "answer": 1,
+          "explanation": "Each term is double the previous plus one, so 2 × 79 + 1 = 159.",
+          "topic": "Number Series",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Find the next term: 8, 12, 20, 36, 68, ?",
+          "options": ["124", "128", "132", "136"],
+          "answer": 2,
+          "explanation": "Each term is double the previous minus four, so 2 × 68 − 4 = 132.",
+          "topic": "Number Series",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Complete the series: Z, X, V, T, ?",
+          "options": ["R", "S", "Q", "P"],
+          "answer": 0,
+          "explanation": "Each letter moves two places backward, so T − 2 = R.",
+          "topic": "Letter Series",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A man facing north turns right, then turns right again, then turns left. Which direction is he facing now?",
+          "options": ["North", "East", "South", "West"],
+          "answer": 1,
+          "explanation": "North to east, east to south, then left from south is east.",
+          "topic": "Direction Sense",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "In a row, A is 7th from the left and 12th from the right. How many people are in the row?",
+          "options": ["17", "18", "19", "20"],
+          "answer": 1,
+          "explanation": "Total = 7 + 12 − 1 = 18.",
+          "topic": "Ranking",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "What is the angle between the hands of a clock at 7:30?",
+          "options": ["30°", "45°", "60°", "75°"],
+          "answer": 1,
+          "explanation": "Hour hand is at 225° and minute hand at 180°, a difference of 45°.",
+          "topic": "Clocks",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "If 15 August 2025 was a Friday, what day was 15 August 2026?",
+          "options": ["Friday", "Saturday", "Sunday", "Monday"],
+          "answer": 1,
+          "explanation": "2026 is not a leap year and the interval has 365 days, so the day advances by one.",
+          "topic": "Calendars",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A campaign argues: \"Single-use plastic bags must be banned to protect marine life.\" Which assumption does the argument rely on?",
+          "options": [
+            "A ban would meaningfully reduce the plastic reaching the oceans",
+            "Paper bags are cheaper to produce",
+            "Consumers prefer reusable bags",
+            "Marine species are all equally endangered"
+          ],
+          "answer": 0,
+          "explanation": "If a ban did not reduce ocean plastic, the stated reason for it would collapse.",
+          "topic": "Critical Reasoning",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A company surveys all 200 employees at its head office and finds unanimous support for a new leave policy. It concludes that its 5,000 employees across the country support the policy. The flaw in this reasoning is that:",
+          "options": [
+            "the sample may not represent employees outside the head office",
+            "200 is too small a number to survey",
+            "unanimous results are impossible",
+            "leave policies are not a matter of opinion"
+          ],
+          "answer": 0,
+          "explanation": "Head-office staff differ systematically from other locations, so the sample is unrepresentative.",
+          "topic": "Critical Reasoning",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Find the odd one out: 3, 5, 11, 17, 21, 31",
+          "options": ["11", "17", "21", "31"],
+          "answer": 2,
+          "explanation": "All the others are prime; 21 = 3 × 7.",
+          "topic": "Odd One Out",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Barometer : Pressure :: Ammeter : ?",
+          "options": ["Electric current", "Voltage", "Resistance", "Temperature"],
+          "answer": 0,
+          "explanation": "An ammeter measures current, as a barometer measures pressure.",
+          "topic": "Analogies",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "slug": "quant",
+      "name": "Quantitative, DI & DS",
+      "questions": [
+        {
+          "stem": "An article is sold for ₹720 at a loss of 10%. What was its cost price?",
+          "options": ["₹780", "₹792", "₹800", "₹820"],
+          "answer": 2,
+          "explanation": "Cost price = 720 / 0.9 = ₹800.",
+          "topic": "Profit & Loss",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "The cost price of 15 articles equals the selling price of 12 articles. What is the profit percentage?",
+          "options": ["20%", "25%", "30%", "33%"],
+          "answer": 1,
+          "explanation": "Selling price per article is 15/12 of cost, a gain of 25%.",
+          "topic": "Profit & Loss",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Two numbers are in the ratio 5 : 7 and their LCM is 140. What is their HCF?",
+          "options": ["2", "4", "7", "14"],
+          "answer": 1,
+          "explanation": "The numbers are 20 and 28, whose HCF is 4.",
+          "topic": "Ratio & Proportion",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The average of 11 numbers is 36. The average of the first six is 34 and of the last six is 38. What is the sixth number?",
+          "options": ["34", "35", "36", "38"],
+          "answer": 2,
+          "explanation": "204 + 228 − 396 = 36, because the sixth number is counted twice.",
+          "topic": "Averages",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "In what ratio must rice at ₹40 per kg be mixed with rice at ₹54 per kg to obtain a mixture worth ₹46 per kg?",
+          "options": ["3 : 4", "4 : 3", "2 : 3", "3 : 2"],
+          "answer": 1,
+          "explanation": "Alligation gives (54 − 46) : (46 − 40) = 8 : 6 = 4 : 3.",
+          "topic": "Mixtures",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A car covers 240 km in 4 hours, travelling part of the way at 50 km/h and the rest at 70 km/h. How far did it travel at 50 km/h?",
+          "options": ["80 km", "100 km", "120 km", "140 km"],
+          "answer": 1,
+          "explanation": "Solving 50t + 70(4 − t) = 240 gives t = 2, so 100 km at 50 km/h.",
+          "topic": "Time, Speed & Distance",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "A 200 m long train passes a pole in 10 seconds. What is its speed in km/h?",
+          "options": ["60", "68", "72", "80"],
+          "answer": 2,
+          "explanation": "Speed = 200/10 = 20 m/s = 72 km/h.",
+          "topic": "Time, Speed & Distance",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A and B together finish a job in 6 days while A alone takes 10 days. How long will B alone take?",
+          "options": ["12 days", "14 days", "15 days", "18 days"],
+          "answer": 2,
+          "explanation": "B's rate = 1/6 − 1/10 = 1/15, so B takes 15 days.",
+          "topic": "Time & Work",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Pipe A fills a tank in 12 hours, pipe B in 15 hours, and pipe C empties it in 20 hours. If all three are open, how long does the tank take to fill?",
+          "options": ["8 hours", "10 hours", "12 hours", "15 hours"],
+          "answer": 1,
+          "explanation": "Net rate = 1/12 + 1/15 − 1/20 = 6/60 = 1/10, so 10 hours.",
+          "topic": "Pipes & Cisterns",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the simple interest on ₹12,000 at 8% per annum for 2.5 years?",
+          "options": ["₹2,200", "₹2,400", "₹2,600", "₹2,880"],
+          "answer": 1,
+          "explanation": "SI = 12000 × 8 × 2.5 / 100 = ₹2,400.",
+          "topic": "Simple Interest",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "What is the compound interest on ₹5,000 at 20% per annum for 2 years, compounded annually?",
+          "options": ["₹2,000", "₹2,100", "₹2,200", "₹2,400"],
+          "answer": 2,
+          "explanation": "Amount = 5000 × 1.44 = 7,200, so interest = ₹2,200.",
+          "topic": "Compound Interest",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If x − 1/x = 4, what is x² + 1/x²?",
+          "options": ["14", "16", "18", "20"],
+          "answer": 2,
+          "explanation": "(x − 1/x)² = x² − 2 + 1/x² = 16, so x² + 1/x² = 18.",
+          "topic": "Algebra",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "One root of x² − 8x + k = 0 is 3. What is the value of k?",
+          "options": ["12", "15", "18", "21"],
+          "answer": 1,
+          "explanation": "Substituting x = 3 gives 9 − 24 + k = 0, so k = 15.",
+          "topic": "Algebra",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "The 7th term of an arithmetic progression is 20 and the 13th term is 38. What is the 10th term?",
+          "options": ["26", "28", "29", "32"],
+          "answer": 2,
+          "explanation": "6d = 18 gives d = 3 and a = 2; the 10th term is 2 + 27 = 29.",
+          "topic": "Progressions",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the remainder when 2⁵⁰ is divided by 7?",
+          "options": ["1", "2", "4", "6"],
+          "answer": 2,
+          "explanation": "Powers of 2 cycle as 2, 4, 1 modulo 7; 50 leaves a remainder of 2, so the answer is 4.",
+          "topic": "Number System",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The LCM of two numbers is 495 and their HCF is 5. If their sum is 100, what is the larger number?",
+          "options": ["45", "50", "55", "60"],
+          "answer": 2,
+          "explanation": "The product is 2475; the numbers satisfying sum and product are 45 and 55.",
+          "topic": "Number System",
+          "difficulty": "hard"
+        },
+        {
+          "stem": "The sum of the interior angles of a regular polygon is 1440°. What is the measure of each interior angle?",
+          "options": ["120°", "135°", "144°", "150°"],
+          "answer": 2,
+          "explanation": "(n − 2) × 180 = 1440 gives n = 10, so each angle is 1440/10 = 144°.",
+          "topic": "Geometry",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A cone has radius 7 cm and height 24 cm. Its curved surface area is (take π = 22/7):",
+          "options": ["500 cm²", "525 cm²", "550 cm²", "575 cm²"],
+          "answer": 2,
+          "explanation": "Slant height = 25 cm, so CSA = πrl = (22/7) × 7 × 25 = 550 cm².",
+          "topic": "Mensuration",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A company's revenue (in ₹ lakh) was 120 in 2022, 150 in 2023, 180 in 2024 and 234 in 2025. What was the percentage growth in 2025 over 2024?",
+          "options": ["24%", "27%", "30%", "33%"],
+          "answer": 2,
+          "explanation": "(234 − 180)/180 × 100 = 30%.",
+          "topic": "Data Interpretation",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Using the same revenue figures (120, 150, 180, 234), what was the average annual revenue over the four years?",
+          "options": ["₹165 lakh", "₹168 lakh", "₹171 lakh", "₹174 lakh"],
+          "answer": 2,
+          "explanation": "(120 + 150 + 180 + 234) / 4 = 684 / 4 = ₹171 lakh.",
+          "topic": "Data Interpretation",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "slug": "ethics",
+      "name": "Ethics, Morality & Values",
+      "questions": [
+        {
+          "stem": "Moral relativism holds that:",
+          "options": [
+            "right and wrong depend on the norms of a culture or individual",
+            "some moral truths hold for all rational beings",
+            "morality is determined by economic conditions",
+            "moral judgements are simply expressions of emotion"
+          ],
+          "answer": 0,
+          "explanation": "Relativism ties moral standards to particular cultures or viewpoints.",
+          "topic": "Moral Theories",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Virtue ethics focuses primarily on:",
+          "options": [
+            "the character traits of the person acting",
+            "the consequences of an action",
+            "the rules governing an action",
+            "the social approval of an action"
+          ],
+          "answer": 0,
+          "explanation": "Virtue ethics asks what kind of person one should be, not just what act is right.",
+          "topic": "Moral Theories",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Insider trading is considered unethical mainly because it:",
+          "options": [
+            "breaches a duty of confidence and gives unfair advantage over other investors",
+            "increases market volatility in the short term",
+            "is difficult for regulators to detect",
+            "reduces the company's tax liability"
+          ],
+          "answer": 0,
+          "explanation": "The wrong lies in betraying confidential information and distorting fair markets.",
+          "topic": "Business Ethics",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Greenwashing refers to:",
+          "options": [
+            "making misleading environmental claims to appear more sustainable",
+            "investing only in renewable energy projects",
+            "cleaning up industrial waste before inspection",
+            "publishing an annual sustainability report"
+          ],
+          "answer": 0,
+          "explanation": "Greenwashing is marketing that overstates or fakes environmental credentials.",
+          "topic": "Sustainability",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "The stakeholder approach to corporate governance holds that a company should:",
+          "options": [
+            "balance the interests of employees, customers, communities and shareholders",
+            "maximise shareholder value above all other considerations",
+            "be owned collectively by its employees",
+            "be controlled directly by the government"
+          ],
+          "answer": 0,
+          "explanation": "Stakeholder theory widens the duty of the firm beyond shareholders.",
+          "topic": "Corporate Governance",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The main purpose of a corporate code of conduct is to:",
+          "options": [
+            "set clear expectations and guide behaviour in ambiguous situations",
+            "replace the legal obligations of the company",
+            "guarantee that no misconduct will occur",
+            "serve as a marketing document for investors"
+          ],
+          "answer": 0,
+          "explanation": "A code translates values into practical guidance; it cannot substitute for law or judgement.",
+          "topic": "Corporate Governance",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A conflict of commitment arises when:",
+          "options": [
+            "outside activities or loyalties interfere with the duties of one's role",
+            "an employee owns shares in a competitor through a mutual fund",
+            "two departments disagree over a budget",
+            "a manager socialises with subordinates"
+          ],
+          "answer": 0,
+          "explanation": "Commitment conflicts concern divided time and loyalty, as distinct from personal financial interest.",
+          "topic": "Conflict of Interest",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A manager's nephew applies for a vacancy and is genuinely the best-qualified candidate. The manager should:",
+          "options": [
+            "disclose the relationship and let others conduct the selection",
+            "reject the application to avoid any appearance of favouritism",
+            "conduct the interview personally and decide on merit",
+            "hire the nephew without mentioning the relationship"
+          ],
+          "answer": 0,
+          "explanation": "Disclosure plus recusal preserves both fairness and the best candidate's chance.",
+          "topic": "Case Study: Conflict of Interest",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Days before a product launch, a tester finds a bug that could corrupt user data in rare cases. The most ethical action is to:",
+          "options": [
+            "report the bug and recommend delaying the launch until it is fixed",
+            "launch on schedule and patch silently if complaints arise",
+            "document the bug internally but keep the date unchanged",
+            "leave the decision entirely to the marketing team"
+          ],
+          "answer": 0,
+          "explanation": "Known risk to users' data outweighs schedule pressure; the finding must be escalated.",
+          "topic": "Case Study: Product Ethics",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "An employee receives a competitor's confidential pricing file by mistake in an email attachment. The ethical course is to:",
+          "options": [
+            "not read or use it, delete it and inform the sender of the error",
+            "use it discreetly to improve the company's bids",
+            "forward it to the sales team for analysis",
+            "keep it as evidence in case of a future dispute"
+          ],
+          "answer": 0,
+          "explanation": "Using misdirected confidential data is a breach of confidence even without hacking.",
+          "topic": "Case Study: Confidentiality",
+          "difficulty": "medium"
+        }
+      ]
+    }
+  ]
+}

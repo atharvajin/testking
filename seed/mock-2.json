@@ -1,0 +1,617 @@
+{
+  "slug": "snap-mock-2",
+  "name": "SNAP 2026 Mock Test 2",
+  "description": "Full-length SNAP 2026 simulation: arithmetic-heavy quant, arrangement puzzles, verbal usage and case-based ethics.",
+  "sort_order": 2,
+  "sections": [
+    {
+      "slug": "english",
+      "name": "General English",
+      "questions": [
+        {
+          "stem": "Choose the word closest in meaning to OBSTINATE.",
+          "options": ["Stubborn", "Flexible", "Generous", "Hesitant"],
+          "answer": 0,
+          "explanation": "Obstinate means refusing to change one's opinion despite reason, i.e. stubborn.",
+          "topic": "Vocabulary",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Choose the word most nearly opposite in meaning to EPHEMERAL.",
+          "options": ["Fleeting", "Permanent", "Obscure", "Delicate"],
+          "answer": 1,
+          "explanation": "Ephemeral means short-lived, so its opposite is permanent.",
+          "topic": "Vocabulary",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "The phrase \"to bell the cat\" means to:",
+          "options": [
+            "warn others about an approaching danger",
+            "take on a risky task that others are afraid to attempt",
+            "make a loud public complaint",
+            "avoid responsibility by staying silent"
+          ],
+          "answer": 1,
+          "explanation": "From the fable of the mice, the phrase means to undertake a dangerous task oneself.",
+          "topic": "Idioms & Phrases",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "In the sentence \"He let the cat out of the bag about the merger\", the underlined phrase means:",
+          "options": [
+            "revealed a secret unintentionally",
+            "created unnecessary confusion",
+            "escaped from a difficult situation",
+            "made an exaggerated claim"
+          ],
+          "answer": 0,
+          "explanation": "\"Let the cat out of the bag\" means to disclose a secret, usually by accident.",
+          "topic": "Idioms & Phrases",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Choose the grammatically correct sentence.",
+          "options": [
+            "The list of candidates have been published.",
+            "The list of candidates has been published.",
+            "The list of candidates were published.",
+            "The list of candidates have published."
+          ],
+          "answer": 1,
+          "explanation": "The subject is \"list\" (singular); \"of candidates\" is a prepositional phrase, so the verb must be \"has\".",
+          "topic": "Grammar",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Neither the principal nor the teachers ______ aware of the revised schedule.",
+          "options": ["was", "were", "is", "has been"],
+          "answer": 1,
+          "explanation": "With \"neither...nor\", the verb agrees with the nearer subject, \"teachers\", which is plural.",
+          "topic": "Grammar",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Despite the committee's ______ approach, the talks collapsed because both sides remained ______ on the core issue.",
+          "options": [
+            "conciliatory ... unyielding",
+            "aggressive ... accommodating",
+            "hasty ... flexible",
+            "meticulous ... careless"
+          ],
+          "answer": 0,
+          "explanation": "The contrast requires a cooperative approach followed by rigid positions, which only \"conciliatory ... unyielding\" supplies.",
+          "topic": "Sentence Completion",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Arrange the sentences in the correct order to form a coherent paragraph.\nP. Investigations traced the fault to a single supplier.\nQ. Several customers reported overheating within weeks of purchase.\nR. The company then tightened its incoming quality checks.\nS. The company announced a recall of the batteries.",
+          "options": ["QSPR", "QPSR", "SQPR", "PQRS"],
+          "answer": 0,
+          "explanation": "Complaints (Q) lead to the recall (S), then the investigation (P), and finally the corrective step (R).",
+          "topic": "Para Jumbles",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Urban local bodies in India raise only a small share of their spending from their own taxes; most depend on grants from state governments. Because grants arrive late and are tied to specific schemes, municipal engineers often defer routine maintenance and wait for a sanctioned project. The result is visible: roads are rebuilt rather than repaired, and drains are cleared only after a flood.\n\nThe main idea of the passage is that:",
+          "options": [
+            "Indian cities need control over their own revenue, not merely larger grants",
+            "state governments deliberately starve municipalities of funds",
+            "road rebuilding is cheaper than routine repair",
+            "municipal engineers are poorly trained"
+          ],
+          "answer": 0,
+          "explanation": "The passage links late, scheme-tied grants to neglected maintenance, implying that fiscal autonomy is the real fix.",
+          "topic": "Reading Comprehension",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Using the same passage, which of the following can be inferred?",
+          "options": [
+            "Routine maintenance is neglected partly because funding is tied to new projects",
+            "Flooding in Indian cities is caused entirely by poor drainage design",
+            "Municipalities spend more on maintenance than on new construction",
+            "State grants are always disbursed before the monsoon"
+          ],
+          "answer": 0,
+          "explanation": "The passage explicitly says engineers defer maintenance while waiting for sanctioned projects.",
+          "topic": "Reading Comprehension",
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "slug": "reasoning",
+      "name": "Analytical & Logical Reasoning",
+      "questions": [
+        {
+          "stem": "Five people P, Q, R, S and T sit in a row facing north.\nR is exactly in the middle. Q is at the extreme left end. P sits immediately to the right of R. T sits adjacent to Q.\nWho sits at the extreme right end?",
+          "options": ["P", "Q", "S", "T"],
+          "answer": 2,
+          "explanation": "R is third, Q first, P fourth and T second, leaving S at the extreme right.",
+          "topic": "Seating Arrangement",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Six people live on floors 1 to 6 of a building, with floor 1 the lowest.\nP lives on floor 4. Q lives immediately above P. R lives on the lowest floor. S and T live on consecutive floors, both below P.\nWho lives on the top floor?",
+          "options": ["P", "Q", "S", "U"],
+          "answer": 3,
+          "explanation": "P is on 4, Q on 5, R on 1; S and T occupy 2 and 3, so the remaining person U is on floor 6.",
+          "topic": "Puzzles",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "One lecture is scheduled each day from Monday to Friday.\nMathematics is on Wednesday. History is on Monday. Physics is scheduled the day immediately after Chemistry.\nWhich lecture is on Tuesday?",
+          "options": ["Chemistry", "English", "Physics", "History"],
+          "answer": 1,
+          "explanation": "Monday is History and Wednesday is Mathematics; Chemistry and Physics must take Thursday and Friday, leaving English on Tuesday.",
+          "topic": "Scheduling",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Statements: All pens are books. Some books are red.\nConclusions:\nI. Some pens are red.\nII. Some red things are books.",
+          "options": [
+            "Only conclusion I follows",
+            "Only conclusion II follows",
+            "Both conclusions follow",
+            "Neither conclusion follows"
+          ],
+          "answer": 1,
+          "explanation": "The red books need not be pens, so I does not follow; II is a direct conversion of \"some books are red\".",
+          "topic": "Syllogisms",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Statements: No dog is a cat. All cats are animals.\nConclusions:\nI. Some animals are not dogs.\nII. No animal is a dog.",
+          "options": [
+            "Only conclusion I follows",
+            "Only conclusion II follows",
+            "Both conclusions follow",
+            "Neither conclusion follows"
+          ],
+          "answer": 0,
+          "explanation": "Cats are animals and are not dogs, so I follows; II is too strong because other animals may be dogs.",
+          "topic": "Syllogisms",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Pointing to a photograph, Ravi said, \"She is the daughter of my grandfather's only son.\" How is the girl related to Ravi?",
+          "options": ["Cousin", "Sister", "Niece", "Daughter"],
+          "answer": 1,
+          "explanation": "Ravi's grandfather's only son is Ravi's father, so the girl is Ravi's sister.",
+          "topic": "Blood Relations",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A is B's father's sister. C is A's mother. How is C related to B?",
+          "options": ["Mother", "Aunt", "Grandmother", "Sister"],
+          "answer": 2,
+          "explanation": "A is B's aunt; A's mother is therefore B's grandmother.",
+          "topic": "Blood Relations",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "In a certain code, MOTHER is written as NPUIFS. How is FATHER written in the same code?",
+          "options": ["GBUIFS", "GBUJFS", "GBTIFS", "GBUIFR"],
+          "answer": 0,
+          "explanation": "Each letter shifts forward by one place: F-G, A-B, T-U, H-I, E-F, R-S.",
+          "topic": "Coding-Decoding",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If CABLE is coded as XZYOV, how is TABLE coded?",
+          "options": ["GZYOV", "GZYOL", "GZOVY", "GZOYV"],
+          "answer": 0,
+          "explanation": "Each letter is replaced by its reverse-alphabet counterpart: T-G, A-Z, B-Y, L-O, E-V.",
+          "topic": "Coding-Decoding",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Find the next term: 3, 8, 15, 24, 35, ?",
+          "options": ["46", "47", "48", "50"],
+          "answer": 2,
+          "explanation": "The differences are 5, 7, 9, 11 and then 13, so 35 + 13 = 48.",
+          "topic": "Number Series",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Find the next term: 2, 6, 12, 20, 30, ?",
+          "options": ["36", "40", "42", "44"],
+          "answer": 2,
+          "explanation": "The terms are n(n+1); the next is 6×7 = 42 (differences 4, 6, 8, 10, 12).",
+          "topic": "Number Series",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Find the next letter in the series: B, D, G, K, P, ?",
+          "options": ["U", "V", "W", "T"],
+          "answer": 1,
+          "explanation": "The gaps increase by one letter each time (+2, +3, +4, +5, +6), so P + 6 = V.",
+          "topic": "Letter Series",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A man walks 5 km east, turns right and walks 3 km, then turns right again and walks 5 km. Where is he with respect to his starting point?",
+          "options": ["5 km east", "3 km south", "3 km north", "8 km west"],
+          "answer": 1,
+          "explanation": "The two east-west legs cancel, leaving him 3 km to the south.",
+          "topic": "Direction Sense",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "In a class of 40 students, Ravi is 11th from the top. What is his rank from the bottom?",
+          "options": ["29th", "30th", "31st", "32nd"],
+          "answer": 1,
+          "explanation": "Rank from bottom = total + 1 − rank from top = 40 + 1 − 11 = 30.",
+          "topic": "Ranking",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "What is the angle between the hour and minute hands of a clock at 4:20?",
+          "options": ["0°", "10°", "20°", "30°"],
+          "answer": 1,
+          "explanation": "Hour hand is at 130° and minute hand at 120°, giving a difference of 10°.",
+          "topic": "Clocks",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "If 1 January 2024 was a Monday, what day of the week was 1 January 2025?",
+          "options": ["Tuesday", "Wednesday", "Thursday", "Friday"],
+          "answer": 1,
+          "explanation": "2024 is a leap year (366 days), so the day advances by two: Monday + 2 = Wednesday.",
+          "topic": "Calendars",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Company X plans to cut its advertising budget by 20% next quarter in order to improve profitability. Which assumption underlies this plan?",
+          "options": [
+            "The savings from advertising will not be offset by a fall in sales",
+            "Competitors will also reduce their advertising",
+            "Advertising has never influenced the company's sales",
+            "The company has no other costs to reduce"
+          ],
+          "answer": 0,
+          "explanation": "The profit gain only follows if lost sales do not wipe out the savings.",
+          "topic": "Critical Reasoning",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A survey found that employees who work from home two days a week report higher job satisfaction than those who never do, but they also report longer working hours. Which conclusion is best supported?",
+          "options": [
+            "The satisfaction gain may come at the cost of longer hours",
+            "Working from home always increases productivity",
+            "Employees who never work from home are dissatisfied",
+            "Longer hours are the main cause of satisfaction"
+          ],
+          "answer": 0,
+          "explanation": "The data supports a trade-off; the other options go beyond what the survey shows.",
+          "topic": "Critical Reasoning",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Find the odd one out: 8, 27, 64, 100, 125",
+          "options": ["27", "64", "100", "125"],
+          "answer": 2,
+          "explanation": "All the others are perfect cubes; 100 is a perfect square but not a cube.",
+          "topic": "Odd One Out",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Ophthalmologist : Eye :: Nephrologist : ?",
+          "options": ["Heart", "Kidney", "Liver", "Lungs"],
+          "answer": 1,
+          "explanation": "A nephrologist treats the kidney, just as an ophthalmologist treats the eye.",
+          "topic": "Analogies",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "slug": "quant",
+      "name": "Quantitative, DI & DS",
+      "questions": [
+        {
+          "stem": "A shopkeeper marks an article 40% above its cost price and then allows a 25% discount. What is his profit percentage?",
+          "options": ["5%", "10%", "12.5%", "15%"],
+          "answer": 0,
+          "explanation": "Selling price = 1.40 × 0.75 = 1.05 of cost, so the profit is 5%.",
+          "topic": "Profit & Loss",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "The price of an item is increased by 20% and then reduced by 20%. What is the net change in price?",
+          "options": ["No change", "4% decrease", "4% increase", "2% decrease"],
+          "answer": 1,
+          "explanation": "1.2 × 0.8 = 0.96, i.e. a 4% decrease.",
+          "topic": "Percentages",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If A : B = 3 : 4 and B : C = 6 : 7, and C − A = 25, what is the value of B?",
+          "options": ["45", "50", "60", "75"],
+          "answer": 2,
+          "explanation": "A : B : C = 9 : 12 : 14; 5 parts = 25, so one part = 5 and B = 12 × 5 = 60.",
+          "topic": "Ratio & Proportion",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The average of 10 numbers is 24. If the number 36 is replaced by 16, what is the new average?",
+          "options": ["22", "23", "24", "21"],
+          "answer": 0,
+          "explanation": "The total falls by 20, so the average falls by 2 to 22.",
+          "topic": "Averages",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A 40-litre mixture contains milk and water in the ratio 3 : 1. How much water must be added to make the ratio 3 : 2?",
+          "options": ["5 litres", "8 litres", "10 litres", "12 litres"],
+          "answer": 2,
+          "explanation": "Milk is 30 L and water 10 L; for 3 : 2 the water must become 20 L, so add 10 L.",
+          "topic": "Mixtures",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A 120 m long train running at 72 km/h crosses a 180 m long platform. How long does it take?",
+          "options": ["12 s", "15 s", "18 s", "20 s"],
+          "answer": 1,
+          "explanation": "Speed is 20 m/s and the distance is 120 + 180 = 300 m, so the time is 15 s.",
+          "topic": "Time, Speed & Distance",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A can finish a job in 12 days and B in 18 days. Working together, in how many days will they finish it?",
+          "options": ["6", "7.2", "8", "9"],
+          "answer": 1,
+          "explanation": "Combined rate = 1/12 + 1/18 = 5/36 per day, so the time is 36/5 = 7.2 days.",
+          "topic": "Time & Work",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Pipe A fills a tank in 6 hours, pipe B in 4 hours, and pipe C empties it in 12 hours. If all three are opened together, how long will the tank take to fill?",
+          "options": ["2 hours", "3 hours", "3.5 hours", "4 hours"],
+          "answer": 1,
+          "explanation": "Net rate = 1/6 + 1/4 − 1/12 = 1/3 per hour, so the tank fills in 3 hours.",
+          "topic": "Pipes & Cisterns",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the simple interest on ₹8,000 at 7.5% per annum for 3 years?",
+          "options": ["₹1,500", "₹1,800", "₹2,000", "₹2,400"],
+          "answer": 1,
+          "explanation": "SI = 8000 × 7.5 × 3 / 100 = ₹1,800.",
+          "topic": "Simple Interest",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "What is the compound interest on ₹10,000 at 10% per annum for 2 years, compounded annually?",
+          "options": ["₹2,000", "₹2,100", "₹2,200", "₹2,310"],
+          "answer": 1,
+          "explanation": "Amount = 10000 × 1.1² = 12,100, so the interest is ₹2,100.",
+          "topic": "Compound Interest",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "If x + 1/x = 3, what is x² + 1/x²?",
+          "options": ["7", "9", "11", "6"],
+          "answer": 0,
+          "explanation": "(x + 1/x)² = x² + 2 + 1/x² = 9, so x² + 1/x² = 7.",
+          "topic": "Algebra",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The 5th term of an arithmetic progression is 17 and the 9th term is 33. What is the 20th term?",
+          "options": ["69", "73", "77", "81"],
+          "answer": 2,
+          "explanation": "4d = 16 so d = 4 and a = 1; the 20th term is 1 + 19×4 = 77.",
+          "topic": "Progressions",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The sum of the first three terms of a geometric progression is 21 and the common ratio is 2. What is the first term?",
+          "options": ["2", "3", "4", "7"],
+          "answer": 1,
+          "explanation": "a(1 + 2 + 4) = 21, so 7a = 21 and a = 3.",
+          "topic": "Progressions",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "What is the value of x?\nStatement I: x² = 16\nStatement II: x > 0",
+          "options": [
+            "Statement I alone is sufficient",
+            "Statement II alone is sufficient",
+            "Both statements together are sufficient, but neither alone is",
+            "The statements together are not sufficient"
+          ],
+          "answer": 2,
+          "explanation": "I gives x = ±4 and II rules out the negative value, so both are needed together.",
+          "topic": "Data Sufficiency",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the largest number that divides 62, 132 and 237 leaving a remainder of 2 in each case?",
+          "options": ["3", "5", "7", "10"],
+          "answer": 1,
+          "explanation": "The required number divides 60, 130 and 235 exactly; their HCF is 5.",
+          "topic": "Number System",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the unit digit of 7⁴⁵?",
+          "options": ["1", "3", "7", "9"],
+          "answer": 2,
+          "explanation": "The unit digit cycles 7, 9, 3, 1; 45 leaves a remainder of 1, so the digit is 7.",
+          "topic": "Number System",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "What is the area of a triangle with sides 13 cm, 14 cm and 15 cm?",
+          "options": ["78 cm²", "80 cm²", "84 cm²", "91 cm²"],
+          "answer": 2,
+          "explanation": "s = 21 and area = √(21 × 8 × 7 × 6) = √7056 = 84 cm².",
+          "topic": "Geometry",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A cylinder has radius 7 cm and height 10 cm. Its volume is (take π = 22/7):",
+          "options": ["1,140 cm³", "1,440 cm³", "1,540 cm³", "1,640 cm³"],
+          "answer": 2,
+          "explanation": "V = πr²h = (22/7) × 49 × 10 = 1,540 cm³.",
+          "topic": "Mensuration",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A store sold 240 units in 2021, 300 in 2022, 330 in 2023 and 396 in 2024. In which year was the percentage growth in sales the highest?",
+          "options": ["2022", "2023", "2024", "Both 2022 and 2024"],
+          "answer": 0,
+          "explanation": "Growth was 25% in 2022, 10% in 2023 and 20% in 2024, so 2022 was highest.",
+          "topic": "Data Interpretation",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Using the same sales figures (240, 300, 330, 396), the 2024 sales as a percentage of 2021 sales were:",
+          "options": ["150%", "160%", "165%", "170%"],
+          "answer": 2,
+          "explanation": "396/240 × 100 = 165%.",
+          "topic": "Data Interpretation",
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "slug": "ethics",
+      "name": "Ethics, Morality & Values",
+      "questions": [
+        {
+          "stem": "Integrity in professional life is best described as:",
+          "options": [
+            "consistency between stated values and actual conduct",
+            "loyalty to one's manager in all circumstances",
+            "obeying every instruction promptly",
+            "avoiding any criticism of colleagues"
+          ],
+          "answer": 0,
+          "explanation": "Integrity means acting in line with one's stated principles, especially when it is inconvenient.",
+          "topic": "Integrity",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "Which statement best captures the relationship between law and ethics?",
+          "options": [
+            "Law sets a minimum standard of conduct, while ethics may demand more",
+            "Whatever is legal is automatically ethical",
+            "Ethics and law can never conflict",
+            "Ethics applies only where the law is silent"
+          ],
+          "answer": 0,
+          "explanation": "Legality is a floor, not a ceiling; many lawful acts can still be unethical.",
+          "topic": "Ethics & Law",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "A conflict of interest arises when:",
+          "options": [
+            "personal interest could improperly influence a professional decision",
+            "two employees disagree about a project plan",
+            "a manager rejects a subordinate's leave request",
+            "a company earns a profit in a competitive market"
+          ],
+          "answer": 0,
+          "explanation": "The key element is a personal stake that can bias an official decision.",
+          "topic": "Conflict of Interest",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "An employee discovers a serious financial irregularity. What is the most appropriate first step?",
+          "options": [
+            "Report it through the company's internal whistleblowing channel",
+            "Post the details anonymously on social media",
+            "Confront the suspected colleague publicly",
+            "Ignore it because it is not their department"
+          ],
+          "answer": 0,
+          "explanation": "Internal channels allow verification and correction with the least collateral harm.",
+          "topic": "Whistleblowing",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "Under the Companies Act, 2013, the CSR obligation for covered companies is:",
+          "options": [
+            "2% of the average net profits of the preceding three financial years",
+            "2% of turnover of the current year",
+            "5% of paid-up capital",
+            "1% of the average net profits of the preceding five years"
+          ],
+          "answer": 0,
+          "explanation": "Covered companies must spend 2% of average net profits of the preceding three years on CSR.",
+          "topic": "CSR",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "The primary purpose of independent directors on a company board is to:",
+          "options": [
+            "provide objective oversight and protect minority shareholder interests",
+            "represent the promoters' family interests",
+            "manage day-to-day operations",
+            "approve employee salaries directly"
+          ],
+          "answer": 0,
+          "explanation": "Independence is meant to ensure judgement free of management or promoter influence.",
+          "topic": "Corporate Governance",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "According to Rokeach's classification, honesty and ambition are examples of:",
+          "options": [
+            "instrumental values",
+            "terminal values",
+            "cultural norms",
+            "legal duties"
+          ],
+          "answer": 0,
+          "explanation": "Instrumental values are modes of conduct; terminal values are end states such as freedom or equality.",
+          "topic": "Values",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "A sales manager is told to inflate this quarter's revenue figures so the branch meets its target. The most ethical response is to:",
+          "options": [
+            "refuse to alter the figures and escalate the instruction to compliance",
+            "inflate the figures slightly and correct them next quarter",
+            "comply because the instruction came from a senior",
+            "resign immediately without raising the issue"
+          ],
+          "answer": 0,
+          "explanation": "Falsifying records is fraud; refusing and reporting protects the company and stakeholders.",
+          "topic": "Case Study: Integrity",
+          "difficulty": "medium"
+        },
+        {
+          "stem": "During a tender process, a vendor sends a senior manager an expensive gift. The manager should:",
+          "options": [
+            "decline the gift and disclose the approach to the procurement team",
+            "accept it privately since it is a personal gesture",
+            "accept it and award the contract if the bid is competitive",
+            "return it only if the vendor wins the tender"
+          ],
+          "answer": 0,
+          "explanation": "Accepting gifts during procurement creates a conflict of interest and undermines fair competition.",
+          "topic": "Case Study: Conflict of Interest",
+          "difficulty": "easy"
+        },
+        {
+          "stem": "An engineer finds a safety defect that the company delays recalling to protect quarterly earnings. The engineer should:",
+          "options": [
+            "escalate internally and, if imminent public harm persists, report to the regulator",
+            "wait for the next quarter to avoid harming earnings",
+            "leak the documents to the media without any internal attempt",
+            "do nothing because the decision belongs to management"
+          ],
+          "answer": 0,
+          "explanation": "Escalation first, then external disclosure, is the proportionate response when lives may be at risk.",
+          "topic": "Case Study: Whistleblowing",
+          "difficulty": "hard"
+        }
+      ]
+    }
+  ]
+}
