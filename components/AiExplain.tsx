@@ -32,14 +32,14 @@ export default function AiExplain({ questionId }: { questionId: string }) {
         <button
           onClick={run}
           disabled={busy}
-          className="rounded-lg border border-gold/50 bg-gold/10 px-3 py-1.5 text-xs font-medium text-goldsoft transition hover:bg-gold/20 disabled:opacity-60"
+          className="border border-gold/50 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-gold transition hover:bg-gold hover:text-ink disabled:opacity-60"
         >
           {busy ? "Thinking…" : "Explain with AI"}
         </button>
       )}
       {error && <p className="mt-2 text-xs text-bad">{error}</p>}
       {body && (
-        <div className="mt-2 rounded-lg border border-gold/25 bg-gold/5 px-4 py-3 text-sm leading-relaxed text-[#dfe5f0] whitespace-pre-wrap">
+        <div className="mt-3 whitespace-pre-wrap border-l-2 border-gold/40 bg-gold/[0.04] px-4 py-3 text-sm leading-[1.7] text-[#3a352a]">
           {body}
         </div>
       )}

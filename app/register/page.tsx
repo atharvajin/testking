@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+const FIELD =
+  "mt-2 w-full border-b border-line bg-transparent pb-2 text-[15px] outline-none transition placeholder:text-mist/60 focus:border-gold";
+
 export default function RegisterPage() {
   const supabase = createClient();
   const router = useRouter();
@@ -46,14 +49,15 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <div className="rounded-2xl border border-line bg-panel p-8">
-        <h1 className="text-2xl font-semibold tracking-tight">Create your free account</h1>
-        <p className="mt-1 text-sm text-mist">
+      <div className="border border-line bg-panel p-8 sm:p-10">
+        <p className="label">TestKing · Account</p>
+        <h1 className="mt-3 text-[1.9rem] leading-tight tracking-tight">Create your account</h1>
+        <p className="mt-1.5 text-sm text-mist">
           One account, every SNAP mock. No card, no phone OTP.
         </p>
-        <form onSubmit={onSubmit} className="mt-6 space-y-4">
+        <form onSubmit={onSubmit} className="mt-8 space-y-6">
           <div>
-            <label className="text-sm text-mist" htmlFor="name">
+            <label className="label" htmlFor="name">
               Name
             </label>
             <input
@@ -61,12 +65,12 @@ export default function RegisterPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-line bg-panel2 px-3 py-2.5 outline-none focus:border-gold/70"
+              className={FIELD}
               placeholder="Your name"
             />
           </div>
           <div>
-            <label className="text-sm text-mist" htmlFor="email">
+            <label className="label" htmlFor="email">
               Email
             </label>
             <input
@@ -75,12 +79,12 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-line bg-panel2 px-3 py-2.5 outline-none focus:border-gold/70"
+              className={FIELD}
               placeholder="you@example.com"
             />
           </div>
           <div>
-            <label className="text-sm text-mist" htmlFor="password">
+            <label className="label" htmlFor="password">
               Password
             </label>
             <input
@@ -90,19 +94,21 @@ export default function RegisterPage() {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-line bg-panel2 px-3 py-2.5 outline-none focus:border-gold/70"
+              className={FIELD}
               placeholder="At least 6 characters"
             />
           </div>
-          {error && <p className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">{error}</p>}
+          {error && (
+            <p className="border-l-2 border-bad bg-bad/5 px-3 py-2 text-sm text-bad">{error}</p>
+          )}
           <button
             disabled={busy}
-            className="w-full rounded-lg bg-gold py-2.5 font-semibold text-ink transition hover:bg-goldsoft disabled:opacity-60"
+            className="w-full bg-gold py-3 text-sm font-semibold tracking-wide text-ink transition hover:bg-goldsoft disabled:opacity-60"
           >
             {busy ? "Creating account…" : "Sign up free"}
           </button>
         </form>
-        <p className="mt-6 text-center text-sm text-mist">
+        <p className="mt-8 border-t border-line pt-5 text-sm text-mist">
           Already have an account?{" "}
           <Link href="/login" className="font-medium text-gold hover:text-goldsoft">
             Log in

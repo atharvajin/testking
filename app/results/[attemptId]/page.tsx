@@ -96,74 +96,73 @@ export default async function ResultsPage({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
-          <p className="text-sm text-mist">{test?.name}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Result</h1>
+          <p className="text-xs uppercase tracking-[0.16em] text-mist">{test?.name}</p>
+          <h1 className="mt-2 text-[2.1rem] leading-none tracking-tight">Result</h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-5 text-sm">
           <Link
             href="/dashboard"
-            className="rounded-lg border border-line px-4 py-2 text-sm transition hover:border-gold/60"
+            className="border-b border-current pb-0.5 text-mist transition hover:text-gold"
           >
             Dashboard
           </Link>
           <Link
             href={`/tests/${test?.slug}`}
-            className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-ink transition hover:bg-goldsoft"
+            className="bg-gold px-4 py-2 font-medium text-ink transition hover:bg-goldsoft"
           >
             Retake
           </Link>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-gold/40 bg-gold/10 p-5">
-          <p className="text-xs text-goldsoft">Net score</p>
-          <p className="mt-1 text-3xl font-bold text-gold">
+      <div className="mt-8 grid gap-8 sm:grid-cols-[1.2fr_1fr] sm:items-end">
+        <div>
+          <p className="label">Net score</p>
+          <p className="mt-2 font-serif text-[4rem] leading-none tracking-tight text-gold">
             {score}
-            <span className="text-base font-medium text-mist"> / {total}</span>
+            <span className="ml-1 font-mono text-sm text-mist">/ {total}</span>
+          </p>
+          <p className="mt-3 text-sm text-mist">
+            Accuracy {accuracy}% · +1 / −0.25
+            {attempt.tab_switches > 0 && (
+              <span className="text-gold"> · tab switches {attempt.tab_switches}</span>
+            )}
           </p>
         </div>
-        <div className="rounded-xl border border-line bg-panel p-5">
-          <p className="text-xs text-mist">Correct</p>
-          <p className="mt-1 text-3xl font-bold text-ok">{correct}</p>
-        </div>
-        <div className="rounded-xl border border-line bg-panel p-5">
-          <p className="text-xs text-mist">Wrong (−0.25)</p>
-          <p className="mt-1 text-3xl font-bold text-bad">{wrong}</p>
-        </div>
-        <div className="rounded-xl border border-line bg-panel p-5">
-          <p className="text-xs text-mist">Unattempted</p>
-          <p className="mt-1 text-3xl font-bold text-mist">{unattempted}</p>
+        <div className="grid grid-cols-3 divide-x divide-line border-y border-line">
+          {[
+            ["Correct", correct, "text-ok"],
+            ["Wrong", wrong, "text-bad"],
+            ["Skipped", unattempted, "text-mist"],
+          ].map(([label, value, tone]) => (
+            <div key={label as string} className="px-3 py-4 text-center">
+              <p className={`font-mono text-2xl ${tone as string}`}>{value as number}</p>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-mist">
+                {label as string}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-mist">
-        <span>Accuracy: {accuracy}%</span>
-        <span>•</span>
-        <span>Marking: +1 / −0.25</span>
-        {attempt.tab_switches > 0 && (
-          <>
-            <span>•</span>
-            <span className="text-goldsoft">Tab switches logged: {attempt.tab_switches}</span>
-          </>
-        )}
-      </div>
-      <p className="mt-2 text-xs text-mist">
-        This is a practice mock. No percentile is calculated and the score does not affect admission.
+      <p className="mt-4 text-xs text-mist">
+        Practice mock. No percentile is calculated and the score does not affect admission.
       </p>
 
-      <div className="mt-8 rounded-xl border border-line bg-panel">
-        <h2 className="border-b border-line px-5 py-4 font-medium">Section-wise</h2>
-        <div className="divide-y divide-line">
+      <div className="mt-12">
+        <h2 className="label">Section-wise</h2>
+        <div className="mt-3 border-t border-line">
           {sectionStats.map((s) => (
-            <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
-              <span className="text-mist">{s.name}</span>
-              <span className="flex items-center gap-4">
-                <span className="text-ok">{s.correct} correct</span>
+            <div
+              key={s.id}
+              className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line py-3 text-sm"
+            >
+              <span>{s.name}</span>
+              <span className="flex items-baseline gap-5 font-mono text-xs">
+                <span className="text-ok">{s.correct} ok</span>
                 <span className="text-bad">{s.wrong} wrong</span>
-                <span className="w-20 text-right font-medium">
+                <span className="w-16 text-right text-[13px] text-[#17150f]">
                   {s.score} / {s.total}
                 </span>
               </span>
@@ -172,73 +171,83 @@ export default async function ResultsPage({
         </div>
       </div>
 
-      <h2 className="mt-10 text-xl font-semibold tracking-tight">Review every question</h2>
-      <div className="mt-4 space-y-4">
+      <h2 className="mt-14 text-xl tracking-tight">Review every question</h2>
+      <div className="mt-6 space-y-10">
         {sections.map((s) => (
-          <div key={s.id} className="space-y-4">
-            <h3 className="text-sm font-medium uppercase tracking-wide text-mist">{s.name}</h3>
-            {s.questions.map((q, qi) => {
-              const sel = answers.get(q.id);
-              const answered = sel !== null && sel !== undefined;
-              const isCorrect = answered && sel === q.correct_index;
-              return (
-                <div key={q.id} className="rounded-xl border border-line bg-panel p-5">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="rounded-full bg-panel2 px-2 py-0.5 text-mist">
-                      Q {(sectionStart.get(s.id) ?? 0) + qi + 1}
-                    </span>
-                    {q.topic && <span className="rounded-full bg-panel2 px-2 py-0.5 text-mist">{q.topic}</span>}
-                    <span
-                      className={`ml-auto rounded-full px-2 py-0.5 font-medium ${
-                        !answered
-                          ? "bg-panel2 text-mist"
-                          : isCorrect
-                            ? "bg-ok/15 text-ok"
-                            : "bg-bad/15 text-bad"
-                      }`}
-                    >
-                      {!answered ? "Unattempted" : isCorrect ? "Correct" : "Incorrect"}
-                    </span>
+          <div key={s.id}>
+            <h3 className="label border-b border-line pb-2">{s.name}</h3>
+            <div className="divide-y divide-line">
+              {s.questions.map((q, qi) => {
+                const sel = answers.get(q.id);
+                const answered = sel !== null && sel !== undefined;
+                const isCorrect = answered && sel === q.correct_index;
+                return (
+                  <div key={q.id} className="py-6">
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="font-mono text-[11px] text-gold">
+                        Q {String((sectionStart.get(s.id) ?? 0) + qi + 1).padStart(2, "0")}
+                      </span>
+                      {q.topic && (
+                        <span className="text-[10px] uppercase tracking-[0.14em] text-mist">
+                          {q.topic}
+                        </span>
+                      )}
+                      <span
+                        className={`ml-auto text-[10px] uppercase tracking-[0.14em] ${
+                          !answered ? "text-mist" : isCorrect ? "text-ok" : "text-bad"
+                        }`}
+                      >
+                        {!answered ? "Unattempted" : isCorrect ? "Correct" : "Incorrect"}
+                      </span>
+                    </div>
+
+                    <p className="mt-3 font-serif text-[17px] leading-[1.5]">{q.stem}</p>
+
+                    <div className="mt-4 space-y-1.5">
+                      {q.options.map((opt, i) => {
+                        const isRight = i === q.correct_index;
+                        const picked = sel === i;
+                        return (
+                          <div
+                            key={i}
+                            className={`flex items-start gap-3 border-l-2 px-3 py-1.5 text-sm ${
+                              isRight
+                                ? "border-l-ok bg-ok/[0.07]"
+                                : picked
+                                  ? "border-l-bad bg-bad/[0.06]"
+                                  : "border-l-transparent"
+                            }`}
+                          >
+                            <span className="mt-0.5 font-mono text-[11px] text-mist">
+                              {String.fromCharCode(65 + i)}
+                            </span>
+                            <span className="leading-relaxed">{opt}</span>
+                            {isRight && (
+                              <span className="ml-auto shrink-0 text-[10px] uppercase tracking-[0.14em] text-ok">
+                                Correct
+                              </span>
+                            )}
+                            {picked && !isRight && (
+                              <span className="ml-auto shrink-0 text-[10px] uppercase tracking-[0.14em] text-bad">
+                                Your answer
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {q.explanation && (
+                      <p className="mt-4 border-l-2 border-line pl-4 text-sm leading-[1.7] text-mist">
+                        {q.explanation}
+                      </p>
+                    )}
+
+                    <AiExplain questionId={q.id} />
                   </div>
-
-                  <p className="mt-3 text-[15px] leading-relaxed">{q.stem}</p>
-
-                  <div className="mt-4 space-y-2">
-                    {q.options.map((opt, i) => {
-                      const isRight = i === q.correct_index;
-                      const picked = sel === i;
-                      return (
-                        <div
-                          key={i}
-                          className={`flex items-start gap-3 rounded-lg border px-3 py-2 text-sm ${
-                            isRight
-                              ? "border-ok/60 bg-ok/10"
-                              : picked
-                                ? "border-bad/60 bg-bad/10"
-                                : "border-line/70"
-                          }`}
-                        >
-                          <span className="font-semibold text-mist">{String.fromCharCode(65 + i)}</span>
-                          <span>{opt}</span>
-                          {isRight && <span className="ml-auto text-xs font-medium text-ok">Correct</span>}
-                          {picked && !isRight && (
-                            <span className="ml-auto text-xs font-medium text-bad">Your answer</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {q.explanation && (
-                    <p className="mt-4 rounded-lg bg-panel2 px-4 py-3 text-sm leading-relaxed text-mist">
-                      {q.explanation}
-                    </p>
-                  )}
-
-                  <AiExplain questionId={q.id} />
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         ))}
       </div>

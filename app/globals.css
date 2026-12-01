@@ -1,31 +1,85 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #070b14;
-  --color-panel: #0d1424;
-  --color-panel2: #121c30;
-  --color-line: #1d2942;
-  --color-gold: #f0b429;
-  --color-goldsoft: #f7d27a;
-  --color-mist: #8b94a7;
-  --color-ok: #30a46c;
-  --color-bad: #e5484d;
+  /* Printed exam-paper palette */
+  --color-ink: #f4f1e9;
+  --color-panel: #fbf9f3;
+  --color-panel2: #ece7db;
+  --color-line: #d8d1c1;
+  --color-gold: #8c2f1f;
+  --color-goldsoft: #a8482f;
+  --color-mist: #6a6457;
+  --color-ok: #2e6a4e;
+  --color-bad: #a53a26;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, monospace;
+
+  /* Square, printed corners */
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 3px;
+  --radius-3xl: 3px;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background: var(--color-ink);
-  color: #e7ebf3;
+  color: #17150f;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+/* Pills become squared marks, like printed tags */
+@layer utilities {
+  .rounded-full {
+    border-radius: 2px;
+  }
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-mist);
 }
 
 ::selection {
   background: var(--color-gold);
-  color: var(--color-ink);
+  color: #fbf9f3;
 }
 
-.glow {
-  background-image: radial-gradient(60rem 30rem at 50% -10%, rgba(240, 180, 41, 0.14), transparent 70%);
+/* Hairline rules behind the hero, like a ruled answer sheet */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    rgba(23, 21, 15, 0.045) 31px 32px
+  );
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border: 3px solid var(--color-ink);
 }

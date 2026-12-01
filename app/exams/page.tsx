@@ -9,48 +9,52 @@ export default async function ExamsPage() {
   const soon = exams.filter((e) => e.status !== "live");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Exams</h1>
-      <p className="mt-2 max-w-2xl text-mist">
+    <div className="mx-auto max-w-5xl px-4 py-14">
+      <p className="label">Exam library</p>
+      <h1 className="mt-4 text-[2.2rem] leading-tight tracking-tight sm:text-[2.6rem]">Exams</h1>
+      <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-mist">
         TestKing builds one exam at a time. SNAP 2026 is live; everything else is queued.
       </p>
 
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
+      <div className="mt-12 space-y-4">
         {live.map((e) => (
           <Link
             key={e.id}
             href={`/exams/${e.slug}`}
-            className="group rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/10 to-panel p-6 transition hover:border-gold"
+            className="group flex flex-wrap items-start justify-between gap-6 border border-line bg-panel p-6 transition hover:border-gold/60 sm:p-8"
           >
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-ok/15 px-2.5 py-0.5 text-xs font-medium text-ok">
-                Live · Free
-              </span>
-              <span className="text-xs text-mist">
-                {e.total_questions} Q · {e.duration_minutes} min
-              </span>
+            <div>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-ok">Live · free</span>
+              <h2 className="mt-3 font-serif text-3xl leading-tight">{e.name}</h2>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-mist">{e.tagline}</p>
+              <p className="mt-5 text-sm font-medium text-gold">Open test series →</p>
             </div>
-            <h2 className="mt-4 text-2xl font-semibold">{e.name}</h2>
-            <p className="mt-1 text-sm text-mist">{e.tagline}</p>
-            <p className="mt-6 font-medium text-gold group-hover:text-goldsoft">Open test series →</p>
+            <div className="font-mono text-xs leading-relaxed text-mist sm:text-right">
+              <p>{e.total_questions} questions</p>
+              <p>{e.duration_minutes} minutes</p>
+              <p>4 sections</p>
+            </div>
           </Link>
         ))}
       </div>
 
-      <h2 className="mt-14 text-xl font-semibold tracking-tight">Coming soon</h2>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {soon.map((e) => (
-          <div key={e.id} className="rounded-xl border border-line/70 bg-panel/50 p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-medium">{e.name}</span>
-              <span className="rounded-full bg-panel2 px-2 py-0.5 text-[11px] uppercase tracking-wide text-mist">
-                Soon
-              </span>
+      <h2 className="mt-16 text-xl tracking-tight">Queued next</h2>
+      <div className="mt-5 border-t border-line">
+        {soon.map((e, i) => (
+          <div
+            key={e.id}
+            className="grid grid-cols-[auto_1fr_auto] items-baseline gap-5 border-b border-line py-4"
+          >
+            <span className="font-mono text-[11px] text-mist">
+              {String(i + 2).padStart(2, "0")}
+            </span>
+            <div>
+              <p className="text-[15px]">{e.name}</p>
+              <p className="mt-0.5 text-xs text-mist">{e.tagline}</p>
             </div>
-            <p className="mt-1 text-sm text-mist">{e.tagline}</p>
-            <p className="mt-3 text-xs text-mist">
+            <span className="justify-self-end font-mono text-[11px] text-mist">
               {e.total_questions} Q · {e.duration_minutes} min
-            </p>
+            </span>
           </div>
         ))}
       </div>

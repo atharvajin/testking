@@ -8,50 +8,50 @@ export default async function Header() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-ink/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gold text-base font-black text-ink">
-            T
+    <header className="sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
+        <Link href="/" className="flex items-baseline gap-3">
+          <span className="font-serif text-[23px] leading-none tracking-tight">TestKing</span>
+          <span className="hidden text-[10px] uppercase tracking-[0.18em] text-mist sm:block">
+            SNAP 2026
           </span>
-          <span className="text-lg font-semibold tracking-tight">TestKing</span>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm text-mist md:flex">
-          <Link href="/exams" className="transition hover:text-white">
+        <nav className="hidden items-center gap-6 text-[13px] text-mist md:flex">
+          <Link href="/exams" className="transition hover:text-gold">
             Exams
           </Link>
-          <Link href="/exams/snap" className="transition hover:text-white">
+          <Link href="/exams/snap" className="transition hover:text-gold">
             SNAP Mocks
           </Link>
           {user && (
-            <Link href="/dashboard" className="transition hover:text-white">
+            <Link href="/dashboard" className="transition hover:text-gold">
               Dashboard
             </Link>
           )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3 text-sm">
+        <div className="ml-auto flex items-center gap-4 text-[13px]">
           {user ? (
             <>
               <Link
                 href="/dashboard"
-                className="rounded-lg border border-line px-3 py-1.5 transition hover:border-gold/60"
+                className="border border-line px-3 py-1.5 transition hover:border-gold/60"
               >
                 My tests
               </Link>
               <form action="/auth/signout" method="post">
-                <button className="text-mist transition hover:text-white">Sign out</button>
+                <button className="text-mist transition hover:text-gold">Sign out</button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login" className="text-mist transition hover:text-white">
+              <Link href="/login" className="text-mist transition hover:text-gold">
                 Log in
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-gold px-3 py-1.5 font-medium text-ink transition hover:bg-goldsoft"
+                className="bg-gold px-3.5 py-1.5 font-medium text-ink transition hover:bg-goldsoft"
               >
                 Sign up free
               </Link>
