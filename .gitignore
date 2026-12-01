@@ -10,3 +10,5 @@ sample/*.txt
 
 sample/
 
+.vercel
+.env*
