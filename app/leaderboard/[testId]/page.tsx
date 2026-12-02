@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getTestBySlug } from "@/lib/queries";
 
 export const metadata = { title: "Leaderboard - TestKing" };
 
@@ -18,10 +17,20 @@ export default async function LeaderboardPage({
 
   const { data: test, error: testError } = await supabase
     .from("tests")
-    .select("*, exams(name, slug)")
+    .select("*")
     .eq("id", testId)
     .maybeSingle();
   if (testError || !test) notFound();
+
+  let examName = "";
+  if (test.exam_id) {
+    const { data: exam } = await supabase
+      .from("exams")
+      .select("name")
+      .eq("id", test.exam_id)
+      .maybeSingle();
+    examName = exam?.name || "";
+  }
 
   const { data: attempts, error } = await supabase
     .from("attempts")
@@ -37,10 +46,7 @@ export default async function LeaderboardPage({
     const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
     const acc = count ? Math.round(((a.correct_count ?? 0) / count) * 100) : 0;
     const profile = (a as any).profiles ?? {};
-    const name =
-      profile.full_name ||
-      profile.email ||
-      "Student";
+    const name = profile.full_name || profile.email || "Student";
     return {
       rank: i + 1,
       name,
@@ -61,8 +67,7 @@ export default async function LeaderboardPage({
           </Link>
           <h1 className="space-top">Leaderboard</h1>
           <p className="lead">
-            All submitted attempts for{" "}
-            <b>{test.exams?.name || test.name}</b>.
+            All submitted attempts for <b>{examName || test.name}</b>.
           </p>
         </div>
       </div>
@@ -105,7 +110,11 @@ export default async function LeaderboardPage({
               ))
             ) : (
               <tr>
-                <td colSpan={5} className="muted" style={{ textAlign: "center", padding: 32 }}>
+                <td
+                  colSpan={5}
+                  className="muted"
+                  style={{ textAlign: "center", padding: 32 }}
+                >
                   No submitted attempts yet.
                 </td>
               </tr>
