@@ -34,7 +34,7 @@ export default async function LeaderboardPage({
 
   const { data: attempts, error } = await supabase
     .from("attempts")
-    .select("*, profiles(email, full_name)")
+    .select("id, user_id, score, correct_count, wrong_count, submitted_at")
     .eq("test_id", testId)
     .eq("status", "submitted")
     .order("score", { ascending: false })
@@ -45,12 +45,11 @@ export default async function LeaderboardPage({
   const rows = (attempts ?? []).map((a, i) => {
     const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
     const acc = count ? Math.round(((a.correct_count ?? 0) / count) * 100) : 0;
-    const profile = (a as any).profiles ?? {};
-    const name = profile.full_name || profile.email || "Student";
     return {
       rank: i + 1,
-      name,
-      email: profile.email || "",
+      userId: a.user_id,
+      name: "Student",
+      email: "",
       score: Number(a.score ?? 0),
       acc,
       submittedAt: a.submitted_at,
@@ -86,7 +85,7 @@ export default async function LeaderboardPage({
             {rows.length ? (
               rows.map((r) => (
                 <tr
-                  key={r.email + "|" + r.submittedAt}
+                  key={r.userId + "|" + r.submittedAt}
                   className={r.isMe ? "leaderboard-me" : undefined}
                 >
                   <td>
