@@ -519,3 +519,62 @@ details.ctx-toggle summary{cursor:pointer;font-weight:650;color:var(--pen);paddi
 .cta.disabled{color:var(--graphite)}
 .exam-card.soon .exam-card-body{opacity:0.9}
 @media (max-width:900px){.exam-grid{grid-template-columns:1fr}}
+
+/* ---------- Homepage redesign ---------- */
+.tk-hero{background:var(--sheet);border-bottom:1px solid var(--rule);padding:32px 0 48px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--pen);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.hero-eyebrow::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pen)}
+h1{font-family:var(--font-paper);font-stretch:112%}
+.hero-lede{font-size:1.1rem;color:var(--graphite);max-width:62ch;margin:0 0 24px;line-height:1.6}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.btn-lg{padding:14px 24px;font-size:1.05rem;font-weight:700}
+.hero-stats{display:flex;gap:26px;flex-wrap:wrap}
+.hero-stat{display:flex;flex-direction:column;gap:4px}
+.hero-stat-value{font-size:1.5rem;font-weight:760;color:var(--ink);font-variant-numeric:tabular-nums;font-stretch:116%}
+.hero-stat-label{font-size:.82rem;color:var(--graphite);text-transform:uppercase;letter-spacing:.06em}
+
+.tk-pattern{padding:40px 0 32px}
+.section-head{margin-bottom:24px}
+.section-head h2{font-family:var(--font-paper);font-stretch:112%;margin:0 0 6px}
+.lead{font-size:1.02rem;color:var(--graphite);margin:0;max-width:66ch}
+.pattern-cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pattern-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 18px;border:1.5px solid var(--rule);border-radius:10px;background:var(--sheet);min-width:120px}
+.pattern-number{font-size:1.6rem;font-weight:760;color:var(--pen);font-variant-numeric:tabular-nums;font-stretch:116%}
+.pattern-label{font-size:.82rem;color:var(--graphite);text-align:center}
+.pattern-note{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--graphite)}
+.pattern-note .mark{color:var(--pen);font-weight:700}
+
+.tk-features{padding:40px 0 32px;background:var(--sheet-2)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feature-card{background:var(--sheet);border:1.5px solid var(--rule);border-radius:12px;padding:22px}
+.feature-card h3{margin:0 0 10px;font-size:1.05rem;font-weight:760}
+.feature-card p{margin:0;font-size:.92rem;color:var(--graphite);line-height:1.55}
+@media (max-width:900px){.feature-grid{grid-template-columns:1fr}}
+
+.tk-blueprint{padding:40px 0 32px}
+.tk-papers{padding:40px 0 32px}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+
+.tk-diff{padding:40px 0 32px}
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.diff-card{background:var(--sheet);border:1.5px solid var(--rule);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.diff-feature{font-size:.82rem;font-weight:700;color:var(--graphite);text-transform:uppercase;letter-spacing:.04em}
+.diff-ours{font-size:1.05rem;font-weight:760;color:var(--ink)}
+.diff-theirs{font-size:.92rem;color:var(--graphite)}
+@media (max-width:900px){.diff-grid{grid-template-columns:1fr}}
+
+.tk-faq{padding:40px 0 32px}
+.faq-list{display:grid;gap:10px}
+.faq-item{border:1.5px solid var(--rule);border-radius:10px;background:var(--sheet)}
+.faq-item summary{padding:14px 18px;font-size:1rem;font-weight:620;color:var(--ink);list-style:none;cursor:pointer}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item p{padding:0 18px 16px;margin:0;font-size:.92rem;color:var(--graphite);border-top:1px solid var(--rule)}
+.faq-item[open] summary{border-bottom:1px solid var(--rule);margin-bottom:0}
+
+.tk-cta{padding:44px 0}
+.cta-card{background:var(--pen);color:var(--on-pen);border-radius:14px;padding:34px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.cta-card h2{margin:0 0 8px;font-family:var(--font-paper);font-stretch:112%;color:var(--on-pen)}
+.cta-card p{margin:0;color:color-mix(in srgb, var(--on-pen) 85%);max-width:42ch}
+.cta-card .btn.btn-pen{background:var(--on-pen);color:var(--pen)}
+.cta-card .btn.btn-pen:hover{background:#fff;color:var(--pen-hover)}
+@media (max-width:700px){.cta-card{flex-direction:column;align-items:flex-start;text-align:left}}
