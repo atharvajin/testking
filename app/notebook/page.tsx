@@ -33,6 +33,7 @@ export default async function NotebookPage() {
       );
       return content.sections.flatMap((s) =>
         s.questions
+          .filter(Boolean)
           .filter((q) => {
             const answer = answers.get(q.id);
             return (

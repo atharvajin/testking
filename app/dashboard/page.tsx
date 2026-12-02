@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getAttemptsForUser, getExams, getTestsForExam } from "@/lib/queries";
-import TestTable from "@/components/TestTable";
+import { getAttemptsForUser } from "@/lib/queries";
 
 export const metadata = { title: "Dashboard" };
 export default async function DashboardPage() {
@@ -11,16 +10,7 @@ export default async function DashboardPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const exams = await getExams();
-  const [groups, attempts] = await Promise.all([
-    Promise.all(
-      exams
-        .filter((e) => e.status === "live")
-        .map((e) => getTestsForExam(e.id)),
-    ),
-    getAttemptsForUser(),
-  ]);
-  const tests = groups.flat();
+  const attempts = await getAttemptsForUser();
   const completed = attempts.filter((a) => a.status === "submitted");
   const active = attempts.find((a) => a.status === "in_progress");
   const correct = completed.reduce((n, a) => n + (a.correct_count ?? 0), 0);
@@ -28,9 +18,7 @@ export default async function DashboardPage() {
   const total = completed.reduce(
     (n, a) =>
       n +
-      (a.total_questions ??
-        tests.find((t) => t.id === a.test_id)?.total_questions ??
-        60),
+      (a.total_questions ?? 60),
     0,
   );
   const accuracy =
@@ -123,13 +111,6 @@ export default async function DashboardPage() {
         </section>
       </div>
       <section className="block">
-        <h2>Your practice papers</h2>
-        <p className="lead">
-          Your best score and latest progress for each paper.
-        </p>
-        <TestTable tests={tests} attempts={attempts} />
-      </section>
-      <section className="block">
         <h2>Your attempts</h2>
         <p className="lead">
           Every attempt is kept, so a retake never replaces your previous
@@ -153,9 +134,7 @@ export default async function DashboardPage() {
                 {attempts.map((a) => {
                   const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
                   const max =
-                    (a.total_questions ??
-                      tests.find((t) => t.id === a.test_id)?.total_questions ??
-                      60) * Number(a.correct_mark ?? 1);
+                    (a.total_questions ?? 60) * Number(a.correct_mark ?? 1);
                   return (
                     <tr key={a.id}>
                       <td>
