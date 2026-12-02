@@ -4,6 +4,15 @@ import { createClient } from "@/lib/supabase/server";
 import { getAttemptsForUser } from "@/lib/queries";
 
 export const metadata = { title: "Dashboard" };
+
+function analysisVerdict(acc: number | null): string {
+  if (acc === null) return "—";
+  if (acc >= 80) return "Excellent";
+  if (acc >= 60) return "Good";
+  if (acc >= 40) return "Average";
+  return "Needs work";
+}
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const {
@@ -16,12 +25,10 @@ export default async function DashboardPage() {
   const correct = completed.reduce((n, a) => n + (a.correct_count ?? 0), 0);
   const wrong = completed.reduce((n, a) => n + (a.wrong_count ?? 0), 0);
   const total = completed.reduce(
-    (n, a) =>
-      n +
-      (a.total_questions ?? 60),
+    (n, a) => n + (a.total_questions ?? 60),
     0,
   );
-  const accuracy =
+  const accPct =
     correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : null;
   const best = completed.length
     ? Math.max(...completed.map((a) => Number(a.score)))
@@ -31,6 +38,20 @@ export default async function DashboardPage() {
     user.email ||
     "Student"
   ).split(" ")[0];
+
+  // Per-mock rank: count submitted attempts on same test with a higher score.
+  const submittedByTest = new Map<string, { id: string; score: number }[]>();
+  for (const a of completed) {
+    const arr = submittedByTest.get(a.test_id) ?? [];
+    arr.push({ id: a.id, score: Number(a.score ?? 0) });
+    submittedByTest.set(a.test_id, arr);
+  }
+  const rankMap = new Map<string, number>();
+  for (const [, arr] of submittedByTest) {
+    arr.sort((x, y) => y.score - x.score);
+    for (let i = 0; i < arr.length; i++) rankMap.set(arr[i].id, i + 1);
+  }
+
   return (
     <div className="wrap page">
       <div className="page-head">
@@ -49,7 +70,7 @@ export default async function DashboardPage() {
         {[
           [completed.length, "Tests completed"],
           [best ?? "—", "Best mock score"],
-          [accuracy === null ? "—" : accuracy + "%", "Overall accuracy"],
+          [accPct === null ? "—" : accPct + "%", "Overall accuracy"],
           [
             total ? Math.round(((correct + wrong) / total) * 100) + "%" : "—",
             "Questions attempted",
@@ -123,8 +144,10 @@ export default async function DashboardPage() {
                 <tr>
                   <th>Test</th>
                   <th className="r">Score</th>
+                  <th className="r">Ranking</th>
                   <th className="r">Accuracy</th>
                   <th className="r">Taken</th>
+                  <th className="r">Analysis</th>
                   <th>
                     <span className="sr-only">Action</span>
                   </th>
@@ -135,6 +158,11 @@ export default async function DashboardPage() {
                   const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
                   const max =
                     (a.total_questions ?? 60) * Number(a.correct_mark ?? 1);
+                  const acc =
+                    a.status === "submitted" && count
+                      ? Math.round(((a.correct_count ?? 0) / count) * 100)
+                      : null;
+                  const rank = rankMap.get(a.id);
                   return (
                     <tr key={a.id}>
                       <td>
@@ -147,13 +175,21 @@ export default async function DashboardPage() {
                           <span className="status progress">In progress</span>
                         )}
                       </td>
+                      <td className="r">
+                        {a.status === "submitted" ? (
+                          <Link
+                            className="rank-link"
+                            href={"/leaderboard/" + a.test_id}
+                          >
+                            #{rank}
+                          </Link>
+                        ) : (
+                          <span className="status progress">—</span>
+                        )}
+                      </td>
                       <td className="r hide-sm">
                         {a.status === "submitted"
-                          ? (count
-                              ? Math.round(
-                                  ((a.correct_count ?? 0) / count) * 100,
-                                )
-                              : 0) + "%"
+                          ? (acc ?? 0) + "%"
                           : "—"}
                       </td>
                       <td className="r hide-sm">
@@ -163,6 +199,24 @@ export default async function DashboardPage() {
                           year: "numeric",
                           timeZone: "Asia/Kolkata",
                         })}
+                      </td>
+                      <td className="r hide-sm">
+                        <span
+                          className={
+                            "analysis-chip " +
+                            (acc === null
+                              ? "na"
+                              : acc >= 80
+                                ? "good"
+                                : acc >= 60
+                                  ? "ok"
+                                  : acc >= 40
+                                    ? "warn"
+                                    : "bad")
+                          }
+                        >
+                          {analysisVerdict(acc)}
+                        </span>
                       </td>
                       <td className="r">
                         <Link

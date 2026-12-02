@@ -578,3 +578,23 @@ h1{font-family:var(--font-paper);font-stretch:112%}
 .cta-card .btn.btn-pen{background:var(--on-pen);color:var(--pen)}
 .cta-card .btn.btn-pen:hover{background:#fff;color:var(--pen-hover)}
 @media (max-width:700px){.cta-card{flex-direction:column;align-items:flex-start;text-align:left}}
+
+/* Dashboard attempts table - rank and analysis columns */
+.rank-link{color:var(--pen);font-weight:700;text-decoration:none}
+.rank-link:hover{text-decoration:underline;color:var(--pen-hover)}
+.analysis-chip{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:650;padding:3px 10px;border-radius:999px;border:1px solid;background:transparent}
+.analysis-chip.good{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.analysis-chip.ok{background:var(--pen-soft);border-color:transparent;color:var(--pen)}
+.analysis-chip.warn{background:var(--hl);border-color:transparent;color:var(--ink)}
+.analysis-chip.bad{background:var(--red-soft);border-color:transparent;color:var(--red)}
+.analysis-chip.na{border-color:var(--rule);color:var(--graphite)}
+
+/* Leaderboard page */
+.leaderboard-table{width:100%;border-collapse:collapse}
+.leaderboard-table th{text-align:left;padding:12px 16px;font-size:.82rem;font-weight:650;color:var(--graphite);border-bottom:1.5px solid var(--rule);background:var(--sheet-2)}
+.leaderboard-table td{padding:12px 16px;border-bottom:1px solid var(--rule);font-size:.92rem;color:var(--ink)}
+.leaderboard-table tr:last-child td{border-bottom:0}
+.leaderboard-rank{font-weight:760;color:var(--pen);font-variant-numeric:tabular-nums}
+.leaderboard-name{font-weight:700}
+.leaderboard-score{font-variant-numeric:tabular-nums;font-weight:700}
+.leaderboard-me{background:var(--pen-soft)}
