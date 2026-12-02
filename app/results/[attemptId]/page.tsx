@@ -62,6 +62,7 @@ export default async function ResultsPage({
   let number = 0;
   const items: ReviewItem[] = content.sections.flatMap((s) =>
     [...s.questions]
+      .filter(Boolean)
       .sort((a, b) => a.position - b.position)
       .map((q) => {
         const row = answers.get(q.id);
