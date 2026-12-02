@@ -37,6 +37,8 @@ export default function SiteHeader({ name }: { name: string | null }) {
     ["/planner", "Planner"],
     ["/dashboard", "Dashboard"],
     ["/notebook", "Notebook"],
+    ["/incorrect-questions", "Incorrect Questions"],
+    ["/personalized-mock/create", "Personalized Mock"],
   ];
   return (
     <header className="site-head">

@@ -40,6 +40,15 @@ export type RunnerQuestion = {
   topic: string | null;
   difficulty: string;
   fastest_method?: string;
+  // New schema columns
+  exam_name?: string | null;
+  sr_no?: number | null;
+  question_type?: string | null; // PYQ / FLT / Sectional / Topic
+  main_category?: string | null; // General English, Analytical, etc.
+  sub_topic?: string | null; // Preposition, Vocabulary, Quantitative, etc.
+  trap_details?: string | null;
+  extra_1?: string | null;
+  extra_2?: string | null;
 };
 
 export type SectionWithQuestions = SectionMeta & { questions: RunnerQuestion[] };
@@ -67,6 +76,8 @@ export type Attempt = {
   wrong_mark: number;
   total_questions: number;
   last_question_id: string | null;
+  difficulty?: string | null;
+  session_id?: string | null;
 };
 
 export type AttemptContent = {

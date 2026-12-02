@@ -248,3 +248,196 @@ export async function logPageView({
     return { ok: false, error: error.message };
   return { ok: true };
 }
+
+export async function getUserIncorrectQuestions() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Not authenticated", questions: [] };
+
+  // Get all incorrect questions for this user across all their submitted attempts
+  const { data: incorrect, error } = await supabase
+    .from("user_incorrect_questions")
+    .select(
+      "question_id, selected_index, correct_index, created_at, test_id, attempts(test_id, name, status)",
+    )
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error)
+    return { ok: false, error: error.message, questions: [] };
+
+  // Fetch the actual question details for each incorrect question
+  const questionIds = [...new Set((incorrect ?? []).map((q) => q.question_id))];
+  const { data: questions } = await supabase
+    .from("questions")
+    .select(
+      "id, stem, options, correct_index, explanation, topic, difficulty, question_type, main_category, sub_topic, trap_details, exam_name",
+    )
+    .in("id", questionIds);
+
+  // Build a map of question_id -> question details
+  const questionMap = new Map(
+    (questions ?? []).map((q) => [q.id, q]),
+  );
+
+  // Combine with attempt info
+  const result = (incorrect ?? []).map((inc) => {
+    const q = questionMap.get(inc.question_id);
+    return {
+      questionId: inc.question_id,
+      selectedIndex: inc.selected_index,
+      correctIndex: inc.correct_index,
+      wrongAt: inc.created_at,
+      testId: inc.test_id,
+      testName: (inc as any).attempts?.name || "Unknown Test",
+      question: q
+        ? {
+            id: q.id,
+            stem: q.stem,
+            options: q.options,
+            correctIndex: q.correct_index,
+            explanation: q.explanation,
+            topic: q.topic,
+            difficulty: q.difficulty,
+            questionType: q.question_type,
+            mainCategory: q.main_category,
+            subTopic: q.sub_topic,
+            trapDetails: q.trap_details,
+            examName: q.exam_name,
+          }
+        : null,
+    };
+  });
+
+  return { ok: true, questions: result };
+}
+
+export async function createPersonalizedMock(
+  questionIds: string[],
+  testName: string = "Personalized Mock",
+) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Not authenticated" };
+
+  if (!questionIds || questionIds.length === 0)
+    return { ok: false, error: "No questions selected" };
+
+  // Fetch the question details
+  const { data: questions, error: qError } = await supabase
+    .from("questions")
+    .select("id, stem, options, correct_index, explanation, topic, difficulty, question_type, main_category, sub_topic, trap_details, exam_name, sr_no")
+    .in("id", questionIds)
+    .order("sr_no", { ascending: true });
+
+  if (qError || !questions)
+    return { ok: false, error: "Could not fetch questions" };
+
+  // Create a new test for the personalized mock
+  const { data: test, error: testError } = await supabase
+    .from("tests")
+    .insert({
+      exam_id: null, // personalized mocks don't belong to a standard exam
+      slug: `personalized-${crypto.randomUUID().slice(0, 8)}`,
+      name: testName,
+      description: "Personalized mock compiled from your incorrect questions",
+      status: "live",
+      total_questions: questions.length,
+      duration_minutes: Math.max(10, Math.ceil(questions.length * 0.8)), // ~0.8 min per question
+      sort_order: 9999,
+    })
+    .select()
+    .single();
+
+  if (testError || !test)
+    return { ok: false, error: "Could not create test" };
+
+  // Create a section for the personalized mock
+  const { data: section, error: sectionError } = await supabase
+    .from("sections")
+    .insert({
+      test_id: test.id,
+      name: "Personalized Questions",
+      slug: "personalized-questions",
+      question_count: questions.length,
+      sort_order: 1,
+    })
+    .select()
+    .single();
+
+  if (sectionError || !section)
+    return { ok: false, error: "Could not create section" };
+
+  // Insert question copies for the personalized mock
+  const questionRows = questions.map((q, idx) => ({
+    section_id: section.id,
+    position: idx + 1,
+    stem: q.stem,
+    options: q.options,
+    correct_index: q.correct_index,
+    explanation: q.explanation,
+    topic: q.sub_topic || q.topic,
+    difficulty: q.difficulty || "medium",
+    question_type: q.question_type,
+    main_category: q.main_category,
+    sub_topic: q.sub_topic,
+    trap_details: q.trap_details,
+    exam_name: q.exam_name,
+    sr_no: q.sr_no ?? idx + 1,
+  }));
+
+  const { data: insertedQuestions, error: qInsertError } = await supabase
+    .from("questions")
+    .insert(questionRows)
+    .select("id, position");
+
+  if (qInsertError || !insertedQuestions)
+    return { ok: false, error: "Could not insert questions" };
+
+  // Start the exam attempt using the existing RPC
+  const { data: attemptData, error: attemptError } = await supabase.rpc(
+    "start_exam_attempt",
+    { p_test_id: test.id },
+  );
+
+  if (attemptError || !attemptData)
+    return {
+      ok: false,
+      error: "Could not start attempt: " + (attemptError?.message || "unknown"),
+    };
+
+  // Mark these questions as mastered (remove from incorrect list) since user is re-attempting
+  await supabase
+    .from("user_incorrect_questions")
+    .delete()
+    .eq("user_id", user.id)
+    .in("question_id", questionIds);
+
+  return {
+    ok: true,
+    attemptId: attemptData,
+    testId: test.id,
+    questionCount: questions.length,
+  };
+}
+
+export async function markQuestionMastered(questionId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Not authenticated" };
+
+  const { error } = await supabase
+    .from("user_incorrect_questions")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("question_id", questionId);
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
