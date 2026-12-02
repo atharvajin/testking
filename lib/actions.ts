@@ -268,18 +268,16 @@ export async function getUserIncorrectQuestions() {
   if (error)
     return { ok: false, error: error.message, questions: [] };
 
-  // Fetch the actual question details for each incorrect question
+  // Fetch the actual question details using SECURITY DEFINER function (bypasses RLS)
   const questionIds = [...new Set((incorrect ?? []).map((q) => q.question_id))];
-  const { data: questions } = await supabase
-    .from("questions")
-    .select(
-      "id, stem, options, correct_index, explanation, topic, difficulty, question_type, main_category, sub_topic, trap_details, exam_name",
-    )
-    .in("id", questionIds);
+  const { data: questionRows, error: qError } = await supabase.rpc(
+    "get_question_details",
+    { p_question_ids: questionIds },
+  );
 
   // Build a map of question_id -> question details
   const questionMap = new Map(
-    (questions ?? []).map((q) => [q.id, q]),
+    (questionRows ?? []).map((q: any) => [q.question_id, q]),
   );
 
   // Combine with attempt info
@@ -294,7 +292,7 @@ export async function getUserIncorrectQuestions() {
       testName: (inc as any).tests?.name || "Unknown Test",
       question: q
         ? {
-            id: q.id,
+            id: q.question_id,
             stem: q.stem,
             options: q.options,
             correctIndex: q.correct_index,
@@ -306,6 +304,7 @@ export async function getUserIncorrectQuestions() {
             subTopic: q.sub_topic,
             trapDetails: q.trap_details,
             examName: q.exam_name,
+            srNo: q.sr_no,
           }
         : null,
     };
