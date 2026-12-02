@@ -42,14 +42,26 @@ export default async function LeaderboardPage({
 
   if (error) notFound();
 
+  // Fetch profiles for all users who attempted this test
+  const userIds = [...new Set((attempts ?? []).map((a) => a.user_id))];
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("id, email, full_name")
+    .filter("id", "in", `(${userIds.join(",")})`);
+
+  const profileMap = new Map(
+    (profiles ?? []).map((p) => [p.id, { email: p.email ?? "", name: p.full_name ?? "Student" }]),
+  );
+
   const rows = (attempts ?? []).map((a, i) => {
     const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
     const acc = count ? Math.round(((a.correct_count ?? 0) / count) * 100) : 0;
+    const profile = profileMap.get(a.user_id) ?? { email: "", name: "Student" };
     return {
       rank: i + 1,
       userId: a.user_id,
-      name: "Student",
-      email: "",
+      name: profile.name,
+      email: profile.email,
       score: Number(a.score ?? 0),
       acc,
       submittedAt: a.submitted_at,
