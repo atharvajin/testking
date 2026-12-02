@@ -181,6 +181,12 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
                 <p className="review-explanation">{question.explanation}</p>
               </div>
             )}
+            {question.fastest_method && (
+              <div className="sol-fast">
+                <h3>Fastest method</h3>
+                <p className="review-explanation">{question.fastest_method}</p>
+              </div>
+            )}
             <AiExplain
               key={question.id}
               attemptId={question.attemptId}

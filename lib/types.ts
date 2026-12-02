@@ -39,6 +39,7 @@ export type RunnerQuestion = {
   options: string[];
   topic: string | null;
   difficulty: string;
+  fastest_method?: string;
 };
 
 export type SectionWithQuestions = SectionMeta & { questions: RunnerQuestion[] };

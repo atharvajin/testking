@@ -79,6 +79,17 @@ export default async function ResultsPage({
         };
       }),
   );
+  const topicMap = new Map<string, { topic: string; total: number; right: number; wrong: number; left: number }>();
+  for (const q of items) {
+    const topic = q.topic ?? "General";
+    const cur = topicMap.get(topic) || { topic, total: 0, right: 0, wrong: 0, left: 0 };
+    cur.total++;
+    if (q.selectedIndex === null) cur.left++;
+    else if (q.selectedIndex === q.correct_index) cur.right++;
+    else cur.wrong++;
+    topicMap.set(topic, cur);
+  }
+  const topicStats = [...topicMap.values()].sort((a, b) => b.wrong - a.wrong || b.left - a.left);
   const correctMark = Number(attempt.correct_mark);
   const wrongMark = Number(attempt.wrong_mark);
   const sections = content.sections.map((s) => {
@@ -329,6 +340,36 @@ export default async function ResultsPage({
         )}
       </section>
       <ResultReview items={items} />
+      <section className="block" aria-labelledby="topic-title">
+        <h2 id="topic-title">Your topic breakdown</h2>
+        <p className="lead">
+          Correct, wrong and left by topic — your revision priority list.
+        </p>
+        <div className="table-wrap">
+          <table className="data stack">
+            <thead>
+              <tr>
+                <th scope="col">Topic</th>
+                <th scope="col" className="r">Q</th>
+                <th scope="col" className="r">Right</th>
+                <th scope="col" className="r">Wrong</th>
+                <th scope="col" className="r">Left</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topicStats.map((t) => (
+                <tr key={t.topic}>
+                  <td>{t.topic}</td>
+                  <td className="r">{t.total}</td>
+                  <td className="r">{t.right}</td>
+                  <td className="r">{t.wrong}</td>
+                  <td className="r">{t.left}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
       <div className="nudge">
         <div>
           <b>One good review beats another rushed mock.</b>

@@ -255,6 +255,16 @@ export default async function Home() {
                     "Free mocks, no card, no ads",
                     "Paywall after one paper",
                   ],
+                  [
+                    "Fastest method",
+                    "One-line fastest way shown for every question in review",
+                    "Answer only",
+                  ],
+                  [
+                    "Start without sign-up",
+                    "Begin a mock as a guest; claim your result later",
+                    "Account required before you start",
+                  ],
                 ].map(([feature, ours, theirs]) => (
                   <tr key={feature}>
                     <td>{feature}</td>
