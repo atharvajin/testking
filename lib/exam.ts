@@ -1,0 +1,29 @@
+import type { AnswerRow } from "./types";
+
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function safeNext(value: string | null): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020]/.test(value)) return "/dashboard";
+  try {
+    const url = new URL(value, "https://testking.invalid");
+    return url.origin === "https://testking.invalid" ? url.pathname + url.search + url.hash : "/dashboard";
+  } catch {
+    return "/dashboard";
+  }
+}
+
+export function secondsLeft(deadline: number, now: number): number {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+
+export function validProgress(rows: unknown): rows is AnswerRow[] {
+  return Array.isArray(rows) && rows.length <= 500 && rows.every((row) =>
+    row && UUID.test(row.question_id) &&
+    (row.selected_index === null || (Number.isInteger(row.selected_index) && row.selected_index >= 0 && row.selected_index < 4)) &&
+    typeof row.marked === "boolean" && typeof row.visited === "boolean"
+  );
+}
+
+export function marking(correct: number, wrong: number): string {
+  return `${correct >= 0 ? "+" : ""}${correct} / ${wrong}`;
+}

@@ -12,3 +12,6 @@ sample/
 
 .vercel
 .env*
+!.env.example
+.verification/
+supabase/.temp/

@@ -1,0 +1,212 @@
+"use client";
+import { useState } from "react";
+import AiExplain from "@/components/AiExplain";
+import { sectionStyle } from "@/lib/presentation";
+import type { ReviewQuestion } from "@/lib/types";
+
+export type ReviewItem = ReviewQuestion & {
+  number: number;
+  sectionName: string;
+  sectionSlug: string;
+  selectedIndex: number | null;
+  marked: boolean;
+  attemptId: string;
+};
+type Filter = "all" | "wrong" | "correct" | "skipped" | "marked";
+function outcome(q: ReviewItem) {
+  return q.selectedIndex === null
+    ? "skipped"
+    : q.selectedIndex === q.correct_index
+      ? "correct"
+      : "wrong";
+}
+
+export default function ResultReview({ items }: { items: ReviewItem[] }) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [current, setCurrent] = useState(items[0]?.number ?? 1);
+  const matches = (q: ReviewItem, f: Filter) =>
+    f === "all" || (f === "marked" ? q.marked : outcome(q) === f);
+  const filtered = items.filter((q) => matches(q, filter));
+  const question = filtered.find((q) => q.number === current) ?? filtered[0];
+  const index = question ? filtered.indexOf(question) : 0;
+  const chooseFilter = (next: Filter) => {
+    setFilter(next);
+    setCurrent(items.find((q) => matches(q, next))?.number ?? 1);
+  };
+  return (
+    <section
+      className="block"
+      id="solutions"
+      style={{ scrollMarginTop: 96 }}
+      aria-labelledby="solutions-title"
+    >
+      <h2 id="solutions-title">Review your solutions</h2>
+      <p className="lead">
+        Your answer, the correct option and the reasoning. Choose a question or
+        focus on the ones you missed.
+      </p>
+      <div className="rev">
+        <aside
+          className="rev-nav sheet pad"
+          aria-label="Question review navigation"
+        >
+          <div className="filters">
+            {(
+              [
+                ["all", "All"],
+                ["wrong", "Wrong"],
+                ["skipped", "Left"],
+                ["correct", "Right"],
+                ["marked", "Marked"],
+              ] as [Filter, string][]
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                aria-pressed={filter === value}
+                onClick={() => chooseFilter(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="review-count">
+            {filtered.length} question{filtered.length === 1 ? "" : "s"} in this
+            view
+          </p>
+          <div className="rev-grid">
+            {items.map((q) => (
+              <button
+                key={q.number}
+                onClick={() => {
+                  setFilter("all");
+                  setCurrent(q.number);
+                }}
+                className={
+                  "rq " +
+                  (outcome(q) === "correct"
+                    ? "o-right"
+                    : outcome(q) === "wrong"
+                      ? "o-wrong"
+                      : "") +
+                  (question?.number === q.number ? " is-cur" : "") +
+                  (!matches(q, filter) ? " dim" : "")
+                }
+                aria-label={"Question " + q.number + ", " + outcome(q)}
+                aria-current={
+                  question?.number === q.number ? "step" : undefined
+                }
+              >
+                {q.number}
+              </button>
+            ))}
+          </div>
+          <p className="review-count">
+            Green: right · Red: wrong · Plain: left
+          </p>
+        </aside>
+        {question ? (
+          <article
+            className="sheet pad"
+            aria-label={"Solution for question " + question.number}
+          >
+            <div className="rev-meta">
+              <span
+                className={
+                  "chip sec-" + sectionStyle(question.sectionSlug).color
+                }
+              >
+                {question.sectionName}
+              </span>
+              {question.topic && <span className="chip">{question.topic}</span>}
+              <span className="chip">{question.difficulty}</span>
+              <span
+                className={
+                  "chip " +
+                  (outcome(question) === "correct"
+                    ? "ok"
+                    : outcome(question) === "wrong"
+                      ? "bad"
+                      : "")
+                }
+              >
+                {outcome(question) === "correct"
+                  ? "Correct"
+                  : outcome(question) === "wrong"
+                    ? "Incorrect"
+                    : "Unattempted"}
+              </span>
+              {question.marked && <span className="chip">Marked</span>}
+            </div>
+            <h3 className="section-title">Question {question.number}</h3>
+            <p className="ex-stem review-stem">{question.stem}</p>
+            <div className="ex-opts">
+              {question.options.map((option, i) => (
+                <div
+                  key={i}
+                  className={
+                    "opt" +
+                    (i === question.correct_index
+                      ? " is-correct"
+                      : i === question.selectedIndex
+                        ? " is-wrong"
+                        : "")
+                  }
+                >
+                  <span className="key">{String.fromCharCode(65 + i)}</span>
+                  <span>{option}</span>
+                  {(i === question.correct_index ||
+                    i === question.selectedIndex) && (
+                    <span className="tag">
+                      {i === question.correct_index ? "Correct" : "Your answer"}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+            {question.explanation && (
+              <div className="sol-fast">
+                <h3>The reasoning</h3>
+                <p className="review-explanation">{question.explanation}</p>
+              </div>
+            )}
+            <AiExplain
+              key={question.id}
+              attemptId={question.attemptId}
+              questionId={question.id}
+            />
+            <div className="rev-actions">
+              <button
+                className="btn btn-ghost btn-sm"
+                disabled={index === 0}
+                onClick={() => setCurrent(filtered[index - 1].number)}
+              >
+                Previous
+              </button>
+              <button
+                className="btn btn-ghost btn-sm"
+                disabled={index === filtered.length - 1}
+                onClick={() => setCurrent(filtered[index + 1].number)}
+              >
+                Next
+              </button>
+              <span className="muted small">
+                {index + 1} of {filtered.length}
+              </span>
+            </div>
+          </article>
+        ) : (
+          <div className="empty">
+            <h3>No questions in this view.</h3>
+            <p>Choose another filter to review your paper.</p>
+            <button
+              className="btn btn-ghost"
+              onClick={() => chooseFilter("all")}
+            >
+              Show all questions
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

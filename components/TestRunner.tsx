@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { saveAnswer, submitAttempt } from "@/lib/actions";
+import { useRouter } from "next/navigation";
+import { saveProgress, submitAttempt } from "@/lib/actions";
+import { secondsLeft, validProgress } from "@/lib/exam";
+import { ProgressQueue } from "@/lib/progress";
 
 type Q = {
   id: string;
@@ -23,6 +26,11 @@ type Props = {
   initialMarked: Record<string, boolean>;
   initialVisited: Record<string, boolean>;
   remainingSeconds: number;
+  submitInSeconds: number;
+  initialTabSwitches: number;
+  lastQuestionId: string | null;
+  correctMark: number;
+  wrongMark: number;
 };
 
 function fmt(total: number) {
@@ -32,15 +40,13 @@ function fmt(total: number) {
 }
 
 const STATUS = {
-  answered: "border-gold bg-gold text-ink",
-  answeredMarked: "border-gold bg-gold/55 text-ink",
-  marked: "border-gold/50 bg-gold/10 text-gold",
-  seen: "border-bad/40 bg-bad/10 text-bad",
-  unseen: "border-line bg-panel text-mist",
-  current: "ring-2 ring-[#17150f] ring-offset-2 ring-offset-panel",
+  answered: "st-a",
+  answeredMarked: "st-am",
+  marked: "st-m",
+  seen: "st-na",
+  unseen: "",
+  current: "is-cur",
 };
-
-const TAGS = "text-[10px] uppercase tracking-[0.14em] text-mist";
 
 export default function TestRunner({
   attemptId,
@@ -51,7 +57,13 @@ export default function TestRunner({
   initialMarked,
   initialVisited,
   remainingSeconds,
+  submitInSeconds,
+  initialTabSwitches,
+  lastQuestionId,
+  correctMark,
+  wrongMark,
 }: Props) {
+  const router = useRouter();
   const all = useMemo(() => sections.flatMap((s) => s.questions), [sections]);
   const sectionStart = useMemo(() => {
     const map = new Map<string, number>();
@@ -63,23 +75,89 @@ export default function TestRunner({
     return map;
   }, [sections]);
 
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(() =>
+    Math.max(
+      0,
+      all.findIndex((q) => q.id === lastQuestionId),
+    ),
+  );
   const [answers, setAnswers] = useState(initialAnswers);
   const [marked, setMarked] = useState(initialMarked);
   const [visited, setVisited] = useState(initialVisited);
   const [remaining, setRemaining] = useState(remainingSeconds);
   const [showSubmit, setShowSubmit] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [tabs, setTabs] = useState(0);
+  const [tabs, setTabs] = useState(initialTabSwitches);
+  const [saveState, setSaveState] = useState("All answers saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const deadline = useRef(0);
+  const manualUnlock = useRef(0);
+  const lastAutoSubmit = useRef(-Infinity);
+  const storageKey = `testking:progress:v1:${attemptId}`;
+  const queue = useRef<ProgressQueue | null>(null);
+  if (!queue.current) {
+    queue.current = new ProgressQueue(
+      async (progress) => {
+        const result = await saveProgress(
+          attemptId,
+          progress.rows,
+          progress.tabs,
+          progress.lastQuestionId,
+        );
+        if (!result.ok)
+          throw new Error(result.error || "Could not save your answers.");
+      },
+      initialTabSwitches,
+      lastQuestionId,
+    );
+  }
   const [warning, setWarning] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [gotoValue, setGotoValue] = useState("");
   const submitted = useRef(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const busySaving = useRef(false);
+
+  const storeDraft = useCallback(() => {
+    try {
+      if (queue.current!.dirty)
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify(queue.current!.snapshot()),
+        );
+      else localStorage.removeItem(storageKey);
+    } catch {
+      /* Local backup is optional; server saves still work. */
+    }
+  }, [storageKey]);
+
+  const flush = useCallback(async () => {
+    if (submitted.current || busySaving.current || !queue.current!.dirty)
+      return;
+    busySaving.current = true;
+    setSaveState("Saving answers…");
+    try {
+      await queue.current!.flush();
+      setSaveState("All answers saved");
+      setSaveError(null);
+    } catch (e) {
+      setSaveState("Answers not saved");
+      setSaveError(
+        e instanceof Error
+          ? e.message
+          : "Saving failed. Reconnect and retry before time runs out.",
+      );
+    } finally {
+      busySaving.current = false;
+      storeDraft();
+    }
+  }, [storeDraft]);
 
   const question = all[idx];
   const currentSection = useMemo(
     () => sections.find((s) => s.questions.some((q) => q.id === question?.id)),
-    [sections, question?.id]
+    [sections, question?.id],
   );
 
   const stats = useMemo(() => {
@@ -98,25 +176,44 @@ export default function TestRunner({
       else if (visited[q.id]) seen++;
       else unseen++;
     }
-    return { answered, markedOnly, answeredMarked, seen, unseen, total: all.length };
+    return {
+      answered,
+      markedOnly,
+      answeredMarked,
+      seen,
+      unseen,
+      total: all.length,
+    };
   }, [all, answers, marked, visited]);
 
   const persist = useCallback(
     (qid: string, sel: number | null, mk: boolean) => {
-      void saveAnswer(attemptId, qid, sel, mk);
+      if (submitted.current || performance.now() >= deadline.current) return;
+      queue.current!.put({
+        question_id: qid,
+        selected_index: sel,
+        marked: mk,
+        visited: true,
+      });
+      setVisited((v) => ({ ...v, [qid]: true }));
+      setSaveState("Unsaved changes");
+      storeDraft();
+      void flush();
     },
-    [attemptId]
+    [flush, storeDraft],
   );
 
   const visit = useCallback(
     (i: number) => {
+      if (submitted.current) return;
       const q = all[i];
       if (!q) return;
       setIdx(i);
-      setVisited((v) => (v[q.id] ? v : { ...v, [q.id]: true }));
+      queue.current!.metadata(queue.current!.tabs, q.id);
+      storeDraft();
       setPaletteOpen(false);
     },
-    [all]
+    [all, storeDraft],
   );
 
   const submit = useCallback(async () => {
@@ -124,44 +221,182 @@ export default function TestRunner({
     submitted.current = true;
     setSubmitting(true);
     try {
-      await submitAttempt(attemptId, tabs);
-    } catch {
+      // The final RPC atomically saves remaining progress and scores the attempt.
+      try {
+        await queue.current!.flush();
+      } catch {
+        /* Retry the pending batch in the final RPC. */
+      }
+      const progress = queue.current!.snapshot();
+      const result = await submitAttempt(
+        attemptId,
+        progress.rows,
+        progress.tabs,
+        progress.lastQuestionId,
+      );
+      if (!result.ok)
+        throw new Error(result.error || "Submission failed. Please retry.");
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        /* Optional local backup. */
+      }
+      router.replace(
+        `/results/${attemptId}${result.unsavedExpired ? "?unsaved=1" : ""}`,
+      );
+      router.refresh();
+    } catch (e) {
       submitted.current = false;
       setSubmitting(false);
+      setSaveError(
+        e instanceof Error ? e.message : "Submission failed. Please retry.",
+      );
+      storeDraft();
     }
-  }, [attemptId, tabs]);
+  }, [attemptId, router, storageKey, storeDraft]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setRemaining((r) => {
-        if (r <= 1) {
-          clearInterval(timer);
-          void submit();
-          return 0;
+    deadline.current = performance.now() + remainingSeconds * 1000;
+    manualUnlock.current = performance.now() + submitInSeconds * 1000;
+    try {
+      const draft = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (draft && validProgress(draft.rows) && remainingSeconds > 0) {
+        const known = new Set(all.map((q) => q.id));
+        const restoredAnswers: Record<string, number | null> = {};
+        const restoredMarked: Record<string, boolean> = {};
+        const restoredVisited: Record<string, boolean> = {};
+        for (const row of draft.rows) {
+          if (!known.has(row.question_id)) continue;
+          queue.current!.put(row);
+          restoredAnswers[row.question_id] = row.selected_index;
+          restoredMarked[row.question_id] = row.marked;
+          restoredVisited[row.question_id] = row.visited;
         }
-        return r - 1;
+        setAnswers((a) => ({ ...a, ...restoredAnswers }));
+        setMarked((m) => ({ ...m, ...restoredMarked }));
+        setVisited((v) => ({ ...v, ...restoredVisited }));
+        const restoredTabs =
+          Number.isSafeInteger(draft.tabs) && draft.tabs >= 0
+            ? Math.max(initialTabSwitches, draft.tabs)
+            : initialTabSwitches;
+        const restoredId = known.has(draft.lastQuestionId)
+          ? draft.lastQuestionId
+          : lastQuestionId;
+        queue.current!.metadata(restoredTabs, restoredId);
+        setTabs(restoredTabs);
+        setIdx(
+          Math.max(
+            0,
+            all.findIndex((q) => q.id === restoredId),
+          ),
+        );
+      }
+    } catch {
+      /* Invalid backups do not prevent loading server progress. */
+    }
+    setReady(true);
+  }, [
+    remainingSeconds,
+    submitInSeconds,
+    storageKey,
+    all,
+    initialTabSwitches,
+    lastQuestionId,
+  ]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const tick = () => {
+      const left = secondsLeft(deadline.current, performance.now());
+      setRemaining(left);
+      if (!left && performance.now() - lastAutoSubmit.current > 5000) {
+        lastAutoSubmit.current = performance.now();
+        void submit();
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 250);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [ready, submit]);
+
+  useEffect(() => {
+    if (!ready || !question || remaining <= 0 || submitting) return;
+    queue.current!.metadata(queue.current!.tabs, question.id);
+    if (!visited[question.id]) {
+      setVisited((v) => ({ ...v, [question.id]: true }));
+      queue.current!.put({
+        question_id: question.id,
+        selected_index: answers[question.id] ?? null,
+        marked: !!marked[question.id],
+        visited: true,
       });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [submit]);
+    }
+    storeDraft();
+    void flush();
+  }, [
+    ready,
+    question,
+    answers,
+    marked,
+    visited,
+    remaining,
+    submitting,
+    flush,
+    storeDraft,
+  ]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const retry = () => {
+      if (performance.now() < deadline.current) void flush();
+    };
+    const timer = setInterval(retry, 3000);
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      storeDraft();
+      if (queue.current!.dirty) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    window.addEventListener("online", retry);
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("online", retry);
+      window.removeEventListener("beforeunload", beforeUnload);
+    };
+  }, [ready, flush, storeDraft]);
 
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
-        setTabs((t) => t + 1);
+        if (submitted.current || performance.now() >= deadline.current) return;
+        const next = queue.current!.tabs + 1;
+        queue.current!.metadata(next, queue.current!.lastQuestionId);
+        setTabs(next);
+        storeDraft();
+        void flush();
         setWarning("Leaving the test window is logged. Return to the test.");
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
+  }, [flush, storeDraft]);
 
   // Lock the page behind the runner: only inner panes scroll.
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.classList.add("exam-mode");
+    document.body.classList.add("exam-mode");
     return () => {
       document.body.style.overflow = prev;
+      document.documentElement.classList.remove("exam-mode");
+      document.body.classList.remove("exam-mode");
     };
   }, []);
 
@@ -171,22 +406,44 @@ export default function TestRunner({
     return () => clearTimeout(t);
   }, [warning]);
 
-  if (!question) return <p className="p-10 text-mist">No questions found for this test.</p>;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (showSubmit && dialog && !dialog.open) dialog.showModal();
+    if (!showSubmit && dialog?.open) dialog.close();
+  }, [showSubmit]);
+  useEffect(() => {
+    if (!paletteOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPaletteOpen(false);
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [paletteOpen]);
+
+  if (!question)
+    return (
+      <div className="wrap page">
+        <p className="notice">No questions found for this test.</p>
+      </div>
+    );
 
   const selected = answers[question.id];
   const isMarked = !!marked[question.id];
 
   const select = (optionIndex: number) => {
+    if (submitted.current || performance.now() >= deadline.current) return;
     setAnswers((a) => ({ ...a, [question.id]: optionIndex }));
     persist(question.id, optionIndex, isMarked);
   };
 
   const clear = () => {
+    if (submitted.current || performance.now() >= deadline.current) return;
     setAnswers((a) => ({ ...a, [question.id]: null }));
     persist(question.id, null, isMarked);
   };
 
   const toggleMark = (advance = false) => {
+    if (submitted.current || performance.now() >= deadline.current) return;
     const next = !isMarked;
     setMarked((m) => ({ ...m, [question.id]: next }));
     persist(question.id, selected ?? null, next);
@@ -204,16 +461,16 @@ export default function TestRunner({
     setGotoValue("");
   };
 
-  const canEnd = remaining <= 20 * 60;
+  const canEnd = ready && performance.now() >= manualUnlock.current;
 
   const paletteButton = (q: Q, i: number) => {
-    const isAnswered = answers[q.id] !== null && answers[q.id] !== undefined;
-    const isMarkedQ = !!marked[q.id];
-    const base = isAnswered
-      ? isMarkedQ
+    const answered = answers[q.id] !== null && answers[q.id] !== undefined;
+    const mk = !!marked[q.id];
+    const cls = answered
+      ? mk
         ? STATUS.answeredMarked
         : STATUS.answered
-      : isMarkedQ
+      : mk
         ? STATUS.marked
         : visited[q.id]
           ? STATUS.seen
@@ -222,309 +479,314 @@ export default function TestRunner({
       <button
         key={q.id}
         onClick={() => visit(i)}
-        title={`Question ${i + 1}${isAnswered ? " · answered" : ""}${isMarkedQ ? " · marked" : ""}`}
-        className={`h-8 border font-mono text-[11px] tabular-nums transition hover:border-gold ${base} ${
-          i === idx ? STATUS.current : ""
-        }`}
+        className={"pq " + cls + (i === idx ? " is-cur" : "")}
+        aria-label={
+          "Question " +
+          (i + 1) +
+          (answered
+            ? ", answered"
+            : visited[q.id]
+              ? ", not answered"
+              : ", not visited") +
+          (mk ? ", marked for review" : "")
+        }
+        aria-current={i === idx ? "step" : undefined}
       >
         {i + 1}
       </button>
     );
   };
-
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ink text-[#17150f]">
-      {/* top bar */}
-      <header className="flex h-14 shrink-0 items-center gap-4 border-b border-line bg-panel px-3 sm:px-5">
-        <div className="min-w-0">
-          <p className="truncate text-[15px] leading-tight">
-            <span className="font-serif text-[17px]">TestKing</span>
-            <span className="mx-2 text-line">·</span>
-            <span className="text-[13px] text-mist">{testName}</span>
-          </p>
-          <p className="truncate text-[10px] uppercase tracking-[0.14em] text-mist">{candidate}</p>
+    <div className="exam ex-shell">
+      <header className="ex-bar">
+        <div style={{ minWidth: 0 }}>
+          <div className="ex-brand">TestKing</div>
+          <div className="ex-title">{testName}</div>
         </div>
-
-        <div className="ml-auto flex items-center gap-3 sm:gap-5">
-          <button
-            onClick={() => setPaletteOpen(true)}
-            className="border border-line px-3 py-1.5 text-xs lg:hidden"
-          >
-            Palette
-          </button>
-          <div className="text-right">
-            <p className={TAGS}>Time left</p>
-            <p
-              className={`mt-0.5 font-mono text-xl leading-none tabular-nums ${
-                remaining <= 300 ? "text-bad" : "text-[#17150f]"
-              }`}
-            >
+        <div className="ex-header-actions">
+          <div className="ex-time" role="timer" aria-label="Time left">
+            <small>Time left</small>
+            <span className={"ex-clock" + (remaining <= 300 ? " is-low" : "")}>
               {fmt(remaining)}
-            </p>
+            </span>
+          </div>
+          <div className="ex-cand">
+            <span className="avatar" aria-hidden="true">
+              {candidate.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="who-name">{candidate.split(" ")[0]}</span>
           </div>
           <button
+            className="btn btn-sm ex-end"
             onClick={() => setShowSubmit(true)}
-            disabled={!canEnd}
-            title={canEnd ? "Submit the test" : "End Test unlocks in the last 20 minutes"}
-            className="border border-gold px-3.5 py-2 text-xs font-semibold tracking-wide text-gold transition hover:bg-gold hover:text-ink disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-mist sm:text-[13px]"
+            disabled={!canEnd || submitting}
+            title={
+              canEnd
+                ? "Submit the test"
+                : "Submission unlocks in the last 20 minutes"
+            }
           >
-            End Test
+            End test
           </button>
         </div>
       </header>
-
-      {/* section tabs */}
-      <nav className="flex shrink-0 items-stretch overflow-x-auto border-b border-line">
-        {sections.map((s) => {
-          const active = currentSection?.id === s.id;
-          return (
-            <button
-              key={s.id}
-              onClick={() => visit(sectionStart.get(s.id) ?? 0)}
-              className={`shrink-0 border-b-2 px-3 py-2.5 text-[13px] transition sm:px-5 ${
-                active
-                  ? "border-gold text-gold"
-                  : "border-transparent text-mist hover:text-[#17150f]"
-              }`}
-            >
-              {s.name}
-              <span className="ml-2 font-mono text-[10px] text-mist">{s.questions.length}</span>
-            </button>
-          );
-        })}
-        <div className="ml-auto hidden shrink-0 items-center gap-4 px-5 font-mono text-[10px] uppercase tracking-[0.1em] text-mist sm:flex">
-          <span>MCQ</span>
-          <span className="text-line">|</span>
-          <span>+1.00</span>
-          <span className="text-bad">−0.25</span>
-        </div>
+      <nav className="ex-tabs" role="tablist" aria-label="Exam sections">
+        {sections.map((s) => (
+          <button
+            key={s.id}
+            className="ex-tab"
+            onClick={() => visit(sectionStart.get(s.id) ?? 0)}
+            aria-selected={currentSection?.id === s.id}
+            role="tab"
+            aria-controls="exam-question"
+          >
+            {s.name}
+            <span className="cnt">{s.questions.length}</span>
+          </button>
+        ))}
       </nav>
-
-      {/* body */}
-      <div className="flex min-h-0 flex-1">
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold">
-                Question {String(idx + 1).padStart(2, "0")} / {all.length}
-              </span>
-              <span className="text-line">|</span>
-              <span className={TAGS}>{currentSection?.name}</span>
-              <span className={TAGS}>{question.difficulty}</span>
-              {question.topic && <span className={TAGS}>{question.topic}</span>}
-            </div>
-
-            <div
-              className="mt-5 select-none whitespace-pre-line font-serif text-[19px] leading-[1.55] text-[#17150f] sm:text-[22px]"
-              onCopy={(e) => e.preventDefault()}
-              onCut={(e) => e.preventDefault()}
-              onContextMenu={(e) => e.preventDefault()}
-            >
-              {question.stem}
-            </div>
-
-            <div className="mt-7 divide-y divide-line border-y border-line">
-              {question.options.map((opt, i) => {
-                const active = selected === i;
-                return (
-                  <button
-                    key={i}
-                    onClick={() => select(i)}
-                    className={`flex w-full items-start gap-4 border-l-2 px-3 py-3.5 text-left transition sm:px-4 ${
-                      active
-                        ? "border-l-gold bg-gold/[0.06]"
-                        : "border-l-transparent hover:bg-panel2/60"
-                    }`}
-                  >
-                    <span
-                      className={`mt-px grid h-6 w-6 shrink-0 place-items-center border font-mono text-[11px] ${
-                        active ? "border-gold bg-gold text-ink" : "border-line text-mist"
-                      }`}
-                    >
-                      {String.fromCharCode(65 + i)}
-                    </span>
-                    <span className="text-[14px] leading-relaxed sm:text-[15px]">{opt}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pb-6 pt-5 text-[11px] text-mist">
-              Answers save automatically. Copying question text is disabled during the test.
-            </div>
-          </div>
-        </main>
-
-        {/* palette */}
-        <aside
-          className={`${
-            paletteOpen ? "fixed inset-0 z-50 flex flex-col bg-ink lg:static" : "hidden"
-          } w-full shrink-0 border-l border-line bg-panel lg:flex lg:w-[300px] lg:flex-col`}
+      <div className="ex-body">
+        <section
+          className="ex-main"
+          id="exam-question"
+          aria-label="Current question"
         >
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 className="text-[13px] tracking-wide">Question palette</h2>
+          <div className="ex-qhead">
+            <h2>
+              Question {idx + 1} <span className="muted">of {all.length}</span>
+            </h2>
+            <span className="ex-marks">
+              Correct <b>+{correctMark}</b> · Wrong <i>{wrongMark}</i>
+            </span>
+          </div>
+          <div className="rev-meta">
+            {question.topic && <span className="chip">{question.topic}</span>}
+            <span className="chip">{question.difficulty}</span>
+          </div>
+          <p
+            className="ex-stem"
+            onCopy={(e) => e.preventDefault()}
+            onCut={(e) => e.preventDefault()}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {question.stem}
+          </p>
+          <div className="ex-opts" aria-label="Answer options">
+            {question.options.map((opt, i) => (
+              <button
+                key={i}
+                className={"opt" + (selected === i ? " is-on" : "")}
+                aria-pressed={selected === i}
+                onClick={() => select(i)}
+                disabled={!ready || submitting || remaining <= 0}
+              >
+                <span className="key">{String.fromCharCode(65 + i)}</span>
+                <span>{opt}</span>
+              </button>
+            ))}
+          </div>
+          <div className="ex-save">
+            <span role="status" aria-live="polite">
+              {saveState}
+            </span>
+            {tabs > 0 && <span> · {tabs} tab switches logged</span>}
+            {saveError && (
+              <div className="notice error" role="alert">
+                {saveError}{" "}
+                <button
+                  className="inline-link"
+                  onClick={() => (remaining > 0 ? void flush() : void submit())}
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+        <aside
+          className={"ex-side" + (paletteOpen ? " open" : "")}
+          aria-label="Question palette"
+        >
+          <div className="palette-heading">
+            <h3>Question palette</h3>
             <button
+              className="btn btn-quiet btn-sm ex-mobile-close"
               onClick={() => setPaletteOpen(false)}
-              className="border border-line px-2 py-0.5 text-xs text-mist lg:hidden"
             >
               Close
             </button>
           </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-[11px] text-mist">
-              {[
-                [STATUS.answered, "Answered", stats.answered],
-                [STATUS.seen, "Not answered", stats.seen],
-                [STATUS.unseen, "Not visited", stats.unseen],
-                [STATUS.marked, "Marked", stats.markedOnly],
-                [STATUS.answeredMarked, "Ans & marked", stats.answeredMarked],
-              ].map(([cls, label, count]) => (
-                <div key={label as string} className="flex items-center gap-2">
-                  <span
-                    className={`grid h-5 w-5 place-items-center border font-mono text-[10px] ${cls}`}
-                  >
-                    {count as number}
-                  </span>
-                  <span>{label as string}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 space-y-5">
-              {sections.map((s) => {
-                const start = sectionStart.get(s.id) ?? 0;
-                return (
-                  <div key={s.id}>
-                    <p className="mb-2 text-[10px] uppercase tracking-[0.14em] text-mist">
-                      {s.name}
-                    </p>
-                    <div className="grid grid-cols-5 gap-1.5">
-                      {s.questions.map((q, i) => paletteButton(q, start + i))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="legend-grid">
+            {[
+              [
+                STATUS.answered,
+                "Answered",
+                stats.answered - stats.answeredMarked,
+              ],
+              [STATUS.seen, "Not answered", stats.seen],
+              [STATUS.unseen, "Not visited", stats.unseen],
+              [STATUS.marked, "Marked", stats.markedOnly],
+              [
+                STATUS.answeredMarked,
+                "Answered & marked",
+                stats.answeredMarked,
+              ],
+            ].map(([cls, label, count]) => (
+              <span key={String(label)}>
+                <span className={"pq sm " + cls} aria-hidden="true">
+                  {count}
+                </span>
+                {label}
+              </span>
+            ))}
           </div>
-
+          <div>
+            {sections.map((s) => (
+              <div className="pal-section" key={s.id}>
+                <h3>{s.name}</h3>
+                <div className="pal">
+                  {s.questions.map((q, i) =>
+                    paletteButton(q, (sectionStart.get(s.id) ?? 0) + i),
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
           <form
+            className="ex-goto"
             onSubmit={(e) => {
               e.preventDefault();
-              goTo(Number(gotoValue));
+              if (gotoValue) goTo(Number(gotoValue));
             }}
-            className="flex shrink-0 items-end gap-2 border-t border-line px-4 py-3"
           >
-            <label className="min-w-0 flex-1">
-              <span className="block text-[10px] uppercase tracking-[0.14em] text-mist">Go to</span>
+            <div className="field">
+              <label htmlFor="question-number">Go to question</label>
               <input
+                id="question-number"
                 value={gotoValue}
-                onChange={(e) => setGotoValue(e.target.value.replace(/\D/g, ""))}
-                placeholder="Question no."
+                onChange={(e) =>
+                  setGotoValue(e.target.value.replace(/\D/g, ""))
+                }
                 inputMode="numeric"
-                className="mt-1 w-full border-b border-line bg-transparent pb-1 text-xs outline-none placeholder:text-mist/60 focus:border-gold"
+                placeholder="Question no."
               />
-            </label>
-            <button className="border border-line px-3 py-1.5 text-[11px] font-medium transition hover:border-gold hover:text-gold">
-              GO
-            </button>
+            </div>
+            <button className="btn btn-ghost btn-sm">Go</button>
           </form>
+          <div className="ex-submit">
+            <button
+              className="btn btn-pen"
+              onClick={() => setShowSubmit(true)}
+              disabled={!canEnd || submitting}
+            >
+              Submit test
+            </button>
+            {!canEnd && <small>Submission opens in the last 20 minutes.</small>}
+            <small>Answered questions marked for review still count.</small>
+          </div>
         </aside>
       </div>
-
-      {/* action bar */}
-      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-panel px-3 py-2.5 sm:px-5">
+      <div
+        className={"ex-scrim" + (paletteOpen ? " open" : "")}
+        onClick={() => setPaletteOpen(false)}
+        aria-hidden="true"
+      />
+      <footer className="ex-actions">
         <button
+          className="btn btn-ghost"
           onClick={() => toggleMark(true)}
-          className={`border px-3 py-2 text-xs transition sm:text-[13px] ${
-            isMarked
-              ? "border-gold bg-gold/10 text-gold"
-              : "border-line text-mist hover:border-gold hover:text-gold"
-          }`}
+          disabled={!ready || submitting || remaining <= 0}
         >
-          {isMarked ? "Unmark & Next" : "Mark for review & next"}
+          {isMarked ? "Unmark & next" : "Mark for review & next"}
         </button>
         <button
+          className="btn btn-ghost"
           onClick={clear}
-          disabled={selected === null || selected === undefined}
-          className="border border-line px-3 py-2 text-xs text-mist transition hover:border-bad hover:text-bad disabled:opacity-40 sm:text-[13px]"
+          disabled={
+            selected === null ||
+            selected === undefined ||
+            submitting ||
+            remaining <= 0
+          }
         >
           Clear response
         </button>
+        <span className="spacer" />
         <button
+          className="btn btn-quiet ex-pal-btn"
+          onClick={() => setPaletteOpen(true)}
+        >
+          Questions
+        </button>
+        <button
+          className="btn btn-quiet"
           onClick={() => visit(Math.max(0, idx - 1))}
-          disabled={idx === 0}
-          className="border border-line px-3 py-2 text-xs text-mist transition hover:border-gold hover:text-gold disabled:opacity-40 sm:text-[13px]"
+          disabled={idx === 0 || submitting}
         >
           Previous
         </button>
-
-        <div className="ml-auto flex items-center gap-2">
-          <button
-            onClick={saveAndNext}
-            disabled={idx === all.length - 1}
-            className="bg-gold px-4 py-2 text-xs font-semibold text-ink transition hover:bg-goldsoft disabled:opacity-50 sm:text-[13px]"
-          >
-            Save &amp; next
-          </button>
-          <button
-            onClick={() => setShowSubmit(true)}
-            disabled={!canEnd}
-            className="border border-line px-4 py-2 text-xs font-semibold text-mist transition hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-50 sm:text-[13px]"
-          >
-            Submit
-          </button>
-        </div>
+        <button
+          className="btn btn-pen primary-next"
+          onClick={saveAndNext}
+          disabled={!ready || submitting || remaining <= 0}
+        >
+          {idx === all.length - 1 ? "Save response" : "Save & next"}
+        </button>
       </footer>
-
       {warning && (
-        <div className="pointer-events-none absolute bottom-20 left-1/2 z-50 -translate-x-1/2 border border-bad/40 bg-[#f6e7e2] px-4 py-2 text-xs text-bad">
-          {warning}
+        <div className="toasts" role="status">
+          <p className="toast">{warning}</p>
         </div>
       )}
-
-      {showSubmit && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-[#17150f]/60 p-4">
-          <div className="w-full max-w-md border border-line bg-panel p-6 sm:p-7">
-            <p className="label">Confirm</p>
-            <h2 className="mt-2 text-xl tracking-tight">Submit the test?</h2>
-            <p className="mt-1 text-sm text-mist">Once submitted you cannot change your answers.</p>
-            <div className="mt-6 grid grid-cols-3 divide-x divide-line border-y border-line text-center">
-              <div className="px-2 py-4">
-                <p className="font-mono text-2xl text-ok">{stats.answered}</p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-mist">Answered</p>
-              </div>
-              <div className="px-2 py-4">
-                <p className="font-mono text-2xl text-bad">{stats.total - stats.answered}</p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-mist">
-                  Unattempted
-                </p>
-              </div>
-              <div className="px-2 py-4">
-                <p className="font-mono text-2xl text-gold">
-                  {stats.markedOnly + stats.answeredMarked}
-                </p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-mist">Marked</p>
-              </div>
+      <dialog
+        ref={dialogRef}
+        className="modal"
+        aria-labelledby="submit-title"
+        onCancel={(e) => {
+          if (submitting) e.preventDefault();
+          else setShowSubmit(false);
+        }}
+        onClose={() => setShowSubmit(false)}
+      >
+        <h2 id="submit-title">Submit your test?</h2>
+        <p className="muted">
+          You have {fmt(remaining)} left. Once you submit, your answers can’t be
+          changed.
+        </p>
+        <div className="stats">
+          {[
+            [stats.answered, "Answered"],
+            [stats.total - stats.answered, "Unattempted"],
+            [stats.markedOnly + stats.answeredMarked, "Marked"],
+          ].map(([value, label]) => (
+            <div key={label}>
+              <b>{value}</b>
+              <span>{label}</span>
             </div>
-            <div className="mt-7 flex gap-3">
-              <button
-                onClick={() => setShowSubmit(false)}
-                className="flex-1 border border-line py-2.5 text-sm text-mist transition hover:border-gold hover:text-gold"
-              >
-                Go back
-              </button>
-              <button
-                onClick={submit}
-                disabled={submitting}
-                className="flex-1 bg-gold py-2.5 text-sm font-semibold text-ink transition hover:bg-goldsoft disabled:opacity-60"
-              >
-                {submitting ? "Submitting…" : "Submit"}
-              </button>
-            </div>
-          </div>
+          ))}
         </div>
-      )}
+        {saveError && (
+          <p className="notice error space-top" role="alert">
+            {saveError}
+          </p>
+        )}
+        <div className="row">
+          <button
+            className="btn btn-ghost"
+            disabled={submitting}
+            onClick={() => setShowSubmit(false)}
+          >
+            Back to test
+          </button>
+          <button
+            className="btn btn-pen"
+            disabled={submitting}
+            onClick={submit}
+          >
+            {submitting ? "Submitting…" : "Submit test"}
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }

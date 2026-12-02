@@ -1,17 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLatestAttempt, getSections, getTestBySlug } from "@/lib/queries";
+import {
+  getExamById,
+  getLatestAttempt,
+  getSections,
+  getTestBySlug,
+} from "@/lib/queries";
+import { marking } from "@/lib/exam";
 import { startAttempt } from "@/lib/actions";
-
-const RULES = [
-  "The 60-minute timer starts only after you click Start Test.",
-  "One question is shown at a time; use the palette to jump anywhere.",
-  "+1 for a correct answer, −0.25 for a wrong answer, 0 if unattempted.",
-  "Mark questions for review and return to them before submitting.",
-  "Switch freely between the four sections; there are no sectional time limits.",
-  "End Test unlocks in the last 20 minutes. The test auto-submits at 00:00.",
-  "Answers save as you go, so you can resume if your connection drops.",
-];
+import StartTestForm from "@/components/StartTestForm";
 
 export default async function TestIntroPage({
   params,
@@ -20,101 +17,120 @@ export default async function TestIntroPage({
 }) {
   const { slug } = await params;
   const test = await getTestBySlug(slug);
-  if (!test) notFound();
-
-  const sections = await getSections(test.id);
-  const attempt = await getLatestAttempt(test.id);
-
+  if (!test || test.status !== "live") notFound();
+  const [sections, attempt, exam] = await Promise.all([
+    getSections(test.id),
+    getLatestAttempt(test.id),
+    getExamById(test.exam_id),
+  ]);
+  if (!exam || exam.status !== "live") notFound();
+  const rules = [
+    "The test has " +
+      test.total_questions +
+      " questions in " +
+      sections.length +
+      " sections: " +
+      sections.map((s) => s.name + " (" + s.question_count + ")").join(", ") +
+      ".",
+    "You have " +
+      test.duration_minutes +
+      " minutes in total. There is no section timer. Switch sections whenever you like.",
+    "A right answer earns " +
+      exam.correct_mark +
+      " mark. A wrong answer costs " +
+      Math.abs(exam.wrong_mark) +
+      " marks. A question you leave earns nothing.",
+    "Answers save automatically when you choose an option. Check the save status before moving away or closing the page.",
+    "Questions marked for review with an answer chosen are still scored.",
+    "The clock keeps running if you close the tab. Come back to resume your saved answers and remaining time.",
+    "Manual submission unlocks in the last 20 minutes. At zero, only answers saved before the deadline count.",
+  ];
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <nav className="text-xs tracking-wide text-mist">
-        <Link href="/exams/snap" className="hover:text-gold">
-          SNAP 2026
-        </Link>
-        <span className="mx-2 text-line">/</span>
-        <span className="text-[#17150f]">{test.name}</span>
-      </nav>
-
-      <h1 className="mt-6 text-[2.2rem] leading-[1.1] tracking-tight sm:text-[2.6rem]">
-        {test.name}
-      </h1>
-      <p className="mt-3 max-w-2xl leading-relaxed text-mist">{test.description}</p>
-
-      <div className="mt-8 grid grid-cols-2 border-l border-t border-line sm:grid-cols-4">
-        {[
-          ["Questions", `${test.total_questions}`],
-          ["Duration", `${test.duration_minutes} min`],
-          ["Marking", "+1 / −0.25"],
-          ["Sections", "4"],
-        ].map(([label, value]) => (
-          <div key={label} className="border-b border-r border-line bg-panel px-4 py-4">
-            <p className="label">{label}</p>
-            <p className="mt-2 font-mono text-base">{value}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-10 grid gap-10 md:grid-cols-[1.35fr_0.65fr]">
+    <div className="wrap page">
+      <Link className="small" href={"/exams/" + exam.slug}>
+        {exam.name} mocks
+      </Link>
+      <div className="page-head space-top">
         <div>
-          <h2 className="text-xl tracking-tight">Instructions</h2>
-          <ol className="mt-5 border-t border-line">
-            {RULES.map((r, i) => (
-              <li key={r} className="flex gap-5 border-b border-line py-3.5 text-sm leading-relaxed">
-                <span className="font-mono text-[11px] leading-6 text-gold">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="text-mist">{r}</span>
-              </li>
+          <h1>{test.name}</h1>
+          <p>
+            {test.total_questions} questions, {test.duration_minutes} minutes.
+            Read the rules once, then make the time count.
+          </p>
+        </div>
+      </div>
+      <div className="instructions-grid">
+        <section className="sheet pad">
+          <h2 className="section-title">Before you start</h2>
+          <ol className="rules">
+            {rules.map((r) => (
+              <li key={r}>{r}</li>
             ))}
           </ol>
-
-          <div className="mt-8 flex flex-wrap items-center gap-6">
-            {attempt?.status === "in_progress" ? (
+          <div className="stats-summary">
+            <div>
+              <span>Questions</span>
+              <strong>{test.total_questions}</strong>
+            </div>
+            <div>
+              <span>Time</span>
+              <strong>{test.duration_minutes} min</strong>
+            </div>
+            <div>
+              <span>Marking</span>
+              <strong>
+                {marking(Number(exam.correct_mark), Number(exam.wrong_mark))}
+              </strong>
+            </div>
+            <div>
+              <span>Sections</span>
+              <strong>{sections.length}</strong>
+            </div>
+          </div>
+        </section>
+        <section className="sheet pad">
+          <h2 className="section-title">The question palette</h2>
+          <p className="muted small">Each number shows the question’s state.</p>
+          <div className="legend">
+            {[
+              ["", "Not visited yet"],
+              ["st-na", "Visited, not answered"],
+              ["st-a", "Answered"],
+              ["st-m", "Marked for review, no answer"],
+              ["st-am", "Answered and marked: still scored"],
+            ].map(([cls, label]) => (
+              <span key={label}>
+                <span className={"pq sm " + cls} aria-hidden="true">
+                  7
+                </span>
+                {label}
+              </span>
+            ))}
+          </div>
+          {attempt?.status === "in_progress" ? (
+            <>
+              <p className="notice">
+                You already have an attempt in progress. The original timer
+                still applies.
+              </p>
               <Link
-                href={`/exam/take/${attempt.id}`}
-                className="bg-gold px-7 py-3 text-sm font-semibold tracking-wide text-ink transition hover:bg-goldsoft"
+                className="btn btn-pen space-top"
+                href={"/exam/take/" + attempt.id}
               >
                 Resume test
               </Link>
-            ) : (
-              <form action={startAttempt.bind(null, test.id)}>
-                <button className="bg-gold px-7 py-3 text-sm font-semibold tracking-wide text-ink transition hover:bg-goldsoft">
-                  Start Test
-                </button>
-              </form>
-            )}
-            {attempt?.status === "submitted" && (
-              <Link
-                href={`/results/${attempt.id}`}
-                className="border-b border-current pb-0.5 text-sm font-medium text-mist transition hover:text-gold"
-              >
-                View last result
-              </Link>
-            )}
-          </div>
+            </>
+          ) : (
+            <StartTestForm action={startAttempt.bind(null, test.id)} />
+          )}
           {attempt?.status === "submitted" && (
-            <p className="mt-4 text-xs text-mist">
-              Starting again creates a fresh attempt; your last result is kept.
+            <p className="muted small space-top">
+              A retake creates a fresh attempt.{" "}
+              <Link href={"/results/" + attempt.id}>View your last result</Link>
+              .
             </p>
           )}
-        </div>
-
-        <aside className="h-fit border border-line bg-panel p-6">
-          <h2 className="label">Sections</h2>
-          <div className="mt-3">
-            {sections.map((s) => (
-              <div key={s.id} className="flex items-baseline gap-3 border-b border-line/70 py-3">
-                <span className="text-sm leading-snug">{s.name}</span>
-                <span className="mb-1 flex-1 border-b border-dotted border-line" />
-                <span className="font-mono text-sm tabular-nums">{s.question_count}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 flex items-baseline justify-between">
-            <span className="label">Total</span>
-            <span className="font-mono text-sm">{test.total_questions}</span>
-          </div>
-        </aside>
+        </section>
       </div>
     </div>
   );

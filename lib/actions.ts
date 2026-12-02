@@ -2,128 +2,101 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { UUID, validProgress } from "@/lib/exam";
+import type { AnswerRow } from "@/lib/types";
+
+function userMessage(
+  error: { code?: string; message: string },
+  fallback: string,
+) {
+  return error.code === "P0001" ||
+    error.message === "Please log in." ||
+    error.message === "Attempt not found."
+    ? error.message
+    : fallback;
+}
 
 export async function startAttempt(testId: string) {
+  if (!UUID.test(testId)) throw new Error("Invalid test.");
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-
-  const { data: existing } = await supabase
-    .from("attempts")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("test_id", testId)
-    .eq("status", "in_progress")
-    .maybeSingle();
-
-  if (existing) redirect(`/exam/take/${existing.id}`);
-
-  const { data: created, error } = await supabase
-    .from("attempts")
-    .insert({ user_id: user.id, test_id: testId })
-    .select("id")
-    .single();
-
-  if (error) throw new Error(error.message);
-  redirect(`/exam/take/${created.id}`);
+  const { data, error } = await supabase.rpc("start_exam_attempt", {
+    p_test_id: testId,
+  });
+  if (error || !data)
+    throw new Error(
+      error
+        ? userMessage(error, "Could not start the test. Please try again.")
+        : "Could not start the test.",
+    );
+  redirect(`/exam/take/${data}`);
 }
 
-export async function saveAnswer(
+export async function saveProgress(
   attemptId: string,
-  questionId: string,
-  selectedIndex: number | null,
-  marked: boolean
+  rows: AnswerRow[],
+  tabSwitches: number,
+  lastQuestionId: string | null,
 ) {
+  if (
+    !UUID.test(attemptId) ||
+    !validProgress(rows) ||
+    !Number.isSafeInteger(tabSwitches) ||
+    tabSwitches < 0 ||
+    tabSwitches > 2147483647 ||
+    (lastQuestionId !== null && !UUID.test(lastQuestionId))
+  )
+    return { ok: false, error: "Invalid progress." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false };
-
-  const { data: attempt } = await supabase
-    .from("attempts")
-    .select("id, status")
-    .eq("id", attemptId)
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (!attempt || attempt.status !== "in_progress") return { ok: false };
-
-  await supabase.from("attempt_answers").upsert(
-    {
-      attempt_id: attemptId,
-      question_id: questionId,
-      selected_index: selectedIndex,
-      marked,
-      visited: true,
-    },
-    { onConflict: "attempt_id,question_id" }
-  );
-
-  return { ok: true };
+  const { data, error } = await supabase.rpc("save_exam_progress", {
+    p_attempt_id: attemptId,
+    p_answers: rows,
+    p_tab_switches: tabSwitches,
+    p_last_question_id: lastQuestionId,
+  });
+  if (error)
+    return {
+      ok: false,
+      error: userMessage(
+        error,
+        "Saving is temporarily unavailable. Please retry before time runs out.",
+      ),
+    };
+  return data as { ok: boolean; expired?: boolean; error?: string };
 }
 
-export async function submitAttempt(attemptId: string, tabSwitches = 0) {
+export async function submitAttempt(
+  attemptId: string,
+  rows: AnswerRow[] = [],
+  tabSwitches = 0,
+  lastQuestionId: string | null = null,
+) {
+  if (
+    !UUID.test(attemptId) ||
+    !validProgress(rows) ||
+    !Number.isSafeInteger(tabSwitches) ||
+    tabSwitches < 0 ||
+    tabSwitches > 2147483647 ||
+    (lastQuestionId !== null && !UUID.test(lastQuestionId))
+  )
+    return { ok: false, error: "Invalid submission." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const { data: attempt } = await supabase
-    .from("attempts")
-    .select("*")
-    .eq("id", attemptId)
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (!attempt) redirect("/dashboard");
-  if (attempt.status === "submitted") redirect(`/results/${attemptId}`);
-
-  const { data: rows } = await supabase
-    .from("sections")
-    .select("id, questions(id, correct_index)")
-    .eq("test_id", attempt.test_id);
-
-  const questions: { id: string; correct_index: number }[] = (rows ?? []).flatMap(
-    (s: { questions: { id: string; correct_index: number }[] }) => s.questions ?? []
-  );
-
-  const { data: answers } = await supabase
-    .from("attempt_answers")
-    .select("question_id, selected_index")
-    .eq("attempt_id", attemptId);
-
-  const chosen = new Map<string, number | null>();
-  (answers ?? []).forEach((a) => chosen.set(a.question_id, a.selected_index));
-
-  let correct = 0;
-  let wrong = 0;
-  let unattempted = 0;
-
-  for (const question of questions) {
-    const selected = chosen.get(question.id);
-    if (selected === null || selected === undefined) unattempted++;
-    else if (selected === question.correct_index) correct++;
-    else wrong++;
-  }
-
-  const score = correct * 1 + wrong * -0.25;
-
-  await supabase
-    .from("attempts")
-    .update({
-      status: "submitted",
-      submitted_at: new Date().toISOString(),
-      score,
-      correct_count: correct,
-      wrong_count: wrong,
-      unattempted_count: unattempted,
-      tab_switches: Math.max(attempt.tab_switches ?? 0, tabSwitches),
-    })
-    .eq("id", attemptId);
-
-  redirect(`/results/${attemptId}`);
+  const { data, error } = await supabase.rpc("submit_exam_attempt", {
+    p_attempt_id: attemptId,
+    p_answers: rows,
+    p_tab_switches: tabSwitches,
+    p_last_question_id: lastQuestionId,
+  });
+  if (error)
+    return {
+      ok: false,
+      error: userMessage(
+        error,
+        "Your test could not be submitted. Please try again.",
+      ),
+    };
+  return { ok: true, unsavedExpired: Boolean(data?.unsaved_expired) };
 }

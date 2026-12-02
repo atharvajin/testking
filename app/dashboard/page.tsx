@@ -2,156 +2,217 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getAttemptsForUser, getExams, getTestsForExam } from "@/lib/queries";
+import TestTable from "@/components/TestTable";
 
-export const metadata = { title: "Dashboard — TestKing" };
-
+export const metadata = { title: "Dashboard" };
 export default async function DashboardPage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-
   const exams = await getExams();
-  const snap = exams.find((e) => e.slug === "snap");
-  const tests = snap ? await getTestsForExam(snap.id) : [];
-  const attempts = await getAttemptsForUser();
-
-  const latestByTest = new Map<string, (typeof attempts)[number]>();
-  for (const a of attempts) {
-    if (!latestByTest.has(a.test_id)) latestByTest.set(a.test_id, a);
-  }
-
-  const name = (user.user_metadata?.full_name as string | undefined) || user.email;
-
+  const [groups, attempts] = await Promise.all([
+    Promise.all(
+      exams
+        .filter((e) => e.status === "live")
+        .map((e) => getTestsForExam(e.id)),
+    ),
+    getAttemptsForUser(),
+  ]);
+  const tests = groups.flat();
+  const completed = attempts.filter((a) => a.status === "submitted");
+  const active = attempts.find((a) => a.status === "in_progress");
+  const correct = completed.reduce((n, a) => n + (a.correct_count ?? 0), 0);
+  const wrong = completed.reduce((n, a) => n + (a.wrong_count ?? 0), 0);
+  const total = completed.reduce(
+    (n, a) =>
+      n +
+      (a.total_questions ??
+        tests.find((t) => t.id === a.test_id)?.total_questions ??
+        60),
+    0,
+  );
+  const accuracy =
+    correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : null;
+  const best = completed.length
+    ? Math.max(...completed.map((a) => Number(a.score)))
+    : null;
+  const name = (
+    (user.user_metadata?.full_name as string | undefined) ||
+    user.email ||
+    "Student"
+  ).split(" ")[0];
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14">
-      <p className="label">Dashboard</p>
-      <h1 className="mt-3 text-[2.1rem] leading-tight tracking-tight">Hi, {name}</h1>
-      <p className="mt-2 text-mist">Pick up where you left off, or start a fresh mock.</p>
-
-      <h2 className="mt-12 text-lg tracking-tight">SNAP 2026</h2>
-      <div className="mt-4 border-t border-line">
-        {tests.map((t, i) => {
-          const attempt = latestByTest.get(t.id);
-          return (
-            <div
-              key={t.id}
-              className="grid grid-cols-[auto_1fr_auto] items-center gap-5 border-b border-line py-5 sm:gap-7"
-            >
-              <span className="font-mono text-xs text-mist">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <div className="flex flex-wrap items-baseline gap-x-3">
-                  <h3 className="font-serif text-lg leading-tight">{t.name}</h3>
-                  <span
-                    className={`text-[10px] uppercase tracking-[0.16em] ${
-                      t.status === "live" ? "text-ok" : "text-mist"
-                    }`}
-                  >
-                    {t.status === "live" ? "Live" : "Coming soon"}
-                  </span>
-                  <span className="font-mono text-[11px] text-mist">
-                    {t.total_questions} Q · {t.duration_minutes} min
-                  </span>
-                </div>
-                {attempt?.status === "submitted" && (
-                  <p className="mt-1 text-sm text-mist">
-                    Last score{" "}
-                    <span className="font-mono text-gold">{Number(attempt.score)}</span> /{" "}
-                    {t.total_questions} · {attempt.correct_count} correct · {attempt.wrong_count}{" "}
-                    wrong
-                  </p>
-                )}
-                {attempt?.status === "in_progress" && (
-                  <p className="mt-1 text-sm text-gold">In progress — timer running.</p>
-                )}
-              </div>
-
-              <div className="justify-self-end">
-                {t.status !== "live" ? (
-                  <span className="text-xs text-mist">Soon</span>
-                ) : attempt?.status === "in_progress" ? (
-                  <Link
-                    href={`/exam/take/${attempt.id}`}
-                    className="bg-gold px-4 py-2 text-sm font-medium text-ink transition hover:bg-goldsoft"
-                  >
-                    Resume
-                  </Link>
-                ) : attempt?.status === "submitted" ? (
-                  <div className="flex items-center gap-4">
-                    <Link
-                      href={`/results/${attempt.id}`}
-                      className="border-b border-current pb-0.5 text-sm text-mist transition hover:text-gold"
-                    >
-                      Result
-                    </Link>
-                    <Link
-                      href={`/tests/${t.slug}`}
-                      className="bg-gold px-4 py-2 text-sm font-medium text-ink transition hover:bg-goldsoft"
-                    >
-                      Retake
-                    </Link>
-                  </div>
-                ) : (
-                  <Link
-                    href={`/tests/${t.slug}`}
-                    className="border border-line px-4 py-2 text-sm font-medium text-mist transition hover:border-gold hover:text-gold"
-                  >
-                    Start
-                  </Link>
-                )}
-              </div>
-            </div>
-          );
-        })}
+    <div className="wrap page">
+      <div className="page-head">
+        <div>
+          <h1>Hi, {name}.</h1>
+          <p>
+            Your practice desk. Pick up a mock, review your marks and work on
+            what comes next.
+          </p>
+        </div>
+        <Link className="btn btn-pen" href="/exams/snap">
+          Take a mock
+        </Link>
       </div>
-
-      {attempts.length > 0 && (
-        <>
-          <h2 className="mt-14 text-lg tracking-tight">Attempt history</h2>
-          <div className="mt-4 border-t border-line text-sm">
-            {attempts.map((a) => (
-              <div
-                key={a.id}
-                className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-3"
-              >
-                <span className="text-mist">
-                  {a.tests?.name ?? "SNAP mock"}
-                  <span className="ml-2 font-mono text-[11px]">
-                    {new Date(a.started_at).toLocaleDateString("en-IN", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </span>
-                </span>
-                <span className="flex items-center gap-4">
-                  {a.status === "submitted" ? (
-                    <>
-                      <span className="font-mono text-sm text-gold">{Number(a.score)} / 60</span>
-                      <Link
-                        href={`/results/${a.id}`}
-                        className="border-b border-current pb-0.5 text-mist hover:text-gold"
-                      >
-                        Review
-                      </Link>
-                    </>
-                  ) : (
-                    <Link
-                      href={`/exam/take/${a.id}`}
-                      className="border-b border-current pb-0.5 text-gold"
-                    >
-                      Resume
-                    </Link>
-                  )}
-                </span>
-              </div>
-            ))}
+      <div className="stats">
+        {[
+          [completed.length, "Tests completed"],
+          [best ?? "—", "Best mock score"],
+          [accuracy === null ? "—" : accuracy + "%", "Overall accuracy"],
+          [
+            total ? Math.round(((correct + wrong) / total) * 100) + "%" : "—",
+            "Questions attempted",
+          ],
+        ].map(([value, label]) => (
+          <div key={label}>
+            <b>{value}</b>
+            <span>{label}</span>
           </div>
-        </>
-      )}
+        ))}
+      </div>
+      <div className="dash-grid space-top">
+        <section className="sheet pad">
+          <h2 className="section-title">
+            {active ? "Your test is waiting" : "Your next mock"}
+          </h2>
+          {active ? (
+            <>
+              <p className="muted">
+                {active.tests?.name} has an unfinished attempt.{" "}
+                {Date.parse(active.deadline_at) <= Date.now()
+                  ? "Time has expired; open it to submit saved answers."
+                  : "Resume with your saved answers and remaining time."}
+              </p>
+              <Link
+                className="btn btn-pen space-top"
+                href={"/exam/take/" + active.id}
+              >
+                Resume attempt
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="muted">
+                Choose a quiet hour. Pick a section order, keep an eye on the
+                clock, and leave time to review.
+              </p>
+              <Link className="btn btn-ghost space-top" href="/guide">
+                Read the practice guide
+              </Link>
+            </>
+          )}
+        </section>
+        <section className="sheet pad">
+          <h2 className="section-title">Make the mistakes useful.</h2>
+          <p className="muted">
+            {completed.length
+              ? "Your mistake notebook brings together questions you missed in recent completed mocks. Retry them before taking another full paper."
+              : "After your first mock, review the questions you missed. Understanding one mistake is worth more than rushing another question."}
+          </p>
+          <Link
+            className="btn btn-ghost space-top"
+            href={completed.length ? "/notebook" : "/exams/snap"}
+          >
+            {completed.length
+              ? "Open mistake notebook"
+              : "Choose your first mock"}
+          </Link>
+        </section>
+      </div>
+      <section className="block">
+        <h2>Your practice papers</h2>
+        <p className="lead">
+          Your best score and latest progress for each paper.
+        </p>
+        <TestTable tests={tests} attempts={attempts} />
+      </section>
+      <section className="block">
+        <h2>Your attempts</h2>
+        <p className="lead">
+          Every attempt is kept, so a retake never replaces your previous
+          result.
+        </p>
+        {attempts.length ? (
+          <div className="table-wrap">
+            <table className="data stack">
+              <thead>
+                <tr>
+                  <th>Test</th>
+                  <th className="r">Score</th>
+                  <th className="r">Accuracy</th>
+                  <th className="r">Taken</th>
+                  <th>
+                    <span className="sr-only">Action</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {attempts.map((a) => {
+                  const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
+                  const max =
+                    (a.total_questions ??
+                      tests.find((t) => t.id === a.test_id)?.total_questions ??
+                      60) * Number(a.correct_mark ?? 1);
+                  return (
+                    <tr key={a.id}>
+                      <td>
+                        <b>{a.tests?.name || "Practice mock"}</b>
+                      </td>
+                      <td className="r">
+                        {a.status === "submitted" ? (
+                          Number(a.score) + " / " + max
+                        ) : (
+                          <span className="status progress">In progress</span>
+                        )}
+                      </td>
+                      <td className="r hide-sm">
+                        {a.status === "submitted"
+                          ? (count
+                              ? Math.round(
+                                  ((a.correct_count ?? 0) / count) * 100,
+                                )
+                              : 0) + "%"
+                          : "—"}
+                      </td>
+                      <td className="r hide-sm">
+                        {new Date(a.started_at).toLocaleDateString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          timeZone: "Asia/Kolkata",
+                        })}
+                      </td>
+                      <td className="r">
+                        <Link
+                          className="btn btn-quiet btn-sm"
+                          href={
+                            a.status === "submitted"
+                              ? "/results/" + a.id
+                              : "/exam/take/" + a.id
+                          }
+                        >
+                          {a.status === "submitted" ? "Review" : "Resume"}
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty">
+            <h3>A clean answer sheet.</h3>
+            <p>Your results will appear here after you take a mock.</p>
+            <Link className="btn btn-pen" href="/exams/snap">
+              Start your first mock
+            </Link>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

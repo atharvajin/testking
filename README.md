@@ -1,1 +1,66 @@
-# testking
+# TestKing
+
+Next.js 15 / React 19 exam practice app with Supabase authentication and PostgreSQL, timed attempts, saved progress, scored reviews, and Gemini explanations.
+
+## Run locally
+
+Use Node.js 22 or newer. Run commands from this directory.
+
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the project's public connection settings. Set the server-only `GEMINI_API_KEY` for AI explanations. `GEMINI_MODELS` optionally overrides the default two-model sequence. Never put a service key in a `NEXT_PUBLIC_` variable.
+
+The existing project is **testking**, reference `mnsdjtmmljgnhghmawgs`. The database is the runtime source of truth for the exam catalog and questions. Mock 1 stays in the database; the existing Mock 2–5 JSON files are optional administrative import fixtures, not a complete database backup.
+
+## Database setup and release
+
+`supabase/schema.sql` records the pre-fix table structure and auth triggers from the existing project. It contains no user records or exam questions. Apply it only to an empty Supabase public schema, then apply the SQL in `supabase/migrations/` in order. Catalog and question content must be provisioned separately for a new project.
+
+For the existing project, apply only the new `harden_exam_attempts` migration, **not** `schema.sql`. The migration and updated application must be released together: the old application writes tables directly and cannot run after these grants are restricted.
+
+The migration preserves users, questions, attempt rows, and stored scores. It adds deadlines, snapshotted marking rules and question sets, owner-checked database functions, and database-backed AI quotas. It removes the answer-to-live-question foreign key so changing the question bank cannot delete historical responses; question membership is validated against each attempt's private snapshot instead. Existing attempts are snapshotted from the question bank available at migration time; earlier versions cannot be reconstructed. Existing auth-confirmation behavior is preserved.
+
+Privileged function implementations live in `private`, outside the exposed API schema. Do not add `private` to Supabase's exposed schemas. Public RPC wrappers use invoker permissions; private implementations validate `auth.uid()`, ownership, state, membership, option bounds, and deadlines. Only service-role administration can import questions. Users cannot directly update scores, answer keys, or AI caches.
+
+Configure Supabase Auth's Site URL and allow your app's `/auth/callback` URL in Redirect URLs. Registration supports both immediate sessions and email confirmation, according to the project's auth settings and existing triggers.
+
+## Main workflow
+
+1. Browse `/exams`, open a series, and read `/tests/[slug]` instructions.
+2. `start_exam_attempt` creates or resumes one active attempt and snapshots its questions and rules.
+3. `/exam/take/[attemptId]` loads sanitized snapshot content. Answer writes are serialized, retried, and backed up locally while pending. Check the save status before leaving.
+4. `save_exam_progress` validates and saves a batch under an attempt-row lock. Late answers are rejected. Browser tab counts are best-effort telemetry, not proof of exam integrity.
+5. `submit_exam_attempt` checks the submission window, saves pending changes before the deadline, and calculates the result in one transaction. Repeated submissions return the existing result.
+6. `/results/[attemptId]` reviews the immutable question snapshot. `/api/explain` requires ownership of a submitted attempt containing that question.
+
+The runner computes remaining time from a fixed time target instead of decrementing an interval counter. PostgreSQL enforces the actual deadline. A closed or disconnected browser cannot submit until it reconnects, but it cannot save answers after expiry. Unsaved answers arriving after expiry are excluded and an explicit notice is shown.
+
+AI explanations use Next.js's server-only Data Cache, keyed by prompt content and model configuration, with a one-day TTL. The old user-writable `ai_explanations` table is retained but inaccessible to browser roles. AI quotas are 10 requests per minute and 100 per rolling day per user. Provider credentials stay in request headers on the server.
+
+## Checks
+
+```sh
+npm run typecheck
+npm test
+npm run seed:check
+npm run build
+```
+
+GitHub Actions runs these checks on pushes and pull requests. The unit tests cover safe login destinations, elapsed-time calculation, progress validation, save ordering, and offline retry retention.
+
+For isolated PostgreSQL regression checks without connecting to Supabase:
+
+```sh
+npm install --prefix .verification --no-save --package-lock=false @electric-sql/pglite
+node scripts/check-database.mjs
+```
+
+This runs the baseline and migration against an in-memory PostgreSQL instance, checks that a synthetic legacy attempt survives migration, then runs `supabase/tests.sql`. The database tests use synthetic accounts/questions and roll back every fixture. They cover permissions, ownership, answer-key protection, scoring, snapshots, submission timing, idempotency, and AI quotas.
+
+## Optional administrative imports
+
+`npm run seed:check` validates local JSON files without database access. To import those files, set a **server-only** `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` and run `npm run seed`. Never use a normal user account for imports or expose this credential to the application browser. The RPC import is transactional per paper and returns a failing exit code on import errors. Existing attempt snapshots preserve the paper version used at the time of starting.

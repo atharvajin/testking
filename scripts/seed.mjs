@@ -1,11 +1,11 @@
 // Seeds mock JSON files into Supabase through the seed_mock() RPC.
 // Usage: node scripts/seed.mjs [--dry]
-// Env: SEED_EMAIL, SEED_PASSWORD (any signed-up account works; RLS is bypassed inside the RPC).
+// Env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (server-only administrative credential).
 import { readFileSync, readdirSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const dry = process.argv.includes("--dry");
 
 const EXPECTED = { english: 10, reasoning: 20, quant: 20, ethics: 10 };
@@ -21,35 +21,38 @@ function fail(file, msg) {
 
 const mocks = [];
 for (const file of files) {
+  const previousProblems = problems;
   const mock = JSON.parse(readFileSync(`seed/${file}`, "utf8"));
+  if (!Array.isArray(mock.sections)) { fail(file, "missing sections"); continue; }
   let total = 0;
   const sectionSlugs = new Set();
 
   for (const section of mock.sections) {
+    if (sectionSlugs.has(section.slug)) fail(file, `duplicate section ${section.slug}`);
     sectionSlugs.add(section.slug);
+    if (!Array.isArray(section.questions)) { fail(file, "missing questions"); continue; }
     const expected = EXPECTED[section.slug];
     if (expected === undefined) fail(file, `unknown section ${section.slug}`);
     else if (section.questions.length !== expected)
       fail(file, `${section.slug} has ${section.questions.length} questions, expected ${expected}`);
 
-    let dist = [0, 0, 0, 0];
     for (const q of section.questions) {
       total++;
-      if (!q.stem?.trim()) fail(file, "empty stem");
-      if (!Array.isArray(q.options) || q.options.length !== 4) fail(file, `bad options: ${q.stem?.slice(0, 40)}`);
+      if (typeof q.stem !== "string" || !q.stem.trim()) { fail(file, "empty stem"); continue; }
+      if (!Array.isArray(q.options) || q.options.length !== 4 || q.options.some((o) => typeof o !== "string" || !o.trim())) { fail(file, `bad options: ${q.stem?.slice(0, 40)}`); continue; }
       if (!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3)) fail(file, `bad answer: ${q.stem?.slice(0, 40)}`);
-      if (!q.explanation?.trim()) fail(file, `no explanation: ${q.stem?.slice(0, 40)}`);
+      if (typeof q.explanation !== "string" || !q.explanation.trim()) fail(file, `no explanation: ${q.stem?.slice(0, 40)}`);
       if (new Set(q.options).size !== 4) fail(file, `duplicate options: ${q.stem?.slice(0, 40)}`);
       if (q.stem.includes("$j$")) fail(file, "stem contains SQL dollar quote");
       const key = (q.stem + "|" + q.options.join("|")).toLowerCase();
       if (seenStems.has(key)) fail(file, `duplicate stem across mocks: ${q.stem.slice(0, 50)}`);
       seenStems.add(key);
-      dist[q.answer]++;
     }
   }
 
   if (sectionSlugs.size !== 4) fail(file, `has ${sectionSlugs.size} sections`);
   if (total !== 60) fail(file, `total ${total} questions`);
+  if (problems !== previousProblems) continue;
 
   // Shuffle options so the key is not clustered on A/B/C/D. Seeded by stem, so reruns are stable.
   for (const section of mock.sections) {
@@ -92,17 +95,14 @@ if (dry) {
   process.exit(0);
 }
 
-const sb = createClient(url, anon, { auth: { persistSession: false } });
-const { error: authError } = await sb.auth.signInWithPassword({
-  email: process.env.SEED_EMAIL,
-  password: process.env.SEED_PASSWORD,
-});
-if (authError) {
-  console.log("sign-in failed:", authError.message);
+if (!url || !serviceKey) {
+  console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Never expose the service key to the browser.");
   process.exit(1);
 }
+const sb = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
 for (const mock of mocks) {
   const { data, error } = await sb.rpc("seed_mock", { payload: mock });
   console.log(mock.slug, "->", error ? "ERROR " + error.message : JSON.stringify(data));
+  if (error) process.exitCode = 1;
 }

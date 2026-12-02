@@ -1,16 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import TestRunner from "@/components/TestRunner";
 import { createClient } from "@/lib/supabase/server";
-import type { AnswerRow, RunnerQuestion } from "@/lib/types";
-
-type DbSection = {
-  id: string;
-  name: string;
-  slug: string;
-  question_count: number;
-  sort_order: number;
-  questions: (RunnerQuestion & { correct_index?: number })[];
-};
+import type { AnswerRow, AttemptContent } from "@/lib/types";
+import { UUID } from "@/lib/exam";
 
 export default async function TakePage({
   params,
@@ -18,36 +10,41 @@ export default async function TakePage({
   params: Promise<{ attemptId: string }>;
 }) {
   const { attemptId } = await params;
+  if (!UUID.test(attemptId)) notFound();
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: attempt } = await supabase
+  const { data: attempt, error: attemptError } = await supabase
     .from("attempts")
-    .select("id, test_id, status, started_at, tests(name, duration_minutes)")
+    .select(
+      "id, test_id, status, deadline_at, submit_after, correct_mark, wrong_mark, tab_switches, last_question_id",
+    )
     .eq("id", attemptId)
     .eq("user_id", user.id)
     .maybeSingle();
 
+  if (attemptError) throw new Error("Could not load your attempt.");
   if (!attempt) notFound();
   if (attempt.status === "submitted") redirect(`/results/${attemptId}`);
 
-  const test = attempt.tests as unknown as { name: string; duration_minutes: number };
+  const { data: contentData, error: contentError } = await supabase.rpc(
+    "get_exam_content",
+    { p_attempt_id: attemptId },
+  );
+  if (contentError || !contentData)
+    throw new Error("Could not load the test questions.");
+  const content = contentData as AttemptContent;
 
-  const { data: sectionRows } = await supabase
-    .from("sections")
-    .select("id, name, slug, question_count, sort_order, questions(id, position, stem, options, topic, difficulty)")
-    .eq("test_id", attempt.test_id)
-    .order("sort_order");
-
-  const { data: answerRows } = await supabase
+  const { data: answerRows, error: answerError } = await supabase
     .from("attempt_answers")
     .select("question_id, selected_index, marked, visited")
     .eq("attempt_id", attemptId);
 
-  const sections = ((sectionRows ?? []) as unknown as DbSection[]).map((s) => ({
+  if (answerError) throw new Error("Could not load your saved answers.");
+  const sections = content.sections.map((s) => ({
     id: s.id,
     name: s.name,
     slug: s.slug,
@@ -63,20 +60,35 @@ export default async function TakePage({
     initialVisited[a.question_id] = a.visited;
   });
 
-  const started = new Date(attempt.started_at).getTime();
-  const deadline = started + test.duration_minutes * 60_000;
-  const remainingSeconds = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+  const now = new Date(content.server_now).getTime();
+  const remainingSeconds = Math.max(
+    0,
+    Math.ceil((new Date(attempt.deadline_at).getTime() - now) / 1000),
+  );
+  const submitInSeconds = Math.max(
+    0,
+    Math.ceil((new Date(attempt.submit_after).getTime() - now) / 1000),
+  );
 
   return (
     <TestRunner
       attemptId={attemptId}
-      testName={test.name}
-      candidate={(user.user_metadata?.full_name as string | undefined) || user.email || "Candidate"}
+      testName={content.test_name}
+      candidate={
+        (user.user_metadata?.full_name as string | undefined) ||
+        user.email ||
+        "Candidate"
+      }
       sections={sections}
       initialAnswers={initialAnswers}
       initialMarked={initialMarked}
       initialVisited={initialVisited}
       remainingSeconds={remainingSeconds}
+      submitInSeconds={submitInSeconds}
+      correctMark={Number(attempt.correct_mark)}
+      wrongMark={Number(attempt.wrong_mark)}
+      initialTabSwitches={attempt.tab_switches}
+      lastQuestionId={attempt.last_question_id}
     />
   );
 }

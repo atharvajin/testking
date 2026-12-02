@@ -20,6 +20,7 @@ export type TestMeta = {
   status: "live" | "coming_soon";
   total_questions: number;
   duration_minutes: number;
+  sort_order: number;
 };
 
 export type SectionMeta = {
@@ -58,6 +59,20 @@ export type Attempt = {
   wrong_count: number | null;
   unattempted_count: number | null;
   tab_switches: number;
+  deadline_at: string;
+  submit_after: string;
+  correct_mark: number;
+  wrong_mark: number;
+  total_questions: number;
+  last_question_id: string | null;
+};
+
+export type AttemptContent = {
+  test_name: string;
+  test_slug: string;
+  exam_name: string;
+  server_now: string;
+  sections: (SectionMeta & { questions: ReviewQuestion[] })[];
 };
 
 export type AnswerRow = {

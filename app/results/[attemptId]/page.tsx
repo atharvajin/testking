@@ -1,255 +1,192 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import AiExplain from "@/components/AiExplain";
-import type { AnswerRow } from "@/lib/types";
-
-type DbQuestion = {
-  id: string;
-  position: number;
-  stem: string;
-  options: string[];
-  correct_index: number;
-  explanation: string | null;
-  topic: string | null;
-  difficulty: string;
-};
-
-type DbSection = {
-  id: string;
-  name: string;
-  questions: DbQuestion[];
-};
+import type { AnswerRow, AttemptContent } from "@/lib/types";
+import { UUID } from "@/lib/exam";
+import { sectionStyle, expectedMark, signed } from "@/lib/presentation";
+import ScoreCard from "@/components/ScoreCard";
+import ResultReview from "@/components/ResultReview";
+import type { ReviewItem } from "@/components/ResultReview";
 
 export default async function ResultsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ attemptId: string }>;
+  searchParams: Promise<{ unsaved?: string }>;
 }) {
   const { attemptId } = await params;
+  if (!UUID.test(attemptId)) notFound();
+  const { unsaved } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-
-  const { data: attempt } = await supabase
+  const { data: attempt, error } = await supabase
     .from("attempts")
-    .select("*, tests(name, slug)")
+    .select("*")
     .eq("id", attemptId)
     .eq("user_id", user.id)
     .maybeSingle();
-
+  if (error) throw new Error("Could not load your result.");
   if (!attempt) notFound();
-  if (attempt.status !== "submitted") redirect(`/exam/take/${attemptId}`);
-
-  const { data: sectionRows } = await supabase
-    .from("sections")
-    .select("id, name, questions(id, position, stem, options, correct_index, explanation, topic, difficulty)")
-    .eq("test_id", attempt.test_id)
-    .order("sort_order");
-
-  const { data: answerRows } = await supabase
-    .from("attempt_answers")
-    .select("question_id, selected_index, marked, visited")
-    .eq("attempt_id", attemptId);
-
-  const answers = new Map<string, number | null>();
-  (answerRows as AnswerRow[] | null)?.forEach((a) => answers.set(a.question_id, a.selected_index));
-
-  const sections = ((sectionRows ?? []) as unknown as DbSection[]).map((s) => ({
-    id: s.id,
-    name: s.name,
-    questions: [...(s.questions ?? [])].sort((a, b) => a.position - b.position),
-  }));
-
-  const sectionStart = new Map<string, number>();
-  {
-    let acc = 0;
-    for (const s of sections) {
-      sectionStart.set(s.id, acc);
-      acc += s.questions.length;
-    }
-  }
-
-  const total = sections.reduce((n, s) => n + s.questions.length, 0);
-  const score = Number(attempt.score ?? 0);
-  const correct = attempt.correct_count ?? 0;
-  const wrong = attempt.wrong_count ?? 0;
-  const unattempted = attempt.unattempted_count ?? 0;
-  const attempted = correct + wrong;
-  const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
-
-  const sectionStats = sections.map((s) => {
-    let c = 0;
-    let w = 0;
-    for (const q of s.questions) {
-      const sel = answers.get(q.id);
-      if (sel === null || sel === undefined) continue;
-      if (sel === q.correct_index) c++;
-      else w++;
-    }
-    return { id: s.id, name: s.name, total: s.questions.length, correct: c, wrong: w, score: c - 0.25 * w };
+  if (attempt.status !== "submitted") redirect("/exam/take/" + attemptId);
+  const [contentResult, answerResult] = await Promise.all([
+    supabase.rpc("get_exam_content", { p_attempt_id: attemptId }),
+    supabase
+      .from("attempt_answers")
+      .select("question_id,selected_index,marked,visited")
+      .eq("attempt_id", attemptId),
+  ]);
+  if (contentResult.error || answerResult.error || !contentResult.data)
+    throw new Error("Could not load your question review.");
+  const content = contentResult.data as AttemptContent;
+  const answers = new Map(
+    (answerResult.data as AnswerRow[]).map((a) => [a.question_id, a]),
+  );
+  let number = 0;
+  const items: ReviewItem[] = content.sections.flatMap((s) =>
+    [...s.questions]
+      .sort((a, b) => a.position - b.position)
+      .map((q) => ({
+        ...q,
+        number: ++number,
+        sectionName: s.name,
+        sectionSlug: s.slug,
+        selectedIndex: answers.get(q.id)?.selected_index ?? null,
+        marked: answers.get(q.id)?.marked ?? false,
+        attemptId,
+      })),
+  );
+  const correctMark = Number(attempt.correct_mark);
+  const wrongMark = Number(attempt.wrong_mark);
+  const sections = content.sections.map((s) => {
+    const rows = items.filter((q) => q.sectionName === s.name);
+    const correct = rows.filter(
+      (q) => q.selectedIndex === q.correct_index,
+    ).length;
+    const wrong = rows.filter(
+      (q) => q.selectedIndex !== null && q.selectedIndex !== q.correct_index,
+    ).length;
+    return {
+      id: s.id,
+      name: sectionStyle(s.slug).short,
+      total: rows.length,
+      correct,
+      wrong,
+      score: correct * correctMark + wrong * wrongMark,
+    };
   });
-
-  const test = attempt.tests as unknown as { name: string; slug: string };
-
+  const correct = Number(attempt.correct_count ?? 0);
+  const wrong = Number(attempt.wrong_count ?? 0);
+  const skipped = Number(attempt.unattempted_count ?? 0);
+  const weakest = [...sections].sort(
+    (a, b) => a.score / (a.total || 1) - b.score / (b.total || 1),
+  )[0];
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+    <div className="wrap page">
+      {unsaved === "1" && (
+        <p className="notice error" role="alert" style={{ marginBottom: 24 }}>
+          Some changes reached the server after time expired. Only answers saved
+          before the deadline were scored.
+        </p>
+      )}
+      <div className="page-head">
         <div>
-          <p className="text-xs uppercase tracking-[0.16em] text-mist">{test?.name}</p>
-          <h1 className="mt-2 text-[2.1rem] leading-none tracking-tight">Result</h1>
+          <h1>{content.test_name}: your result</h1>
+          <p>
+            Submitted{" "}
+            {new Date(attempt.submitted_at).toLocaleString("en-IN", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "Asia/Kolkata",
+            })}
+            . Every mark, and the working behind it.
+          </p>
         </div>
-        <div className="flex items-center gap-5 text-sm">
-          <Link
-            href="/dashboard"
-            className="border-b border-current pb-0.5 text-mist transition hover:text-gold"
-          >
-            Dashboard
-          </Link>
-          <Link
-            href={`/tests/${test?.slug}`}
-            className="bg-gold px-4 py-2 font-medium text-ink transition hover:bg-goldsoft"
-          >
+        <div className="row">
+          <a className="btn btn-pen" href="#solutions">
+            Review solutions
+          </a>
+          <Link className="btn btn-ghost" href={"/tests/" + content.test_slug}>
             Retake
           </Link>
         </div>
       </div>
-
-      <div className="mt-8 grid gap-8 sm:grid-cols-[1.2fr_1fr] sm:items-end">
-        <div>
-          <p className="label">Net score</p>
-          <p className="mt-2 font-serif text-[4rem] leading-none tracking-tight text-gold">
-            {score}
-            <span className="ml-1 font-mono text-sm text-mist">/ {total}</span>
-          </p>
-          <p className="mt-3 text-sm text-mist">
-            Accuracy {accuracy}% · +1 / −0.25
-            {attempt.tab_switches > 0 && (
-              <span className="text-gold"> · tab switches {attempt.tab_switches}</span>
+      <div className="res-grid">
+        <ScoreCard
+          score={Number(attempt.score ?? 0)}
+          correct={correct}
+          wrong={wrong}
+          skipped={skipped}
+          sections={sections}
+          correctMark={correctMark}
+        />
+        <section className="sheet" aria-label="Result insights">
+          <div className="insight">
+            <h3>Start with the mistakes.</h3>
+            <p className="figure">{wrong} to understand</p>
+            <p>
+              Read the reasoning for each incorrect answer. Then retry those
+              questions in your mistake notebook.
+            </p>
+            <Link className="btn btn-quiet btn-sm space-top" href="/notebook">
+              Open notebook
+            </Link>
+          </div>
+          <div className="insight">
+            <h3>
+              {skipped
+                ? "The guessing maths, on your paper"
+                : "You saw the whole paper."}
+            </h3>
+            {skipped ? (
+              <>
+                <p className="figure">
+                  {signed(skipped * expectedMark(3, correctMark, wrongMark))}{" "}
+                  expected marks
+                </p>
+                <p>
+                  You left {skipped} questions. If you could rule out one of
+                  four options on each, their expected value would be{" "}
+                  {signed(skipped * expectedMark(3, correctMark, wrongMark))}{" "}
+                  marks. That is an average, not a guaranteed result.
+                </p>
+              </>
+            ) : (
+              <p>
+                You answered every question. Review the incorrect ones for a
+                concept or reading error before attempting more.
+              </p>
             )}
-          </p>
-        </div>
-        <div className="grid grid-cols-3 divide-x divide-line border-y border-line">
-          {[
-            ["Correct", correct, "text-ok"],
-            ["Wrong", wrong, "text-bad"],
-            ["Skipped", unattempted, "text-mist"],
-          ].map(([label, value, tone]) => (
-            <div key={label as string} className="px-3 py-4 text-center">
-              <p className={`font-mono text-2xl ${tone as string}`}>{value as number}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-mist">
-                {label as string}
+          </div>
+          {weakest && (
+            <div className="insight">
+              <h3>Your next revision priority</h3>
+              <p className="figure">{weakest.name}</p>
+              <p>
+                Your lowest share of available marks was here. Review its
+                solutions before your next full mock.
               </p>
             </div>
-          ))}
-        </div>
+          )}
+        </section>
       </div>
-      <p className="mt-4 text-xs text-mist">
-        Practice mock. No percentile is calculated and the score does not affect admission.
-      </p>
-
-      <div className="mt-12">
-        <h2 className="label">Section-wise</h2>
-        <div className="mt-3 border-t border-line">
-          {sectionStats.map((s) => (
-            <div
-              key={s.id}
-              className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line py-3 text-sm"
-            >
-              <span>{s.name}</span>
-              <span className="ml-auto flex items-baseline gap-3 whitespace-nowrap font-mono text-xs sm:gap-5">
-                <span className="text-ok">{s.correct} ok</span>
-                <span className="text-bad">{s.wrong} wrong</span>
-                <span className="w-16 text-right text-[13px] text-[#17150f]">
-                  {s.score} / {s.total}
-                </span>
-              </span>
-            </div>
-          ))}
+      <ResultReview items={items} />
+      <div className="nudge">
+        <div>
+          <b>One good review beats another rushed mock.</b>
+          <p className="muted small">
+            Come back to your dashboard when you’re ready for the next paper.
+          </p>
         </div>
-      </div>
-
-      <h2 className="mt-14 text-xl tracking-tight">Review every question</h2>
-      <div className="mt-6 space-y-10">
-        {sections.map((s) => (
-          <div key={s.id}>
-            <h3 className="label border-b border-line pb-2">{s.name}</h3>
-            <div className="divide-y divide-line">
-              {s.questions.map((q, qi) => {
-                const sel = answers.get(q.id);
-                const answered = sel !== null && sel !== undefined;
-                const isCorrect = answered && sel === q.correct_index;
-                return (
-                  <div key={q.id} className="py-6">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="font-mono text-[11px] text-gold">
-                        Q {String((sectionStart.get(s.id) ?? 0) + qi + 1).padStart(2, "0")}
-                      </span>
-                      {q.topic && (
-                        <span className="text-[10px] uppercase tracking-[0.14em] text-mist">
-                          {q.topic}
-                        </span>
-                      )}
-                      <span
-                        className={`ml-auto text-[10px] uppercase tracking-[0.14em] ${
-                          !answered ? "text-mist" : isCorrect ? "text-ok" : "text-bad"
-                        }`}
-                      >
-                        {!answered ? "Unattempted" : isCorrect ? "Correct" : "Incorrect"}
-                      </span>
-                    </div>
-
-                    <p className="mt-3 font-serif text-[17px] leading-[1.5]">{q.stem}</p>
-
-                    <div className="mt-4 space-y-1.5">
-                      {q.options.map((opt, i) => {
-                        const isRight = i === q.correct_index;
-                        const picked = sel === i;
-                        return (
-                          <div
-                            key={i}
-                            className={`flex items-start gap-3 border-l-2 px-3 py-1.5 text-sm ${
-                              isRight
-                                ? "border-l-ok bg-ok/[0.07]"
-                                : picked
-                                  ? "border-l-bad bg-bad/[0.06]"
-                                  : "border-l-transparent"
-                            }`}
-                          >
-                            <span className="mt-0.5 font-mono text-[11px] text-mist">
-                              {String.fromCharCode(65 + i)}
-                            </span>
-                            <span className="leading-relaxed">{opt}</span>
-                            {isRight && (
-                              <span className="ml-auto shrink-0 text-[10px] uppercase tracking-[0.14em] text-ok">
-                                Correct
-                              </span>
-                            )}
-                            {picked && !isRight && (
-                              <span className="ml-auto shrink-0 text-[10px] uppercase tracking-[0.14em] text-bad">
-                                Your answer
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {q.explanation && (
-                      <p className="mt-4 border-l-2 border-line pl-4 text-sm leading-[1.7] text-mist">
-                        {q.explanation}
-                      </p>
-                    )}
-
-                    <AiExplain questionId={q.id} />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+        <Link className="btn btn-ghost" href="/dashboard">
+          Your dashboard
+        </Link>
       </div>
     </div>
   );

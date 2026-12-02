@@ -1,12 +1,15 @@
 "use client";
-
 import { useState } from "react";
-
-export default function AiExplain({ questionId }: { questionId: string }) {
+export default function AiExplain({
+  attemptId,
+  questionId,
+}: {
+  attemptId: string;
+  questionId: string;
+}) {
   const [body, setBody] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   async function run() {
     setBusy(true);
     setError(null);
@@ -14,33 +17,42 @@ export default function AiExplain({ questionId }: { questionId: string }) {
       const res = await fetch("/api/explain", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ questionId }),
+        body: JSON.stringify({ attemptId, questionId }),
+        signal: AbortSignal.timeout(55000),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not generate an explanation.");
+      if (!res.ok)
+        throw new Error(data.error || "Could not generate an explanation.");
       setBody(data.body);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(
+        e instanceof Error ? e.message : "Something went wrong. Please retry.",
+      );
     } finally {
       setBusy(false);
     }
   }
-
   return (
-    <div className="mt-3">
+    <div className="ai-explanation">
       {!body && (
-        <button
-          onClick={run}
-          disabled={busy}
-          className="border border-gold/50 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-gold transition hover:bg-gold hover:text-ink disabled:opacity-60"
-        >
+        <button className="btn btn-quiet btn-sm" onClick={run} disabled={busy}>
           {busy ? "Thinking…" : "Explain with AI"}
         </button>
       )}
-      {error && <p className="mt-2 text-xs text-bad">{error}</p>}
+      {busy && (
+        <span role="status" className="sr-only">
+          Generating an explanation
+        </span>
+      )}
+      {error && (
+        <p className="notice error space-top" role="alert">
+          {error}
+        </p>
+      )}
       {body && (
-        <div className="mt-3 whitespace-pre-wrap border-l-2 border-gold/40 bg-gold/[0.04] px-4 py-3 text-sm leading-[1.7] text-[#3a352a]">
-          {body}
+        <div className="verdict">
+          <strong>Another way to understand it</strong>
+          <p>{body}</p>
         </div>
       )}
     </div>

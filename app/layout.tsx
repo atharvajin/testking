@@ -1,30 +1,55 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Archivo, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const newsreader = Newsreader({
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-newsreader",
+  variable: "--font-archivo",
   display: "swap",
-  weight: ["400", "500", "600"],
+  axes: ["wdth"],
 });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-jb", display: "swap" });
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  variable: "--font-source-serif",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "TestKing — Free SNAP 2026 Mock Tests",
+  title: {
+    default: "TestKing — Free SNAP Mock Tests",
+    template: "%s | TestKing",
+  },
   description:
-    "Full-length SNAP 2026 mock tests on the real exam interface: 60 questions, 60 minutes, +1 / -0.25 marking, with AI explanations.",
+    "Full-length SNAP practice mocks, a timed exam screen, saved progress, clear results and step-by-step explanations.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={`${inter.variable} ${newsreader.variable} ${mono.variable}`}>
-      <body className="min-h-screen bg-ink font-sans text-[15px] text-[#17150f] antialiased">
+    <html
+      lang="en-IN"
+      className={archivo.variable + " " + sourceSerif.variable}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('testking:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
+          }}
+        />
+      </head>
+      <body className="site-shell">
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
         <Header />
-        <main>{children}</main>
+        <main id="main-content">{children}</main>
         <Footer />
       </body>
     </html>
