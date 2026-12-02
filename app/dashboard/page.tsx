@@ -39,14 +39,27 @@ export default async function DashboardPage() {
     "Student"
   ).split(" ")[0];
 
-  // Per-mock rank: rank among ALL submitted attempts for that test (same as leaderboard)
+  // Per-mock rank: rank among ALL submitted attempts for that test
+  // But only show the most recent attempt per user per test
   const allSubmitted = await supabase
     .from("attempts")
-    .select("id, test_id, score")
+    .select("id, user_id, test_id, score, submitted_at")
     .eq("status", "submitted");
   const allSubmittedAttempts = allSubmitted.data ?? [];
-  const submittedByTest = new Map<string, { id: string; score: number }[]>();
+  
+  // Keep only the most recent attempt per user per test
+  const userBestAttemptPerTest = new Map<string, any>();
   for (const a of allSubmittedAttempts) {
+    const key = `${a.user_id}:${a.test_id}`;
+    const existing = userBestAttemptPerTest.get(key);
+    if (!existing || new Date(a.submitted_at) > new Date(existing.submitted_at)) {
+      userBestAttemptPerTest.set(key, a);
+    }
+  }
+  
+  // Rank among all most recent attempts per test
+  const submittedByTest = new Map<string, { id: string; score: number }[]>();
+  for (const a of userBestAttemptPerTest.values()) {
     const arr = submittedByTest.get(a.test_id) ?? [];
     arr.push({ id: a.id, score: Number(a.score ?? 0) });
     submittedByTest.set(a.test_id, arr);
@@ -168,6 +181,11 @@ export default async function DashboardPage() {
                       ? Math.round(((a.correct_count ?? 0) / count) * 100)
                       : null;
                   const rank = rankMap.get(a.id);
+                  // Only show ranking for the most recent attempt per test
+                  const isMostRecent =
+                    userBestAttemptPerTest.has(`${a.user_id}:${a.test_id}`) &&
+                    userBestAttemptPerTest.get(`${a.user_id}:${a.test_id}`)?.id ===
+                      a.id;
                   return (
                     <tr key={a.id}>
                       <td>
@@ -181,7 +199,7 @@ export default async function DashboardPage() {
                         )}
                       </td>
                       <td className="r">
-                        {a.status === "submitted" ? (
+                        {a.status === "submitted" && isMostRecent ? (
                           <Link
                             className="rank-link"
                             href={"/leaderboard/" + a.test_id}

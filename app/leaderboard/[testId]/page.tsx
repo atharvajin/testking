@@ -32,7 +32,8 @@ export default async function LeaderboardPage({
     examName = exam?.name || "";
   }
 
-  const { data: attempts, error } = await supabase
+  // Get ALL submitted attempts for this test, ordered by score desc
+  const { data: allAttempts, error } = await supabase
     .from("attempts")
     .select("id, user_id, score, correct_count, wrong_count, submitted_at")
     .eq("test_id", testId)
@@ -42,8 +43,8 @@ export default async function LeaderboardPage({
 
   if (error) notFound();
 
-  // Fetch profiles for all users who attempted this test
-  const userIds = [...new Set((attempts ?? []).map((a) => a.user_id))];
+  // Fetch profiles for all users
+  const userIds = [...new Set((allAttempts ?? []).map((a) => a.user_id))];
   const { data: profiles } = await supabase
     .from("profiles")
     .select("id, email, full_name")
@@ -53,7 +54,26 @@ export default async function LeaderboardPage({
     (profiles ?? []).map((p) => [p.id, { email: p.email ?? "", name: p.full_name ?? "Student" }]),
   );
 
-  const rows = (attempts ?? []).map((a, i) => {
+  // Keep only the most recent attempt per user
+  const userBestAttempt = new Map<string, any>();
+  for (const a of allAttempts ?? []) {
+    const existing = userBestAttempt.get(a.user_id);
+    if (!existing || new Date(a.submitted_at) > new Date(existing.submitted_at)) {
+      userBestAttempt.set(a.user_id, a);
+    }
+  }
+
+  const bestAttempts = Array.from(userBestAttempt.values());
+
+  // Sort by score desc, then by submitted_at asc (earlier submission ranks higher on tie)
+  bestAttempts.sort((a, b) => {
+    if (Number(b.score ?? 0) !== Number(a.score ?? 0)) {
+      return Number(b.score ?? 0) - Number(a.score ?? 0);
+    }
+    return new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime();
+  });
+
+  const rows = bestAttempts.map((a, i) => {
     const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
     const acc = count ? Math.round(((a.correct_count ?? 0) / count) * 100) : 0;
     const profile = profileMap.get(a.user_id) ?? { email: "", name: "Student" };
@@ -61,7 +81,6 @@ export default async function LeaderboardPage({
       rank: i + 1,
       userId: a.user_id,
       name: profile.name,
-      email: profile.email,
       score: Number(a.score ?? 0),
       acc,
       submittedAt: a.submitted_at,
@@ -97,15 +116,14 @@ export default async function LeaderboardPage({
             {rows.length ? (
               rows.map((r) => (
                 <tr
-                  key={r.userId + "|" + r.submittedAt}
+                  key={r.userId}
                   className={r.isMe ? "leaderboard-me" : undefined}
                 >
                   <td>
                     <span className="leaderboard-rank">#{r.rank}</span>
                   </td>
                   <td>
-                    <span className="leaderboard-name">{r.name}</span>{" "}
-                    <span className="muted small">({r.email})</span>
+                    <span className="leaderboard-name">{r.name}</span>
                   </td>
                   <td className="r leaderboard-score">{r.score}</td>
                   <td className="r">{r.acc}%</td>
