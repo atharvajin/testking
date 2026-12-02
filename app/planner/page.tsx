@@ -117,8 +117,8 @@ export default function PlannerPage() {
             papers into one week rarely moves the score.
           </p>
         </div>
-        <Link className="btn btn-ghost" href="/guide">
-          Read the SNAP guide
+        <Link className="btn btn-ghost" href="/incorrect-questions">
+          Review incorrect questions
         </Link>
       </div>
     </div>

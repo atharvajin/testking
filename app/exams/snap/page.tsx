@@ -51,8 +51,8 @@ export default async function SnapSeriesPage() {
             Read the marking rules and plan your section order before you start.
           </p>
         </div>
-        <Link className="btn btn-ghost" href="/guide">
-          Read the SNAP guide
+        <Link className="btn btn-ghost" href="/incorrect-questions">
+          Review incorrect questions
         </Link>
       </div>
     </div>

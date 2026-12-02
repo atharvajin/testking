@@ -39,9 +39,14 @@ export default async function DashboardPage() {
     "Student"
   ).split(" ")[0];
 
-  // Per-mock rank: count submitted attempts on same test with a higher score.
+  // Per-mock rank: rank among ALL submitted attempts for that test (same as leaderboard)
+  const allSubmitted = await supabase
+    .from("attempts")
+    .select("id, test_id, score")
+    .eq("status", "submitted");
+  const allSubmittedAttempts = allSubmitted.data ?? [];
   const submittedByTest = new Map<string, { id: string; score: number }[]>();
-  for (const a of completed) {
+  for (const a of allSubmittedAttempts) {
     const arr = submittedByTest.get(a.test_id) ?? [];
     arr.push({ id: a.id, score: Number(a.score ?? 0) });
     submittedByTest.set(a.test_id, arr);
@@ -108,8 +113,8 @@ export default async function DashboardPage() {
                 Choose a quiet hour. Pick a section order, keep an eye on the
                 clock, and leave time to review.
               </p>
-              <Link className="btn btn-ghost space-top" href="/guide">
-                Read the practice guide
+              <Link className="btn btn-ghost space-top" href="/exams/snap">
+                Start a mock
               </Link>
             </>
           )}

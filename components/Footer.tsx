@@ -15,9 +15,9 @@ export default function Footer() {
         </p>
         <nav className="footer-links" aria-label="Footer">
           <Link href="/exams/snap">Mocks</Link>
-          <Link href="/guide">SNAP guide</Link>
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/exams">All exams</Link>
+          <Link href="/incorrect-questions">Incorrect Questions</Link>
         </nav>
       </div>
     </footer>

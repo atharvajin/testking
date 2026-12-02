@@ -32,7 +32,7 @@ function LoginForm() {
         setError(error.message);
         return;
       }
-      router.push(next);
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setError("Could not connect. Please try again.");
@@ -76,7 +76,7 @@ function LoginForm() {
         setError(error.message);
         return;
       }
-      router.push(next);
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setError("Could not connect. Please try again.");

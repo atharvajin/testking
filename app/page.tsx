@@ -65,8 +65,8 @@ export default async function Home() {
             <Link className="btn btn-pen btn-lg" href={startHref}>
               Start free mock
             </Link>
-            <Link className="btn btn-ghost btn-lg" href="/guide">
-              See the SNAP guide
+            <Link className="btn btn-ghost btn-lg" href="/incorrect-questions">
+              Review incorrect questions
             </Link>
           </div>
           <div className="hero-stats">
