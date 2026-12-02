@@ -599,7 +599,6 @@ export default function TestRunner({
           </div>
           <div className="rev-meta">
             {question.topic && <span className="chip">{question.topic}</span>}
-            <span className="chip">{question.difficulty}</span>
           </div>
           <p
             className="ex-stem"

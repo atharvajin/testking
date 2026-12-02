@@ -17,8 +17,14 @@ function userMessage(
     : fallback;
 }
 
-export async function startAttempt(testId: string) {
+export async function startAttempt(
+  testId: string,
+  difficulty: string = "medium",
+  sessionId: string | null = null,
+) {
   if (!UUID.test(testId)) throw new Error("Invalid test.");
+  if (!["easy", "medium", "hard"].includes(difficulty))
+    throw new Error("Invalid difficulty.");
   const supabase = await createClient();
   const {
     data: { user },
@@ -42,10 +48,15 @@ export async function startAttempt(testId: string) {
         ? userMessage(error, "Could not start the test. Please try again.")
         : "Could not start the test.",
     );
+  // Store difficulty and session_id on the attempt
+  await supabase
+    .from("attempts")
+    .update({ difficulty, session_id: sessionId ?? null })
+    .eq("id", data);
   await supabase.rpc("log_event", {
     p_name: "mock_started",
     p_attempt_id: data,
-    p_props: { test_id: testId },
+    p_props: { test_id: testId, difficulty, session_id: sessionId ?? null },
   });
   redirect(`/exam/take/${data}`);
 }
@@ -201,4 +212,39 @@ export async function submitAttempt(
     p_props: {},
   });
   return { ok: true, unsavedExpired: Boolean(data?.unsaved_expired) };
+}
+
+export async function logPageView({
+  sessionId,
+  path,
+  referrer,
+  userAgent,
+  screenWidth,
+  screenHeight,
+  timeOnPageMs,
+  dropped,
+}: {
+  sessionId: string;
+  path: string;
+  referrer?: string;
+  userAgent?: string;
+  screenWidth?: number;
+  screenHeight?: number;
+  timeOnPageMs?: number;
+  dropped?: boolean;
+}) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("log_page_view", {
+    p_session_id: sessionId,
+    p_path: path,
+    p_referrer: referrer ?? null,
+    p_user_agent: userAgent ?? null,
+    p_screen_width: screenWidth ?? null,
+    p_screen_height: screenHeight ?? null,
+    p_time_on_page_ms: timeOnPageMs ?? null,
+    p_dropped: dropped ?? false,
+  });
+  if (error)
+    return { ok: false, error: error.message };
+  return { ok: true };
 }

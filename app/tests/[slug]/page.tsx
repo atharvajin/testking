@@ -10,6 +10,7 @@ import { marking } from "@/lib/exam";
 import { startAttempt } from "@/lib/actions";
 import StartTestForm from "@/components/StartTestForm";
 
+
 export default async function TestIntroPage({
   params,
 }: {
@@ -121,7 +122,11 @@ export default async function TestIntroPage({
               </Link>
             </>
           ) : (
-            <StartTestForm action={startAttempt.bind(null, test.id)} />
+            <StartTestForm
+              action={(difficulty, sessionId) =>
+                startAttempt(test.id, difficulty, sessionId)
+              }
+            />
           )}
           {attempt?.status === "submitted" && (
             <p className="muted small space-top">

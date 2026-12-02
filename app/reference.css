@@ -598,3 +598,17 @@ h1{font-family:var(--font-paper);font-stretch:112%}
 .leaderboard-name{font-weight:700}
 .leaderboard-score{font-variant-numeric:tabular-nums;font-weight:700}
 .leaderboard-me{background:var(--pen-soft)}
+
+/* Difficulty selection */
+.difficulty-select{margin-top:16px}
+.difficulty-label{display:block;font-size:.82rem;font-weight:650;color:var(--graphite);margin-bottom:8px}
+.difficulty-options{display:flex;gap:10px}
+.difficulty-option{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--rule);border-radius:10px;background:var(--sheet);cursor:pointer;font-size:.87rem;color:var(--ink);font-weight:600}
+.difficulty-option input{display:none}
+.difficulty-option.selected{border-color:var(--pen);background:var(--pen-soft);color:var(--pen)}
+
+/* Test difficulty badge on exam page */
+.ex-difficulty{font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;margin-left:auto}
+.ex-difficulty.easy{background:var(--green-soft);color:var(--green);border-color:transparent}
+.ex-difficulty.medium{background:var(--pen-soft);color:var(--pen);border-color:transparent}
+.ex-difficulty.hard{background:var(--red-soft);color:var(--red);border-color:transparent}
