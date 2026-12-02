@@ -260,7 +260,7 @@ export async function getUserIncorrectQuestions() {
   const { data: incorrect, error } = await supabase
     .from("user_incorrect_questions")
     .select(
-      "question_id, selected_index, correct_index, created_at, test_id, attempts(test_id, name, status)",
+      "question_id, selected_index, correct_index, created_at, test_id, tests(name)",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
@@ -291,7 +291,7 @@ export async function getUserIncorrectQuestions() {
       correctIndex: inc.correct_index,
       wrongAt: inc.created_at,
       testId: inc.test_id,
-      testName: (inc as any).attempts?.name || "Unknown Test",
+      testName: (inc as any).tests?.name || "Unknown Test",
       question: q
         ? {
             id: q.id,
