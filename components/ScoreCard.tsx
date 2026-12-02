@@ -118,7 +118,9 @@ export default function ScoreCard({
       </div>
       {!sample && (
         <p className="pctl muted small">
-          Practice score. No percentile estimate or admission prediction.
+          Practice score. Percentile and rank come from submitted attempts on
+          this mock, and the percentile is a range, not an admission
+          prediction.
         </p>
       )}
     </section>

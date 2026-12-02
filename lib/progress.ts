@@ -17,7 +17,11 @@ export class ProgressQueue {
   }
 
   put(row: AnswerRow) {
-    this.rows.set(row.question_id, row);
+    const prev = this.rows.get(row.question_id);
+    this.rows.set(
+      row.question_id,
+      prev ? { ...row, time_ms: (prev.time_ms ?? 0) + (row.time_ms ?? 0) } : row,
+    );
     this.version++;
   }
 
@@ -46,7 +50,15 @@ export class ProgressQueue {
       const progress = this.snapshot();
       await this.save(progress);
       for (const row of progress.rows) {
-        if (this.rows.get(row.question_id) === row) this.rows.delete(row.question_id);
+        const current = this.rows.get(row.question_id);
+        if (!current) continue;
+        if (current === row) this.rows.delete(row.question_id);
+        // Time is sent as a delta; keep only what was added while the save ran.
+        else if (row.time_ms)
+          this.rows.set(row.question_id, {
+            ...current,
+            time_ms: Math.max(0, (current.time_ms ?? 0) - row.time_ms),
+          });
       }
       this.savedVersion = version;
     }

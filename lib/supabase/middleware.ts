@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
-const PROTECTED = ["/dashboard", "/tests", "/exam", "/results", "/notebook"];
+const PROTECTED = ["/dashboard", "/exam", "/results", "/notebook"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

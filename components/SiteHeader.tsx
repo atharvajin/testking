@@ -34,6 +34,7 @@ export default function SiteHeader({ name }: { name: string | null }) {
   const links = [
     ["/exams/snap", "Mocks"],
     ["/guide", "SNAP guide"],
+    ["/planner", "Planner"],
     ["/dashboard", "Dashboard"],
     ["/notebook", "Notebook"],
   ];

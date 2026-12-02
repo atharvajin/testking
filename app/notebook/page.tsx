@@ -22,7 +22,7 @@ export default async function NotebookPage() {
         supabase.rpc("get_exam_content", { p_attempt_id: a.id }),
         supabase
           .from("attempt_answers")
-          .select("question_id,selected_index,marked,visited")
+          .select("question_id,selected_index,marked,visited,time_ms")
           .eq("attempt_id", a.id),
       ]);
       if (contentResult.error || answerResult.error)
@@ -49,6 +49,8 @@ export default async function NotebookPage() {
             selectedIndex: answers.get(q.id)?.selected_index ?? null,
             marked: answers.get(q.id)?.marked ?? false,
             attemptId: a.id,
+            timeMs: Number(answers.get(q.id)?.time_ms ?? 0),
+            slow: false,
           })),
       );
     }),

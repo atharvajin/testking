@@ -118,6 +118,9 @@ export default function TestRunner({
   const submitted = useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const busySaving = useRef(false);
+  const stateRef = useRef({ answers, marked, visited });
+  stateRef.current = { answers, marked, visited };
+  const timeRef = useRef<{ id: string | null; at: number }>({ id: null, at: 0 });
 
   const storeDraft = useCallback(() => {
     try {
@@ -153,6 +156,26 @@ export default function TestRunner({
       storeDraft();
     }
   }, [storeDraft]);
+
+  const creditTime = useCallback(() => {
+    const active = timeRef.current;
+    if (!active.id || submitted.current) return;
+    const now = performance.now();
+    const ms = Math.round(Math.min(Math.max(now - active.at, 0), 600000));
+    active.at = now;
+    if (ms < 500) return;
+    const st = stateRef.current;
+    queue.current!.put({
+      question_id: active.id,
+      selected_index: st.answers[active.id] ?? null,
+      marked: !!st.marked[active.id],
+      visited: true,
+      time_ms: ms,
+    });
+    setSaveState("Unsaved changes");
+    storeDraft();
+    void flush();
+  }, [flush, storeDraft]);
 
   const question = all[idx];
   const currentSection = useMemo(
@@ -208,16 +231,18 @@ export default function TestRunner({
       if (submitted.current) return;
       const q = all[i];
       if (!q) return;
+      creditTime();
       setIdx(i);
       queue.current!.metadata(queue.current!.tabs, q.id);
       storeDraft();
       setPaletteOpen(false);
     },
-    [all, storeDraft],
+    [all, creditTime, storeDraft],
   );
 
   const submit = useCallback(async () => {
     if (submitted.current) return;
+    creditTime();
     submitted.current = true;
     setSubmitting(true);
     try {
@@ -253,7 +278,18 @@ export default function TestRunner({
       );
       storeDraft();
     }
-  }, [attemptId, router, storageKey, storeDraft]);
+  }, [attemptId, router, storageKey, storeDraft, creditTime]);
+
+  useEffect(() => {
+    if (!ready) return;
+    timeRef.current = { id: question?.id ?? null, at: performance.now() };
+  }, [ready, question?.id]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setInterval(() => creditTime(), 20000);
+    return () => clearInterval(timer);
+  }, [ready, creditTime]);
 
   useEffect(() => {
     deadline.current = performance.now() + remainingSeconds * 1000;
@@ -356,6 +392,7 @@ export default function TestRunner({
     };
     const timer = setInterval(retry, 3000);
     const beforeUnload = (event: BeforeUnloadEvent) => {
+      creditTime();
       storeDraft();
       if (queue.current!.dirty) {
         event.preventDefault();
@@ -369,12 +406,13 @@ export default function TestRunner({
       window.removeEventListener("online", retry);
       window.removeEventListener("beforeunload", beforeUnload);
     };
-  }, [ready, flush, storeDraft]);
+  }, [ready, flush, storeDraft, creditTime]);
 
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
         if (submitted.current || performance.now() >= deadline.current) return;
+        creditTime();
         const next = queue.current!.tabs + 1;
         queue.current!.metadata(next, queue.current!.lastQuestionId);
         setTabs(next);
@@ -385,7 +423,7 @@ export default function TestRunner({
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [flush, storeDraft]);
+  }, [flush, storeDraft, creditTime]);
 
   // Lock the page behind the runner: only inner panes scroll.
   useEffect(() => {

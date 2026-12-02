@@ -44,6 +44,13 @@ export default async function TakePage({
     .eq("attempt_id", attemptId);
 
   if (answerError) throw new Error("Could not load your saved answers.");
+  if ((answerRows?.length ?? 0) > 0) {
+    await supabase.rpc("log_event", {
+      p_name: "mock_returned",
+      p_attempt_id: attemptId,
+      p_props: {},
+    });
+  }
   const sections = content.sections.map((s) => ({
     id: s.id,
     name: s.name,

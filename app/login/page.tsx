@@ -12,12 +12,17 @@ function LoginForm() {
   const next = safeNext(params.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"password" | "code">("password");
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    setMessage(null);
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email,
@@ -35,48 +40,189 @@ function LoginForm() {
       setBusy(false);
     }
   }
+  async function sendCode(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true },
+      });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      setSent(true);
+      setMessage("Check your email for a six-digit code.");
+    } catch {
+      setError("Could not connect. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function verifyCode(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        email,
+        token: code.trim(),
+        type: "email",
+      });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      router.push(next);
+      router.refresh();
+    } catch {
+      setError("Could not connect. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const switchMode = (value: "password" | "code") => {
+    setMode(value);
+    setSent(false);
+    setCode("");
+    setError(null);
+    setMessage(null);
+  };
   return (
-    <form onSubmit={onSubmit} className="auth-form">
-      {params.get("confirmation") === "failed" && (
-        <p className="notice error" role="alert">
-          The confirmation link could not be completed. Please sign in or
-          request a fresh confirmation email.
-        </p>
-      )}
-      <div className="field">
-        <label htmlFor="email">Email address</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-        />
+    <>
+      <div className="auth-tabs" role="tablist" aria-label="Sign-in method">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "password"}
+          onClick={() => switchMode("password")}
+        >
+          Password
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "code"}
+          onClick={() => switchMode("code")}
+        >
+          Email code
+        </button>
       </div>
-      <div className="field">
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          minLength={6}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Your password"
-        />
-      </div>
-      {error && (
-        <p className="notice error" role="alert">
-          {error}
-        </p>
+      {mode === "password" ? (
+        <form onSubmit={onSubmit} className="auth-form">
+          {params.get("confirmation") === "failed" && (
+            <p className="notice error" role="alert">
+              The confirmation link could not be completed. Please sign in or
+              request a fresh confirmation email.
+            </p>
+          )}
+          <div className="field">
+            <label htmlFor="email">Email address</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Your password"
+            />
+          </div>
+          {error && (
+            <p className="notice error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="btn btn-pen" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      ) : (
+        <form
+          onSubmit={sent ? verifyCode : sendCode}
+          className="auth-form"
+        >
+          <div className="field">
+            <label htmlFor="code-email">Email address</label>
+            <input
+              id="code-email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+          </div>
+          {sent && (
+            <div className="field">
+              <label htmlFor="code">Six-digit code</label>
+              <input
+                id="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="123456"
+              />
+            </div>
+          )}
+          {error && (
+            <p className="notice error" role="alert">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p className="notice success" role="status">
+              {message}
+            </p>
+          )}
+          <button className="btn btn-pen" disabled={busy}>
+            {busy
+              ? "Please wait…"
+              : sent
+                ? "Sign in with code"
+                : "Email me a code"}
+          </button>
+        </form>
       )}
-      <button className="btn btn-pen" disabled={busy}>
-        {busy ? "Signing in…" : "Sign in"}
-      </button>
-    </form>
+      {process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1" && (
+        <button
+          type="button"
+          className="btn btn-ghost space-top"
+          onClick={() =>
+            supabase.auth.signInWithOAuth({
+              provider: "google",
+              options: {
+                redirectTo:
+                  window.location.origin +
+                  "/auth/callback?next=" +
+                  encodeURIComponent(next),
+              },
+            })
+          }
+        >
+          Continue with Google
+        </button>
+      )}
+    </>
   );
 }
 export default function LoginPage() {

@@ -49,6 +49,8 @@ export default async function UICheck({
         selectedIndex: i % 3 === 0 ? 2 : i % 3 === 1 ? 0 : null,
         marked: i % 4 === 0,
         attemptId: uid(999),
+        timeMs: 40000 + i * 7000,
+        slow: i % 5 === 0,
       }));
     return (
       <div className="wrap page">

@@ -2,6 +2,8 @@
 import { useState } from "react";
 import AiExplain from "@/components/AiExplain";
 import { sectionStyle } from "@/lib/presentation";
+import { formatDuration } from "@/lib/analytics";
+import { reportError } from "@/lib/actions";
 import type { ReviewQuestion } from "@/lib/types";
 
 export type ReviewItem = ReviewQuestion & {
@@ -11,8 +13,10 @@ export type ReviewItem = ReviewQuestion & {
   selectedIndex: number | null;
   marked: boolean;
   attemptId: string;
+  timeMs: number;
+  slow: boolean;
 };
-type Filter = "all" | "wrong" | "correct" | "skipped" | "marked";
+type Filter = "all" | "wrong" | "correct" | "skipped" | "marked" | "slow";
 function outcome(q: ReviewItem) {
   return q.selectedIndex === null
     ? "skipped"
@@ -25,7 +29,8 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [current, setCurrent] = useState(items[0]?.number ?? 1);
   const matches = (q: ReviewItem, f: Filter) =>
-    f === "all" || (f === "marked" ? q.marked : outcome(q) === f);
+    f === "all" ||
+    (f === "marked" ? q.marked : f === "slow" ? q.slow : outcome(q) === f);
   const filtered = items.filter((q) => matches(q, filter));
   const question = filtered.find((q) => q.number === current) ?? filtered[0];
   const index = question ? filtered.indexOf(question) : 0;
@@ -58,6 +63,7 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
                 ["skipped", "Left"],
                 ["correct", "Right"],
                 ["marked", "Marked"],
+                ["slow", "Slow"],
               ] as [Filter, string][]
             ).map(([value, label]) => (
               <button
@@ -136,6 +142,12 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
                     : "Unattempted"}
               </span>
               {question.marked && <span className="chip">Marked</span>}
+              {question.timeMs > 0 && (
+                <span className={"chip" + (question.slow ? " bad" : "")}>
+                  {formatDuration(question.timeMs / 1000)}
+                  {question.slow ? " · slow" : ""}
+                </span>
+              )}
             </div>
             <h3 className="section-title">Question {question.number}</h3>
             <p className="ex-stem review-stem">{question.stem}</p>
@@ -174,6 +186,11 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
               attemptId={question.attemptId}
               questionId={question.id}
             />
+            <ReportError
+              key={"report-" + question.id}
+              attemptId={question.attemptId}
+              questionId={question.id}
+            />
             <div className="rev-actions">
               <button
                 className="btn btn-ghost btn-sm"
@@ -208,5 +225,82 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
         )}
       </div>
     </section>
+  );
+}
+
+function ReportError({
+  attemptId,
+  questionId,
+}: {
+  attemptId: string;
+  questionId: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [category, setCategory] = useState("wrong_answer");
+  const [message, setMessage] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  if (!open)
+    return (
+      <button className="btn btn-quiet btn-sm" onClick={() => setOpen(true)}>
+        Report an error
+      </button>
+    );
+  if (state === "done")
+    return (
+      <p className="notice success" role="status">
+        Thanks. Your report is with the team.
+      </p>
+    );
+  return (
+    <form
+      className="report-form"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setState("busy");
+        const result = await reportError(attemptId, questionId, category, message);
+        setState(result.ok ? "done" : "error");
+      }}
+    >
+      <div className="field">
+        <label htmlFor={"report-" + questionId}>What looks wrong?</label>
+        <select
+          id={"report-" + questionId}
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="wrong_answer">The answer key is wrong</option>
+          <option value="typo">A typo or broken option</option>
+          <option value="explanation">The explanation is unclear</option>
+          <option value="other">Something else</option>
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor={"report-note-" + questionId}>Details (optional)</label>
+        <textarea
+          id={"report-note-" + questionId}
+          rows={2}
+          maxLength={2000}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+        />
+      </div>
+      {state === "error" && (
+        <p className="notice error" role="alert">
+          Could not send the report. Please try again.
+        </p>
+      )}
+      <div className="cta-row">
+        <button className="btn btn-pen btn-sm" disabled={state === "busy"}>
+          {state === "busy" ? "Sending…" : "Send report"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => setOpen(false)}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }

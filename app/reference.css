@@ -461,3 +461,39 @@ details.ctx-toggle summary{cursor:pointer;font-weight:650;color:var(--pen);paddi
 }
 
 
+
+/* Result time map, sinks, share card and error reports */
+.time-strip{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0 4px}
+.tq{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 5px;border-radius:5px;border:1px solid var(--rule);font-size:.72rem;font-variant-numeric:tabular-nums;color:var(--graphite);background:var(--sheet)}
+.tq.right{border-color:var(--green);color:var(--green)}
+.tq.wrong{border-color:var(--red);color:var(--red)}
+.tq.slow{box-shadow:inset 0 -4px 0 var(--pen)}
+.sink-list{margin-top:20px}
+.sink-list h3{font-size:1rem;margin-bottom:6px}
+.sink-list ol{margin:0;padding-left:20px;color:var(--graphite);font-size:.95rem;display:grid;gap:4px}
+.share-card{border-top:1px solid var(--rule);padding:20px}
+.share-line{font-size:.95rem;color:var(--ink);margin-bottom:10px}
+.report-form{display:grid;gap:12px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--rule)}
+@media (max-width:640px){.tq{min-width:26px;height:26px;font-size:.68rem}}
+
+/* Planner and countdown */
+.countdown{display:inline-flex;align-items:baseline;gap:8px;margin:0 0 20px;padding:12px 18px;border:1.5px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--graphite);font-size:.95rem}
+.countdown b{font-size:1.5rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.planner-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.plan-list{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;color:var(--graphite);font-size:.95rem}
+@media (max-width:900px){.planner-grid{grid-template-columns:1fr}}
+
+/* Guides, auth tabs, guest claim */
+.auth-tabs{display:flex;gap:6px;margin-bottom:18px}
+.auth-tabs button{border:1.5px solid var(--rule);background:var(--sheet);border-radius:999px;padding:7px 14px;font:inherit;font-size:.85rem;font-weight:620;color:var(--graphite);cursor:pointer}
+.auth-tabs button[aria-selected="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.guide-links{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.guide-link{display:grid;gap:6px;padding:16px 18px;border:1.5px solid var(--rule);border-radius:8px;background:var(--sheet);text-decoration:none;color:var(--ink)}
+.guide-link:hover{border-color:var(--pen)}
+.breadcrumb{margin-bottom:14px;color:var(--graphite)}
+.breadcrumb a{color:var(--pen)}
+.claim-card{margin-bottom:28px}
+.claim-card .section-title{margin:8px 0 6px}
+.prose ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--graphite)}
+.prose section + section{margin-top:22px}
+@media (max-width:900px){.guide-links{grid-template-columns:1fr}}

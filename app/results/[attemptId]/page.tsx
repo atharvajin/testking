@@ -4,9 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import type { AnswerRow, AttemptContent } from "@/lib/types";
 import { UUID } from "@/lib/exam";
 import { sectionStyle, expectedMark, signed } from "@/lib/presentation";
+import { formatDuration, marksPerMinute, targetSeconds, timeSinks, whatIfSkipWrong } from "@/lib/analytics";
 import ScoreCard from "@/components/ScoreCard";
 import ResultReview from "@/components/ResultReview";
+import ShareResult from "@/components/ShareResult";
+import GuestClaim from "@/components/GuestClaim";
 import type { ReviewItem } from "@/components/ResultReview";
+import type { Standing } from "@/lib/types";
 
 export default async function ResultsPage({
   params,
@@ -36,7 +40,7 @@ export default async function ResultsPage({
     supabase.rpc("get_exam_content", { p_attempt_id: attemptId }),
     supabase
       .from("attempt_answers")
-      .select("question_id,selected_index,marked,visited")
+      .select("question_id,selected_index,marked,visited,time_ms")
       .eq("attempt_id", attemptId),
   ]);
   if (contentResult.error || answerResult.error || !contentResult.data)
@@ -45,19 +49,35 @@ export default async function ResultsPage({
   const answers = new Map(
     (answerResult.data as AnswerRow[]).map((a) => [a.question_id, a]),
   );
+  const durationSeconds = Math.max(
+    0,
+    (new Date(attempt.deadline_at).getTime() -
+      new Date(attempt.started_at).getTime()) /
+      1000,
+  );
+  const target = targetSeconds(
+    durationSeconds || 3600,
+    Number(attempt.total_questions) || 60,
+  );
   let number = 0;
   const items: ReviewItem[] = content.sections.flatMap((s) =>
     [...s.questions]
       .sort((a, b) => a.position - b.position)
-      .map((q) => ({
-        ...q,
-        number: ++number,
-        sectionName: s.name,
-        sectionSlug: s.slug,
-        selectedIndex: answers.get(q.id)?.selected_index ?? null,
-        marked: answers.get(q.id)?.marked ?? false,
-        attemptId,
-      })),
+      .map((q) => {
+        const row = answers.get(q.id);
+        const timeMs = Number(row?.time_ms ?? 0);
+        return {
+          ...q,
+          number: ++number,
+          sectionName: s.name,
+          sectionSlug: s.slug,
+          selectedIndex: row?.selected_index ?? null,
+          marked: row?.marked ?? false,
+          attemptId,
+          timeMs,
+          slow: timeMs > 0 && timeMs / 1000 > target * 1.5,
+        };
+      }),
   );
   const correctMark = Number(attempt.correct_mark);
   const wrongMark = Number(attempt.wrong_mark);
@@ -75,6 +95,7 @@ export default async function ResultsPage({
       total: rows.length,
       correct,
       wrong,
+      seconds: rows.reduce((n, q) => n + q.timeMs / 1000, 0),
       score: correct * correctMark + wrong * wrongMark,
     };
   });
@@ -84,6 +105,29 @@ export default async function ResultsPage({
   const weakest = [...sections].sort(
     (a, b) => a.score / (a.total || 1) - b.score / (b.total || 1),
   )[0];
+  const whatIf = whatIfSkipWrong(Number(attempt.score ?? 0), wrong, wrongMark);
+  const sinks = timeSinks(
+    items.map((q) => ({
+      number: q.number,
+      seconds: q.timeMs / 1000,
+      outcome:
+        q.selectedIndex === null
+          ? ("skipped" as const)
+          : q.selectedIndex === q.correct_index
+            ? ("correct" as const)
+            : ("wrong" as const),
+    })),
+    3,
+  );
+  const standingResult = await supabase.rpc("attempt_standing", {
+    p_attempt_id: attemptId,
+  });
+  const standing = (standingResult.data as Standing | null) ?? null;
+  const accuracyPct =
+    correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : 0;
+  const shareText = wrong
+    ? `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions}. Skipping my slow wrong answers was worth +${Number(whatIf.delta.toFixed(2))} marks. Free SNAP mock: testking-one.vercel.app`
+    : `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions} at ${accuracyPct}% accuracy. Free SNAP mock: testking-one.vercel.app`;
   return (
     <div className="wrap page">
       {unsaved === "1" && (
@@ -92,12 +136,15 @@ export default async function ResultsPage({
           before the deadline were scored.
         </p>
       )}
+      {(user.email ?? "").endsWith("@guest.testking.dev") && (
+        <GuestClaim attemptId={attemptId} />
+      )}
       <div className="page-head">
         <div>
           <h1>{content.test_name}: your result</h1>
           <p>
             Submitted{" "}
-            {new Date(attempt.submitted_at).toLocaleString("en-IN", {
+            {new Date(attempt.submitted_at ?? attempt.started_at).toLocaleString("en-IN", {
               day: "numeric",
               month: "short",
               year: "numeric",
@@ -174,8 +221,113 @@ export default async function ResultsPage({
               </p>
             </div>
           )}
+          <div className="insight">
+            <h3>What if you had skipped your wrong answers?</h3>
+            <p className="figure">{signed(whatIf.score)} marks</p>
+            <p>
+              {wrong
+                ? `You lost marks to ${wrong} wrong answer${wrong === 1 ? "" : "s"}. Leaving them blank would have scored ${signed(whatIf.score)} instead of ${Number(attempt.score ?? 0)} — a gain of ${signed(whatIf.delta)}.`
+                : "No penalty marks. Your accuracy is already doing the work."}
+            </p>
+          </div>
+          <div className="insight">
+            <h3>Where you stand</h3>
+            {standing && standing.n >= 10 ? (
+              <>
+                <p className="figure">
+                  {standing.percentile_low}–{standing.percentile_high}%
+                  <span className="muted small"> percentile, estimated</span>
+                </p>
+                <p>
+                  This is a range, not a prediction, from {standing.n} submitted
+                  attempt{standing.n === 1 ? "" : "s"} on this mock.
+                  {standing.n >= 100 && standing.rank
+                    ? ` Rank ${standing.rank} of ${standing.n}.`
+                    : ` A rank unlocks once 100 people have taken it (${standing.n} so far).`}
+                </p>
+              </>
+            ) : (
+              <p>
+                A percentile estimate appears once 10 people have submitted this
+                mock ({standing?.n ?? 0} so far). Practice scores are the honest
+                signal until then.
+              </p>
+            )}
+          </div>
+          <ShareResult text={shareText} />
         </section>
       </div>
+      <section className="block" aria-labelledby="clock-title">
+        <h2 id="clock-title">Where the clock went</h2>
+        <p className="lead">
+          Time per section, marks per minute and the questions that took longest.
+          Target time is the section clock split across its questions.
+        </p>
+        <div className="table-wrap">
+          <table className="data stack">
+            <thead>
+              <tr>
+                <th scope="col">Section</th>
+                <th scope="col" className="r">Time</th>
+                <th scope="col" className="r">Marks/min</th>
+                <th scope="col" className="r">Avg sec/Q</th>
+                <th scope="col" className="r">Target</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sections.map((s) => {
+                const perQuestion = s.total ? s.seconds / s.total : 0;
+                return (
+                  <tr key={s.id}>
+                    <td>{s.name}</td>
+                    <td className="r">{s.seconds ? formatDuration(s.seconds) : "—"}</td>
+                    <td className="r">
+                      {s.seconds ? marksPerMinute(s.score, s.seconds).toFixed(2) : "—"}
+                    </td>
+                    <td className="r">{perQuestion ? Math.round(perQuestion) + "s" : "—"}</td>
+                    <td className="r">{Math.round(target)}s</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="time-strip" aria-label="Seconds spent on each question">
+          {items.map((q) => (
+            <span
+              key={q.number}
+              className={
+                "tq " +
+                (q.selectedIndex === null
+                  ? "left"
+                  : q.selectedIndex === q.correct_index
+                    ? "right"
+                    : "wrong") +
+                (q.slow ? " slow" : "")
+              }
+              title={`Q${q.number} · ${formatDuration(q.timeMs / 1000)} · ${q.sectionName}`}
+            >
+              {q.number}
+            </span>
+          ))}
+        </div>
+        {sinks.length > 0 && (
+          <div className="sink-list">
+            <h3>Time sinks</h3>
+            <ol>
+              {sinks.map((s) => (
+                <li key={s.number}>
+                  <a href="#solutions" className="inline-link">
+                    Question {s.number}
+                  </a>{" "}
+                  took {formatDuration(s.seconds)} and ended{" "}
+                  {s.outcome === "skipped" ? "unattempted" : s.outcome}.
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </section>
       <ResultReview items={items} />
       <div className="nudge">
         <div>

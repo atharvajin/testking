@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { TestMeta } from "@/lib/types";
 import type { AttemptSummary } from "@/lib/queries";
 
-export default function TestTable({
+function PaperTable({
   tests,
-  attempts = [],
+  attempts,
 }: {
   tests: TestMeta[];
-  attempts?: AttemptSummary[];
+  attempts: AttemptSummary[];
 }) {
   return (
     <div className="table-wrap">
@@ -100,5 +100,29 @@ export default function TestTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+export default function TestTable({
+  tests,
+  attempts = [],
+}: {
+  tests: TestMeta[];
+  attempts?: AttemptSummary[];
+}) {
+  const groups = [
+    { label: "Full mocks", items: tests.filter((t) => !t.kind || t.kind === "full") },
+    { label: "Section sprints", items: tests.filter((t) => t.kind === "sprint") },
+    { label: "Daily practice", items: tests.filter((t) => t.kind === "daily") },
+  ].filter((g) => g.items.length);
+  return (
+    <>
+      {groups.map((g) => (
+        <section className="block" key={g.label}>
+          {groups.length > 1 && <h2>{g.label}</h2>}
+          <PaperTable tests={g.items} attempts={attempts} />
+        </section>
+      ))}
+    </>
   );
 }

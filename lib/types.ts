@@ -21,6 +21,7 @@ export type TestMeta = {
   total_questions: number;
   duration_minutes: number;
   sort_order: number;
+  kind?: "full" | "sprint" | "daily";
 };
 
 export type SectionMeta = {
@@ -80,4 +81,12 @@ export type AnswerRow = {
   selected_index: number | null;
   marked: boolean;
   visited: boolean;
+  time_ms?: number;
+};
+
+export type Standing = {
+  n: number;
+  rank?: number;
+  percentile_low?: number;
+  percentile_high?: number;
 };

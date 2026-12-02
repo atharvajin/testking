@@ -4,6 +4,7 @@ import { ExamPattern, GuessTable } from "@/components/ExamPattern";
 import TimedSample from "@/components/TimedSample";
 import ScoreCard from "@/components/ScoreCard";
 import TestTable from "@/components/TestTable";
+import TestCountdown from "@/components/TestCountdown";
 
 export default async function Home() {
   const exams = await getExams();
@@ -62,7 +63,7 @@ export default async function Home() {
     ],
     [
       "Will I see a percentile?",
-      "You receive your actual practice score, accuracy and section breakdown. We do not show an uncalibrated percentile estimate.",
+      "Once 10 people have submitted the same mock you see an estimated percentile range, and after 100 attempts a rank. Until then you get your practice score, accuracy and section breakdown — no invented numbers.",
     ],
     [
       "Is TestKing linked to Symbiosis?",
@@ -111,6 +112,7 @@ export default async function Home() {
                 <b>Your practice desk:</b> {total} questions. {minutes} minutes.
                 Unlimited attempts, with your previous results kept.
               </p>
+              <TestCountdown compact />
             </div>
             <TimedSample startHref={startHref} />
           </div>
@@ -186,6 +188,83 @@ export default async function Home() {
             attempt or come back to review your result.
           </p>
           <TestTable tests={tests} />
+        </section>
+        <section className="block" aria-labelledby="diff-title">
+          <h2 id="diff-title">Built for SNAP, not a generic mock</h2>
+          <p className="lead">
+            Most free mocks stop at a score. Here is what you get instead.
+          </p>
+          <div className="table-wrap">
+            <table className="data stack">
+              <thead>
+                <tr>
+                  <th scope="col">What you get</th>
+                  <th scope="col">TestKing</th>
+                  <th scope="col">Typical free mock</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  [
+                    "Paper pattern",
+                    "60 questions, 60 minutes, 10/20/20/10, no sectional limits",
+                    "Often borrowed from CAT",
+                  ],
+                  [
+                    "Ethics section",
+                    "10 questions from day one",
+                    "Missing or optional",
+                  ],
+                  [
+                    "Target time",
+                    "Per question, set from the section clock",
+                    "Not shown",
+                  ],
+                  [
+                    "Where the clock went",
+                    "Time map, time sinks and marks per minute",
+                    "Total time only",
+                  ],
+                  [
+                    "What-if score",
+                    "What skipping your wrong answers would have scored",
+                    "Not offered",
+                  ],
+                  [
+                    "Guessing coach",
+                    "Expected value on every unattempted question",
+                    "A generic tip",
+                  ],
+                  [
+                    "Mistake notebook",
+                    "Fills itself from your wrong answers, then re-attempts them",
+                    "Manual notes",
+                  ],
+                  [
+                    "Three attempts",
+                    "Best-of-3 planner around 13, 19 and 26 December",
+                    "One paper, no plan",
+                  ],
+                  [
+                    "Percentile",
+                    "A labelled estimate range, never a fake rank",
+                    "A confident number with no sample",
+                  ],
+                  [
+                    "Cost",
+                    "Free mocks, no card, no ads",
+                    "Paywall after one paper",
+                  ],
+                ].map(([feature, ours, theirs]) => (
+                  <tr key={feature}>
+                    <td>{feature}</td>
+                    <td>{ours}</td>
+                    <td className="muted">{theirs}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
         <section className="block faq" aria-labelledby="faq-title">
           <h2 id="faq-title">Questions students ask</h2>

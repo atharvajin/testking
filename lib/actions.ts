@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { UUID, validProgress } from "@/lib/exam";
 import type { AnswerRow } from "@/lib/types";
@@ -22,7 +23,16 @@ export async function startAttempt(testId: string) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    // A guest gets a throwaway account so the attempt can be saved and claimed later.
+    const { data, error } = await supabase.auth.signUp({
+      email: `guest-${crypto.randomUUID()}@guest.testking.dev`,
+      password: crypto.randomUUID() + crypto.randomUUID(),
+      options: { data: { full_name: "Guest" } },
+    });
+    if (error || !data.user)
+      throw new Error("Could not start the test. Please try again.");
+  }
   const { data, error } = await supabase.rpc("start_exam_attempt", {
     p_test_id: testId,
   });
@@ -32,7 +42,94 @@ export async function startAttempt(testId: string) {
         ? userMessage(error, "Could not start the test. Please try again.")
         : "Could not start the test.",
     );
+  await supabase.rpc("log_event", {
+    p_name: "mock_started",
+    p_attempt_id: data,
+    p_props: { test_id: testId },
+  });
   redirect(`/exam/take/${data}`);
+}
+
+export async function logEvent(
+  name: string,
+  attemptId: string | null = null,
+  props: Record<string, unknown> = {},
+) {
+  if (!/^[a-z0-9_.-]{1,60}$/.test(name)) return;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+  await supabase.rpc("log_event", {
+    p_name: name,
+    p_attempt_id: attemptId && UUID.test(attemptId) ? attemptId : null,
+    p_props: props,
+  });
+}
+
+export async function reportError(
+  attemptId: string,
+  questionId: string,
+  category: string,
+  message: string,
+) {
+  if (
+    !UUID.test(attemptId) ||
+    !UUID.test(questionId) ||
+    !["wrong_answer", "typo", "explanation", "other"].includes(category) ||
+    message.length > 2000
+  )
+    return { ok: false, error: "Please check the report." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("report_error", {
+    p_attempt_id: attemptId,
+    p_question_id: questionId,
+    p_category: category,
+    p_message: message,
+  });
+  return error
+    ? { ok: false, error: "Could not send the report. Please try again." }
+    : { ok: true };
+}
+
+export async function claimAttempt(
+  attemptId: string,
+  email: string,
+  password: string,
+) {
+  if (!UUID.test(attemptId)) return { ok: false, error: "Invalid attempt." };
+  const clean = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean))
+    return { ok: false, error: "Enter a valid email address." };
+  if (password.length < 8)
+    return { ok: false, error: "Use a password of at least 8 characters." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: clean,
+    password,
+    options: { data: { full_name: "" } },
+  });
+  if (error)
+    return {
+      ok: false,
+      error: /registered|exists/i.test(error.message)
+        ? "That email already has an account. Sign in first, then retake this mock."
+        : error.message,
+    };
+  if (!data.session)
+    return { ok: false, error: "Check your email to confirm, then sign in." };
+  const { error: claimError } = await supabase.rpc("claim_guest_attempt", {
+    p_attempt_id: attemptId,
+  });
+  if (claimError) return { ok: false, error: claimError.message };
+  await supabase.rpc("log_event", {
+    p_name: "result_saved",
+    p_attempt_id: attemptId,
+    p_props: {},
+  });
+  revalidatePath(`/results/${attemptId}`);
+  return { ok: true };
 }
 
 export async function saveProgress(
@@ -98,5 +195,10 @@ export async function submitAttempt(
         "Your test could not be submitted. Please try again.",
       ),
     };
+  await supabase.rpc("log_event", {
+    p_name: "mock_submitted",
+    p_attempt_id: attemptId,
+    p_props: {},
+  });
   return { ok: true, unsavedExpired: Boolean(data?.unsaved_expired) };
 }

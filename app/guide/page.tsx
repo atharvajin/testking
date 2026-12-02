@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getExam, getSections, getTestsForExam } from "@/lib/queries";
 import { ExamPattern, GuessTable } from "@/components/ExamPattern";
 import { sectionStyle } from "@/lib/presentation";
+import { guides } from "@/lib/guides";
 export const metadata = { title: "SNAP practice guide" };
 export default async function GuidePage() {
   const exam = await getExam("snap");
@@ -134,6 +135,20 @@ export default async function GuidePage() {
           </section>
         </div>
       </div>
+      <section className="block">
+        <h2>Go deeper</h2>
+        <p className="lead">
+          Short, focused pages on each part of the paper.
+        </p>
+        <div className="guide-links">
+          {guides.map((g) => (
+            <Link key={g.slug} href={"/guide/" + g.slug} className="guide-link">
+              <b>{g.title}</b>
+              <span className="muted small">{g.description}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

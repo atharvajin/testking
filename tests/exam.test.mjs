@@ -90,3 +90,20 @@ test("metadata survives retries and visits do not clear selected answers", async
   assert.equal(batches[0].rows[0].selected_index, 3);
   assert.equal(batches[0].rows[0].marked, true);
 });
+test("time is sent as a delta so an in-flight save cannot double count", async () => {
+  let release;
+  const batches = [];
+  const queue = new ProgressQueue(async (batch) => {
+    batches.push(batch);
+    if (batches.length === 1) await new Promise((resolve) => { release = resolve; });
+  });
+  queue.put({ ...row(1), time_ms: 4000 });
+  const first = queue.flush();
+  queue.put({ ...row(1), time_ms: 6000 });
+  release();
+  await first;
+  await queue.flush();
+  assert.equal(batches[0].rows[0].time_ms, 4000);
+  assert.equal(batches[1].rows[0].time_ms, 6000);
+  assert.equal(queue.dirty, false);
+});

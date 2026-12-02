@@ -35,6 +35,11 @@ export default function RegisterPage() {
         setMessage("Check your email to confirm your account, then sign in.");
         return;
       }
+      await supabase.rpc("log_event", {
+        p_name: "signed_up",
+        p_attempt_id: null,
+        p_props: {},
+      });
       router.push("/dashboard");
       router.refresh();
     } catch {
