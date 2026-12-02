@@ -32,7 +32,7 @@ export default function SiteHeader({ name }: { name: string | null }) {
     setDark(next);
   };
   const links = [
-    ["/exams/snap", "Mocks"],
+    ["/exams", "Exams"],
     ["/guide", "SNAP guide"],
     ["/planner", "Planner"],
     ["/dashboard", "Dashboard"],
