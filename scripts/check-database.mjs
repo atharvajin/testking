@@ -26,6 +26,12 @@ try {
       values('60000000-0000-4000-8000-000000000006','60000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000003','submitted',1,1,0,0);
     insert into public.attempt_answers(attempt_id,question_id,selected_index) values('60000000-0000-4000-8000-000000000006','60000000-0000-4000-8000-000000000005',0);
   `);
+  await db.exec(`
+    insert into public.attempts(id,user_id,test_id,status,score,correct_count,wrong_count,unattempted_count)
+      values('60000000-0000-4000-8000-000000000007','60000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000003','submitted',-0.25,0,1,0);
+    insert into public.attempt_answers(attempt_id,question_id,selected_index)
+      values('60000000-0000-4000-8000-000000000007','60000000-0000-4000-8000-000000000005',1);
+  `);
   const migration = readdirSync("supabase/migrations").find((name) => name.endsWith("_harden_exam_attempts.sql"));
   if (!migration) throw new Error("Hardening migration not found.");
   await db.exec(readFileSync(`supabase/migrations/${migration}`, "utf8"));
@@ -37,11 +43,13 @@ try {
   `);
   if (Number(legacy[0]?.score) !== 1 || legacy[0].total_questions !== 1 || legacy[0].snapshot_questions !== 1 || Number(legacy[0].answer_count) !== 1)
     throw new Error("Migration changed a legacy score, lost an answer, or failed to snapshot existing content.");
-  await db.exec(`delete from auth.users where id='60000000-0000-4000-8000-000000000001'; delete from public.exams where id='60000000-0000-4000-8000-000000000002';`);
   console.log("Existing attempts, scores and answers are preserved by migration backfill.");
   for (const name of readdirSync("supabase/migrations").sort().filter((name) => name > migration)) {
     await db.exec(readFileSync(`supabase/migrations/${name}`, "utf8"));
   }
+  const { rows: backfill } = await db.query("select question->>'stem' as stem from public.user_incorrect_questions where attempt_id='60000000-0000-4000-8000-000000000007'");
+  if (backfill[0]?.stem !== "Synthetic legacy question") throw new Error("Legacy mistake was not backfilled from its snapshot.");
+  await db.exec(`delete from auth.users where id='60000000-0000-4000-8000-000000000001'; delete from public.exams where id='60000000-0000-4000-8000-000000000002';`);
   const result = await db.exec(readFileSync("supabase/tests.sql", "utf8"));
   console.log(result.at(-1).rows[0].result);
   const practice = await db.exec(readFileSync("supabase/personalized-tests.sql", "utf8"));

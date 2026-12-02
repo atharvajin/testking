@@ -1,4 +1,4 @@
--- Compile private practice attempts from the exact questions graded in submitted snapshots.
+-- Compile private concept practice from new bank questions, guided by submitted mistakes.
 alter table public.tests add column if not exists owner_id uuid references auth.users(id) on delete cascade;
 alter table public.user_incorrect_questions add column if not exists question jsonb;
 alter table public.user_incorrect_questions drop constraint if exists user_incorrect_questions_question_id_fkey;
@@ -37,15 +37,6 @@ begin
     update public.user_incorrect_questions set user_id=new.user_id where attempt_id=new.id;
   end if;
   if old.status = 'submitted' then return new; end if;
-  if exists(select 1 from public.tests where id=new.test_id and kind='personalized') then
-    delete from public.user_incorrect_questions i
-    using private.attempt_content ac, public.attempt_answers aa,
-      lateral jsonb_array_elements(ac.sections) s,
-      lateral jsonb_array_elements(s->'questions') q
-    where ac.attempt_id=new.id and aa.attempt_id=new.id and aa.question_id=(q->>'id')::uuid
-      and aa.selected_index=(q->>'correct_index')::integer
-      and i.user_id=new.user_id and i.question_id=aa.question_id;
-  end if;
   insert into public.user_incorrect_questions(user_id,question_id,attempt_id,test_id,selected_index,correct_index,created_at,question)
   select new.user_id, aa.question_id, new.id, new.test_id, aa.selected_index,
     (q->>'correct_index')::integer, coalesce(new.submitted_at,now()), q
@@ -107,7 +98,8 @@ end $$;
 create or replace function private.create_personalized_mock(p_question_ids uuid[], p_test_name text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); content jsonb; n integer; expected integer; tid uuid; aid uuid;
-  eid uuid; minutes integer; mock_name text; mock_slug text;
+  eid uuid; minutes integer; mock_name text; mock_slug text; source jsonb; candidate jsonb;
+  concept text; fresh jsonb := '[]'::jsonb;
 begin
   if uid is null then raise exception 'Please log in.' using errcode='42501'; end if;
   if p_question_ids is null or cardinality(p_question_ids) not between 1 and 500
@@ -116,10 +108,11 @@ begin
   if mock_name is null or length(mock_name) not between 1 and 120 then raise exception 'Use a mock name between 1 and 120 characters.'; end if;
   perform pg_advisory_xact_lock(hashtextextended(uid::text || ':personalized',0));
   select count(distinct id) into expected from unnest(p_question_ids) id;
-  select jsonb_agg(i.question order by i.created_at desc,i.question_id),count(*) into content,n
+  select jsonb_agg(i.question || jsonb_build_object('source_exam_id',i.exam_id) order by i.created_at desc,i.question_id),count(*) into content,n
   from (
-    select distinct on (x.question_id) x.*
+    select distinct on (x.question_id) x.*, t.exam_id
     from public.user_incorrect_questions x join public.attempts a on a.id=x.attempt_id
+    join public.tests t on t.id=x.test_id
     where x.user_id=uid and a.user_id=uid and a.status='submitted'
       and x.question_id=any(p_question_ids) and x.question is not null
     order by x.question_id,x.created_at desc,x.attempt_id
@@ -129,11 +122,37 @@ begin
   select t.exam_id into eid from public.user_incorrect_questions i
     join public.tests t on t.id=i.test_id where i.user_id=uid and i.question_id=any(p_question_ids)
     order by i.created_at desc limit 1;
+  -- Match each mistake with an unseen bank question on the same concept.
+  for source in select value from jsonb_array_elements(content) loop
+    concept := lower(btrim(coalesce(nullif(btrim(source->>'sub_topic'),''),nullif(btrim(source->>'topic'),''))));
+    if concept is null then raise exception 'A missed question has no concept tag. Add its topic before creating concept practice.'; end if;
+    select to_jsonb(q)-'section_id' into candidate
+    from public.questions q join public.sections s on s.id=q.section_id
+    join public.tests t on t.id=s.test_id
+    where t.exam_id=(source->>'source_exam_id')::uuid and t.status='live' and t.owner_id is null
+      and lower(btrim(coalesce(nullif(btrim(q.sub_topic),''),nullif(btrim(q.topic),''))))=concept
+      and not exists (
+        select 1 from public.attempts a join private.attempt_content ac on ac.attempt_id=a.id
+        cross join lateral jsonb_array_elements(ac.sections) old_section
+        cross join lateral jsonb_array_elements(old_section->'questions') old_q
+        where a.user_id=uid and (old_q->>'id'=q.id::text or lower(btrim(old_q->>'stem'))=lower(btrim(q.stem)))
+      )
+      and not exists(select 1 from jsonb_array_elements(fresh) f
+        where f->>'id'=q.id::text or lower(btrim(f->>'stem'))=lower(btrim(q.stem)))
+    order by (q.difficulty=source->>'difficulty') desc, random()
+    limit 1;
+    if candidate is null then
+      raise exception 'No new questions are available for "%". More questions on this concept need to be added to the question bank.', concept;
+    end if;
+    fresh := fresh || jsonb_build_array(candidate || jsonb_build_object(
+      'position',jsonb_array_length(fresh)+1,'source_question_id',source->>'id'));
+  end loop;
+  content := fresh;
   minutes := greatest(10,ceil(n*0.8)::integer);
   mock_slug := 'personalized-' || gen_random_uuid()::text;
   insert into public.tests(exam_id,slug,name,description,total_questions,duration_minutes,sort_order,kind,owner_id)
-    values(eid,mock_slug,mock_name,'Practice from your previous mistakes',n,minutes,9999,'personalized',uid) returning id into tid;
-  -- Keep original IDs and answer keys in the private snapshot; no public question copies.
+    values(eid,mock_slug,mock_name,'New questions on concepts from your previous mistakes',n,minutes,9999,'personalized',uid) returning id into tid;
+  -- Keep fresh question IDs and answer keys in the private snapshot; no public question copies.
   content := jsonb_build_array(jsonb_build_object('id',gen_random_uuid(),'name','Personalized Questions',
     'slug','personalized-questions','question_count',n,'sort_order',0,'questions',content));
   insert into public.attempts(user_id,test_id,deadline_at,submit_after,correct_mark,wrong_mark,total_questions)

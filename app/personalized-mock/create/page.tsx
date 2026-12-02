@@ -40,7 +40,7 @@ export default function CreatePersonalizedMockPage() {
 
   const handleCreate = async () => {
     if (questions.length === 0) {
-      setError("No incorrect questions to compile.");
+      setError("No Notebook mistakes to base a mock on.");
       return;
     }
     const questionIds = questions.slice(0, 500).map((q) => q.questionId);
@@ -71,7 +71,7 @@ export default function CreatePersonalizedMockPage() {
         <div className="page-head">
           <div>
             <h1>Create Personalized Mock</h1>
-            <p className="muted">Loading your incorrect questions...</p>
+            <p className="muted">Finding concepts from your Notebook...</p>
           </div>
         </div>
       </div>
@@ -87,7 +87,8 @@ export default function CreatePersonalizedMockPage() {
             <p className="muted">Your personalized mock could not be prepared.</p>
           </div>
         </div>
-        <p className="notice error">{error}</p>
+        <p className="notice error" role="alert">{error}</p>
+        <button className="btn btn-pen" onClick={loadQuestions}>Try again</button>
         <Link className="btn btn-ghost" href="/notebook">
           Back
         </Link>
@@ -120,18 +121,17 @@ export default function CreatePersonalizedMockPage() {
         <div>
           <h1>Create Personalized Mock</h1>
           <p className="muted">
-            This mock will compile {Math.min(questions.length, 500)} question{
+            This mock will contain {Math.min(questions.length, 500)} question{
               questions.length === 1 ? "" : "s"
-            } you previously answered incorrectly. Taking it again will help
-            you verify you've mastered the concepts.
+            } on the same concepts as your Notebook mistakes. These will be different questions you have not seen before.
           </p>
         </div>
       </div>
 
-      {questions.length > 500 && <p className="notice">This mock includes your 500 most recent unique mistakes. You can revisit the rest in another mock.</p>}
+      {questions.length > 500 && <p className="notice">This mock uses your 500 most recent unique mistakes to choose new questions.</p>}
       <p className="muted">You have {Math.max(10, Math.ceil(Math.min(questions.length, 500) * 0.8))} minutes. Correct answers earn 1 mark; wrong answers cost 0.25. You can submit at any time.</p>
       <section className="block">
-        <h2>Questions in this mock</h2>
+        <h2>Mistakes guiding this mock</h2>
         <div className="table-wrap">
           <table className="data stack">
             <thead>

@@ -64,3 +64,13 @@ This runs the baseline and migration against an in-memory PostgreSQL instance, c
 ## Optional administrative imports
 
 `npm run seed:check` validates local JSON files without database access. To import those files, set a **server-only** `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` and run `npm run seed`. Never use a normal user account for imports or expose this credential to the application browser. The RPC import is transactional per paper and returns a failing exit code on import errors. Existing attempt snapshots preserve the paper version used at the time of starting.
+
+## Personalized concept practice
+
+Notebook is the single entry point for mistakes and personalized practice. The old incorrect-questions URL redirects to Notebook. The header shows Notebook without separate SNAP guide, incorrect-question, or personalized-mock links.
+
+Apply the migrations in order, including fix_personalized_mock, with the updated application. This migration backfills mistakes from private submitted-attempt snapshots and tracks future submissions. It compiles one unseen bank question for each unique missed question, matching sub_topic (or topic) within the source exam and preferring the same difficulty. Previously seen question IDs and question text are excluded, including copies in sprints. A missing concept tag or insufficient fresh questions produces a clear error and no partial mock. Each mock supports up to 500 questions, uses +1/-0.25 marking, and allows immediate submission. Original mistakes remain available for revision; wrong answers on new practice questions join Notebook too.
+
+Personalized tests are visible only to their owner and are excluded from the public catalog. Question bank writes and answer keys remain restricted; all compilation runs atomically through an owner-checked private function. The existing runner, saved progress, deadlines, scoring, and result review are reused.
+
+Run node scripts/check-database.mjs for regression coverage of legacy mistake backfill, concept matching, unseen-question filtering, duplicate removal, privacy, scoring, and question-bank exhaustion.

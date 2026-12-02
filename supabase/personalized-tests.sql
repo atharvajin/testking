@@ -21,6 +21,15 @@ insert into public.sections(id,test_id,name,slug,question_count,sort_order)
  values('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000002','Second section','second',1,0);
 insert into public.questions(id,section_id,position,stem,options,correct_index,trap_details,fastest_method)
  values('50000000-0000-4000-8000-000000000004','40000000-0000-4000-8000-000000000002',1,'Historical question','["A","B","C","D"]',0,'Secret trap','Secret method');
+update public.questions set topic=case when id='50000000-0000-4000-8000-000000000004' then 'Algebra' else 'Addition' end;
+insert into public.tests(id,exam_id,slug,name,total_questions,duration_minutes)
+ values('30000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','unseen-bank','Unseen bank',3,10);
+insert into public.sections(id,test_id,name,slug,question_count,sort_order)
+ values('40000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000003','Unseen section','unseen',3,0);
+insert into public.questions(id,section_id,position,stem,options,correct_index,topic,trap_details,fastest_method) values
+ ('50000000-0000-4000-8000-000000000005','40000000-0000-4000-8000-000000000003',1,'Fresh addition','["A","B","C","D"]',0,'Addition','Trap','Method'),
+ ('50000000-0000-4000-8000-000000000006','40000000-0000-4000-8000-000000000003',2,'Fresh algebra A','["A","B","C","D"]',0,'Algebra','Trap','Method'),
+ ('50000000-0000-4000-8000-000000000007','40000000-0000-4000-8000-000000000003',3,'Fresh algebra B','["A","B","C","D"]',0,'Algebra','Trap','Method');
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001"}',true);
 set local role authenticated;
 select set_config('testking.first',public.start_exam_attempt('30000000-0000-4000-8000-000000000001')::text,true);
@@ -58,6 +67,9 @@ do $$ declare result jsonb; content jsonb; before_count integer; failed boolean 
   if result->>'questionCount'<>'2' then raise exception 'FAIL: duplicate compilation'; end if;
   if jsonb_array_length(public.get_user_incorrect_questions())<>2 then raise exception 'FAIL: creation prematurely masters questions'; end if;
   content := public.get_exam_content((result->>'attemptId')::uuid);
+  if exists(select 1 from jsonb_array_elements(content->'sections'->0->'questions') q where q->>'id' in ('50000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000003','50000000-0000-4000-8000-000000000004')) then raise exception 'FAIL: previously seen question reused'; end if;
+  if not exists(select 1 from jsonb_array_elements(content->'sections'->0->'questions') q where q->>'topic'='Addition')
+     or not exists(select 1 from jsonb_array_elements(content->'sections'->0->'questions') q where q->>'topic'='Algebra') then raise exception 'FAIL: concept coverage'; end if;
   if exists(select 1 from jsonb_array_elements(content->'sections'->0->'questions') q where q ?| array['correct_index','explanation','fastest_method','trap_details']) then raise exception 'FAIL: solutions leaked to runner'; end if;
   begin perform correct_index from public.questions limit 1; raise exception 'FAIL: bank answer-key access'; exception when insufficient_privilege then null; end;
 end $$;
@@ -74,19 +86,24 @@ end $$;
 reset role;
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001"}',true);
 set local role authenticated;
-do $$ declare aid uuid := current_setting('testking.practice')::uuid; result jsonb; begin
-  -- Correct retry removes the original; a skipped retry must stay available.
-  perform public.submit_exam_attempt(aid,'[{"question_id":"50000000-0000-4000-8000-000000000002","selected_index":0,"marked":false,"visited":true}]',0,null);
+do $$ declare aid uuid := current_setting('testking.practice')::uuid; result jsonb; qid uuid; failed boolean := false; before_count integer; begin
+  -- Concept practice scores new questions and preserves original mistake history.
+  perform public.submit_exam_attempt(aid,'[{"question_id":"50000000-0000-4000-8000-000000000005","selected_index":0,"marked":false,"visited":true}]',0,null);
   if (select score from public.attempts where id=aid)<>1 then raise exception 'FAIL: practice score'; end if;
-  result := public.get_user_incorrect_questions();
-  if jsonb_array_length(result)<>1 or result->0->>'questionId'<>'50000000-0000-4000-8000-000000000004' then raise exception 'FAIL: mastery or skipped retry'; end if;
+  if jsonb_array_length(public.get_user_incorrect_questions())<>2 then raise exception 'FAIL: concept practice erased original mistakes'; end if;
   perform public.submit_exam_attempt(aid,'[]',0,null);
-  if jsonb_array_length(public.get_user_incorrect_questions())<>1 then raise exception 'FAIL: repeated submit changes mistakes'; end if;
-  result := public.create_personalized_mock(array['50000000-0000-4000-8000-000000000004'::uuid],'Retry remaining');
-  perform public.submit_exam_attempt((result->>'attemptId')::uuid,'[{"question_id":"50000000-0000-4000-8000-000000000004","selected_index":2,"marked":false,"visited":true}]',0,null);
+  if jsonb_array_length(public.get_user_incorrect_questions())<>2 then raise exception 'FAIL: repeated submit changes mistakes'; end if;
+  select count(*) into before_count from public.tests;
+  begin
+    perform public.create_personalized_mock(array['50000000-0000-4000-8000-000000000002'::uuid],'Exhausted concept');
+  exception when raise_exception then failed := true; end;
+  if not failed or (select count(*) from public.tests)<>before_count then raise exception 'FAIL: exhausted concept reuses questions or creates partial mock'; end if;
+  result := public.create_personalized_mock(array['50000000-0000-4000-8000-000000000004'::uuid],'Retry algebra');
+  qid := (public.get_exam_content((result->>'attemptId')::uuid)->'sections'->0->'questions'->0->>'id')::uuid;
+  perform public.submit_exam_attempt((result->>'attemptId')::uuid,jsonb_build_array(jsonb_build_object('question_id',qid,'selected_index',2,'marked',false,'visited',true)),0,null);
   result := public.get_user_incorrect_questions();
-  if jsonb_array_length(result)<>1 or result->0->>'selectedIndex'<>'2' then raise exception 'FAIL: wrong retry retention/deduplication'; end if;
-  delete from public.user_incorrect_questions where question_id='50000000-0000-4000-8000-000000000004';
+  if jsonb_array_length(result)<>3 or not exists(select 1 from jsonb_array_elements(result) q where q->>'questionId'=qid::text and q->>'selectedIndex'='2') then raise exception 'FAIL: new wrong answer not tracked'; end if;
+  delete from public.user_incorrect_questions where user_id='10000000-0000-4000-8000-000000000001';
   if public.get_user_incorrect_questions()<>'[]'::jsonb then raise exception 'FAIL: manual mastery'; end if;
 end $$;
 reset role;
