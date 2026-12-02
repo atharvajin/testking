@@ -229,6 +229,15 @@ export default async function DashboardPage() {
                         >
                           {a.status === "submitted" ? "Review" : "Resume"}
                         </Link>
+                        {a.status === "submitted" && (
+                          <Link
+                            className="btn btn-ghost btn-sm"
+                            href={"/analysis/" + a.id}
+                            style={{ marginLeft: 6 }}
+                          >
+                            Analyze
+                          </Link>
+                        )}
                       </td>
                     </tr>
                   );

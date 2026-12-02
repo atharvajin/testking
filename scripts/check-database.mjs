@@ -39,8 +39,13 @@ try {
     throw new Error("Migration changed a legacy score, lost an answer, or failed to snapshot existing content.");
   await db.exec(`delete from auth.users where id='60000000-0000-4000-8000-000000000001'; delete from public.exams where id='60000000-0000-4000-8000-000000000002';`);
   console.log("Existing attempts, scores and answers are preserved by migration backfill.");
+  for (const name of readdirSync("supabase/migrations").sort().filter((name) => name > migration)) {
+    await db.exec(readFileSync(`supabase/migrations/${name}`, "utf8"));
+  }
   const result = await db.exec(readFileSync("supabase/tests.sql", "utf8"));
   console.log(result.at(-1).rows[0].result);
+  const practice = await db.exec(readFileSync("supabase/personalized-tests.sql", "utf8"));
+  console.log(practice.at(-1).rows[0].result);
   const { rows } = await db.query("select count(*)::integer as users from auth.users");
   if (rows[0].users !== 0) throw new Error("Synthetic fixtures were not rolled back.");
   console.log("Baseline schema, migration, RLS, deadlines, snapshots, scoring and quota checks passed.");

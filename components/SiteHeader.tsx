@@ -33,12 +33,9 @@ export default function SiteHeader({ name }: { name: string | null }) {
   };
   const links = [
     ["/exams", "Exams"],
-    ["/guide", "SNAP guide"],
     ["/planner", "Planner"],
     ["/dashboard", "Dashboard"],
     ["/notebook", "Notebook"],
-    ["/incorrect-questions", "Incorrect Questions"],
-    ["/personalized-mock/create", "Personalized Mock"],
   ];
   return (
     <header className="site-head">

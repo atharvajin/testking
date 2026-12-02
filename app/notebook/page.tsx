@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getAttemptsForUser } from "@/lib/queries";
+import { getUserIncorrectQuestions } from "@/lib/actions";
 import NotebookQuiz from "@/components/NotebookQuiz";
 import type { ReviewItem } from "@/components/ResultReview";
-import type { AnswerRow, AttemptContent } from "@/lib/types";
 
 export const metadata = { title: "Mistake notebook" };
 export default async function NotebookPage() {
@@ -13,30 +12,21 @@ export default async function NotebookPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/notebook");
-  const attempts = (await getAttemptsForUser())
-    .filter((a) => a.status === "submitted")
-    .slice(0, 20);
-  const groups = await Promise.all(
-    attempts.map(async (a) => {
-      const [contentResult, answerResult] = await Promise.all([
-        supabase.rpc("get_exam_content", { p_attempt_id: a.id }),
-        supabase
-          .from("attempt_answers")
-          .select("question_id,selected_index,marked,visited,time_ms")
-          .eq("attempt_id", a.id),
-      ]);
-      if (contentResult.error || answerResult.error)
-        throw new Error("Could not load your mistake notebook.");
-      const content = contentResult.data as AttemptContent;
-      const answers = new Map(
-        (answerResult.data as AnswerRow[]).map((row) => [row.question_id, row]),
-      );
-      return content.sections.flatMap((s) =>
-        s.questions
-          .filter(Boolean)
-          .filter((q) => {
-            const answer = answers.get(q.id);
-            return (
+  const result = await getUserIncorrectQuestions();
+  if (!result.ok) throw new Error(result.error || "Could not load your mistake notebook.");
+  const items: ReviewItem[] = result.questions.map((item, index) => ({
+    ...item.question,
+    correct_index: item.correctIndex,
+    number: index + 1,
+    sectionName: item.sectionName,
+    sectionSlug: item.sectionSlug,
+    selectedIndex: item.selectedIndex,
+    marked: false,
+    attemptId: item.attemptId,
+    timeMs: item.timeMs,
+    slow: false,
+  }));
+  return (
               answer?.selected_index !== null &&
               answer?.selected_index !== undefined &&
               answer.selected_index !== q.correct_index
@@ -69,8 +59,8 @@ export default async function NotebookPage() {
         <div>
           <h1>Mistake notebook</h1>
           <p>
-            The questions you missed in your 20 most recent completed mocks.
-            Retry them before starting another paper.
+            The questions you missed in your completed mocks.
+            Retry them here or compile them into a timed personalized mock.
           </p>
         </div>
         <Link className="btn btn-ghost" href="/dashboard">
@@ -79,6 +69,9 @@ export default async function NotebookPage() {
       </div>
       {items.length ? (
         <>
+          <div className="cta-row" style={{ marginBottom: 20 }}>
+            <Link className="btn btn-pen" href="/personalized-mock/create">Create Personalized Mock</Link>
+          </div>
           <p className="muted small" style={{ marginBottom: 20 }}>
             {items.length} question{items.length === 1 ? "" : "s"} to revisit.
             These practice choices do not change your original results.

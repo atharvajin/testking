@@ -21,6 +21,7 @@ export async function getTestsForExam(examId: string): Promise<TestMeta[]> {
     .from("tests")
     .select("*")
     .eq("exam_id", examId)
+    .neq("kind", "personalized")
     .order("sort_order");
   if (error) throw new Error("Could not load the tests.");
   return (data ?? []) as TestMeta[];
@@ -84,7 +85,8 @@ export async function getLiveTestCount(): Promise<number> {
   const { count, error } = await supabase
     .from("tests")
     .select("id", { count: "exact", head: true })
-    .eq("status", "live");
+    .eq("status", "live")
+    .neq("kind", "personalized");
   if (error) throw new Error("Could not count live tests.");
   return count ?? 0;
 }

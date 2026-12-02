@@ -8,8 +8,10 @@ import {
   createPersonalizedMock,
 } from "@/lib/actions";
 
+import type { IncorrectQuestion } from "@/lib/types";
+
 export default function CreatePersonalizedMockPage() {
-  const [questions, setQuestions] = useState<any[]>([]);
+  const [questions, setQuestions] = useState<IncorrectQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -22,6 +24,7 @@ export default function CreatePersonalizedMockPage() {
   async function loadQuestions() {
     try {
       setLoading(true);
+      setError(null);
       const result = await getUserIncorrectQuestions();
       if (result.ok) {
         setQuestions(result.questions ?? []);
@@ -40,15 +43,18 @@ export default function CreatePersonalizedMockPage() {
       setError("No incorrect questions to compile.");
       return;
     }
-    const questionIds = questions.map((q) => q.questionId);
+    const questionIds = questions.slice(0, 500).map((q) => q.questionId);
+    if (creating) return;
     setCreating(true);
+    setError(null);
     try {
       const result = await createPersonalizedMock(
         questionIds,
         `Personalized Mock - ${new Date().toLocaleDateString()}`,
       );
       if (result.ok) {
-        router.push(`/exam/take/${result.attemptId}`);
+        const res = result as { attemptId: string };
+        router.push(`/exam/take/${res.attemptId}`);
       } else {
         setError(result.error || "Failed to create personalized mock");
       }
@@ -78,11 +84,11 @@ export default function CreatePersonalizedMockPage() {
         <div className="page-head">
           <div>
             <h1>Create Personalized Mock</h1>
-            <p className="muted">We couldn't load your incorrect questions.</p>
+            <p className="muted">Your personalized mock could not be prepared.</p>
           </div>
         </div>
         <p className="notice error">{error}</p>
-        <Link className="btn btn-ghost" href="/incorrect-questions">
+        <Link className="btn btn-ghost" href="/notebook">
           Back
         </Link>
       </div>
@@ -114,7 +120,7 @@ export default function CreatePersonalizedMockPage() {
         <div>
           <h1>Create Personalized Mock</h1>
           <p className="muted">
-            This mock will compile {questions.length} question{
+            This mock will compile {Math.min(questions.length, 500)} question{
               questions.length === 1 ? "" : "s"
             } you previously answered incorrectly. Taking it again will help
             you verify you've mastered the concepts.
@@ -122,6 +128,8 @@ export default function CreatePersonalizedMockPage() {
         </div>
       </div>
 
+      {questions.length > 500 && <p className="notice">This mock includes your 500 most recent unique mistakes. You can revisit the rest in another mock.</p>}
+      <p className="muted">You have {Math.max(10, Math.ceil(Math.min(questions.length, 500) * 0.8))} minutes. Correct answers earn 1 mark; wrong answers cost 0.25. You can submit at any time.</p>
       <section className="block">
         <h2>Questions in this mock</h2>
         <div className="table-wrap">
@@ -135,7 +143,7 @@ export default function CreatePersonalizedMockPage() {
               </tr>
             </thead>
             <tbody>
-              {questions.map((q) => (
+              {questions.slice(0, 500).map((q) => (
                 <tr key={q.questionId}>
                   <td>{q.testName}</td>
                   <td>{q.question?.stem || "Question not available"}</td>
@@ -149,8 +157,8 @@ export default function CreatePersonalizedMockPage() {
       </section>
 
       <div className="cta-row" style={{ marginTop: 32 }}>
-        <Link className="btn btn-ghost" href="/incorrect-questions">
-          Back to review
+        <Link className="btn btn-ghost" href="/notebook">
+          Back to Notebook
         </Link>
         <button
           className="btn btn-pen"

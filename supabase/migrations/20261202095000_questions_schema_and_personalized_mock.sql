@@ -35,7 +35,6 @@ alter table public.questions add column if not exists extra_1 text;
 alter table public.questions add column if not exists extra_2 text;
 
 -- Update difficulty check constraint name to be clearer
-alter table public.questions rename constraint questions_difficulty_check to questions_difficulty_check;
 
 -- Grant select on new columns
 grant select (exam_name, sr_no, question_type, main_category, sub_topic, trap_details, extra_1, extra_2) on public.questions to authenticated;
@@ -83,7 +82,6 @@ create policy own_incorrect_questions on public.user_incorrect_questions
 
 -- Grant permissions
 grant all on public.user_incorrect_questions to authenticated;
-grant usage on sequence public.user_incorrect_questions_id_seq to authenticated;
 
 -- ============================================================
 -- New test kind: personalized

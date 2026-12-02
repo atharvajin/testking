@@ -21,7 +21,7 @@ export type TestMeta = {
   total_questions: number;
   duration_minutes: number;
   sort_order: number;
-  kind?: "full" | "sprint" | "daily";
+  kind?: "full" | "sprint" | "daily" | "personalized";
 };
 
 export type SectionMeta = {
@@ -101,4 +101,33 @@ export type Standing = {
   rank?: number;
   percentile_low?: number;
   percentile_high?: number;
+};
+
+export type IncorrectQuestion = {
+  attemptId: string;
+  sectionName: string;
+  sectionSlug: string;
+  timeMs: number;
+  questionId: string;
+  selectedIndex: number;
+  correctIndex: number;
+  wrongAt: string;
+  testId: string;
+  testName: string;
+  question: {
+    position: number;
+    fastest_method?: string;
+    id: string;
+    stem: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string | null;
+    topic: string | null;
+    difficulty: string;
+    questionType: string | null;
+    mainCategory: string | null;
+    subTopic: string | null;
+    trapDetails: string | null;
+    examName: string | null;
+  };
 };

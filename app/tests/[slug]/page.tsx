@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   getExamById,
   getLatestAttempt,
@@ -19,6 +19,10 @@ export default async function TestIntroPage({
   const { slug } = await params;
   const test = await getTestBySlug(slug);
   if (!test || test.status !== "live") notFound();
+  if (test.kind === "personalized") {
+    const attempt = await getLatestAttempt(test.id);
+    redirect(attempt?.status === "in_progress" ? `/exam/take/${attempt.id}` : "/personalized-mock/create");
+  }
   const [sections, attempt, exam] = await Promise.all([
     getSections(test.id),
     getLatestAttempt(test.id),

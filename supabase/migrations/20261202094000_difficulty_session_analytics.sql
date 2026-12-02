@@ -44,8 +44,8 @@ begin
 end $$;
 
 -- Grant permissions
-grant select, insert on function public.log_page_view(text,text,text,text,integer,integer,integer,boolean) to authenticated;
-grant select, insert on function public.log_page_view(text,text,text,text,integer,integer,integer,boolean) to anon;
+grant execute on function public.log_page_view(text,text,text,text,integer,integer,integer,boolean) to authenticated;
+grant execute on function public.log_page_view(text,text,text,text,integer,integer,integer,boolean) to anon;
 
 -- Index for difficulty queries on attempts
 create index if not exists attempts_difficulty_idx on public.attempts(difficulty);
