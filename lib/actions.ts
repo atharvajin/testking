@@ -268,16 +268,16 @@ export async function getUserIncorrectQuestions() {
   if (error)
     return { ok: false, error: error.message, questions: [] };
 
-  // Fetch the actual question details using SECURITY DEFINER function (bypasses RLS)
+  // Fetch the actual question details (RLS policy allows authenticated reads)
   const questionIds = [...new Set((incorrect ?? []).map((q) => q.question_id))];
-  const { data: questionRows, error: qError } = await supabase.rpc(
-    "get_question_details",
-    { p_question_ids: questionIds },
-  );
+  const { data: questionRows, error: qError } = await supabase
+    .from("questions")
+    .select("id, stem, options, correct_index, explanation, topic, difficulty, question_type, main_category, sub_topic, trap_details, exam_name, sr_no")
+    .in("id", questionIds);
 
   // Build a map of question_id -> question details
   const questionMap = new Map(
-    ((questionRows ?? []) as any[]).map((q: any) => [q.question_id, q]),
+    (questionRows ?? []).map((q: any) => [q.id, q]),
   );
 
   // Combine with attempt info
@@ -292,7 +292,7 @@ export async function getUserIncorrectQuestions() {
       testName: (inc as any).tests?.name || "Unknown Test",
       question: q
         ? {
-            id: q.question_id,
+            id: q.id,
             stem: q.stem,
             options: q.options,
             correctIndex: q.correct_index,
@@ -326,31 +326,15 @@ export async function createPersonalizedMock(
   if (!questionIds || questionIds.length === 0)
     return { ok: false, error: "No questions selected" };
 
-  // Fetch the question details using SECURITY DEFINER function (bypasses RLS)
-  const { data: questionRows, error: qError } = await supabase.rpc(
-    "get_question_details",
-    { p_question_ids: questionIds },
-  );
+  // Fetch the question details
+  const { data: questions, error: qError } = await supabase
+    .from("questions")
+    .select("id, stem, options, correct_index, explanation, topic, difficulty, question_type, main_category, sub_topic, trap_details, exam_name, sr_no")
+    .in("id", questionIds)
+    .order("sr_no", { ascending: true });
 
-  if (qError || !questionRows)
+  if (qError || !questions)
     return { ok: false, error: "Could not fetch questions" };
-
-  // Map to the expected format
-  const questions = (questionRows as any[]).map((q: any) => ({
-    id: q.question_id,
-    stem: q.stem,
-    options: q.options,
-    correct_index: q.correct_index,
-    explanation: q.explanation,
-    topic: q.topic,
-    difficulty: q.difficulty,
-    question_type: q.question_type,
-    main_category: q.main_category,
-    sub_topic: q.sub_topic,
-    trap_details: q.trap_details,
-    exam_name: q.exam_name,
-    sr_no: q.sr_no,
-  }));
 
   // Create a new test for the personalized mock
   const { data: test, error: testError } = await supabase
