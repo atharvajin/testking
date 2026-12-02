@@ -277,7 +277,7 @@ export async function getUserIncorrectQuestions() {
 
   // Build a map of question_id -> question details
   const questionMap = new Map(
-    (questionRows ?? []).map((q: any) => [q.question_id, q]),
+    ((questionRows ?? []) as any[]).map((q: any) => [q.question_id, q]),
   );
 
   // Combine with attempt info
@@ -326,15 +326,31 @@ export async function createPersonalizedMock(
   if (!questionIds || questionIds.length === 0)
     return { ok: false, error: "No questions selected" };
 
-  // Fetch the question details
-  const { data: questions, error: qError } = await supabase
-    .from("questions")
-    .select("id, stem, options, correct_index, explanation, topic, difficulty, question_type, main_category, sub_topic, trap_details, exam_name, sr_no")
-    .in("id", questionIds)
-    .order("sr_no", { ascending: true });
+  // Fetch the question details using SECURITY DEFINER function (bypasses RLS)
+  const { data: questionRows, error: qError } = await supabase.rpc(
+    "get_question_details",
+    { p_question_ids: questionIds },
+  );
 
-  if (qError || !questions)
+  if (qError || !questionRows)
     return { ok: false, error: "Could not fetch questions" };
+
+  // Map to the expected format
+  const questions = (questionRows as any[]).map((q: any) => ({
+    id: q.question_id,
+    stem: q.stem,
+    options: q.options,
+    correct_index: q.correct_index,
+    explanation: q.explanation,
+    topic: q.topic,
+    difficulty: q.difficulty,
+    question_type: q.question_type,
+    main_category: q.main_category,
+    sub_topic: q.sub_topic,
+    trap_details: q.trap_details,
+    exam_name: q.exam_name,
+    sr_no: q.sr_no,
+  }));
 
   // Create a new test for the personalized mock
   const { data: test, error: testError } = await supabase
@@ -372,7 +388,7 @@ export async function createPersonalizedMock(
     return { ok: false, error: "Could not create section" };
 
   // Insert question copies for the personalized mock
-  const questionRows = questions.map((q, idx) => ({
+  const questionInserts = questions.map((q, idx) => ({
     section_id: section.id,
     position: idx + 1,
     stem: q.stem,
@@ -391,7 +407,7 @@ export async function createPersonalizedMock(
 
   const { data: insertedQuestions, error: qInsertError } = await supabase
     .from("questions")
-    .insert(questionRows)
+    .insert(questionInserts)
     .select("id, position");
 
   if (qInsertError || !insertedQuestions)
