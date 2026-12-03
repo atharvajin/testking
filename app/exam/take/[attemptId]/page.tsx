@@ -72,10 +72,9 @@ export default async function TakePage({
     0,
     Math.ceil((new Date(attempt.deadline_at).getTime() - now) / 1000),
   );
-  const submitInSeconds = Math.max(
-    0,
-    Math.ceil((new Date(attempt.submit_after).getTime() - now) / 1000),
-  );
+  // TEMP: 20-minute submit lock disabled for testing. Restore to the
+  // Math.max(0, Math.ceil((submit_after - now) / 1000)) calculation.
+  const submitInSeconds = 0;
 
   return (
     <TestRunner

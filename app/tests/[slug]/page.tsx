@@ -48,7 +48,8 @@ export default async function TestIntroPage({
     "Answers save automatically when you choose an option. Check the save status before moving away or closing the page.",
     "Questions marked for review with an answer chosen are still scored.",
     "The clock keeps running if you close the tab. Come back to resume your saved answers and remaining time.",
-    "Manual submission unlocks in the last 20 minutes. At zero, only answers saved before the deadline count.",
+    // TEMP: 20-minute submit lock disabled for testing.
+    "Submission is unlocked for testing. At zero, only answers saved before the deadline count.",
   ];
   return (
     <div className="wrap page">
