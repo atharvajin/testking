@@ -185,7 +185,7 @@ export default async function ResultsPage({
           sections={sections}
           correctMark={correctMark}
         />
-        <section className="sheet" aria-label="Result insights">
+        <section className="sheet result-insights" aria-label="Result insights">
           <div className="insight">
             <h3>Start with the mistakes.</h3>
             <p className="figure">{wrong} to understand</p>
@@ -246,17 +246,17 @@ export default async function ResultsPage({
             <h3>Where you stand</h3>
             {standing?.ranked ? (
               <>
-                <p className="figure">Rank #{standing.rank} of {standing.n} including demos</p>
-                <p>Among real students: #{standing.real_rank} of {standing.real_n}. Each student’s latest submission counts. Equal scores share a rank.</p>
-                {standing.real_n >= 10 ? <p>{standing.percentile_low}–{standing.percentile_high}% estimated percentile among real students.</p> : <p>A percentile estimate appears once 10 students have submitted this mock.</p>}
+                <p className="figure">Rank #{standing.rank} of {standing.n}</p>
+                <p>Each student’s latest submission counts. Equal scores share a rank.</p>
+                <p>A percentile estimate is {standing.percentile ?? 0}.</p>
                 <Link className="inline-link" href={"/leaderboard/" + attempt.test_id}>View this mock’s leaderboard</Link>
               </>
             ) : (
               <p>This attempt is not ranked. Only your latest genuine submission on a standard mock appears on its leaderboard.</p>
             )}
           </div>
-          <ShareResult text={shareText} />
         </section>
+        <ShareResult text={shareText} />
       </div>
       <section className="block" aria-labelledby="clock-title">
         <h2 id="clock-title">Where the clock went</h2>

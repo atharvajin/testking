@@ -447,7 +447,7 @@ export default async function Home() {
               ],
               [
                 "Will I see a percentile?",
-                "Leaderboards include labelled demo participants and real students. Your rank among real students uses their latest submissions; equal scores share a rank. Percentiles use real students only.",
+                "Yes. Your rank uses each student’s latest submission on that mock, and equal scores share a rank. The percentile estimate is calculated across everyone on the leaderboard.",
               ],
               [
                 "Is TestKing linked to Symbiosis?",

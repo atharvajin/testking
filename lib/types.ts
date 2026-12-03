@@ -102,6 +102,7 @@ export type Standing = {
   real_n: number;
   real_rank?: number;
   rank?: number;
+  percentile?: number;
   percentile_low?: number;
   percentile_high?: number;
 };

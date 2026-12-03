@@ -118,8 +118,8 @@ export default function ScoreCard({
       </div>
       {!sample && (
         <p className="pctl muted small">
-          Practice score. Percentile and rank come from submitted attempts on
-          this mock, and the percentile is a range, not an admission
+          Practice score. Rank and percentile come from the latest submission of
+          every student on this mock, and are an estimate, not an admission
           prediction.
         </p>
       )}

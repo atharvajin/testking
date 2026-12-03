@@ -127,7 +127,8 @@ export default async function DashboardPage() {
         <h2>Your attempts</h2>
         <p className="lead">
           Every attempt is kept, so a retake never replaces your previous
-          result. Rankings include labeled demo participants and each real student’s latest submission. Equal scores share a rank.
+          result. Rankings use each student’s latest submission on that mock.
+          Equal scores share a rank.
         </p>
         {attempts.length ? (
           <div className="table-wrap">

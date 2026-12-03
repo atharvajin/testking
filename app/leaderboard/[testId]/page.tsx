@@ -33,7 +33,7 @@ export default async function LeaderboardPage({ params, searchParams }: {
         <div>
           <Link href="/exams" className="small">All exams</Link>
           <h1 className="space-top">Leaderboard: {test.name}</h1>
-          <p className="lead">{board.realTotal} real student{board.realTotal === 1 ? "" : "s"} and {board.demoTotal} demo participants. Each real student’s latest submission counts. Equal scores share a rank.</p>
+          <p className="lead">{board.total} student{board.total === 1 ? "" : "s"} on this mock. Each student’s latest submission counts. Equal scores share a rank.</p>
         </div>
       </div>
       <div className="table-wrap">
@@ -58,7 +58,7 @@ export default async function LeaderboardPage({ params, searchParams }: {
         {page < pages && <Link className="btn btn-ghost" href={`/leaderboard/${testId}?page=${page+1}`}>Next</Link>}
       </nav>}
       <div className="nudge space-top">
-        <div><b>Your rank:</b> {board.myRank === null ? "— (take the mock to appear here)" : `#${board.myRank} of ${board.total} including demos`}{board.myRealRank !== null && <p className="muted small">Among real students: #{board.myRealRank} of {board.realTotal}</p>}</div>
+        <div><b>Your rank:</b> {board.myRank === null ? "— (take the mock to appear here)" : `#${board.myRank} of ${board.total}`}</div>
         <Link className="btn btn-pen" href={"/tests/" + test.slug}>Back to mock</Link>
       </div>
     </div>
