@@ -6,7 +6,8 @@ import { CATALOG_TAG } from "@/lib/catalog";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { UUID } from "@/lib/exam";
 
-/* ---------- stats ---------- */export async function getAdminStats() {
+/* ---------- stats ---------- */
+export async function getAdminStats() {
   const supabase = await createClient();
   const {
     data: { user },
