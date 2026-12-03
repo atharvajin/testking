@@ -89,7 +89,8 @@ export async function reportError(
     !UUID.test(attemptId) ||
     !UUID.test(questionId) ||
     !["wrong_answer", "typo", "explanation", "other"].includes(category) ||
-    message.length > 2000
+    !message.trim() ||
+    message.trim().length > 2000
   )
     return { ok: false, error: "Please check the report." };
   const supabase = await createClient();

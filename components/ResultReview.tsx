@@ -254,7 +254,8 @@ function ReportError({
   if (state === "done")
     return (
       <p className="notice success" role="status">
-        Thanks. Your report is with the team.
+        Thank you for reporting this issue. Our team is reviewing it and will work
+        towards resolving it within 24 hours.
       </p>
     );
   return (
@@ -281,14 +282,20 @@ function ReportError({
         </select>
       </div>
       <div className="field">
-        <label htmlFor={"report-note-" + questionId}>Details (optional)</label>
+        <label htmlFor={"report-note-" + questionId}>Description (required)</label>
         <textarea
           id={"report-note-" + questionId}
-          rows={2}
+          rows={3}
           maxLength={2000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
+          required
         />
+        {!message.trim() && state !== "busy" && state !== "done" && (
+          <p className="muted small" style={{ color: "var(--red)" }}>
+            Please describe the issue.
+          </p>
+        )}
       </div>
       {state === "error" && (
         <p className="notice error" role="alert">
@@ -296,7 +303,10 @@ function ReportError({
         </p>
       )}
       <div className="cta-row">
-        <button className="btn btn-pen btn-sm" disabled={state === "busy"}>
+        <button
+          className="btn btn-pen btn-sm"
+          disabled={state === "busy" || !message.trim()}
+        >
           {state === "busy" ? "Sending…" : "Send report"}
         </button>
         <button
