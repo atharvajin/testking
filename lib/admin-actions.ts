@@ -4,15 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { UUID } from "@/lib/exam";
-import type { QuestionBank } from "@/lib/types";
 
-function requireAdmin(supabase: ReturnType<typeof createClient>) {
-  return supabase.rpc("get_user_mock_ranks").then(() => supabase);
-}
-
-/* ---------- stats ---------- */
-
-export async function getAdminStats() {
+/* ---------- stats ---------- */export async function getAdminStats() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -325,7 +318,9 @@ export async function listMostGivenMocks() {
 
   const counts = new Map<string, { name: string; n: number }>();
   for (const a of data ?? []) {
-    const t = counts.get(a.test_id) ?? { name: a.tests?.name ?? "Mock", n: 0 };
+    const tests = a.tests as any;
+    const name = Array.isArray(tests) ? tests[0]?.name : tests?.name;
+    const t = counts.get(a.test_id) ?? { name: name ?? "Mock", n: 0 };
     t.n++;
     counts.set(a.test_id, t);
   }

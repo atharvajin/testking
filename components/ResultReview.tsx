@@ -291,7 +291,7 @@ function ReportError({
           onChange={(e) => setMessage(e.target.value)}
           required
         />
-        {!message.trim() && state !== "busy" && state !== "done" && (
+        {!message.trim() && state === "idle" && (
           <p className="muted small" style={{ color: "var(--red)" }}>
             Please describe the issue.
           </p>
