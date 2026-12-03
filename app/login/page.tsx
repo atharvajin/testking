@@ -32,7 +32,20 @@ function LoginForm() {
         setError(error.message);
         return;
       }
-      router.push("/dashboard");
+      // Admins go to the admin console; everyone else goes to the dashboard.
+      const { data: prof } = await supabase.auth.getUser();
+      const isAdmin =
+        prof.user?.user_metadata?.is_admin ??
+        (await (async () => {
+          const s = createClient();
+          const { data: p } = await s
+            .from("profiles")
+            .select("is_admin")
+            .eq("id", prof.user?.id)
+            .maybeSingle();
+          return p?.is_admin ?? false;
+        })());
+      router.push(isAdmin ? "/admin" : "/dashboard");
       router.refresh();
     } catch {
       setError("Could not connect. Please try again.");
@@ -76,7 +89,20 @@ function LoginForm() {
         setError(error.message);
         return;
       }
-      router.push("/dashboard");
+      // Admins go to the admin console; everyone else goes to the dashboard.
+      const { data: prof } = await supabase.auth.getUser();
+      const isAdmin =
+        prof.user?.user_metadata?.is_admin ??
+        (await (async () => {
+          const s = createClient();
+          const { data: p } = await s
+            .from("profiles")
+            .select("is_admin")
+            .eq("id", prof.user?.id)
+            .maybeSingle();
+          return p?.is_admin ?? false;
+        })());
+      router.push(isAdmin ? "/admin" : "/dashboard");
       router.refresh();
     } catch {
       setError("Could not connect. Please try again.");

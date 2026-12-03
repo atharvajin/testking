@@ -27,7 +27,7 @@ revoke all on private.error_report_notifications from public, anon, authenticate
 grant all on private.error_report_notifications to service_role;
 
 -- Only service role / team can read notifications (not exposed to normal users via app)
-create policy if not exists "service role manages notifications" on private.error_report_notifications
+create policy "service role manages notifications" on private.error_report_notifications
   for all to service_role using (true) with check (true);
 
 -- 3. Update report_error RPC: require message, set is_reported flag, create notification
