@@ -7,8 +7,6 @@ type CookieToSet = { name: string; value: string; options?: CookieOptions };
 let pooledClient: ReturnType<typeof createServerClient> | null = null;
 
 export async function createClient() {
-  const cookieStore = await cookies();
-
   // Use connection pooler if available (reduces connection overhead)
   const dbUrl = process.env.SUPABASE_DB_URL;
 
@@ -21,13 +19,15 @@ export async function createClient() {
           fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
       },
       cookies: {
-        getAll() {
-          return cookieStore.getAll();
+        getAll: async () => {
+          const store = await cookies();
+          return store.getAll();
         },
-        setAll(cookiesToSet: CookieToSet[]) {
+        setAll: async (cookiesToSet: CookieToSet[]) => {
+          const store = await cookies();
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options),
+              store.set(name, value, options),
             );
           } catch {
             /* Called from a Server Component; middleware refreshes the session instead. */
