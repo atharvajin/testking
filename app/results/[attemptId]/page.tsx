@@ -235,7 +235,7 @@ export default async function ResultsPage({
           )}
           <div className="insight">
             <h3>What if you had skipped your wrong answers?</h3>
-            <p className="figure">{signed(whatIf.score)} marks</p>
+            <p className="figure">{signed(whatIf.delta)} marks</p>
             <p>
               {wrong
                 ? `You lost marks to ${wrong} wrong answer${wrong === 1 ? "" : "s"}. Leaving them blank would have scored ${signed(whatIf.score)} instead of ${Number(attempt.score ?? 0)} — a gain of ${signed(whatIf.delta)}.`
