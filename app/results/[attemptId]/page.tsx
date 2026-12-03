@@ -280,13 +280,17 @@ export default async function ResultsPage({
                 const perQuestion = s.total ? s.seconds / s.total : 0;
                 return (
                   <tr key={s.id}>
-                    <td>{s.name}</td>
-                    <td className="r">{s.seconds ? formatDuration(s.seconds) : "—"}</td>
-                    <td className="r">
+                    <td data-label="Section">{s.name}</td>
+                    <td className="r" data-label="Time">
+                      {s.seconds ? formatDuration(s.seconds) : "—"}
+                    </td>
+                    <td className="r" data-label="Marks/min">
                       {s.seconds ? marksPerMinute(s.score, s.seconds).toFixed(2) : "—"}
                     </td>
-                    <td className="r">{perQuestion ? Math.round(perQuestion) + "s" : "—"}</td>
-                    <td className="r">{Math.round(target)}s</td>
+                    <td className="r" data-label="Avg sec/Q">
+                      {perQuestion ? Math.round(perQuestion) + "s" : "—"}
+                    </td>
+                    <td className="r" data-label="Target">{Math.round(target)}s</td>
                   </tr>
                 );
               })}
@@ -349,11 +353,11 @@ export default async function ResultsPage({
             <tbody>
               {topicStats.map((t) => (
                 <tr key={t.topic}>
-                  <td>{t.topic}</td>
-                  <td className="r">{t.total}</td>
-                  <td className="r">{t.right}</td>
-                  <td className="r">{t.wrong}</td>
-                  <td className="r">{t.left}</td>
+                  <td data-label="Topic">{t.topic}</td>
+                  <td className="r" data-label="Q">{t.total}</td>
+                  <td className="r" data-label="Right">{t.right}</td>
+                  <td className="r" data-label="Wrong">{t.wrong}</td>
+                  <td className="r" data-label="Left">{t.left}</td>
                 </tr>
               ))}
             </tbody>

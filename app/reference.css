@@ -1394,3 +1394,239 @@ h1 {
   .tk-ai,.tk-ai-exp,.tk-ai-perf,.tk-daily,.tk-why,.tk-faq{padding:36px 0}
 }
 
+/* ============ Mobile-first responsive optimizations ============ */
+
+/* Base mobile adjustments */
+@media (max-width: 640px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .page { padding: 24px 0 56px; }
+  .block { margin-top: 40px; }
+  .pad { padding: 16px; }
+  .sheet { border-radius: 10px; }
+
+  /* Hero grid - stack on mobile */
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+  .hero-content { order: 1; }
+  .hero-preview { order: 2; }
+  .hero-grid h1 { max-width: none; font-size: clamp(1.75rem, 9vw, 2.5rem); }
+  .hero-lede { max-width: none; font-size: 1rem; line-height: 1.6; }
+
+  /* Question preview - full width on mobile */
+  .question-preview { padding: 16px; margin-top: 20px; }
+  .qc-options { gap: 6px; }
+  .qc-option { padding: 10px 12px; font-size: 0.82rem; }
+  .qc-option-key { width: 26px; height: 26px; font-size: 0.8rem; }
+
+  /* Stats grid - single column on very small */
+  .stats-grid { gap: 16px; }
+  .stat-card { gap: 6px; }
+  .stat-value { font-size: 1.75rem; }
+
+  /* Feature grids - single column */
+  .feature-grid, .why-grid, .ai-grid, .feature-card, .why-card {
+    grid-template-columns: 1fr !important;
+  }
+  .feature-card, .why-card { padding: 18px; margin-bottom: 12px; }
+
+  /* Two-column grids - stack */
+  .aiexp-grid, .ai-perf-grid, .daily-grid, .res-grid, .dash-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Review nav - sticky on mobile, full width */
+  .rev { grid-template-columns: 1fr !important; gap: 16px !important; }
+  .rev-nav { position: static !important; top: auto !important; }
+
+  /* Tables - horizontal scroll on mobile */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.data { min-width: 600px; }
+
+  /* Forms */
+  .field input, .field select, .field textarea { font-size: 16px; } /* Prevents iOS zoom */
+  .auth-form { grid-template-columns: 1fr !important; }
+  .auth-page { padding: 12px 16px; }
+  .auth-card { padding: 16px 20px; }
+  .auth-card h1 { font-size: 1.75rem; }
+
+  /* Buttons - full width on mobile for primary actions */
+  .btn-lg { width: 100%; justify-content: center; }
+  .btn-sm { min-height: 40px; padding: 8px 14px; font-size: 0.85rem; }
+
+  /* Chips and badges */
+  .chip { font-size: 0.75rem; padding: 2px 8px; gap: 4px; }
+  .status { font-size: 0.75rem; padding: 2px 8px; }
+
+  /* Typography */
+  h1 { font-size: clamp(1.75rem, 9vw, 2.5rem); }
+  h2 { font-size: clamp(1.35rem, 6vw, 2rem); }
+  h3 { font-size: 1.05rem; }
+  .lead { font-size: 0.95rem; max-width: none; }
+  .muted, .small { font-size: 0.82rem; }
+
+  /* Section headings */
+  .section-head { margin-bottom: 16px; }
+  .section-head h2 { font-size: 1.25rem; margin-bottom: 6px; }
+  .lead { margin-bottom: 16px; }
+
+  /* Admin page mobile */
+  .admin-stats { grid-template-columns: 1fr !important; }
+  .admin-table-wrap { overflow-x: auto; }
+
+  /* Result page mobile */
+  .score-facts { grid-template-columns: 1fr !important; gap: 12px 0 !important; }
+  .score-facts > div { border-left: 0; border-top: 1px solid var(--rule); padding-top: 10px; }
+  .score-facts > div:first-child { border-top: 0; padding-top: 0; }
+  .score-ring { width: 160px; height: 100px; }
+  .score-ring .big { font-size: 2.5rem; }
+  .insight { padding: 16px; margin-bottom: 8px; }
+  .insight .figure { font-size: 1.6rem; }
+
+  /* Time map - scrollable */
+  .timemap-wrap { overflow-x: auto; }
+  .timemap { min-width: 560px; }
+
+  /* Nav and header mobile */
+  .site-head .wrap { min-height: 56px; gap: 12px; padding: 0 16px; }
+  .brand { gap: 8px; font-size: 1.1rem; }
+  .brand svg { width: 26px; height: 26px; }
+  .nav { gap: 0; }
+  .nav a { padding: 10px 14px; font-size: 0.85rem; }
+
+  /* Leaderboard mobile */
+  .leaderboard-table { font-size: 0.85rem; }
+  .leaderboard-table th, .leaderboard-table td { padding: 10px 12px; font-size: 0.85rem; }
+  .leaderboard-rank { font-size: 1rem; }
+
+  /* Nudge and share card */
+  .nudge { padding: 16px; flex-direction: column; gap: 16px; text-align: center; }
+  .nudge .btn { width: 100%; justify-content: center; }
+  .share-card { padding: 16px; }
+
+  /* Footer */
+  .site-foot { padding: 20px 0 28px; }
+  .site-foot .wrap { gap: 16px; }
+
+  /* Toasts */
+  .toasts { left: 16px; right: 16px; transform: none; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: auto; }
+}
+
+/* Extra small screens (320px - 480px) */
+@media (max-width: 480px) {
+  .wrap { padding-left: 14px; padding-right: 14px; }
+  .page { padding: 20px 0 48px; }
+  .pad { padding: 14px; }
+  .block { margin-top: 32px; }
+
+  .hero-grid h1 { font-size: clamp(1.5rem, 10vw, 2.25rem); }
+  .hero-actions { flex-direction: column; gap: 10px; }
+  .hero-actions .btn { width: 100%; }
+  .hero-categories { gap: 6px; }
+  .hero-categories a { font-size: 0.78rem; padding: 5px 10px; }
+
+  .section-title { font-size: 1.2rem; margin-bottom: 14px; }
+  .block > .lead { font-size: 0.9rem; margin-bottom: 20px; }
+
+  .stats-grid { gap: 14px; }
+  .stat-value { font-size: 1.5rem; }
+  .stat-label { font-size: 0.78rem; }
+
+  .feature-card, .why-card { padding: 16px; }
+  .feature-card .ai-value, .why-card .why-value { font-size: 1.25rem; }
+
+  .qc-card { border-radius: 8px; }
+  .qc-option { padding: 10px 12px; }
+  .qc-option-key { width: 24px; height: 24px; font-size: 0.75rem; }
+
+  /* Admin specific */
+  .admin-actions-row { flex-direction: column; gap: 10px; }
+  .admin-actions-row .btn { width: 100%; }
+
+  /* Result insights */
+  .result-insights .insight { padding: 14px; margin-bottom: 6px; }
+  .insight h3 { font-size: 0.95rem; }
+  .insight p { font-size: 0.9rem; }
+
+  /* Table headers on mobile - show as labels */
+  table.data thead { display: none; }
+  table.data tbody tr { display: block; margin-bottom: 12px; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  table.data tbody tr td { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 0; }
+  table.data tbody tr td:last-child { border-bottom: 0; }
+  table.data tbody tr td::before { content: attr(data-label); font-weight: 650; color: var(--graphite); font-size: 0.82rem; }
+
+  /* Palette grid */
+  .pal { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .pq { height: 34px; font-size: 0.8rem; }
+
+  /* Exam actions */
+  .ex-actions { padding: 8px 12px; gap: 6px; }
+  .ex-actions .btn { min-height: 40px; padding: 8px 12px; font-size: 0.82rem; }
+
+  /* Score ring */
+  .score-ring { width: 140px; height: 90px; }
+  .score-ring .big { font-size: 2rem; }
+  .score-ring .of { font-size: 0.8rem; }
+
+  /* Pagination */
+  .cta-row { gap: 8px; }
+  .cta-row .btn { min-height: 40px; padding: 8px 14px; font-size: 0.85rem; }
+
+  /* Modal */
+  .modal { padding: 16px; margin: 16px; max-height: 95vh; }
+  .modal h2 { font-size: 1.25rem; margin-bottom: 8px; }
+
+  /* Toast */
+  .toast { font-size: 0.85rem; padding: 10px 14px; }
+}
+
+/* Ensure all interactive elements are touch-friendly (44px min) */
+@media (max-width: 768px) {
+  button, .btn, a[role="button"], input[type="button"], input[type="submit"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .opt { min-height: 52px; }
+  .pq { min-height: 44px; }
+  .nav a { min-height: 44px; padding-top: 12px; padding-bottom: 12px; }
+}
+
+/* Landscape orientation on mobile - prevent excessive width */
+@media (max-width: 768px) and (orientation: landscape) {
+  .page { padding: 16px 0 40px; }
+  .pad { padding: 14px; }
+  .hero-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .hero-grid h1 { max-width: 20ch; }
+  .hero-preview { order: 2; }
+  .two-col-grid, .feature-grid, .why-grid, .aiexp-grid, .ai-perf-grid, .daily-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Focus visible for keyboard navigation on mobile */
+@media (max-width: 768px) {
+  :focus-visible {
+    outline: 3px solid var(--pen);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* Prevent horizontal scroll on mobile */
+html, body {
+  overflow-x: hidden;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Reduce motion for mobile users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+

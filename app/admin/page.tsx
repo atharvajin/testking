@@ -105,11 +105,11 @@ export default async function AdminPage() {
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td>
+                    <td data-label="User">
                       <b>{u.full_name || u.email || "User"}</b>
                     </td>
-                    <td className="r">{u.email}</td>
-                    <td className="r">
+                    <td className="r" data-label="Email">{u.email}</td>
+                    <td className="r" data-label="Status">
                       <span
                         className={
                           "status " +
@@ -119,14 +119,14 @@ export default async function AdminPage() {
                         {u.is_banned ? "Blocked" : "Active"}
                       </span>
                     </td>
-                    <td className="r hide-sm">
+                    <td className="r hide-sm" data-label="Joined">
                       {new Date(u.created_at).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
                       })}
                     </td>
-                    <td className="r">
+                    <td className="r" data-label="Action">
                       <button
                         className={
                           "btn " +
@@ -185,7 +185,7 @@ export default async function AdminPage() {
               <tbody>
                 {reported.map((r) => (
                   <tr key={r.id}>
-                    <td>
+                    <td data-label="Question">
                       <b>Q#{r.question_id}</b>
                       <p className="muted small" style={{ marginTop: 4 }}>
                         {r.question_stem
@@ -193,12 +193,12 @@ export default async function AdminPage() {
                           : "—"}
                       </p>
                     </td>
-                    <td className="r">
+                    <td className="r" data-label="Reported by">
                       {r.user_name || r.user_email || "Unknown"}
                       <p className="muted small">{r.user_email}</p>
                     </td>
-                    <td className="r">{r.category}</td>
-                    <td className="r hide-sm">
+                    <td className="r" data-label="Category">{r.category}</td>
+                    <td className="r hide-sm" data-label="Reported">
                       {new Date(r.created_at).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
@@ -206,7 +206,7 @@ export default async function AdminPage() {
                         timeZone: "Asia/Kolkata",
                       })}
                     </td>
-                    <td className="r">
+                    <td className="r" data-label="Details">
                       <Link
                         className="btn btn-quiet btn-sm"
                         href={`/results/${r.attempt_id}`}
@@ -244,10 +244,10 @@ export default async function AdminPage() {
               <tbody>
                 {mostGiven.map((m, i) => (
                   <tr key={i}>
-                    <td>
+                    <td data-label="Mock">
                       <b>{m.test_name}</b>
                     </td>
-                    <td className="r">{m.attempt_count}</td>
+                    <td className="r" data-label="Attempts">{m.attempt_count}</td>
                   </tr>
                 ))}
               </tbody>
