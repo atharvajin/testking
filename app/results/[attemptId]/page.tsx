@@ -11,7 +11,7 @@ import {
   timeSinks,
   whatIfSkipWrong,
 } from "@/lib/analytics";
-import { getCutoff } from "@/lib/colleges";
+import { getAllColleges, getCutoff, type CollegeCutoff } from "@/lib/colleges";
 import ScoreCard from "@/components/ScoreCard";
 import ResultReview from "@/components/ResultReview";
 import ShareResult from "@/components/ShareResult";
@@ -24,11 +24,11 @@ export default async function ResultsPage({
   searchParams,
 }: {
   params: Promise<{ attemptId: string }>;
-  searchParams: Promise<{ unsaved?: string }>;
+  searchParams: Promise<{ unsaved?: string; college?: string }>;
 }) {
   const { attemptId } = await params;
   if (!UUID.test(attemptId)) notFound();
-  const { unsaved } = await searchParams;
+  const { unsaved, college: selectedCollege } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -124,7 +124,7 @@ export default async function ResultsPage({
   const weakest = [...sections].sort(
     (a, b) => a.score / (a.total || 1) - b.score / (b.total || 1),
   )[0];
-  const cutoff = getCutoff("snap");
+  const cutoff = selectedCollege ? getCutoff("snap", selectedCollege) : null;
   const gap = cutoff ? Number(attempt.score ?? 0) - cutoff.cutoff : null;
   const wrongest = sections.length ? [...sections].sort((a, b) => b.wrong - a.wrong)[0] : null;
   const whatIf = whatIfSkipWrong(Number(attempt.score ?? 0), wrong, wrongMark);
@@ -259,16 +259,61 @@ export default async function ResultsPage({
                 <p className="figure">Rank #{standing.rank} of {standing.n}</p>
                 <p>Each student’s latest submission counts. Equal scores share a rank.</p>
                 <p>A percentile estimate is {standing.percentile ?? 0}.</p>
+                <div style={{ marginTop: 10 }}>
+                  <label
+                    htmlFor="college-select"
+                    className="muted small"
+                    style={{ display: "block", marginBottom: 6 }}
+                  >
+                    See rank against a college:
+                  </label>
+                  <select
+                    id="college-select"
+                    className="btn btn-quiet btn-sm"
+                    value={selectedCollege ?? ""}
+                    onChange={(e) => {
+                      const url = new URL(window.location.href);
+                      url.searchParams.set("college", e.target.value);
+                      window.location.href = url.toString();
+                    }}
+                  >
+                    <option value="">Any college</option>
+                    {getAllColleges("snap").map((c) => (
+                      <option key={c.college} value={c.college}>
+                        {c.college}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 {cutoff && gap !== null && wrongest ? (
                   <>
-                    <p className="figure">
-                      {gap >= 0 ? "+" + gap : gap} marks vs {cutoff.college} cutoff ({cutoff.cutoff})
-                    </p>
-                    <p>
-                      {gap >= 0
-                        ? "You're above the cutoff."
-                        : `Short by ${Math.abs(gap)} marks. Your biggest gap is in ${wrongest.name} (${wrongest.wrong} wrong).`}
-                    </p>
+                    <div style={{ marginTop: 8 }}>
+                      <p className="figure">
+                        {gap >= 0 ? "+" + gap : gap} marks vs {cutoff.college} cutoff ({cutoff.cutoff})
+                      </p>
+                      <p className="muted small" style={{ marginTop: 4 }}>
+                        Your percentile estimate:{" "}
+                        {standing?.percentile ?? "—"}%
+                      </p>
+                      <p className="muted small" style={{ marginTop: 2 }}>
+                        {cutoff.college} cutoff percentile range:{cutoff.percentile_low}-
+                        {cutoff.percentile_high}%
+                      </p>
+                      {gap >= 0 ? (
+                        <p className="muted small" style={{ marginTop: 4 }}>
+                          You're above the {cutoff.college} cutoff.
+                        </p>
+                      ) : (
+                        <>
+                          <p className="muted small" style={{ marginTop: 4 }}>
+                            Short by {Math.abs(gap)} marks for {cutoff.college}.
+                          </p>
+                          <p className="muted small" style={{ marginTop: 2 }}>
+                            Biggest gap: {wrongest.name} ({wrongest.wrong} wrong).
+                          </p>
+                        </>
+                      )}
+                    </div>
                   </>
                 ) : null}
                 <Link className="inline-link" href={"/leaderboard/" + attempt.test_id}>View this mock’s leaderboard</Link>
