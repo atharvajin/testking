@@ -579,6 +579,659 @@ h1{font-family:var(--font-paper);font-stretch:112%}
 .cta-card .btn.btn-pen:hover{background:#fff;color:var(--pen-hover)}
 @media (max-width:700px){.cta-card{flex-direction:column;align-items:flex-start;text-align:left}}
 
+/* ---------- Homepage Redesign (MockTestZone Style) ---------- */
+
+/* Hero Section */
+.tk-hero {
+  background: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+  padding: 32px 0 48px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--pen);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 14px;
+}
+
+.hero-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pen);
+}
+
+h1 {
+  font-family: var(--font-paper);
+  font-stretch: 112%;
+}
+
+.hero-lede {
+  font-size: 1.1rem;
+  color: var(--graphite);
+  max-width: 62ch;
+  margin: 0 0 24px;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.btn-lg {
+  padding: 14px 24px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-stat-value {
+  font-size: 1.5rem;
+  font-weight: 760;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-stretch: 116%;
+}
+
+.hero-stat-label {
+  font-size: 0.82rem;
+  color: var(--graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hero-footer {
+  font-size: 0.85rem;
+  color: var(--graphite);
+  margin-top: 4px;
+}
+
+/* Question Preview (Hero Right Side) */
+.question-preview {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 20px;
+  max-width: 100%;
+}
+
+.qc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.qc-source {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.qc-timer {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--pen);
+  font-variant-numeric: tabular-nums;
+}
+
+.qc-question {
+  font-size: 1.02rem;
+  color: var(--ink);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.qc-options {
+  display: grid;
+  gap: 8px;
+}
+
+.qc-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rule-2);
+  border-radius: 8px;
+  background: var(--sheet-2);
+  cursor: pointer;
+  font-size: 0.87rem;
+}
+
+.qc-option.selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.qc-option-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sheet);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.qc-option.selected .qc-option-key {
+  background: var(--green);
+}
+
+.qc-option-text {
+  flex: 1;
+}
+
+.qc-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.qc-footer {
+  font-size: 0.85rem;
+  color: var(--graphite);
+  margin-top: 4px;
+}
+
+/* Stats Section */
+.tk-stats {
+  padding: 40px 0;
+}
+
+.stats-grid {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 760;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-stretch: 116%;
+}
+
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stats-note {
+  font-size: 0.85rem;
+  color: var(--graphite);
+  margin-top: 8px;
+  text-align: center;
+}
+
+.stats-note-link {
+  color: var(--pen);
+  text-decoration: underline;
+}
+
+/* AI Powered Learning Features */
+.tk-ai {
+  padding: 40px 0 32px;
+  background: var(--sheet-2);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.ai-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.ai-card-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.ai-value {
+  font-size: 1.5rem;
+  font-weight: 760;
+  color: var(--ink);
+}
+
+.ai-label {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ai-desc {
+  font-size: 0.87rem;
+  color: var(--graphite);
+  line-height: 1.55;
+}
+
+/* AI Explanations for Every Question */
+.tk-ai-exp {
+  padding: 40px 0 32px;
+}
+
+.aiexp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.aiexp-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ai-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-check {
+  display: flex;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: var(--graphite);
+}
+
+.check-mark {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.aiexp-actions {
+  margin-top: 12px;
+}
+
+.aiexp-preview {
+  display: flex;
+  flex-direction: column;
+}
+
+.qc-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.qc-card-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--sheet-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.qc-source {
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.qc-timer {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--pen);
+  font-variant-numeric: tabular-nums;
+}
+
+.qc-card-question {
+  font-size: 1.02rem;
+  color: var(--ink);
+  margin: 0 0 12px;
+  padding: 0 16px;
+  line-height: 1.5;
+}
+
+.qc-card-options {
+  padding: 0 16px;
+  margin-bottom: 12px;
+}
+
+.qc-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rule-2);
+  border-radius: 8px;
+  background: var(--sheet-2);
+  cursor: pointer;
+  font-size: 0.87rem;
+}
+
+.qc-option.selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.qc-option-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sheet);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.qc-option.selected .qc-option-key {
+  background: var(--green);
+}
+
+.qc-option-text {
+  flex: 1;
+}
+
+.qc-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.qc-card-mistake {
+  font-size: 0.92rem;
+  color: var(--red);
+}
+
+.qc-card-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.qc-card-swipe {
+  font-size: 0.82rem;
+  color: var(--graphite);
+}
+
+/* AI Performance Analysis */
+.tk-ai-perf {
+  padding: 40px 0 32px;
+}
+
+.ai-perf-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.ai-perf-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.perf-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.perf-check {
+  display: flex;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: var(--graphite);
+}
+
+.perf-actions {
+  margin-top: 12px;
+}
+
+.ai-perf-preview {
+  display: flex;
+  flex-direction: column;
+}
+
+.perf-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.perf-card-header {
+  padding: 10px 16px;
+  background: var(--sheet-2);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.82rem;
+  color: var(--graphite);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.perf-bars {
+  padding: 0 16px 16px;
+}
+
+.perf-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.perf-bar-label {
+  font-size: 0.87rem;
+  color: var(--ink);
+  width: 60px;
+}
+
+.perf-bar-container {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.perf-bar {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.perf-bar-85 { background: var(--green); }
+.perf-bar-72 { background: var(--pen); }
+.perf-bar-65 { background: var(--pen); }
+
+.perf-bar-value {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.perf-insight {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--purple-soft);
+  border-left: 3px solid var(--purple);
+}
+
+.perf-insight-badge {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--purple);
+  margin-bottom: 6px;
+}
+
+.perf-insight-text {
+  font-size: 0.92rem;
+  color: var(--graphite);
+}
+
+/* Daily Question */
+.tk-daily {
+  padding: 40px 0 32px;
+}
+
+.daily-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.daily-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.daily-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.daily-check {
+  display: flex;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: var(--graphite);
+}
+
+.daily-actions {
+  margin-top: 12px;
+}
+
+.daily-preview {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Why Choose TestKing */
+.tk-why {
+  padding: 40px 0 32px;
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.why-card {
+  background: var(--sheet);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.why-value {
+  font-size: 1.5rem;
+  font-weight: 760;
+  color: var(--pen);
+}
+
+.why-label {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--graphite);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.why-desc {
+  font-size: 0.87rem;
+  color: var(--graphite);
+  line-height: 1.55;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .why-grid {
+    grid-template-columns: 1fr;
+  }
+  .ai-grid {
+    grid-template-columns: 1fr;
+  }
+  .aiexp-grid {
+    grid-template-columns: 1fr;
+  }
+  .ai-perf-grid {
+    grid-template-columns: 1fr;
+  }
+  .daily-grid {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid {
+    justify-content: center;
+  }
+}
+
 /* Dashboard attempts table - rank and analysis columns */
 .rank-link{color:var(--pen);font-weight:700;text-decoration:none}
 .rank-link:hover{text-decoration:underline;color:var(--pen-hover)}
@@ -664,4 +1317,25 @@ h1{font-family:var(--font-paper);font-stretch:112%}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
 .section-head h2{font-size:1.25rem;font-weight:760;margin:0}
 .section-head .lead{font-size:.95rem;color:var(--graphite);max-width:none;margin:4px 0 0}
+
+/* Homepage layout fixes and missing pieces */
+.tk-hero .hero-grid h1{max-width:16ch;font-size:clamp(2rem,3.4vw,3.1rem)}
+.hero-content{display:flex;flex-direction:column}
+.hero-preview{display:flex;flex-direction:column;gap:10px}
+.hero-categories{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.hero-categories a{font-size:.82rem;font-weight:650;color:var(--pen);border:1px solid var(--rule);background:var(--sheet-2);border-radius:999px;padding:6px 12px;text-decoration:none}
+.hero-categories a:hover{border-color:var(--pen)}
+.qc-sub-source{font-size:.72rem;font-weight:650;color:var(--graphite);text-transform:uppercase;letter-spacing:.04em}
+.qc-option-meta{font-size:.82rem;color:var(--graphite);margin-left:auto;text-align:right}
+.qc-card-options{display:grid;gap:8px}
+.qc-card-question{padding-top:14px}
+.qc-card-footer{padding-top:12px}
+.ai-card-top{display:block;margin-bottom:8px}
+.ai-label{display:block;margin-top:2px}
+.perf-source{font-size:.82rem;font-weight:600;color:var(--graphite);text-transform:uppercase;letter-spacing:.04em}
+.tk-ai .section-head,.tk-ai-exp .section-head,.tk-ai-perf .section-head,.tk-daily .section-head,.tk-why .section-head,.tk-faq .section-head{display:block}
+@media (max-width:640px){
+  .tk-hero{padding:20px 0 32px}
+  .qc-card-mistake{font-size:.85rem}
+}
 
