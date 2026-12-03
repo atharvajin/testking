@@ -16,8 +16,6 @@ const nextConfig = {
   },
   compress: true,
   poweredByHeader: false,
-  // Enable SWC minification
-  swcMinify: true,
   // Experimental: optimize package imports
   experimental: {
     optimizePackageImports: ["@supabase/ssr", "@supabase/supabase-js"],

@@ -47,7 +47,7 @@ export default function RootLayout({
         {/* Preconnect to Supabase and Google Fonts to reduce latency */}
         <link rel="preconnect" href="https://mnsdjtmmljgnhghmawgs.supabase.co" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* Preload critical fonts */}
         <link rel="preload" as="font" href={`${archivo.variable}`} type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" as="font" href={`${sourceSerif.variable}`} type="font/woff2" crossOrigin="anonymous" />
