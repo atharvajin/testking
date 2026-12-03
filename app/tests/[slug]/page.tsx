@@ -127,9 +127,7 @@ export default async function TestIntroPage({
             </>
           ) : (
             <StartTestForm
-              action={(difficulty, sessionId) =>
-                startAttempt(test.id, difficulty, sessionId)
-              }
+              action={startAttempt.bind(null, test.id)}
             />
           )}
           {attempt?.status === "submitted" && (

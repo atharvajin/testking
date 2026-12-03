@@ -74,3 +74,13 @@ Apply the migrations in order, including fix_personalized_mock, with the updated
 Personalized tests are visible only to their owner and are excluded from the public catalog. Question bank writes and answer keys remain restricted; all compilation runs atomically through an owner-checked private function. The existing runner, saved progress, deadlines, scoring, and result review are reused.
 
 Run node scripts/check-database.mjs for regression coverage of legacy mistake backfill, concept matching, unseen-question filtering, duplicate removal, privacy, scoring, and question-bank exhaustion.
+
+## Mock rankings
+
+Dashboard, mock leaderboards, and result standings share the private mock_rankings query. Each real student contributes their latest genuine submitted attempt per standard mock. Demo entries are stored separately in private.mock_demo_entries and identified by names such as Demo Person 001, without a separate badge. The migration preserves the original marked dummy attempts and copies their latest sample scores into distinct demo participants, then fills each current standard mock with at least 100 labeled demo entries. No real attempts are deleted or replaced.
+
+The combined leaderboard includes real and demo participants. Equal scores share competition rank (1, 2, 2, 4). Dashboard and result pages also show the real-student rank. Percentiles use real students only. Marked dummy attempts and attempts without snapshots do not count as real submissions. Personalized mocks have no leaderboard.
+
+Leaderboards require sign-in, paginate 50 participants per page, and return the viewer's combined and real-only rank even when they are outside the page. New functions return display names, scores, accuracy, dates and ranks without returning profile emails or raw attempts. Demo entries have no invented accuracy or submission date. Existing table access policies are unchanged.
+
+Run node scripts/check-database.mjs for ranking regression coverage of 1,001 retakes, combined/real ranks, demo labels, tied scores, negative scores, per-mock isolation, pagination, and restricted private helpers.

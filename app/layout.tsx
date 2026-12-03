@@ -44,6 +44,13 @@ export default function RootLayout({
               "try{var t=localStorage.getItem('testking:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
           }}
         />
+        {/* Preconnect to Supabase and Google Fonts to reduce latency */}
+        <link rel="preconnect" href="https://mnsdjtmmljgnhghmawgs.supabase.co" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        {/* Preload critical fonts */}
+        <link rel="preload" as="font" href={`${archivo.variable}`} type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" as="font" href={`${sourceSerif.variable}`} type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="site-shell">
         <a className="skip-link" href="#main-content">

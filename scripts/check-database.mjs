@@ -54,9 +54,14 @@ try {
   console.log(result.at(-1).rows[0].result);
   const practice = await db.exec(readFileSync("supabase/personalized-tests.sql", "utf8"));
   console.log(practice.at(-1).rows[0].result);
+  const ranking = await db.exec(readFileSync("supabase/ranking-tests.sql", "utf8"));
+  console.log(ranking.at(-1).rows[0].result);
   const { rows } = await db.query("select count(*)::integer as users from auth.users");
   if (rows[0].users !== 0) throw new Error("Synthetic fixtures were not rolled back.");
   console.log("Baseline schema, migration, RLS, deadlines, snapshots, scoring and quota checks passed.");
+} catch (error) {
+  console.error("Database check failed:", error.message, error.detail ?? "", error.position ?? "");
+  process.exitCode = 1;
 } finally {
   await db.close();
 }

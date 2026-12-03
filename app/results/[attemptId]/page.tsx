@@ -244,26 +244,15 @@ export default async function ResultsPage({
           </div>
           <div className="insight">
             <h3>Where you stand</h3>
-            {standing && standing.n >= 10 ? (
+            {standing?.ranked ? (
               <>
-                <p className="figure">
-                  {standing.percentile_low}–{standing.percentile_high}%
-                  <span className="muted small"> percentile, estimated</span>
-                </p>
-                <p>
-                  This is a range, not a prediction, from {standing.n} submitted
-                  attempt{standing.n === 1 ? "" : "s"} on this mock.
-                  {standing.n >= 100 && standing.rank
-                    ? ` Rank ${standing.rank} of ${standing.n}.`
-                    : ` A rank unlocks once 100 people have taken it (${standing.n} so far).`}
-                </p>
+                <p className="figure">Rank #{standing.rank} of {standing.n} including demos</p>
+                <p>Among real students: #{standing.real_rank} of {standing.real_n}. Each student’s latest submission counts. Equal scores share a rank.</p>
+                {standing.real_n >= 10 ? <p>{standing.percentile_low}–{standing.percentile_high}% estimated percentile among real students.</p> : <p>A percentile estimate appears once 10 students have submitted this mock.</p>}
+                <Link className="inline-link" href={"/leaderboard/" + attempt.test_id}>View this mock’s leaderboard</Link>
               </>
             ) : (
-              <p>
-                A percentile estimate appears once 10 people have submitted this
-                mock ({standing?.n ?? 0} so far). Practice scores are the honest
-                signal until then.
-              </p>
+              <p>This attempt is not ranked. Only your latest genuine submission on a standard mock appears on its leaderboard.</p>
             )}
           </div>
           <ShareResult text={shareText} />

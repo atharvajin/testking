@@ -56,6 +56,7 @@ export async function getAttemptsForUser(): Promise<AttemptSummary[]> {
   const { data, error } = await supabase
     .from("attempts")
     .select("*, tests(name, slug)")
+    .or("session_id.is.null,session_id.not.like.dummy-session-%")
     .eq("user_id", user.id)
     .order("started_at", { ascending: false });
   if (error) throw new Error("Could not load your attempts.");

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getExam, getSections, getTestsForExam } from "@/lib/queries";
+
+// Cache exam series page for 1 hour (ISR)
+export const revalidate = 3600;
 import { ExamPattern } from "@/components/ExamPattern";
 import TestTable from "@/components/TestTable";
 export default async function ExamSeries({

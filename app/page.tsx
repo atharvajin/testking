@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { getExams, getSections, getTestsForExam } from "@/lib/queries";
+
+// Cache landing page for 1 hour (static at build time, revalidate hourly)
+export const dynamic = "force-static";
+export const revalidate = 3600;
 import { ExamPattern } from "@/components/ExamPattern";
 import TestCountdown from "@/components/TestCountdown";
 import TestTable from "@/components/TestTable";
@@ -260,7 +264,7 @@ export default async function Home() {
               ],
               [
                 "Will I see a percentile?",
-                "Once 10 people have submitted the same mock you see an estimated percentile range; after 100 attempts, a rank.",
+                "Leaderboards include labeled demo participants and real students. Your rank among real students uses their latest submissions; equal scores share a rank. Percentiles use real students only.",
               ],
               [
                 "Is TestKing linked to Symbiosis?",

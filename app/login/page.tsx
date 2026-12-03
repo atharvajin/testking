@@ -227,12 +227,11 @@ function LoginForm() {
 }
 export default function LoginPage() {
   return (
-    <div className="auth-page">
+    <div className="auth-page auth-page--login">
       <section className="sheet auth-card">
-        <span className="chip">Your practice desk</span>
         <h1>Welcome back.</h1>
         <p className="muted">
-          Sign in to resume a mock, review your results and keep practising.
+          Sign in to continue your practice and review results.
         </p>
         <Suspense
           fallback={

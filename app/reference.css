@@ -288,7 +288,7 @@ body.exam-mode main{height:100%}
 .legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;font-size:.8rem;color:var(--graphite)}
 .legend-grid span{display:flex;align-items:center;gap:8px}
 .pal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.pq{position:relative;height:40px;border-radius:7px;border:1.5px solid var(--rule-2);background:var(--sheet);font-weight:650;font-size:.88rem;cursor:pointer;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pq{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;height:40px;border-radius:7px;border:1.5px solid var(--rule-2);background:var(--sheet);font-weight:650;font-size:.88rem;cursor:pointer;font-variant-numeric:tabular-nums;color:var(--ink)}
 .pq.sm{height:26px;width:30px;font-size:.75rem;cursor:default;flex:none}
 .pq.st-na{background:var(--red);border-color:var(--red);color:var(--on-status)}
 .pq.st-a{background:var(--green);border-color:var(--green);color:var(--on-status)}

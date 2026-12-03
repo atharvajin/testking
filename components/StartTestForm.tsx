@@ -18,12 +18,10 @@ export default function StartTestForm({
 }) {
   const [agreed, setAgreed] = useState(false);
   const [difficulty, setDifficulty] = useState("medium");
-  const sessionId = getSessionId();
   return (
     <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        action(difficulty, sessionId);
+      action={async () => {
+        await action(difficulty, getSessionId());
       }}
     >
       <label className="check">

@@ -9,6 +9,10 @@ import { ExamPattern } from "@/components/ExamPattern";
 import TestTable from "@/components/TestTable";
 import Link from "next/link";
 
+// Cache SNAP series page for 1 hour (static at build time, revalidate hourly)
+export const dynamic = "force-static";
+export const revalidate = 3600;
+
 export const metadata = { title: "SNAP mock tests" };
 
 export default async function SnapSeriesPage() {

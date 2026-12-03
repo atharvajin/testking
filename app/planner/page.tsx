@@ -1,6 +1,10 @@
 import Link from "next/link";
 import TestCountdown from "@/components/TestCountdown";
 
+// Cache planner page for 1 hour (static at build time, revalidate hourly)
+export const dynamic = "force-static";
+export const revalidate = 3600;
+
 export const metadata = {
   title: "SNAP 2026 planner",
   description:

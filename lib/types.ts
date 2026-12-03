@@ -98,6 +98,9 @@ export type AnswerRow = {
 
 export type Standing = {
   n: number;
+  ranked: boolean;
+  real_n: number;
+  real_rank?: number;
   rank?: number;
   percentile_low?: number;
   percentile_high?: number;
@@ -130,4 +133,30 @@ export type IncorrectQuestion = {
     trapDetails: string | null;
     examName: string | null;
   };
+};
+
+export type MockRank = {
+  attempt_id: string;
+  test_id: string;
+  rank: number;
+  participants: number;
+  real_rank: number;
+  real_participants: number;
+};
+export type MockLeaderboard = {
+  total: number;
+  myRank: number | null;
+  myRealRank: number | null;
+  realTotal: number;
+  demoTotal: number;
+  rows: {
+    ordinal: number;
+    rank: number;
+    name: string;
+    score: number;
+    accuracy: number | null;
+    isDemo: boolean;
+    submittedAt: string | null;
+    isMe: boolean;
+  }[];
 };
