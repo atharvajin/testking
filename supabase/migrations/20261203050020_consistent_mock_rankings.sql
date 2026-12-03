@@ -51,16 +51,16 @@ language sql stable set search_path = '' as $$
   ), participants as (
     select id attempt_id,user_id,test_id,score,correct_count,wrong_count,submitted_at,
       false is_demo,display_name,user_id::text participant_key,
-      rank() over(partition by test_id order by score desc) real_rank
+      dense_rank() over(partition by test_id order by score desc) real_rank
     from latest
     union all
-    select null::uuid,null::uuid,d.test_id,d.score,null::integer,null::integer,null::timestamptz,
+    select null::uuid,null::uuid,d.test_id,d.score,d.correct_count,d.wrong_count,null::timestamptz,
       true,d.display_name,d.id::text,null::bigint
     from private.mock_demo_entries d join public.tests t on t.id=d.test_id
     where d.test_id=any(p_test_ids) and t.owner_id is null and t.kind<>'personalized'
   )
   select attempt_id,user_id,test_id,score,correct_count,wrong_count,submitted_at,is_demo,display_name,
-    rank() over(partition by test_id order by score desc),
+    dense_rank() over(partition by test_id order by score desc),
     row_number() over(partition by test_id order by score desc,is_demo,submitted_at,participant_key),
     count(*) over(partition by test_id),real_rank,
     count(*) filter(where not is_demo) over(partition by test_id)
