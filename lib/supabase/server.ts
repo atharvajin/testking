@@ -16,10 +16,14 @@ export const createClient = cache(async () => {
           fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
       },
       cookies: {
-        getAll: async () => cookieStore.getAll(),
+        getAll() {
+          return cookieStore.getAll();
+        },
         setAll(cookiesToSet: CookieToSet[]) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options),
+            );
           } catch {
             // Server Component renders cannot write cookies; middleware refreshes them.
           }
