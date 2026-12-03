@@ -4,7 +4,14 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import type { AnswerRow, AttemptContent } from "@/lib/types";
 import { UUID } from "@/lib/exam";
 import { sectionStyle, expectedMark, signed } from "@/lib/presentation";
-import { formatDuration, marksPerMinute, targetSeconds, timeSinks, whatIfSkipWrong } from "@/lib/analytics";
+import {
+  formatDuration,
+  marksPerMinute,
+  targetSeconds,
+  timeSinks,
+  whatIfSkipWrong,
+} from "@/lib/analytics";
+import { getCutoff } from "@/lib/colleges";
 import ScoreCard from "@/components/ScoreCard";
 import ResultReview from "@/components/ResultReview";
 import ShareResult from "@/components/ShareResult";
@@ -117,6 +124,9 @@ export default async function ResultsPage({
   const weakest = [...sections].sort(
     (a, b) => a.score / (a.total || 1) - b.score / (b.total || 1),
   )[0];
+  const cutoff = getCutoff("snap");
+  const gap = cutoff ? Number(attempt.score ?? 0) - cutoff.cutoff : null;
+  const wrongest = sections.length ? [...sections].sort((a, b) => b.wrong - a.wrong)[0] : null;
   const whatIf = whatIfSkipWrong(Number(attempt.score ?? 0), wrong, wrongMark);
   const sinks = timeSinks(
     items.map((q) => ({
@@ -249,6 +259,18 @@ export default async function ResultsPage({
                 <p className="figure">Rank #{standing.rank} of {standing.n}</p>
                 <p>Each student’s latest submission counts. Equal scores share a rank.</p>
                 <p>A percentile estimate is {standing.percentile ?? 0}.</p>
+                {cutoff && gap !== null && wrongest ? (
+                  <>
+                    <p className="figure">
+                      {gap >= 0 ? "+" + gap : gap} marks vs {cutoff.college} cutoff ({cutoff.cutoff})
+                    </p>
+                    <p>
+                      {gap >= 0
+                        ? "You're above the cutoff."
+                        : `Short by ${Math.abs(gap)} marks. Your biggest gap is in ${wrongest.name} (${wrongest.wrong} wrong).`}
+                    </p>
+                  </>
+                ) : null}
                 <Link className="inline-link" href={"/leaderboard/" + attempt.test_id}>View this mock’s leaderboard</Link>
               </>
             ) : (
