@@ -17,9 +17,7 @@ with name_list as (
 numbered as (
   select d.id, d.score,
          n.name,
-         ('2026-11-20'::date + floor(random() * 14)::int)::date
-           + make_interval(hours => floor(random() * 24)::int,
-                           minutes => floor(random() * 60)::int) as rand_date,
+         timestamp '2026-11-20 00:00:00' + random() * (timestamp '2026-12-03 23:59:59' - timestamp '2026-11-20 00:00:00') as rand_date,
          case
            when d.score >= 50 then (random() * 4)::int * 4          -- 0,4,8,12 wrong
            when d.score >= 30 then (random() * 6)::int * 4          -- 0..20 wrong
