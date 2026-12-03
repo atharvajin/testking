@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getUser } from "@/lib/supabase/server";
 import type { MockRank } from "@/lib/types";
 import { getAttemptsForUser } from "@/lib/queries";
 
@@ -18,9 +18,12 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
-  const attempts = await getAttemptsForUser();
+  const [attempts, { data: ranks, error: rankError }] = await Promise.all([
+    getAttemptsForUser(),
+    supabase.rpc("get_user_mock_ranks"),
+  ]);
   const completed = attempts.filter((a) => a.status === "submitted");
   const active = attempts.find((a) => a.status === "in_progress");
   const correct = completed.reduce((n, a) => n + (a.correct_count ?? 0), 0);
@@ -40,7 +43,6 @@ export default async function DashboardPage() {
     "Student"
   ).split(" ")[0];
 
-  const { data: ranks, error: rankError } = await supabase.rpc("get_user_mock_ranks");
   if (rankError) throw new Error("Could not load your mock rankings.");
   const rankMap = new Map((ranks as MockRank[] ?? []).map((r) => [r.attempt_id, r]));
 

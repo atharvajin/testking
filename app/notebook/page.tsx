@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getUser } from "@/lib/supabase/server";
 import { getUserIncorrectQuestions } from "@/lib/actions";
 import NotebookQuiz from "@/components/NotebookQuiz";
 import type { ReviewItem } from "@/components/ResultReview";
@@ -10,7 +10,7 @@ export default async function NotebookPage() {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login?next=/notebook");
   const result = await getUserIncorrectQuestions();
   if (!result.ok) throw new Error(result.error || "Could not load your mistake notebook.");

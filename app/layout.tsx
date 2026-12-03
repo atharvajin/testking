@@ -39,6 +39,10 @@ export default function RootLayout({
     >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+        <meta httpEquiv="X-Content-Type-Options" content="nosniff" />
+        <meta httpEquiv="X-Frame-Options" content="DENY" />
+        <meta httpEquiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+        <meta httpEquiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
         <script
           dangerouslySetInnerHTML={{
             __html:
@@ -52,6 +56,9 @@ export default function RootLayout({
         {/* Preload critical fonts */}
         <link rel="preload" as="font" href={`${archivo.variable}`} type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" as="font" href={`${sourceSerif.variable}`} type="font/woff2" crossOrigin="anonymous" />
+        {/* Favicon / website logo in browser tab */}
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
       </head>
       <body className="site-shell">
         <a className="skip-link" href="#main-content">

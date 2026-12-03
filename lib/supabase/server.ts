@@ -1,15 +1,12 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
-// Connection pool cache - reuse connections across requests
-let pooledClient: ReturnType<typeof createServerClient> | null = null;
-
-export async function createClient() {
-  // Use connection pooler if available (reduces connection overhead)
-  const dbUrl = process.env.SUPABASE_DB_URL;
-
+// React cache is request-scoped; authenticated clients never cross user requests.
+export const createClient = cache(async () => {
+  const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -19,34 +16,20 @@ export async function createClient() {
           fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
       },
       cookies: {
-        getAll: async () => {
-          const store = await cookies();
-          return store.getAll();
-        },
-        setAll: async (cookiesToSet: CookieToSet[]) => {
-          const store = await cookies();
+        getAll() { return cookieStore.getAll(); },
+        setAll(cookiesToSet: CookieToSet[]) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              store.set(name, value, options),
-            );
+            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
           } catch {
-            /* Called from a Server Component; middleware refreshes the session instead. */
+            // Server Component renders cannot write cookies; middleware refreshes them.
           }
         },
       },
-      // Use connection pooler when available
-      ...(dbUrl && { dbUrl }),
     },
   );
-}
+});
 
-/**
- * Get a pooled client instance for server-side operations.
- * Reuses the same client to reduce connection overhead.
- */
-export async function getPooledClient() {
-  if (!pooledClient) {
-    pooledClient = await createClient();
-  }
-  return pooledClient;
-}
+export const getUser = cache(async () => {
+  const supabase = await createClient();
+  return supabase.auth.getUser();
+});

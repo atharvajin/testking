@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getUser } from "@/lib/supabase/server";
 import { UUID } from "@/lib/exam";
 import type { MockLeaderboard } from "@/lib/types";
 
@@ -16,7 +16,7 @@ export default async function LeaderboardPage({ params, searchParams }: {
   const page = Number(rawPage ?? 1);
   if (!Number.isSafeInteger(page) || page < 1 || page > 100000) notFound();
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await getUser();
   if (!user) redirect(`/login?next=/leaderboard/${testId}`);
   const { data: test, error: testError } = await supabase.from("tests")
     .select("id, name, slug, kind, owner_id").eq("id", testId).maybeSingle();

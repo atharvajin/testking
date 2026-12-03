@@ -84,3 +84,13 @@ The combined leaderboard includes real and demo participants. Equal scores share
 Leaderboards require sign-in, paginate 50 participants per page, and return the viewer's combined and real-only rank even when they are outside the page. New functions return display names, scores, accuracy, dates and ranks without returning profile emails or raw attempts. Demo entries have no invented accuracy or submission date. Existing table access policies are unchanged.
 
 Run node scripts/check-database.mjs for ranking regression coverage of 1,001 retakes, combined/real ranks, demo labels, tied scores, negative scores, per-mock isolation, pagination, and restricted private helpers.
+
+## Page loading and admin policy regression
+
+The recursive admins-manage-profiles policy is repaired by a private, caller-only is_admin helper. It reads the trusted profiles flag, never user_metadata, and does not accept an arbitrary user ID. Run node scripts/check-admin-policy.mjs to reproduce the original 42P17 failure and verify student/admin access after the fix. The checks use synthetic records and roll them back.
+
+Vercel remains in Mumbai (bom1). The current Supabase project is in Seoul; moving it to Mumbai requires creating a new project, migrating existing database/auth data and settings, verifying counts and workflows, and updating deployment environment variables.
+
+Server clients and user lookups use React request-scoped cache, never process-wide authenticated singletons. Public exam/test/section metadata uses an anonymous-only 60-second cache that excludes private/personalized tests. Admin question-bank uploads invalidate that catalog tag. Results, attempts, answers, user profiles, and ranks remain live reads. Dashboard attempts and ranking requests run in parallel.
+
+Analytics uses a nonblocking HTTP request on entry and one beacon on exit; hide/pagehide/unmount events cannot duplicate the exit record. API responses are private/no-store. Unit tests cover request isolation, public catalog boundaries, analytics duplication, and blocked browser storage.

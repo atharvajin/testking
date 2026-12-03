@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getUser } from "@/lib/supabase/server";
 import type { AnswerRow, AttemptContent } from "@/lib/types";
 import { UUID } from "@/lib/exam";
 import { sectionStyle, expectedMark, signed } from "@/lib/presentation";
@@ -25,7 +25,7 @@ export default async function ResultsPage({
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
   const { data: attempt, error } = await supabase
     .from("attempts")

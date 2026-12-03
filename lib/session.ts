@@ -2,16 +2,15 @@ const SESSION_KEY = "testking:session_id";
 
 export function getSessionId(): string {
   if (typeof window === "undefined") return "";
-  let sid = localStorage.getItem(SESSION_KEY);
-  if (!sid) {
-    sid = crypto.randomUUID();
-    try {
-      localStorage.setItem(SESSION_KEY, sid);
-    } catch {
-      /* localStorage may be unavailable in private mode */
-    }
+  try {
+    const saved = localStorage.getItem(SESSION_KEY);
+    if (saved) return saved;
+    const sid = crypto.randomUUID();
+    localStorage.setItem(SESSION_KEY, sid);
+    return sid;
+  } catch {
+    return crypto.randomUUID();
   }
-  return sid;
 }
 
 export function getScreenSize(): { width: number; height: number } {

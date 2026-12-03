@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import TestRunner from "@/components/TestRunner";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getUser } from "@/lib/supabase/server";
 import type { AnswerRow, AttemptContent } from "@/lib/types";
 import { UUID } from "@/lib/exam";
 
@@ -14,7 +14,7 @@ export default async function TakePage({
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
 
   const { data: attempt, error: attemptError } = await supabase

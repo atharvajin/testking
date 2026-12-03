@@ -1,15 +1,16 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CATALOG_TAG } from "@/lib/catalog";
+import { createClient, getUser } from "@/lib/supabase/server";
 import { UUID } from "@/lib/exam";
 
 /* ---------- stats ---------- */export async function getAdminStats() {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
@@ -43,7 +44,7 @@ export async function listUsers() {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
@@ -65,7 +66,7 @@ export async function toggleBlockUser(userId: string, block: boolean) {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
@@ -116,7 +117,7 @@ export async function uploadQuestionBank(bank: QuestionBankUpload) {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
@@ -213,6 +214,7 @@ export async function uploadQuestionBank(bank: QuestionBankUpload) {
     }
   }
 
+  revalidateTag(CATALOG_TAG);
   revalidatePath("/admin");
   return { ok: true };
 }
@@ -235,7 +237,7 @@ export async function listReportedQuestions() {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
@@ -255,15 +257,22 @@ export async function listReportedQuestions() {
   const questionIds = [...new Set((reports ?? []).map((r) => r.question_id).filter(Boolean))];
   const attemptIds = [...new Set((reports ?? []).map((r) => r.attempt_id).filter(Boolean))];
 
+  // Sanitize UUID lists for parameterized IN filters — prevents SQL injection
+  // via string interpolation. UUIDs are validated by the DB schema but we
+  // quote them defensively for PostgREST's expected format.
+  const quotedUserIds = userIds.map(id => `"${id}"`).join(",");
+  const quotedQuestionIds = questionIds.map(id => `"${id}"`).join(",");
+  const quotedAttemptIds = attemptIds.map(id => `"${id}"`).join(",");
+
   const [profRes, qRes, aRes] = await Promise.all([
     userIds.length
-      ? supabase.from("profiles").select("id, email, full_name").filter("id", "in", `(${userIds.join(",")})`)
+      ? supabase.from("profiles").select("id, email, full_name").filter("id", "in", `(${quotedUserIds})`)
       : { data: [] },
     questionIds.length
-      ? supabase.from("questions").select("id, stem").filter("id", "in", `(${questionIds.join(",")})`)
+      ? supabase.from("questions").select("id, stem").filter("id", "in", `(${quotedQuestionIds})`)
       : { data: [] },
     attemptIds.length
-      ? supabase.from("attempts").select("id").filter("id", "in", `(${attemptIds.join(",")})`)
+      ? supabase.from("attempts").select("id").filter("id", "in", `(${quotedAttemptIds})`)
       : { data: [] },
   ]);
 
@@ -300,7 +309,7 @@ export async function listMostGivenMocks() {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getUser();
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase

@@ -1,87 +1,38 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { getSessionId, getScreenSize } from "@/lib/session";
-import { logPageView } from "@/lib/actions";
 
 export default function AnalyticsTracker() {
   const pathname = usePathname();
-  const sessionId = getSessionId();
-  const { width, height } = getScreenSize();
-  const [enterTime, setEnterTime] = useState<number>(0);
-  const isClient = typeof window !== "undefined";
-  const referrerRef = useRef<string>(isClient ? document.referrer || "" : "");
-  const userAgentRef = useRef<string>(
-    isClient ? (typeof navigator !== "undefined" ? navigator.userAgent : "") : "",
-  );
-
-  // Track page enter
   useEffect(() => {
-    setEnterTime(Date.now());
-  }, [pathname]);
-
-  // Track page exit / time on page
-  useEffect(() => {
-    if (!isClient) return;
-    const handleBeforeUnload = () => {
-      const timeOnPage = Date.now() - enterTime;
-      const body = JSON.stringify({
-        sessionId,
-        path: pathname,
-        referrer: referrerRef.current,
-        userAgent: userAgentRef.current,
-        screenWidth: width,
-        screenHeight: height,
-        timeOnPageMs: timeOnPage,
-        dropped: true,
-      });
-      if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-        navigator.sendBeacon("/api/analytics/page-view", body);
-      }
+    const enteredAt = Date.now();
+    const { width, height } = getScreenSize();
+    const metadata = {
+      sessionId: getSessionId(), path: pathname,
+      referrer: document.referrer, userAgent: navigator.userAgent,
+      screenWidth: width, screenHeight: height,
     };
+    void fetch("/api/analytics/page-view", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...metadata, dropped: false }), keepalive: true,
+    }).catch(() => {});
 
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        const timeOnPage = Date.now() - enterTime;
-        const body = JSON.stringify({
-          sessionId,
-          path: pathname,
-          referrer: referrerRef.current,
-          userAgent: userAgentRef.current,
-          screenWidth: width,
-          screenHeight: height,
-          timeOnPageMs: timeOnPage,
-          dropped: true,
-        });
-        if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-          navigator.sendBeacon("/api/analytics/page-view", body);
-        }
-      }
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      const body = JSON.stringify({ ...metadata, timeOnPageMs: Date.now() - enteredAt, dropped: true });
+      if (navigator.sendBeacon) navigator.sendBeacon("/api/analytics/page-view", new Blob([body], { type: "application/json" }));
     };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const onVisibility = () => { if (document.visibilityState === "hidden") finish(); };
+    window.addEventListener("pagehide", finish);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      finish();
+      window.removeEventListener("pagehide", finish);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [pathname, sessionId, enterTime, width, height, isClient]);
-
-  // On route change, log the previous page view
-  useEffect(() => {
-    if (!isClient) return;
-    const timeOnPage = Date.now() - enterTime;
-    void logPageView({
-      sessionId,
-      path: pathname,
-      referrer: referrerRef.current || undefined,
-      userAgent: userAgentRef.current || undefined,
-      screenWidth: width,
-      screenHeight: height,
-      timeOnPageMs: timeOnPage > 0 ? timeOnPage : undefined,
-      dropped: false,
-    });
-  }, [pathname, sessionId, enterTime, width, height, isClient]);
-
+  }, [pathname]);
   return null;
 }
