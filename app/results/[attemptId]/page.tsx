@@ -235,7 +235,8 @@ export default async function ResultsPage({
               cutoff={cutoff ?? null}
               gap={gap}
               wrongest={wrongest}
-              attemptId={attempt.test_id}
+              attemptId={attemptId}
+              testId={attempt.test_id}
               unsaved={unsaved}
             />
           </div>

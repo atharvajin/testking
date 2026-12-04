@@ -11,6 +11,7 @@ export function CollegeCompare({
   gap,
   wrongest,
   attemptId,
+  testId,
   unsaved,
 }: {
   colleges: { college: string; cutoff: number; percentile_low: number; percentile_high: number }[];
@@ -21,6 +22,7 @@ export function CollegeCompare({
   gap: number | null;
   wrongest: { name: string; wrong: number } | null;
   attemptId: string;
+  testId: string;
   unsaved: string | undefined;
 }) {
   const router = useRouter();
@@ -70,7 +72,7 @@ export function CollegeCompare({
       ) : (
         <p className="muted small">Pick a college to see the marks gap.</p>
       )}
-      <Link className="inline-link" href={"/leaderboard/" + attemptId}>
+      <Link className="inline-link" href={"/leaderboard/" + testId}>
         View this mock's leaderboard
       </Link>
     </div>
