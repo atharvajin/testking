@@ -38,7 +38,8 @@ export async function registerForMock(input: { email: string; password: string; 
     const { data: profile, error: profileError } = await supabase.from("profiles").select("is_banned").eq("id",data.user!.id).maybeSingle();
     if (profileError) return { ok: false, error: "Could not verify your account. Please sign in again." };
     if (profile?.is_banned) { await supabase.auth.signOut(); return { ok: false, error: "This account is blocked. Contact the administrator." }; }
-    const claimed = await completeGuestClaim(supabase);
-    return { ok: true, next: claimed && next.startsWith(claimed + "?") ? next : claimed ?? next };
+    const claimed = await completeGuestClaim(supabase)
+      .catch(() => null as string | null);
+    return { ok: true, next: claimed ?? next };
   } catch(e) { return { ok: false, error: e instanceof Error ? e.message : "Could not connect. Please try again." }; }
 }

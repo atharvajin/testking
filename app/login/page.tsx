@@ -30,9 +30,13 @@ function LoginForm() {
       setError("This account is blocked. Contact the administrator.");
       return;
     }
-    const claim = await finishGuestSignIn();
-    if (!claim.ok) { setError(claim.error ?? "Could not link your result."); return; }
-    router.push(claim.next ?? (next !== "/dashboard" ? next : profile.is_admin ? "/admin" : "/dashboard"));
+    // Guest linking is optional — never block sign-in because of it.
+    let claimNext: string | null = null;
+    try {
+      const claim = await finishGuestSignIn();
+      if (claim.ok) claimNext = claim.next ?? null;
+    } catch { /* guest linking failed, proceed to dashboard anyway */ }
+    router.push(claimNext ?? (next !== "/dashboard" ? next : profile.is_admin ? "/admin" : "/dashboard"));
     router.refresh();
   }
   async function onSubmit(e: React.FormEvent) {
