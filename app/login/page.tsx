@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/exam";
+import { finishGuestSignIn } from "@/lib/guest-actions";
 
 function LoginForm() {
   const supabase = createClient();
@@ -18,6 +19,22 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  async function finishSignIn() {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) throw new Error("Could not verify the signed-in account.");
+    const { data: profile, error: profileError } = await supabase.from("profiles")
+      .select("is_admin, is_banned").eq("id", user.id).maybeSingle();
+    if (profileError || !profile) { setError("Could not verify your account. Please try again."); return; }
+    if (profile.is_banned) {
+      await supabase.auth.signOut();
+      setError("This account is blocked. Contact the administrator.");
+      return;
+    }
+    const claim = await finishGuestSignIn();
+    if (!claim.ok) { setError(claim.error ?? "Could not link your result."); return; }
+    router.push(claim.next ?? (next !== "/dashboard" ? next : profile.is_admin ? "/admin" : "/dashboard"));
+    router.refresh();
+  }
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -32,21 +49,7 @@ function LoginForm() {
         setError(error.message);
         return;
       }
-      // Admins go to the admin console; everyone else goes to the dashboard.
-      const { data: prof } = await supabase.auth.getUser();
-      const isAdmin =
-        prof.user?.user_metadata?.is_admin ??
-        (await (async () => {
-          const s = createClient();
-          const { data: p } = await s
-            .from("profiles")
-            .select("is_admin")
-            .eq("id", prof.user?.id)
-            .maybeSingle();
-          return p?.is_admin ?? false;
-        })());
-      router.push(isAdmin ? "/admin" : "/dashboard");
-      router.refresh();
+      await finishSignIn();
     } catch {
       setError("Could not connect. Please try again.");
     } finally {
@@ -89,21 +92,7 @@ function LoginForm() {
         setError(error.message);
         return;
       }
-      // Admins go to the admin console; everyone else goes to the dashboard.
-      const { data: prof } = await supabase.auth.getUser();
-      const isAdmin =
-        prof.user?.user_metadata?.is_admin ??
-        (await (async () => {
-          const s = createClient();
-          const { data: p } = await s
-            .from("profiles")
-            .select("is_admin")
-            .eq("id", prof.user?.id)
-            .maybeSingle();
-          return p?.is_admin ?? false;
-        })());
-      router.push(isAdmin ? "/admin" : "/dashboard");
-      router.refresh();
+      await finishSignIn();
     } catch {
       setError("Could not connect. Please try again.");
     } finally {
@@ -119,6 +108,7 @@ function LoginForm() {
   };
   return (
     <>
+      {params.get("blocked") === "1" && <p className="notice error" role="alert">This account is blocked. Contact the administrator.</p>}
       <div className="auth-tabs" role="tablist" aria-label="Sign-in method">
         <button
           type="button"

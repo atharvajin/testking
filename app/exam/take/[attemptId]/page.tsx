@@ -3,6 +3,7 @@ import TestRunner from "@/components/TestRunner";
 import { createClient, getUser } from "@/lib/supabase/server";
 import type { AnswerRow, AttemptContent } from "@/lib/types";
 import { UUID } from "@/lib/exam";
+import { GUEST_MOCK_SLUG, isGuest } from "@/lib/guest-access";
 
 export default async function TakePage({
   params,
@@ -16,6 +17,12 @@ export default async function TakePage({
     data: { user },
   } = await getUser();
   if (!user) redirect("/login");
+  if (isGuest(user)) {
+    const { data: trial, error } = await supabase.rpc("guest_trial_attempt");
+    if (error) throw new Error("Could not check your guest mock.");
+    if (trial?.id === attemptId && trial.status === "submitted") redirect(`/results/${attemptId}`);
+    if (!trial || trial.id !== attemptId || trial.test_slug !== GUEST_MOCK_SLUG) redirect("/guest-signup");
+  }
 
   const { data: attempt, error: attemptError } = await supabase
     .from("attempts")
@@ -79,6 +86,7 @@ export default async function TakePage({
   return (
     <TestRunner
       attemptId={attemptId}
+      guest={isGuest(user)}
       testName={content.test_name}
       candidate={
         (user.user_metadata?.full_name as string | undefined) ||

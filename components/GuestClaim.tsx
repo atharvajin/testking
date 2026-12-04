@@ -1,73 +1,47 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { claimAttempt } from "@/lib/actions";
+import Link from "next/link";
+import { registerForMock } from "@/lib/guest-actions";
 
-export default function GuestClaim({ attemptId }: { attemptId: string }) {
+export default function GuestClaim({ attemptId, next }: { attemptId?: string; next: string }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [mode, setMode] = useState<"signup" | "signin">("signup");
   const [busy, setBusy] = useState(false);
-  return (
-    <section className="sheet pad claim-card" aria-labelledby="claim-title">
-      <span className="chip">Guest attempt</span>
-      <h2 id="claim-title" className="section-title">
-        Save this result before you close the tab.
-      </h2>
-      <p className="muted small">
-        Create a free account and this attempt moves with you: the score, the
-        time map and every solution. No card, no ads.
-      </p>
-      <form
-        className="auth-form"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setError(null);
-          const result = await claimAttempt(attemptId, email, password);
-          if (!result.ok) {
-            setError(result.error ?? "Could not save the attempt.");
-            setBusy(false);
-            return;
-          }
-          router.refresh();
-        }}
-      >
-        <div className="field">
-          <label htmlFor="claim-email">Email address</label>
-          <input
-            id="claim-email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="claim-password">Choose a password</label>
-          <input
-            id="claim-password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
-          />
-        </div>
-        {error && (
-          <p className="notice error" role="alert">
-            {error}
-          </p>
-        )}
-        <button className="btn btn-pen" disabled={busy}>
-          {busy ? "Saving…" : "Save my result"}
-        </button>
+  const [error, setError] = useState<string>();
+  const [message, setMessage] = useState<string>();
+  useEffect(() => { if (!dialog.current?.open) dialog.current?.showModal(); }, []);
+  const title = attemptId ? "Create an account to see your result" : "Create an account to unlock this mock";
+  return <div className="wrap page guest-gate">
+    <h1>{title}</h1>
+    <p>{attemptId ? "Your answers have been submitted and saved." : "Try Mock 1 as a guest. A free account unlocks every mock and result."}</p>
+    <dialog ref={dialog} className="modal guest-signup-modal" aria-labelledby="guest-signup-title"
+      onCancel={e => { e.preventDefault(); router.push("/exams/snap"); }}>
+      <h2 id="guest-signup-title">{mode === "signin" ? "Sign in to continue" : title}</h2>
+      <p className="muted small">{attemptId ? "Your submitted answers are safe. Sign up or sign in to view your score, analysis and solutions." : "Only Mock 1 is available to guests. Create your free account to take all mocks and view results."}</p>
+      <form className="auth-form" onSubmit={async e => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        setBusy(true); setError(undefined); setMessage(undefined);
+        try {
+          const result = await registerForMock({ email: String(form.get("email") ?? ""), password: String(form.get("password") ?? ""), name: String(form.get("name") ?? ""), mode, next, attemptId });
+          if (!result.ok) { setError(result.error); setMessage(result.message); return; }
+          router.replace(result.next ?? next); router.refresh();
+        } catch { setError("Could not connect. Please try again. Your submitted answers are saved."); }
+        finally { setBusy(false); }
+      }}>
+        {mode === "signup" && <div className="field"><label htmlFor="guest-name">Your name</label><input id="guest-name" name="name" required maxLength={120} autoComplete="name" /></div>}
+        <div className="field"><label htmlFor="guest-email">Email address</label><input id="guest-email" name="email" type="email" required autoComplete="email" /></div>
+        <div className="field"><label htmlFor="guest-password">{mode === "signup" ? "Choose a password" : "Password"}</label><input id="guest-password" name="password" type="password" required minLength={mode === "signup" ? 8 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} /></div>
+        {error && <p className="notice error" role="alert">{error}</p>}
+        {message && <p className="notice" role="status">{message}</p>}
+        <button className="btn btn-pen" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create free account" : "Sign in"}</button>
       </form>
-    </section>
-  );
+      <div className="row">
+        <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(undefined); setMessage(undefined); }}>{mode === "signup" ? "Already have an account? Sign in" : "Create a new account"}</button>
+        <Link className="btn btn-ghost" href="/exams/snap">Back to mocks</Link>
+      </div>
+    </dialog>
+  </div>;
 }

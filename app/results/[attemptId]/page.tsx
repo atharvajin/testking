@@ -11,11 +11,12 @@ import {
   timeSinks,
   whatIfSkipWrong,
 } from "@/lib/analytics";
-import { getAllColleges, getCutoff, type CollegeCutoff } from "@/lib/colleges";
+import { getAllColleges, getCutoff } from "@/lib/colleges";
 import ScoreCard from "@/components/ScoreCard";
 import ResultReview from "@/components/ResultReview";
 import ShareResult from "@/components/ShareResult";
 import GuestClaim from "@/components/GuestClaim";
+import { isGuest } from "@/lib/guest-access";
 import type { ReviewItem } from "@/components/ResultReview";
 import type { Standing } from "@/lib/types";
 
@@ -34,6 +35,7 @@ export default async function ResultsPage({
     data: { user },
   } = await getUser();
   if (!user) redirect("/login");
+  if (isGuest(user)) return <GuestClaim attemptId={attemptId} next={`/results/${attemptId}${unsaved === "1" ? "?unsaved=1" : ""}`} />;
   const { data: attempt, error } = await supabase
     .from("attempts")
     .select("*")
@@ -158,9 +160,6 @@ export default async function ResultsPage({
           before the deadline were scored.
         </p>
       )}
-      {(user.email ?? "").endsWith("@guest.testking.dev") && (
-        <GuestClaim attemptId={attemptId} />
-      )}
       <div className="page-head">
         <div>
           <h1>{content.test_name}: your result</h1>
@@ -259,7 +258,8 @@ export default async function ResultsPage({
                 <p className="figure">Rank #{standing.rank} of {standing.n}</p>
                 <p>Each student’s latest submission counts. Equal scores share a rank.</p>
                 <p>A percentile estimate is {standing.percentile ?? 0}.</p>
-                <div style={{ marginTop: 10 }}>
+                <form method="get" style={{ marginTop: 10 }}>
+                  {unsaved === "1" && <input type="hidden" name="unsaved" value="1" />}
                   <label
                     htmlFor="college-select"
                     className="muted small"
@@ -270,12 +270,8 @@ export default async function ResultsPage({
                   <select
                     id="college-select"
                     className="btn btn-quiet btn-sm"
-                    value={selectedCollege ?? ""}
-                    onChange={(e) => {
-                      const url = new URL(window.location.href);
-                      url.searchParams.set("college", e.target.value);
-                      window.location.href = url.toString();
-                    }}
+                    name="college"
+                    defaultValue={selectedCollege ?? ""}
                   >
                     <option value="">Any college</option>
                     {getAllColleges("snap").map((c) => (
@@ -284,7 +280,8 @@ export default async function ResultsPage({
                       </option>
                     ))}
                   </select>
-                </div>
+                  <button type="submit" className="btn btn-quiet btn-sm">Compare</button>
+                </form>
                 {cutoff && gap !== null && wrongest ? (
                   <>
                     <div style={{ marginTop: 8 }}>

@@ -9,6 +9,9 @@ import {
 import { marking } from "@/lib/exam";
 import { startAttempt } from "@/lib/actions";
 import StartTestForm from "@/components/StartTestForm";
+import GuestClaim from "@/components/GuestClaim";
+import { GUEST_MOCK_SLUG, isGuest } from "@/lib/guest-access";
+import { createClient, getUser } from "@/lib/supabase/server";
 
 
 export default async function TestIntroPage({
@@ -19,6 +22,14 @@ export default async function TestIntroPage({
   const { slug } = await params;
   const test = await getTestBySlug(slug);
   if (!test || test.status !== "live") notFound();
+  const { data: { user } } = await getUser();
+  if (isGuest(user)) {
+    const { data: trial, error } = user ? await (await createClient()).rpc("guest_trial_attempt") : { data: null, error: null };
+    if (error) throw new Error("Could not check your guest mock. Please try again.");
+    if (slug !== GUEST_MOCK_SLUG || trial?.status === "submitted" || (trial && trial.test_slug !== GUEST_MOCK_SLUG)) {
+      return <GuestClaim attemptId={trial?.status === "submitted" ? trial.id : undefined} next={`/tests/${slug}`} />;
+    }
+  }
   if (test.kind === "personalized") {
     const attempt = await getLatestAttempt(test.id);
     redirect(attempt?.status === "in_progress" ? `/exam/take/${attempt.id}` : "/personalized-mock/create");
@@ -97,6 +108,7 @@ export default async function TestIntroPage({
         <section className="sheet pad">
           <h2 className="section-title">The question palette</h2>
           <p className="muted small">Each number shows the question’s state.</p>
+          {isGuest(user) && <p className="notice">Mock 1 is your guest trial. Create a free account after submitting to see your result and unlock the other mocks.</p>}
           <div className="legend">
             {[
               ["", "Not visited yet"],

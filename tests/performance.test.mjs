@@ -19,6 +19,7 @@ test("authenticated clients and user lookups are reused only within a render req
   let request = new Map();
   let user = "student-a";
   let lookups = 0;
+  let blocked = false;
   const cache = fn => (...args) => {
     if (!request.has(fn)) request.set(fn, fn(...args));
     return request.get(fn);
@@ -29,10 +30,13 @@ test("authenticated clients and user lookups are reused only within a render req
       const id = user;
       return { getAll: () => [{ name: "session", value: id }], set: () => {} };
     } },
-    "@supabase/ssr": { createServerClient: (_url, _key, options) => ({ auth: { getUser: async () => {
-      lookups++;
-      return { data: { user: { id: options.cookies.getAll()[0].value } } };
-    } } }) },
+    "@supabase/ssr": { createServerClient: (_url, _key, options) => {
+      const builder = { select: () => builder, eq: () => builder, maybeSingle: async () => ({ data: { is_banned: blocked }, error: null }) };
+      return { from: () => builder, auth: { getUser: async () => {
+        lookups++;
+        return { data: { user: { id: options.cookies.getAll()[0].value } } };
+      } } };
+    } },
   });
   const [first, repeated] = await Promise.all([api.getUser(), api.getUser()]);
   assert.equal(first.data.user.id, "student-a");
@@ -42,6 +46,9 @@ test("authenticated clients and user lookups are reused only within a render req
   user = "student-b";
   assert.equal((await api.getUser()).data.user.id, "student-b");
   assert.equal(lookups, 2);
+  request = new Map();
+  blocked = true;
+  assert.equal((await api.getUser()).data.user, null);
 });
 
 test("the shared catalog cache uses anonymous credentials and excludes private tests and sections", async () => {

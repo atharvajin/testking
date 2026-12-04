@@ -18,6 +18,7 @@ type Q = {
 type Section = { id: string; name: string; slug: string; questions: Q[] };
 
 type Props = {
+  guest?: boolean;
   attemptId: string;
   testName: string;
   candidate: string;
@@ -49,6 +50,7 @@ const STATUS = {
 };
 
 export default function TestRunner({
+  guest = false,
   attemptId,
   testName,
   candidate,
@@ -786,6 +788,7 @@ export default function TestRunner({
         onClose={() => setShowSubmit(false)}
       >
         <h2 id="submit-title">Submit your test?</h2>
+        {guest && <p className="notice">Your answers will be saved. Create a free account or sign in next to view your result.</p>}
         <p className="muted">
           You have {fmt(remaining)} left. Once you submit, your answers can’t be
           changed.

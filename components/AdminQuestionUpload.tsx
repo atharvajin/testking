@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { uploadQuestionBank } from "@/lib/admin-actions";
 
 export function AdminQuestionUpload() {
+  const router = useRouter();
   const [json, setJson] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -18,11 +20,12 @@ export function AdminQuestionUpload() {
       if (result.ok) {
         setMessage({ type: "success", text: "Question bank uploaded successfully." });
         setJson("");
+        router.refresh();
       } else {
         setMessage({ type: "error", text: result.error || "Upload failed." });
       }
-    } catch (e: any) {
-      setMessage({ type: "error", text: e.message || "Invalid JSON." });
+    } catch (e) {
+      setMessage({ type: "error", text: e instanceof SyntaxError ? "Invalid JSON. Check the formatting." : "Could not complete the upload. Please try again." });
     } finally {
       setBusy(false);
     }
@@ -35,6 +38,7 @@ export function AdminQuestionUpload() {
         <textarea
           id="question-bank-json"
           rows={12}
+          required
           value={json}
           onChange={(e) => setJson(e.target.value)}
           placeholder='{
@@ -72,9 +76,9 @@ export function AdminQuestionUpload() {
         {busy ? "Uploading…" : "Upload Question Bank"}
       </button>
       <p className="muted small space-top">
-        Each section must have matching section_name and section_slug across all
-        its questions. Existing exams, tests, sections, and questions are
-        updated on conflict (upsert).
+        Use one name per section and unique positive positions within each section.
+        Uploads replace the specified mock’s live question bank atomically.
+        Existing exam marking rules and historical attempts are preserved.
       </p>
     </form>
   );

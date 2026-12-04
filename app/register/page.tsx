@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { finishGuestSignIn } from "@/lib/guest-actions";
 
 export default function RegisterPage() {
   const supabase = createClient();
@@ -40,7 +41,9 @@ export default function RegisterPage() {
         p_attempt_id: null,
         p_props: {},
       });
-      router.push("/dashboard");
+      const claim = await finishGuestSignIn();
+      if (!claim.ok) { setError(claim.error ?? "Could not link your result."); return; }
+      router.push(claim.next ?? "/dashboard");
       router.refresh();
     } catch {
       setError("Could not connect. Please try again.");

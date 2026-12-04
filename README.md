@@ -94,3 +94,13 @@ Vercel remains in Mumbai (bom1). The current Supabase project is in Seoul; movin
 Server clients and user lookups use React request-scoped cache, never process-wide authenticated singletons. Public exam/test/section metadata uses an anonymous-only 60-second cache that excludes private/personalized tests. Admin question-bank uploads invalidate that catalog tag. Results, attempts, answers, user profiles, and ranks remain live reads. Dashboard attempts and ranking requests run in parallel.
 
 Analytics uses a nonblocking HTTP request on entry and one beacon on exit; hide/pagehide/unmount events cannot duplicate the exit record. API responses are private/no-store. Unit tests cover request isolation, public catalog boundaries, analytics duplication, and blocked browser storage.
+
+## Admin console repair
+
+The admin console uses get_admin_dashboard for users, real authentication sign-in dates, reports with immutable question snapshots, and genuine mock usage. Admin operations are enforced by private.require_admin, which checks the trusted profile flag and blocked status. No service key or broad authenticated table-write grants are used.
+
+The repair_admin_workflows migration adds the missing is_banned flag and report-resolution fields. Blocking protects administrator accounts, prevents blocked students from starting/resuming/saving exams, and is enforced in middleware and server-side account checks. Admin login routing uses database profile flags rather than user-editable metadata.
+
+Question-bank imports go through one validated transaction. They sort each section by its supplied positions, preserve historical attempt snapshots, retain existing exam marking rules, publish the imported mock, and roll back completely on failure. Replacing a mock updates its live questions; the upload form describes this behavior. Admins can inspect report text, original options and explanations, then resolve all reports for a corrected question to restore its availability.
+
+Run npm test and node scripts/check-admin-workflows.mjs. Database checks use synthetic accounts/mocks and roll back every fixture; they cover student/anonymous denials, admin data access, atomic imports, reports, protected administrator accounts, and blocking/unblocking.

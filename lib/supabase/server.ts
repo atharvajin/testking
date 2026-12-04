@@ -35,5 +35,10 @@ export const createClient = cache(async () => {
 
 export const getUser = cache(async () => {
   const supabase = await createClient();
-  return supabase.auth.getUser();
+  const result = await supabase.auth.getUser();
+  if (!result.data.user) return result;
+  const { data: profile, error } = await supabase.from("profiles").select("is_banned").eq("id", result.data.user.id).maybeSingle();
+  if (error) throw new Error("Could not verify account status.");
+  if (profile?.is_banned) return { data: { user: null }, error: null };
+  return result;
 });

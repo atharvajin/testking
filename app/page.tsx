@@ -14,7 +14,7 @@ const FEATURES = [
   {
     title: "Free",
     label: "No signup to start",
-    desc: "Start a full mock as a guest. Claim your attempt to an account afterwards if you want to keep the history.",
+    desc: "Try Mock 1 as a guest. Create a free account to see your result and unlock every mock.",
   },
   {
     title: "Every Question",

@@ -280,6 +280,7 @@ button:disabled {
 dialog.modal {
   margin: auto;
 }
+.guest-signup-modal { margin: auto; max-height: calc(100dvh - 32px); }
 dialog.modal::backdrop {
   background: rgba(8, 16, 42, 0.5);
 }

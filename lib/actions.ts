@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { UUID, validProgress } from "@/lib/exam";
 import type { AnswerRow, IncorrectQuestion } from "@/lib/types";
+import { GUEST_MOCK_SLUG, isGuest } from "@/lib/guest-access";
 
 function userMessage(
   error: { code?: string; message: string },
@@ -29,6 +30,17 @@ export async function startAttempt(
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  if (isGuest(user)) {
+    const { data: test, error: testError } = await supabase.from("tests").select("slug").eq("id", testId).maybeSingle();
+    if (testError) throw new Error("Could not check this mock. Please try again.");
+    if (test?.slug !== GUEST_MOCK_SLUG) redirect("/guest-signup");
+    if (user) {
+      const { data: trial, error: trialError } = await supabase.rpc("guest_trial_attempt");
+      if (trialError) throw new Error("Could not check your guest mock.");
+      if (trial?.status === "submitted") redirect(`/results/${trial.id}`);
+      if (trial && trial.test_slug !== GUEST_MOCK_SLUG) redirect("/guest-signup");
+    }
+  }
   if (!user) {
     // A guest gets a throwaway account so the attempt can be saved and claimed later.
     const { data, error } = await supabase.auth.signUp({
@@ -103,45 +115,6 @@ export async function reportError(
   return error
     ? { ok: false, error: "Could not send the report. Please try again." }
     : { ok: true };
-}
-
-export async function claimAttempt(
-  attemptId: string,
-  email: string,
-  password: string,
-) {
-  if (!UUID.test(attemptId)) return { ok: false, error: "Invalid attempt." };
-  const clean = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean))
-    return { ok: false, error: "Enter a valid email address." };
-  if (password.length < 8)
-    return { ok: false, error: "Use a password of at least 8 characters." };
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email: clean,
-    password,
-    options: { data: { full_name: "" } },
-  });
-  if (error)
-    return {
-      ok: false,
-      error: /registered|exists/i.test(error.message)
-        ? "That email already has an account. Sign in first, then retake this mock."
-        : error.message,
-    };
-  if (!data.session)
-    return { ok: false, error: "Check your email to confirm, then sign in." };
-  const { error: claimError } = await supabase.rpc("claim_guest_attempt", {
-    p_attempt_id: attemptId,
-  });
-  if (claimError) return { ok: false, error: claimError.message };
-  await supabase.rpc("log_event", {
-    p_name: "result_saved",
-    p_attempt_id: attemptId,
-    p_props: {},
-  });
-  revalidatePath(`/results/${attemptId}`);
-  return { ok: true };
 }
 
 export async function saveProgress(

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
 import type { AnswerRow, AttemptContent } from "@/lib/types";
 import { UUID } from "@/lib/exam";
+import { isGuest } from "@/lib/guest-access";
 import { sectionStyle, expectedMark, signed } from "@/lib/presentation";
 import { formatDuration, marksPerMinute, targetSeconds, timeSinks, whatIfSkipWrong } from "@/lib/analytics";
 
@@ -20,6 +21,7 @@ export default async function AnalysisPage({
     data: { user },
   } = await getUser();
   if (!user) redirect("/login");
+  if (isGuest(user)) redirect(`/results/${attemptId}`);
   const { data: attempt, error } = await supabase
     .from("attempts")
     .select("*")
