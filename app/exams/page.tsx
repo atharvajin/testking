@@ -113,9 +113,6 @@ export default async function ExamsPage() {
                       {Number(e.wrong_mark) * -1} marking
                     </span>
                   </div>
-                  <div className="exam-card-footer">
-                    <span className="cta disabled">Notify me &rarr;</span>
-                  </div>
                 </div>
               </Link>
             ))}

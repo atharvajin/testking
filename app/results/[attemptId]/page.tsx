@@ -15,6 +15,7 @@ import { getAllColleges, getCutoff } from "@/lib/colleges";
 import ScoreCard from "@/components/ScoreCard";
 import ResultReview from "@/components/ResultReview";
 import ShareResult from "@/components/ShareResult";
+import { CollegeCompare } from "@/components/CollegeCompare";
 import GuestClaim from "@/components/GuestClaim";
 import { isGuest } from "@/lib/guest-access";
 import type { ReviewItem } from "@/components/ResultReview";
@@ -228,44 +229,15 @@ export default async function ResultsPage({
           </div>
 
           <div className="res-college">
-            <h3>Compare with a college</h3>
-            <form method="get">
-              {unsaved === "1" && <input type="hidden" name="unsaved" value="1" />}
-              <label htmlFor="college-select" className="muted small">
-                Cutoff for SNAP 2026
-              </label>
-              <div className="res-college-row">
-                <select
-                  id="college-select"
-                  name="college"
-                  defaultValue={selectedCollege ?? ""}
-                >
-                  <option value="">Any college</option>
-                  {getAllColleges("snap").map((c) => (
-                    <option key={c.college} value={c.college}>
-                      {c.college}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="btn btn-quiet btn-sm">Compare</button>
-              </div>
-            </form>
-            {cutoff && gap !== null ? (
-              <div className={"res-cutoff " + (gap >= 0 ? "above" : "below")}>
-                <b>{gap >= 0 ? "+" + gap : gap} marks</b>
-                <span>
-                  vs {cutoff.college} cutoff ({cutoff.cutoff}). Cutoff percentile {cutoff.percentile_low}–{cutoff.percentile_high}.
-                </span>
-                {gap < 0 && wrongest && (
-                  <span className="muted small">Biggest gap: {wrongest.name} ({wrongest.wrong} wrong).</span>
-                )}
-              </div>
-            ) : (
-              <p className="muted small">Pick a college to see the marks gap.</p>
-            )}
-            <Link className="inline-link" href={"/leaderboard/" + attempt.test_id}>
-              View this mock’s leaderboard
-            </Link>
+            <CollegeCompare
+              colleges={getAllColleges("snap")}
+              selectedCollege={selectedCollege ?? ""}
+              cutoff={cutoff ?? null}
+              gap={gap}
+              wrongest={wrongest}
+              attemptId={attempt.test_id}
+              unsaved={unsaved}
+            />
           </div>
 
           <ShareResult text={shareText} />

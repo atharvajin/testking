@@ -65,7 +65,7 @@ test("guest results stop before reading scores, answer keys, or rankings",async(
     "next/link":stub,"next/navigation":{notFound:forbidden,redirect:forbidden},
     "@/lib/supabase/server":{createClient:async()=>({from:forbidden,rpc:forbidden}),getUser:async()=>({data:{user:{id:"guest",email:"guest-one@guest.testking.dev"}}})},
     "@/lib/guest-access":access,"@/lib/exam":exam,"@/lib/presentation":{},"@/lib/analytics":{},"@/lib/colleges":{},
-    "@/components/ScoreCard":stub,"@/components/ResultReview":stub,"@/components/ShareResult":stub,"@/components/GuestClaim":stub,
+    "@/components/ScoreCard":stub,"@/components/ResultReview":stub,"@/components/ShareResult":stub,"@/components/GuestClaim":stub,"@/components/CollegeCompare":stub,
   });
   const result=await page.default({params:Promise.resolve({attemptId:attempt}),searchParams:Promise.resolve({unsaved:"1"})});
   assert.equal(result.props.attemptId,attempt);

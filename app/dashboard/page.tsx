@@ -160,17 +160,17 @@ export default async function DashboardPage() {
                   const standing = rankMap.get(a.id);
                   return (
                     <tr key={a.id}>
-                      <td>
+                      <td data-label="Test">
                         <b>{a.tests?.name || "Practice mock"}</b>
                       </td>
-                      <td className="r">
+                      <td data-label="Score" className="r">
                         {a.status === "submitted" ? (
                           Number(a.score) + " / " + max
                         ) : (
                           <span className="status progress">In progress</span>
                         )}
                       </td>
-                      <td className="r">
+                      <td data-label="Ranking" className="r">
                         {a.status === "submitted" && standing ? (
                           <Link
                             className="rank-link"
@@ -182,12 +182,12 @@ export default async function DashboardPage() {
                           <span className="status progress">—</span>
                         )}
                       </td>
-                      <td className="r hide-sm">
+                      <td data-label="Accuracy" className="r hide-sm">
                         {a.status === "submitted"
                           ? (acc ?? 0) + "%"
                           : "—"}
                       </td>
-                      <td className="r hide-sm">
+                      <td data-label="Taken" className="r hide-sm">
                         {new Date(a.started_at).toLocaleDateString("en-IN", {
                           day: "2-digit",
                           month: "short",
@@ -195,7 +195,7 @@ export default async function DashboardPage() {
                           timeZone: "Asia/Kolkata",
                         })}
                       </td>
-                      <td className="r hide-sm">
+                      <td data-label="Analysis" className="r hide-sm">
                         <span
                           className={
                             "analysis-chip " +
@@ -213,26 +213,28 @@ export default async function DashboardPage() {
                           {analysisVerdict(acc)}
                         </span>
                       </td>
-                      <td className="r">
-                        <Link
-                          className="btn btn-quiet btn-sm"
-                          href={
-                            a.status === "submitted"
-                              ? "/results/" + a.id
-                              : "/exam/take/" + a.id
-                          }
-                        >
-                          {a.status === "submitted" ? "Review" : "Resume"}
-                        </Link>
-                        {a.status === "submitted" && (
+                      <td data-label="Action" className="r">
+                        <div className="act-row">
                           <Link
-                            className="btn btn-ghost btn-sm"
-                            href={"/analysis/" + a.id}
-                            style={{ marginLeft: 6 }}
+                            className="btn btn-quiet btn-sm"
+                            href={
+                              a.status === "submitted"
+                                ? "/results/" + a.id
+                                : "/exam/take/" + a.id
+                            }
                           >
-                            Analyze
+                            {a.status === "submitted" ? "Review" : "Resume"}
                           </Link>
-                        )}
+                          {a.status === "submitted" && (
+                            <Link
+                              className="btn btn-ghost btn-sm"
+                              href={"/analysis/" + a.id}
+                              style={{ marginLeft: 6 }}
+                            >
+                              Analyze
+                            </Link>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
