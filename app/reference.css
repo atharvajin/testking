@@ -1842,7 +1842,7 @@ body:has(.admin-shell) .skip-link { display: none; }
 .res-head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 .res-summary { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.res-summary .scorecard { height: 100%; }
+.res-summary .scorecard { height: auto; }
 .res-side { display: grid; gap: 16px; }
 
 .res-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1923,3 +1923,5 @@ body:has(.admin-shell) .skip-link { display: none; }
   .res-college-row { flex-direction: column; }
   .res-sec-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#solutions { scroll-margin-top: 96px; }
