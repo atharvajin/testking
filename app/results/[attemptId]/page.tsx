@@ -149,20 +149,28 @@ export default async function ResultsPage({
   const standing = (standingResult.data as Standing | null) ?? null;
   const accuracyPct =
     correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : 0;
+  const timeUsedSeconds = items.reduce((n, q) => n + q.timeMs / 1000, 0);
+  const timeUsedPct = durationSeconds
+    ? Math.min(100, Math.round((timeUsedSeconds / durationSeconds) * 100))
+    : 0;
   const shareText = wrong
     ? `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions}. Skipping my slow wrong answers was worth +${Number(whatIf.delta.toFixed(2))} marks. Free SNAP mock: testking-one.vercel.app`
     : `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions} at ${accuracyPct}% accuracy. Free SNAP mock: testking-one.vercel.app`;
   return (
-    <div className="wrap page">
+    <div className="wrap page res-page">
       {unsaved === "1" && (
         <p className="notice error" role="alert" style={{ marginBottom: 24 }}>
           Some changes reached the server after time expired. Only answers saved
           before the deadline were scored.
         </p>
       )}
-      <div className="page-head">
+
+      <header className="res-head">
         <div>
-          <h1>{content.test_name}: your result</h1>
+          <Link className="res-back" href="/dashboard">
+            ← Dashboard
+          </Link>
+          <h1>{content.test_name}</h1>
           <p>
             Submitted{" "}
             {new Date(attempt.submitted_at ?? attempt.started_at).toLocaleString("en-IN", {
@@ -173,10 +181,9 @@ export default async function ResultsPage({
               minute: "2-digit",
               timeZone: "Asia/Kolkata",
             })}
-            . Every mark, and the working behind it.
           </p>
         </div>
-        <div className="row">
+        <div className="res-head-actions">
           <a className="btn btn-pen" href="#solutions">
             Review solutions
           </a>
@@ -184,8 +191,9 @@ export default async function ResultsPage({
             Retake
           </Link>
         </div>
-      </div>
-      <div className="res-grid">
+      </header>
+
+      <div className="res-summary">
         <ScoreCard
           score={Number(attempt.score ?? 0)}
           correct={correct}
@@ -194,172 +202,145 @@ export default async function ResultsPage({
           sections={sections}
           correctMark={correctMark}
         />
-        <section className="sheet result-insights" aria-label="Result insights">
-          <div className="insight">
-            <h3>Start with the mistakes.</h3>
-            <p className="figure">{wrong} to understand</p>
-            <p>
-              Read the reasoning for each incorrect answer. Then retry those
-              questions in your mistake notebook.
-            </p>
-            <Link className="btn btn-quiet btn-sm space-top" href="/notebook">
-              Open notebook
+
+        <aside className="res-side">
+          <div className="res-kpis">
+            <div className="res-kpi">
+              <span>Rank</span>
+              <b>{standing?.ranked ? "#" + standing.rank : "—"}</b>
+              <small>{standing?.ranked ? "of " + standing.n : "not ranked"}</small>
+            </div>
+            <div className="res-kpi">
+              <span>Percentile</span>
+              <b>{standing?.ranked ? (standing.percentile ?? 0) : "—"}</b>
+              <small>estimate</small>
+            </div>
+            <div className="res-kpi">
+              <span>Accuracy</span>
+              <b>{accuracyPct}%</b>
+              <small>{correct} of {correct + wrong}</small>
+            </div>
+            <div className="res-kpi">
+              <span>Time used</span>
+              <b>{Math.round(timeUsedSeconds / 60)}m</b>
+              <small>{timeUsedPct}% of the clock</small>
+            </div>
+          </div>
+
+          <div className="res-college">
+            <h3>Compare with a college</h3>
+            <form method="get">
+              {unsaved === "1" && <input type="hidden" name="unsaved" value="1" />}
+              <label htmlFor="college-select" className="muted small">
+                Cutoff for SNAP 2026
+              </label>
+              <div className="res-college-row">
+                <select
+                  id="college-select"
+                  name="college"
+                  defaultValue={selectedCollege ?? ""}
+                >
+                  <option value="">Any college</option>
+                  {getAllColleges("snap").map((c) => (
+                    <option key={c.college} value={c.college}>
+                      {c.college}
+                    </option>
+                  ))}
+                </select>
+                <button type="submit" className="btn btn-quiet btn-sm">Compare</button>
+              </div>
+            </form>
+            {cutoff && gap !== null ? (
+              <div className={"res-cutoff " + (gap >= 0 ? "above" : "below")}>
+                <b>{gap >= 0 ? "+" + gap : gap} marks</b>
+                <span>
+                  vs {cutoff.college} cutoff ({cutoff.cutoff}). Cutoff percentile {cutoff.percentile_low}–{cutoff.percentile_high}.
+                </span>
+                {gap < 0 && wrongest && (
+                  <span className="muted small">Biggest gap: {wrongest.name} ({wrongest.wrong} wrong).</span>
+                )}
+              </div>
+            ) : (
+              <p className="muted small">Pick a college to see the marks gap.</p>
+            )}
+            <Link className="inline-link" href={"/leaderboard/" + attempt.test_id}>
+              View this mock’s leaderboard
             </Link>
           </div>
-          <div className="insight">
-            <h3>
+
+          <ShareResult text={shareText} />
+        </aside>
+      </div>
+
+      <section className="res-insights" aria-labelledby="insights-title">
+        <div className="res-section-head">
+          <h2 id="insights-title">What the numbers say</h2>
+          <p>Four things worth acting on before your next mock.</p>
+        </div>
+        <div className="res-insight-grid">
+          <article className="res-insight">
+            <span className="res-insight-tag">Mistakes</span>
+            <p className="figure">{wrong} to understand</p>
+            <p>Read the reasoning for each incorrect answer, then retry them in your mistake notebook.</p>
+            <Link className="inline-link" href="/notebook">Open notebook</Link>
+          </article>
+          <article className="res-insight">
+            <span className="res-insight-tag">Guessing</span>
+            <p className="figure">
+              {skipped ? signed(skipped * expectedMark(3, correctMark, wrongMark)) + " marks" : "Full paper"}
+            </p>
+            <p>
               {skipped
-                ? "The guessing maths, on your paper"
-                : "You saw the whole paper."}
-            </h3>
-            {skipped ? (
-              <>
-                <p className="figure">
-                  {signed(skipped * expectedMark(3, correctMark, wrongMark))}{" "}
-                  expected marks
-                </p>
-                <p>
-                  You left {skipped} questions. If you could rule out one of
-                  four options on each, their expected value would be{" "}
-                  {signed(skipped * expectedMark(3, correctMark, wrongMark))}{" "}
-                  marks. That is an average, not a guaranteed result.
-                </p>
-              </>
-            ) : (
-              <p>
-                You answered every question. Review the incorrect ones for a
-                concept or reading error before attempting more.
-              </p>
-            )}
-          </div>
-          {weakest && (
-            <div className="insight">
-              <h3>Your next revision priority</h3>
-              <p className="figure">{weakest.name}</p>
-              <p>
-                Your lowest share of available marks was here. Review its
-                solutions before your next full mock.
-              </p>
-            </div>
-          )}
-          <div className="insight">
-            <h3>What if you had skipped your wrong answers?</h3>
+                ? `You left ${skipped} questions. If you could rule out one of four options on each, their expected value would be ${signed(skipped * expectedMark(3, correctMark, wrongMark))} marks. That is an average, not a guarantee.`
+                : "You answered every question. Review the incorrect ones for a concept or reading error before attempting more."}
+            </p>
+          </article>
+          <article className="res-insight">
+            <span className="res-insight-tag">What if</span>
             <p className="figure">{signed(whatIf.delta)} marks</p>
             <p>
               {wrong
-                ? `You lost marks to ${wrong} wrong answer${wrong === 1 ? "" : "s"}. Leaving them blank would have scored ${signed(whatIf.score)} instead of ${Number(attempt.score ?? 0)} — a gain of ${signed(whatIf.delta)}.`
+                ? `Leaving your ${wrong} wrong answer${wrong === 1 ? "" : "s"} blank would have scored ${signed(whatIf.score)} instead of ${Number(attempt.score ?? 0)}.`
                 : "No penalty marks. Your accuracy is already doing the work."}
             </p>
-          </div>
-          <div className="insight">
-            <h3>Where you stand</h3>
-            {standing?.ranked ? (
-              <>
-                <p className="figure">Rank #{standing.rank} of {standing.n}</p>
-                <p>Each student’s latest submission counts. Equal scores share a rank.</p>
-                <p>A percentile estimate is {standing.percentile ?? 0}.</p>
-                <form method="get" style={{ marginTop: 10 }}>
-                  {unsaved === "1" && <input type="hidden" name="unsaved" value="1" />}
-                  <label
-                    htmlFor="college-select"
-                    className="muted small"
-                    style={{ display: "block", marginBottom: 6 }}
-                  >
-                    See rank against a college:
-                  </label>
-                  <select
-                    id="college-select"
-                    className="btn btn-quiet btn-sm"
-                    name="college"
-                    defaultValue={selectedCollege ?? ""}
-                  >
-                    <option value="">Any college</option>
-                    {getAllColleges("snap").map((c) => (
-                      <option key={c.college} value={c.college}>
-                        {c.college}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="submit" className="btn btn-quiet btn-sm">Compare</button>
-                </form>
-                {cutoff && gap !== null && wrongest ? (
-                  <>
-                    <div style={{ marginTop: 8 }}>
-                      <p className="figure">
-                        {gap >= 0 ? "+" + gap : gap} marks vs {cutoff.college} cutoff ({cutoff.cutoff})
-                      </p>
-                      <p className="muted small" style={{ marginTop: 4 }}>
-                        Your percentile estimate:{" "}
-                        {standing?.percentile ?? "—"}%
-                      </p>
-                      <p className="muted small" style={{ marginTop: 2 }}>
-                        {cutoff.college} cutoff percentile range:{cutoff.percentile_low}-
-                        {cutoff.percentile_high}%
-                      </p>
-                      {gap >= 0 ? (
-                        <p className="muted small" style={{ marginTop: 4 }}>
-                          You're above the {cutoff.college} cutoff.
-                        </p>
-                      ) : (
-                        <>
-                          <p className="muted small" style={{ marginTop: 4 }}>
-                            Short by {Math.abs(gap)} marks for {cutoff.college}.
-                          </p>
-                          <p className="muted small" style={{ marginTop: 2 }}>
-                            Biggest gap: {wrongest.name} ({wrongest.wrong} wrong).
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  </>
-                ) : null}
-                <Link className="inline-link" href={"/leaderboard/" + attempt.test_id}>View this mock’s leaderboard</Link>
-              </>
-            ) : (
-              <p>This attempt is not ranked. Only your latest genuine submission on a standard mock appears on its leaderboard.</p>
-            )}
-          </div>
-        </section>
-        <ShareResult text={shareText} />
-      </div>
+          </article>
+          <article className="res-insight">
+            <span className="res-insight-tag">Revision priority</span>
+            <p className="figure">{weakest ? weakest.name : "—"}</p>
+            <p>Your lowest share of available marks. Review its solutions before the next full mock.</p>
+          </article>
+        </div>
+      </section>
+
       <section className="block" aria-labelledby="clock-title">
-        <h2 id="clock-title">Where the clock went</h2>
-        <p className="lead">
-          Time per section, marks per minute and the questions that took longest.
-          Target time is the section clock split across its questions.
-        </p>
-        <div className="table-wrap">
-          <table className="data stack">
-            <thead>
-              <tr>
-                <th scope="col">Section</th>
-                <th scope="col" className="r">Time</th>
-                <th scope="col" className="r">Marks/min</th>
-                <th scope="col" className="r">Avg sec/Q</th>
-                <th scope="col" className="r">Target</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sections.map((s) => {
-                const perQuestion = s.total ? s.seconds / s.total : 0;
-                return (
-                  <tr key={s.id}>
-                    <td data-label="Section">{s.name}</td>
-                    <td className="r" data-label="Time">
-                      {s.seconds ? formatDuration(s.seconds) : "—"}
-                    </td>
-                    <td className="r" data-label="Marks/min">
-                      {s.seconds ? marksPerMinute(s.score, s.seconds).toFixed(2) : "—"}
-                    </td>
-                    <td className="r" data-label="Avg sec/Q">
-                      {perQuestion ? Math.round(perQuestion) + "s" : "—"}
-                    </td>
-                    <td className="r" data-label="Target">{Math.round(target)}s</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="res-section-head">
+          <h2 id="clock-title">Where the clock went</h2>
+          <p>Time per section, marks per minute and the questions that took longest.</p>
+        </div>
+        <div className="res-section-cards">
+          {sections.map((s) => {
+            const share = s.total ? Math.round((s.correct / s.total) * 100) : 0;
+            const perQuestion = s.total ? s.seconds / s.total : 0;
+            return (
+              <article key={s.id} className="res-sec-card">
+                <header>
+                  <b>{s.name}</b>
+                  <span>{s.seconds ? formatDuration(s.seconds) : "—"}</span>
+                </header>
+                <div className="res-sec-bar" aria-hidden="true">
+                  <i style={{ width: share + "%" }} />
+                </div>
+                <dl>
+                  <div><dt>Right</dt><dd>{s.correct}</dd></div>
+                  <div><dt>Wrong</dt><dd>{s.wrong}</dd></div>
+                  <div><dt>Left</dt><dd>{s.total - s.correct - s.wrong}</dd></div>
+                  <div><dt>Avg sec/Q</dt><dd>{perQuestion ? Math.round(perQuestion) : "—"}</dd></div>
+                  <div><dt>Marks/min</dt><dd>{s.seconds ? marksPerMinute(s.score, s.seconds).toFixed(2) : "—"}</dd></div>
+                  <div><dt>Target</dt><dd>{Math.round(target)}s</dd></div>
+                </dl>
+              </article>
+            );
+          })}
         </div>
         <div className="time-strip" aria-label="Seconds spent on each question">
           {items.map((q) => (
@@ -397,37 +378,31 @@ export default async function ResultsPage({
           </div>
         )}
       </section>
+
       <ResultReview items={items} />
+
       <section className="block" aria-labelledby="topic-title">
-        <h2 id="topic-title">Your topic breakdown</h2>
-        <p className="lead">
-          Correct, wrong and left by topic — your revision priority list.
-        </p>
-        <div className="table-wrap">
-          <table className="data stack">
-            <thead>
-              <tr>
-                <th scope="col">Topic</th>
-                <th scope="col" className="r">Q</th>
-                <th scope="col" className="r">Right</th>
-                <th scope="col" className="r">Wrong</th>
-                <th scope="col" className="r">Left</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topicStats.map((t) => (
-                <tr key={t.topic}>
-                  <td data-label="Topic">{t.topic}</td>
-                  <td className="r" data-label="Q">{t.total}</td>
-                  <td className="r" data-label="Right">{t.right}</td>
-                  <td className="r" data-label="Wrong">{t.wrong}</td>
-                  <td className="r" data-label="Left">{t.left}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="res-section-head">
+          <h2 id="topic-title">Topic breakdown</h2>
+          <p>Correct, wrong and left by topic — your revision priority list.</p>
+        </div>
+        <div className="res-topics">
+          {topicStats.map((t) => (
+            <article key={t.topic} className="res-topic">
+              <div className="res-topic-head">
+                <b>{t.topic}</b>
+                <span>{t.right}/{t.total} right · {t.left} left</span>
+              </div>
+              <div className="res-topic-bar" aria-hidden="true">
+                <i className="ok" style={{ width: (t.right / t.total) * 100 + "%" }} />
+                <i className="bad" style={{ width: (t.wrong / t.total) * 100 + "%" }} />
+                <i className="left" style={{ width: (t.left / t.total) * 100 + "%" }} />
+              </div>
+            </article>
+          ))}
         </div>
       </section>
+
       <div className="nudge">
         <div>
           <b>One good review beats another rushed mock.</b>

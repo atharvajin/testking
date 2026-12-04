@@ -1,0 +1,179 @@
+"use client";
+
+import { useActionState, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  createMockFromQuestionBank,
+  deleteQuestionBank,
+  uploadQuestionBankFile,
+} from "@/lib/question-bank-actions";
+import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
+
+const date = (value: string) =>
+  new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+const size = (bytes: number) =>
+  bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/\.[a-z0-9]+$/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40) || "mock";
+
+const titleCase = (value: string) =>
+  value
+    .replace(/\.[a-z0-9]+$/, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .slice(0, 80);
+
+function Status({ bank }: { bank: QuestionBankFile }) {
+  if (bank.status === "imported") return <span className="status live">Mock created</span>;
+  if (bank.status === "failed") return <span className="status soon">Needs a clean file</span>;
+  return <span className="status live">Ready · {bank.question_count} questions</span>;
+}
+
+function BankRow({ bank }: { bank: QuestionBankFile }) {
+  const [open, setOpen] = useState(false);
+  const [deleting, startDelete] = useTransition();
+  const router = useRouter();
+  const base = slugify(bank.file_name);
+  const [state, generate, generating] = useActionState(
+    async (_prev: AdminActionResult | null, formData: FormData) => createMockFromQuestionBank(formData),
+    null,
+  );
+
+  const remove = () =>
+    startDelete(async () => {
+      const result = await deleteQuestionBank(bank.id);
+      if (result.ok) router.refresh();
+    });
+
+  return (
+    <li className="qb-row">
+      <div className="qb-main">
+        <span className="qb-icon" aria-hidden="true">
+          {bank.mime_type.includes("pdf") ? "📕" : bank.mime_type.includes("word") ? "📘" : "🧾"}
+        </span>
+        <div className="qb-meta">
+          <b className="qb-name">{bank.file_name}</b>
+          <span className="qb-sub">
+            {size(bank.size_bytes)} · uploaded {date(bank.created_at)}
+          </span>
+          {bank.parse_error && <span className="qb-error">{bank.parse_error}</span>}
+        </div>
+        <Status bank={bank} />
+      </div>
+
+      <div className="qb-actions">
+        {bank.question_count > 0 && (
+          <button type="button" className="btn btn-pen btn-sm" onClick={() => setOpen((v) => !v)}>
+            {open ? "Close" : "Create mock"}
+          </button>
+        )}
+        <button type="button" className="btn btn-ghost btn-sm" onClick={remove} disabled={deleting}>
+          {deleting ? "Deleting…" : "Delete"}
+        </button>
+      </div>
+
+      {open && (
+        <form action={generate} className="qb-form">
+          <input type="hidden" name="id" value={bank.id} />
+          <div className="qb-form-grid">
+            <label>
+              Exam name
+              <input name="exam_name" defaultValue="SNAP 2026" required />
+            </label>
+            <label>
+              Exam slug
+              <input name="exam_slug" defaultValue="snap" required pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+            </label>
+            <label>
+              Mock name
+              <input name="test_name" defaultValue={titleCase(bank.file_name)} required />
+            </label>
+            <label>
+              Mock slug
+              <input name="test_slug" defaultValue={base} required pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+            </label>
+            <label>
+              Duration (minutes)
+              <input name="duration_minutes" type="number" min={1} max={1440} defaultValue={60} required />
+            </label>
+            <label>
+              Correct mark
+              <input name="correct_mark" type="number" step="0.25" defaultValue={1} required />
+            </label>
+            <label>
+              Wrong mark
+              <input name="wrong_mark" type="number" step="0.25" defaultValue={-0.25} required />
+            </label>
+          </div>
+          <button className="btn btn-pen" disabled={generating}>
+            {generating ? "Building the mock…" : "Generate mock from these questions"}
+          </button>
+          {state && (
+            <p className={"notice" + (state.ok ? "" : " error")} role="status">
+              {state.ok ? state.message : state.error}
+            </p>
+          )}
+        </form>
+      )}
+    </li>
+  );
+}
+
+export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
+  const [state, upload, uploading] = useActionState(
+    async (_prev: AdminActionResult | null, formData: FormData) => uploadQuestionBankFile(formData),
+    null,
+  );
+
+  return (
+    <div className="qb-manager">
+      <form action={upload} className="qb-drop">
+        <div className="qb-drop-icon" aria-hidden="true">
+          ⬆️
+        </div>
+        <div>
+          <b>Upload a question bank</b>
+          <p className="muted small">
+            PDF, DOCX or CSV. We read the questions and keep the original file, then you can build a mock from it.
+          </p>
+        </div>
+        <input
+          className="qb-file"
+          type="file"
+          name="file"
+          accept=".pdf,.docx,.csv,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          required
+        />
+        <button className="btn btn-pen" disabled={uploading}>
+          {uploading ? "Reading the file…" : "Upload question bank"}
+        </button>
+        {state && (
+          <p className={"notice" + (state.ok ? "" : " error")} role="status">
+            {state.ok ? state.message : state.error}
+          </p>
+        )}
+      </form>
+
+      <div className="qb-list-head">
+        <h3>Question banks</h3>
+        <span className="muted small">{banks.length} file{banks.length === 1 ? "" : "s"}</span>
+      </div>
+      {banks.length ? (
+        <ul className="qb-list">
+          {banks.map((bank) => (
+            <BankRow key={bank.id} bank={bank} />
+          ))}
+        </ul>
+      ) : (
+        <p className="muted small">No question banks yet. Upload one above.</p>
+      )}
+    </div>
+  );
+}

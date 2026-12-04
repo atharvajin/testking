@@ -16,6 +16,8 @@ const nextConfig = {
   },
   compress: true,
   poweredByHeader: false,
+  // Keep document parsers out of the webpack bundle so their assets resolve at runtime.
+  serverExternalPackages: ["pdf-parse", "mammoth"],
   // Experimental: optimize package imports
   experimental: {
     optimizePackageImports: ["@supabase/ssr", "@supabase/supabase-js"],

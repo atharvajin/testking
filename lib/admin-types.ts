@@ -6,4 +6,15 @@ export type AdminDashboard = {
   reported: AdminReport[];
   mostGiven: { test_id: string; test_name: string; attempt_count: number }[];
 };
-export type AdminActionResult = { ok: boolean; error?: string };
+export type AdminActionResult = { ok: boolean; error?: string; message?: string; testId?: string };
+export type QuestionBankFile = {
+  id: string;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+  status: "uploaded" | "parsed" | "imported" | "failed";
+  question_count: number;
+  parse_error: string | null;
+  created_at: string;
+  imported_test_id: string | null;
+};
