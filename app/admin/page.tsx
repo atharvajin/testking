@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getAdminDashboard, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
 import { AdminQuestionUpload } from "@/components/AdminQuestionUpload";
 import { AdminActionButton } from "@/components/AdminActionButton";
@@ -27,15 +26,15 @@ export default async function AdminPage() {
             <span className="admin-nav-icon">📊</span>
             Dashboard
           </a>
-          <a href="/admin/users" className="admin-nav-link">
+          <a href="#users" className="admin-nav-link">
             <span className="admin-nav-icon">👥</span>
             Users
           </a>
-          <a href="/admin/questions" className="admin-nav-link">
+          <a href="#questions" className="admin-nav-link">
             <span className="admin-nav-icon">📚</span>
             Question Bank
           </a>
-          <a href="/admin/reports" className="admin-nav-link">
+          <a href="#reports" className="admin-nav-link">
             <span className="admin-nav-icon">⚠️</span>
             Reports
           </a>
@@ -71,7 +70,7 @@ export default async function AdminPage() {
 
         <div className="admin-grid">
           {/* Users */}
-          <section className="admin-card">
+          <section className="admin-card" id="users">
             <div className="admin-card-header">
               <h2 className="admin-card-title">Users</h2>
               <p className="admin-card-lead">
@@ -125,7 +124,7 @@ export default async function AdminPage() {
           </section>
 
           {/* Question bank upload */}
-          <section className="admin-card">
+          <section className="admin-card" id="questions">
             <div className="admin-card-header">
               <h2 className="admin-card-title">Upload Question Bank</h2>
               <p className="admin-card-lead">
@@ -138,7 +137,7 @@ export default async function AdminPage() {
 
         <div className="admin-grid">
           {/* Reported Questions */}
-          <section className="admin-card">
+          <section className="admin-card" id="reports">
             <div className="admin-card-header">
               <h2 className="admin-card-title">Reported Questions</h2>
               <p className="admin-card-lead">
@@ -206,7 +205,7 @@ export default async function AdminPage() {
           </section>
 
           {/* Most Given Mocks */}
-          <section className="admin-card">
+          <section className="admin-card" id="mocks">
             <div className="admin-card-header">
               <h2 className="admin-card-title">Most Given Mocks</h2>
               <p className="admin-card-lead">
@@ -225,7 +224,7 @@ export default async function AdminPage() {
                   {mostGiven.map((m) => (
                     <tr key={m.test_id}>
                       <td data-label="Mock">
-                        <Link href={"/leaderboard/" + m.test_id}>{m.test_name}</Link>
+                        <b>{m.test_name}</b>
                       </td>
                       <td data-label="Attempts" className="r">{m.attempt_count}</td>
                     </tr>

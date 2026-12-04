@@ -6,6 +6,8 @@ type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
 const PROTECTED = ["/dashboard", "/exam", "/results", "/notebook", "/admin", "/analysis", "/leaderboard", "/personalized-mock"];
 
+const STUDENT_ONLY = ["/dashboard", "/exams", "/planner", "/notebook", "/results", "/analysis", "/leaderboard", "/exam", "/tests", "/personalized-mock", "/incorrect-questions"];
+
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -32,12 +34,30 @@ export async function updateSession(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   if (user) {
-    const { data: profile } = await supabase.from("profiles").select("is_banned").eq("id", user.id).maybeSingle();
+    const { data: profile } = await supabase.from("profiles").select("is_banned, is_admin").eq("id", user.id).maybeSingle();
     if (profile?.is_banned) {
       await supabase.auth.signOut();
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       url.search = "?blocked=1";
+      const redirected = NextResponse.redirect(url);
+      response.cookies.getAll().forEach(cookie => redirected.cookies.set(cookie));
+      return redirected;
+    }
+    if (profile?.is_admin) {
+      // Admins get the admin console only.
+      if (STUDENT_ONLY.some((p) => path === p || path.startsWith(p + "/"))) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/admin";
+        url.search = "";
+        const redirected = NextResponse.redirect(url);
+        response.cookies.getAll().forEach(cookie => redirected.cookies.set(cookie));
+        return redirected;
+      }
+    } else if (path === "/admin" || path.startsWith("/admin/")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/dashboard";
+      url.search = "";
       const redirected = NextResponse.redirect(url);
       response.cookies.getAll().forEach(cookie => redirected.cookies.set(cookie));
       return redirected;
