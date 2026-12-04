@@ -1929,3 +1929,69 @@ body:has(.admin-shell) .skip-link { display: none; }
 }
 
 #solutions { scroll-margin-top: 96px; }
+
+/* ---------- planner ---------- */
+.progress-strip {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 16px 20px; background: var(--sheet); border: 1px solid var(--rule);
+  border-radius: 12px; margin-bottom: 20px;
+}
+.progress-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--graphite); }
+.progress-track { display: flex; gap: 10px; flex: 1; min-width: 140px; }
+.progress-step {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid var(--rule); background: var(--paper); color: var(--graphite);
+  font-size: .85rem; font-weight: 700;
+}
+.progress-step.done { border-color: var(--green); background: var(--green); color: #fff; }
+.progress-note { font-size: .86rem; color: var(--graphite); margin-left: auto; white-space: nowrap; }
+
+.planner-card {
+  background: var(--sheet); border: 1.5px solid var(--rule); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.planner-card.pending { border-style: dashed; border-color: var(--rule-2); background: var(--paper); }
+.planner-card.attempted { border-color: var(--green); }
+
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--rule); background: var(--sheet-2); }
+.date-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+}
+.date-chip.done { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+.date-chip.upcoming { background: var(--sheet); color: var(--graphite); border: 1px solid var(--rule); }
+.slot-hint { font-size: .8rem; color: var(--graphite); padding: 10px 18px; margin: 0; }
+
+.attempt-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--rule); }
+.attempt-summary .stat { display: flex; flex-direction: column; gap: 2px; }
+.attempt-summary .stat b { font-size: 1.2rem; font-weight: 780; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.attempt-summary .stat span { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--graphite); }
+
+.checklist { padding: 14px 18px; }
+.checklist-title { margin: 0 0 8px; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--graphite); }
+.checklist-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checklist-item label { display: flex; align-items: center; gap: 10px; font-size: .86rem; color: var(--ink); cursor: pointer; }
+.checklist-item input { width: 18px; height: 18px; accent-color: var(--pen); flex: none; }
+
+.card-actions { display: flex; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--rule); }
+.card-actions .btn { flex: 1; text-align: center; }
+
+.next-action { margin-top: 40px; }
+.next-action h2 { margin: 0 0 12px; font-size: 1.35rem; font-weight: 760; letter-spacing: -.02em; }
+.next-action-body { padding: 18px 20px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; display: grid; gap: 14px; }
+.next-action-body p { margin: 0; font-size: .93rem; color: var(--graphite); line-height: 1.6; }
+.next-action-body p b { color: var(--ink); }
+.next-action-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.next-action-links .btn { flex: 1; text-align: center; min-width: 140px; }
+
+@media (max-width: 900px) {
+  .planner-grid { grid-template-columns: 1fr; }
+  .attempt-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .next-action-links { flex-direction: column; }
+  .next-action-links .btn { min-width: auto; width: 100%; }
+}
+@media (max-width: 640px) {
+  .attempt-summary { grid-template-columns: 1fr; }
+  .progress-track { min-width: 110px; gap: 6px; }
+  .progress-step { width: 28px; height: 28px; font-size: .78rem; }
+}
