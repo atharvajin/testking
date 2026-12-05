@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getExam, getSections, getTestsForExam } from "@/lib/queries";
+import { getExam, getSections, getTestsForExam, getAttemptsForUser } from "@/lib/queries";
 
 // Cache exam series page for 1 hour (ISR)
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 import { ExamPattern } from "@/components/ExamPattern";
 import TestTable from "@/components/TestTable";
 export default async function ExamSeries({
@@ -15,6 +15,7 @@ export default async function ExamSeries({
   const exam = await getExam(slug);
   if (!exam) notFound();
   const tests = await getTestsForExam(exam.id);
+  const attempts=await getAttemptsForUser();
   const first = tests.find((t) => t.status === "live");
   const sections = first ? await getSections(first.id) : [];
   return (
@@ -34,7 +35,7 @@ export default async function ExamSeries({
         </span>
       </div>
       {exam.status === "live" ? (
-        <TestTable tests={tests} />
+        <TestTable tests={tests} attempts={attempts} />
       ) : (
         <div className="empty">
           <h3>This series is on its way.</h3>

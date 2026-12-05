@@ -49,12 +49,14 @@ const MIN_QUESTIONS: Record<string, number> = {
   full_length: 60,
   sectional_sprint: 20,
   daily_practice: 10,
+  pyq: 1,
 };
 
 const MOCK_TYPE_LABELS: Record<string, string> = {
   full_length: "Full-length mock test",
   sectional_sprint: "Sectional sprint",
   daily_practice: "Daily practice",
+  pyq: "Previous year papers (PYQs)",
 };
 
 export async function uploadQuestionBankFile(formData: FormData): Promise<AdminActionResult> {
@@ -64,8 +66,10 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   if (!user) return { ok: false, error: "Please sign in." };
 
   const mockType = String(formData.get("mock_type") ?? "full_length");
-  if (!(mockType in MIN_QUESTIONS)) return { ok: false, error: "Choose a valid mock type." };
+  if (!Object.prototype.hasOwnProperty.call(MIN_QUESTIONS,mockType)) return { ok: false, error: "Choose a valid mock type." };
 
+  const difficulty=String(formData.get("difficulty")??"medium");
+  if (!["easy","medium","hard"].includes(difficulty)) return {ok:false,error:"Choose a valid paper difficulty."};
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a CSV file." };
   if (file.size > MAX_BYTES) return { ok: false, error: "Files must be 10 MB or smaller." };
@@ -109,6 +113,7 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
     parsed_sections: parsed.sections,
     parse_error: parseError,
     mock_type: mockType,
+    difficulty,
     uploaded_by: user.id,
   });
   if (insertError) {
@@ -120,7 +125,7 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   revalidatePath("/admin/question-banks");
   return {
     ok: true,
-    message: `Read ${parsed.count} questions across ${parsed.sectionCount} section${parsed.sectionCount === 1 ? "" : "s"} for ${MOCK_TYPE_LABELS[mockType]}.`,
+    message: `Saved ${parsed.count} questions for ${MOCK_TYPE_LABELS[mockType]} (${difficulty}). Publish a mock below to make it appear in Exams.`,
   };
 }
 
@@ -146,43 +151,24 @@ export async function createMockFromQuestionBank(formData: FormData): Promise<Ad
 
   const { data: bank, error } = await supabase
     .from("question_banks")
-    .select("parsed_sections, status")
+    .select("id, mock_type, difficulty, status")
     .eq("id", id)
     .maybeSingle();
   if (error) return friendly(error, "Could not read the question bank.");
-  if (!bank?.parsed_sections) return { ok: false, error: "This file has no readable questions yet." };
-
-  const difficultyFilter = text("difficulty_filter");
-  let questions = bank.parsed_sections as Array<{ difficulty: string }>;
-  if (difficultyFilter && difficultyFilter !== "all") {
-    questions = questions.filter((q) => q.difficulty === difficultyFilter);
-  }
-  if (!questions.length) return { ok: false, error: `No questions found at "${difficultyFilter}" difficulty.` };
-
-  const { data, error: rpcError } = await supabase.rpc("admin_upload_question_bank", {
-    p_bank: {
-      exam_slug: examSlug,
-      exam_name: examName,
-      test_slug: testSlug,
-      test_name: testName,
-      duration_minutes: duration,
-      correct_mark: correct,
-      wrong_mark: wrong,
-      sections: questions,
-    },
-  });
-  if (rpcError) return friendly(rpcError, "Could not create the mock. No changes were saved.");
-
-  const result = data as { testId?: string; questionCount?: number } | null;
-  await supabase
-    .from("question_banks")
-    .update({ status: "imported", imported_test_id: result?.testId ?? null })
-    .eq("id", id);
-
+  if (!bank) return {ok:false,error:"Question bank not found."};
+  const mockType=text("mock_type")||bank.mock_type||"full_length";
+  const difficulty=text("difficulty")||bank.difficulty||"medium";
+  const difficultyFilter=text("difficulty_filter")||"all";
+  if(!Object.prototype.hasOwnProperty.call(MIN_QUESTIONS,mockType)||!["easy","medium","hard"].includes(difficulty)||!["all","easy","medium","hard"].includes(difficultyFilter))return {ok:false,error:"Choose a valid mock type and difficulty."};
+  const {data,error:rpcError}=await supabase.rpc("admin_publish_question_bank",{p_bank_id:id,p_details:{exam_slug:examSlug,exam_name:examName,test_slug:testSlug,test_name:testName,duration_minutes:duration,correct_mark:correct,wrong_mark:wrong,mock_type:mockType,difficulty,difficulty_filter:difficultyFilter}});
+  if(rpcError)return friendly(rpcError,"Could not publish the mock. No changes were saved.");
+  const result=data as {testId?:string;questionCount?:number}|null;
   revalidateTag(CATALOG_TAG);
   revalidatePath("/admin");
   revalidatePath("/exams");
-  return { ok: true, message: `Mock created with ${result?.questionCount ?? 0} questions.`, testId: result?.testId };
+  revalidatePath("/exams/[slug]","page");
+  revalidatePath("/admin/question-banks");
+  return { ok: true, message: `Published ${result?.questionCount ?? 0} questions. The mock is now available in Exams.`, testId: result?.testId };
 }
 
 export async function deleteQuestionBank(id: string): Promise<AdminActionResult> {
@@ -198,7 +184,8 @@ export async function deleteQuestionBank(id: string): Promise<AdminActionResult>
 
   // Delete the mock test too so mocks stay in sync.
   if (bank.imported_test_id) {
-    await supabase.from("tests").delete().eq("id", bank.imported_test_id);
+    const {error:removeError}=await supabase.from("tests").delete().eq("id", bank.imported_test_id);
+    if(removeError)return friendly(removeError,"Could not remove the published mock. The bank was kept.");
   }
 
   await supabase.storage.from("question-banks").remove([bank.storage_path]);
@@ -208,5 +195,6 @@ export async function deleteQuestionBank(id: string): Promise<AdminActionResult>
   revalidatePath("/admin");
   revalidatePath("/admin/question-banks");
   revalidatePath("/exams");
+  revalidateTag(CATALOG_TAG);
   return { ok: true, message: "Question bank deleted and its mock removed." };
 }

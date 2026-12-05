@@ -1,6 +1,6 @@
 import type { AnswerRow } from "./types";
 
-export type Progress = { rows: AnswerRow[]; tabs: number; lastQuestionId: string | null };
+export type Progress = { rows: AnswerRow[]; tabs: number; lastQuestionId: string | null; batchId?: string };
 
 // Serialize and coalesce writes so a slow response cannot overwrite a newer edit.
 export class ProgressQueue {
@@ -8,6 +8,7 @@ export class ProgressQueue {
   private version = 0;
   private savedVersion = 0;
   private running: Promise<void> | null = null;
+  private pending: { progress: Progress; version: number } | null = null;
   tabs: number;
   lastQuestionId: string | null;
 
@@ -38,6 +39,16 @@ export class ProgressQueue {
     return { rows: [...this.rows.values()], tabs: this.tabs, lastQuestionId: this.lastQuestionId };
   }
 
+  backup() { return { ...this.snapshot(), pending: this.pending?.progress ?? null }; }
+
+  restorePending(progress: Progress) {
+    this.pending = { progress, version: 0 };
+    for (const row of progress.rows) {
+      const current=this.rows.get(row.question_id);
+      if (current && current.selected_index===row.selected_index && current.marked===row.marked && current.visited===row.visited && (current.time_ms??0)===(row.time_ms??0)) this.rows.set(row.question_id,row);
+    }
+  }
+
   async flush(): Promise<void> {
     if (this.running) return this.running;
     this.running = this.drain();
@@ -46,8 +57,8 @@ export class ProgressQueue {
 
   private async drain() {
     while (this.dirty) {
-      const version = this.version;
-      const progress = this.snapshot();
+      if (!this.pending) this.pending={progress:{...this.snapshot(),batchId:crypto.randomUUID()},version:this.version};
+      const {version,progress}=this.pending;
       await this.save(progress);
       for (const row of progress.rows) {
         const current = this.rows.get(row.question_id);
@@ -61,6 +72,7 @@ export class ProgressQueue {
           });
       }
       this.savedVersion = version;
+      this.pending=null;
     }
   }
 }

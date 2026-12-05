@@ -12,11 +12,21 @@ try {
     try { await db.exec(readFileSync(`supabase/migrations/${file}`,"utf8")); }
     catch(error) { throw new Error(file+": "+error.message); }
   }
+  await db.exec(readFileSync("supabase/migrations/20261204130000_question_bank_files.sql","utf8").split("-- Private bucket")[0]);
+  await db.exec("alter table public.question_banks add column mock_type text; grant select,insert,update,delete on public.question_banks to authenticated;");
+  await db.exec(`create table private.mock_demo_entries(id uuid primary key default gen_random_uuid(),test_id uuid,demo_key text,display_name text,score numeric);
+    insert into private.mock_demo_entries(test_id,demo_key,display_name,score)
+    select t,'demo-'||n,'Demo participant '||n,n from unnest(array['96000000-0000-4000-8000-000000000001'::uuid,'96000000-0000-4000-8000-000000000002'::uuid]) t cross join generate_series(1,100) n;`);
+  await db.exec(readFileSync("supabase/migrations/20261205231542_complete_exam_workflows.sql","utf8"));
+  const names=await db.query("select count(distinct display_name)::int n from private.mock_demo_entries group by test_id");
+  if(names.rows.length!==2 || names.rows.some(row=>row.n!==100))throw new Error("Sample names must be varied and unique within each mock");
   const result=await db.exec(readFileSync("supabase/admin-workflow-tests.sql","utf8"));
   console.log(result.at(-1).rows[0].result);
   const guestResult=await db.exec(readFileSync("supabase/guest-workflow-tests.sql","utf8"));
   console.log(guestResult.at(-1).rows[0].result);
   const raceResult=await db.exec(readFileSync("supabase/race-workflow-tests.sql","utf8"));
   console.log(raceResult.at(-1).rows[0].result);
+  const flowResult=await db.exec(readFileSync("supabase/complete-exam-workflow-tests.sql","utf8"));
+  console.log(flowResult.at(-1).rows[0].result);
 } catch(error) { console.error("Admin workflow check failed:",error.message,error.detail??"");process.exitCode=1; }
 finally { await db.close(); }

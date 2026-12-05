@@ -25,7 +25,7 @@ export default async function QuestionBanksPage() {
   const supabase = await createClient();
   const { data: bankRows, error } = await supabase
     .from("question_banks")
-    .select("id, file_name, mime_type, size_bytes, status, question_count, parse_error, mock_type, created_at, imported_test_id")
+    .select("id, file_name, mime_type, size_bytes, status, question_count, parse_error, mock_type, difficulty, created_at, imported_test_id")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -195,6 +195,7 @@ export default async function QuestionBanksPage() {
                   <tr>
                     <th scope="col">File</th>
                     <th scope="col">Mock type</th>
+                    <th scope="col">Difficulty</th>
                     <th scope="col">Questions</th>
                     <th scope="col">Status</th>
                     <th scope="col">Uploaded</th>
@@ -215,6 +216,7 @@ export default async function QuestionBanksPage() {
                           <span className="muted small">—</span>
                         )}
                       </td>
+                      <td data-label="Difficulty">{bank.difficulty??"medium"}</td>
                       <td data-label="Questions">{bank.question_count}</td>
                       <td data-label="Status">
                         <span className={"status " + (bank.status === "imported" ? "live" : bank.status === "failed" ? "blocked" : "soon")}>
@@ -223,6 +225,7 @@ export default async function QuestionBanksPage() {
                       </td>
                       <td data-label="Uploaded">{date(bank.created_at)}</td>
                       <td data-label="Action">
+                        {bank.status==="imported" && <Link className="btn btn-quiet btn-sm" href="/exams">View in Exams</Link>}
                         <DeleteBankButton bankId={bank.id} />
                         {bank.status === "parsed" && bank.question_count > 0 && (
                           <CreateMockFromBank bank={bank} />

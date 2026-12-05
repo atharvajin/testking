@@ -20,19 +20,18 @@ function userMessage(
 
 export async function startAttempt(
   testId: string,
-  difficulty: string = "medium",
   sessionId: string | null = null,
 ) {
   if (!UUID.test(testId)) throw new Error("Invalid test.");
-  if (!["easy", "medium", "hard"].includes(difficulty))
-    throw new Error("Invalid difficulty.");
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const {data:test,error:testError}=await supabase.from("tests").select("slug,difficulty").eq("id",testId).maybeSingle();
+  if(testError||!test)throw new Error("Could not load this mock.");
+  const difficulty=test.difficulty??"medium";
   if (isGuest(user)) {
-    const { data: test, error: testError } = await supabase.from("tests").select("slug").eq("id", testId).maybeSingle();
-    if (testError) throw new Error("Could not check this mock. Please try again.");
     if (test?.slug !== GUEST_MOCK_SLUG) redirect("/guest-signup");
     if (user) {
       const { data: trial, error: trialError } = await supabase.rpc("guest_trial_attempt");
@@ -122,9 +121,10 @@ export async function saveProgress(
   rows: AnswerRow[],
   tabSwitches: number,
   lastQuestionId: string | null,
+  batchId?: string,
 ) {
   if (
-    !UUID.test(attemptId) ||
+    !UUID.test(attemptId) || (batchId !== undefined && !UUID.test(batchId)) ||
     !validProgress(rows) ||
     !Number.isSafeInteger(tabSwitches) ||
     tabSwitches < 0 ||
@@ -138,6 +138,7 @@ export async function saveProgress(
     p_answers: rows,
     p_tab_switches: tabSwitches,
     p_last_question_id: lastQuestionId,
+    p_batch_id: batchId??null,
   });
   if (error)
     return {

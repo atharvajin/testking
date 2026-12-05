@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   createMockFromQuestionBank,
@@ -8,6 +8,7 @@ import {
   uploadQuestionBankFile,
 } from "@/lib/question-bank-actions";
 import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
+import { DIFFICULTIES } from "@/lib/mock-types";
 
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
@@ -19,6 +20,7 @@ const MOCK_TYPES: { value: string; label: string; min: number }[] = [
   { value: "full_length", label: "Full-length mock test", min: 60 },
   { value: "sectional_sprint", label: "Sectional sprint", min: 20 },
   { value: "daily_practice", label: "Daily practice", min: 10 },
+  { value: "pyq", label: "Previous year papers (PYQs)", min: 1 },
 ];
 
 const slugify = (value: string) =>
@@ -118,7 +120,7 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
               <input name="wrong_mark" type="number" step="0.25" defaultValue={-0.25} required />
             </label>
             <label>
-              Difficulty filter
+              Question difficulty filter
               <select name="difficulty_filter" defaultValue="all">
                 <option value="all">All difficulties</option>
                 <option value="easy">Easy only</option>
@@ -126,6 +128,8 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
                 <option value="hard">Hard only</option>
               </select>
             </label>
+            <label>Mock type<select name="mock_type" defaultValue={bank.mock_type??"full_length"}>{MOCK_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
+            <label>Paper difficulty<select name="difficulty" defaultValue={bank.difficulty??"medium"}>{DIFFICULTIES.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
           </div>
           <button className="btn btn-pen" disabled={generating}>
             {generating ? "Building the mock…" : "Generate mock from these questions"}
@@ -142,12 +146,14 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
 }
 
 export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
+  const router=useRouter();
   const [state, upload, uploading] = useActionState(
     async (_prev: AdminActionResult | null, formData: FormData) => uploadQuestionBankFile(formData),
     null,
   );
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  useEffect(()=>{if(state?.ok)router.refresh();},[state,router]);
 
   return (
     <div className="qb-manager">
@@ -170,6 +176,7 @@ export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
               ))}
             </select>
           </label>
+          <label className="field"><span>Paper difficulty</span><select name="difficulty" defaultValue="medium" required>{DIFFICULTIES.map(value=><option value={value} key={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></label>
         </div>
         <div className="qb-file-row">
           <input

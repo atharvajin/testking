@@ -223,6 +223,7 @@ function LoginForm() {
           </button>
         </form>
       )}
+      <p className="auth-switch"><Link href="/forgot-password">Forgot password?</Link></p>
       {process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1" && (
         <button
           type="button"

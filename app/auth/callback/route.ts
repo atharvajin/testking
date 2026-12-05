@@ -19,6 +19,7 @@ export async function GET(request: Request) {
           return NextResponse.redirect(new URL("/login?blocked=1", url.origin));
         }
         const next = safeNext(url.searchParams.get("next"));
+        if(next==="/reset-password")return NextResponse.redirect(new URL(next,url.origin));
         try {
           const claimed = await completeGuestClaim(supabase);
           return NextResponse.redirect(new URL(claimed ?? (next === "/dashboard" && profile?.is_admin ? "/admin" : next), url.origin));
@@ -26,5 +27,5 @@ export async function GET(request: Request) {
       }
     }
   }
-  return NextResponse.redirect(new URL("/login?confirmation=failed", url.origin));
+  return NextResponse.redirect(new URL(url.searchParams.get("next")==="/reset-password"?"/forgot-password?expired=1":"/login?confirmation=failed", url.origin));
 }

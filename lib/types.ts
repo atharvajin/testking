@@ -21,7 +21,8 @@ export type TestMeta = {
   total_questions: number;
   duration_minutes: number;
   sort_order: number;
-  kind?: "full" | "sprint" | "daily" | "personalized";
+  kind?: "full" | "sprint" | "daily" | "pyq" | "personalized";
+  difficulty?: "easy" | "medium" | "hard";
 };
 
 export type SectionMeta = {

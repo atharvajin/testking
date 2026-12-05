@@ -3,6 +3,8 @@ import TestRunner from "@/components/TestRunner";
 import ScoreCard from "@/components/ScoreCard";
 import ResultReview from "@/components/ResultReview";
 import type { ReviewItem } from "@/components/ResultReview";
+import TestTable from "@/components/TestTable";
+import type { TestMeta } from "@/lib/types";
 
 export default async function UICheck({
   searchParams,
@@ -13,6 +15,12 @@ export default async function UICheck({
   const { view } = await searchParams;
   const uid = (n: number) =>
     "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+  if(view==="catalogue")return <div className="wrap page"><h1>Practice catalogue fixture</h1><TestTable tests={[
+    {id:uid(201),exam_id:uid(301),name:"Full mock fixture",kind:"full",difficulty:"easy"},
+    {id:uid(202),exam_id:uid(301),name:"English sectional fixture",kind:"sprint",difficulty:"medium"},
+    {id:uid(203),exam_id:uid(302),name:"PYQ fixture",kind:"pyq",difficulty:"hard"},
+    {id:uid(204),exam_id:uid(302),name:"Daily practice fixture",kind:"daily",difficulty:"easy"},
+  ].map(test=>({...test,slug:test.id,description:"Synthetic layout fixture",status:"live",total_questions:60,duration_minutes:60})) as TestMeta[]} exams={[{id:uid(301),name:"Exam A"},{id:uid(302),name:"Exam B"}]}/></div>;
   let position = 0;
   const sections = [
     ["english", "General English", 10],

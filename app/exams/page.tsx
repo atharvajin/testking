@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { getExams } from "@/lib/queries";
+import { getAttemptsForUser } from "@/lib/queries";
+import { getCatalog } from "@/lib/catalog";
+import TestTable from "@/components/TestTable";
 
 const sectionColors: Record<string, string> = {
   english: "var(--sec-ge)",
@@ -22,7 +25,7 @@ function sectionPill(slug: string) {
 export const metadata = { title: "Exams - TestKing" };
 
 export default async function ExamsPage() {
-  const exams = await getExams();
+  const [exams,catalog,attempts] = await Promise.all([getExams(),getCatalog(),getAttemptsForUser()]);
   const live = exams.filter((e) => e.status === "live");
   const soon = exams.filter((e) => e.status !== "live");
 
@@ -32,11 +35,11 @@ export default async function ExamsPage() {
         <div>
           <h1>Exams</h1>
           <p className="lead">
-            Choose your entrance test. SNAP 2026 is live and free to start; CAT,
-            XAT, CMAT, NMAT, MAH CET and GMAT are coming soon.
+            Find your next paper by exam, mock type and difficulty. Full-length mocks, sectional practice, PYQs and daily practice stay in separate sections.
           </p>
         </div>
       </div>
+      <TestTable tests={catalog.tests} attempts={attempts} exams={exams}/>
 
       {live.length > 0 && (
         <section className="block" aria-labelledby="live-heading">

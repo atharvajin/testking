@@ -19,7 +19,7 @@ export const getCatalog = cache(unstable_cache(async () => {
   const [exams, tests, sections] = await Promise.all([
     supabase.from("exams").select("*").order("sort_order"),
     supabase.from("tests")
-      .select("id, exam_id, slug, name, description, status, total_questions, duration_minutes, sort_order, kind")
+      .select("id, exam_id, slug, name, description, status, total_questions, duration_minutes, sort_order, kind, difficulty")
       .is("owner_id", null).neq("kind", "personalized").order("sort_order"),
     supabase.from("sections")
       .select("id, test_id, name, slug, question_count, sort_order, tests!inner(owner_id, kind)")
@@ -36,4 +36,4 @@ export const getCatalog = cache(unstable_cache(async () => {
     tests: (tests.data ?? []) as TestMeta[],
     sections: (sections.data ?? []).map(({ tests: _test, ...section }) => section) as CatalogSection[],
   };
-}, ["public-exam-catalog-v1", process.env.NEXT_PUBLIC_SUPABASE_URL!], { revalidate: 60, tags: [CATALOG_TAG] }));
+}, ["public-exam-catalog-v2", process.env.NEXT_PUBLIC_SUPABASE_URL!], { revalidate: 60, tags: [CATALOG_TAG] }));

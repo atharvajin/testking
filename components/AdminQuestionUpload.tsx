@@ -3,10 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { uploadQuestionBank } from "@/lib/admin-actions";
+import { MOCK_TYPES, DIFFICULTIES } from "@/lib/mock-types";
 
 export function AdminQuestionUpload() {
   const router = useRouter();
   const [json, setJson] = useState("");
+  const [mockType,setMockType]=useState("full_length");
+  const [difficulty,setDifficulty]=useState("medium");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -16,7 +19,8 @@ export function AdminQuestionUpload() {
     setMessage(null);
     try {
       const bank = JSON.parse(json);
-      const result = await uploadQuestionBank(bank);
+      if(!bank || typeof bank!=="object" || Array.isArray(bank))throw new SyntaxError("Expected a question bank object.");
+      const result = await uploadQuestionBank({...bank,mock_type:mockType,difficulty});
       if (result.ok) {
         setMessage({ type: "success", text: "Question bank uploaded successfully." });
         setJson("");
@@ -33,6 +37,8 @@ export function AdminQuestionUpload() {
 
   return (
     <form onSubmit={onSubmit} className="report-form">
+      <div className="field"><label htmlFor="json-mock-type">Mock type</label><select id="json-mock-type" value={mockType} onChange={event=>setMockType(event.target.value)}>{MOCK_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></div>
+      <div className="field"><label htmlFor="json-paper-difficulty">Paper difficulty</label><select id="json-paper-difficulty" value={difficulty} onChange={event=>setDifficulty(event.target.value)}>{DIFFICULTIES.map(value=><option key={value} value={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></div>
       <div className="field">
         <label htmlFor="question-bank-json">Question bank JSON</label>
         <textarea

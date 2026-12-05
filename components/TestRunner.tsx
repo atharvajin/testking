@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveProgress, submitAttempt } from "@/lib/actions";
-import { secondsLeft, validProgress } from "@/lib/exam";
+import { secondsLeft, validProgress, UUID } from "@/lib/exam";
 import { ProgressQueue } from "@/lib/progress";
 import RacePace from "@/components/RacePace";
 import { formatDuration } from "@/lib/analytics";
 import type { AttemptRace } from "@/lib/race";
+import type { AnswerRow } from "@/lib/types";
+import { confirmDraft, draftSelection } from "@/lib/answer-drafts";
 
 type Q = {
   id: string;
@@ -93,6 +95,9 @@ export default function TestRunner({
     ),
   );
   const [answers, setAnswers] = useState(initialAnswers);
+  const [drafts,setDrafts]=useState<Record<string,number|null>>({});
+  const [pendingCommits,setPendingCommits]=useState<Record<string,boolean>>({});
+  const [offline,setOffline]=useState(false);
   const [marked, setMarked] = useState(initialMarked);
   const [visited, setVisited] = useState(initialVisited);
   const [questionTimes, setQuestionTimes] = useState(initialTimeMs);
@@ -111,11 +116,14 @@ export default function TestRunner({
   if (!queue.current) {
     queue.current = new ProgressQueue(
       async (progress) => {
+        // Persist the retry identity before the request can reach the server.
+        storeDraft();
         const result = await saveProgress(
           attemptId,
           progress.rows,
           progress.tabs,
           progress.lastQuestionId,
+          progress.batchId,
         );
         if (!result.ok)
           throw new Error(result.error || "Could not save your answers.");
@@ -130,16 +138,16 @@ export default function TestRunner({
   const submitted = useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const busySaving = useRef(false);
-  const stateRef = useRef({ answers, marked, visited });
-  stateRef.current = { answers, marked, visited };
+  const stateRef = useRef({ answers, marked, visited, drafts });
+  stateRef.current = { answers, marked, visited, drafts };
   const timeRef = useRef<{ id: string | null; at: number }>({ id: null, at: 0 });
 
   const storeDraft = useCallback(() => {
     try {
-      if (queue.current!.dirty)
+      if (queue.current!.dirty || Object.keys(stateRef.current.drafts).length)
         localStorage.setItem(
           storageKey,
-          JSON.stringify(queue.current!.snapshot()),
+          JSON.stringify({ ...queue.current!.backup(), drafts:stateRef.current.drafts, deadlineAt:Date.now()+Math.max(0,deadline.current-performance.now()) }),
         );
       else localStorage.removeItem(storageKey);
     } catch {
@@ -154,7 +162,8 @@ export default function TestRunner({
     setSaveState("Saving answers…");
     try {
       await queue.current!.flush();
-      setSaveState("All answers saved");
+      setSaveState("Saved responses synchronized");
+      setPendingCommits({});
       setSaveError(null);
     } catch (e) {
       setSaveState("Answers not saved");
@@ -260,16 +269,18 @@ export default function TestRunner({
     submitted.current = true;
     setSubmitting(true);
     try {
-      // The final RPC atomically saves remaining progress and scores the attempt.
+      // Flush committed responses first; drafts are never silently submitted.
+      let saved=true;
       try {
         await queue.current!.flush();
       } catch {
-        /* Retry the pending batch in the final RPC. */
+        if (performance.now()<deadline.current) throw new Error("Reconnect to synchronize saved responses before submitting.");
+        saved=false;
       }
       const progress = queue.current!.snapshot();
       const result = await submitAttempt(
         attemptId,
-        progress.rows,
+        [],
         progress.tabs,
         progress.lastQuestionId,
       );
@@ -281,7 +292,7 @@ export default function TestRunner({
         /* Optional local backup. */
       }
       router.replace(
-        `/results/${attemptId}${result.unsavedExpired ? "?unsaved=1" : ""}`,
+        `/results/${attemptId}${result.unsavedExpired || !saved ? "?unsaved=1" : ""}`,
       );
       router.refresh();
     } catch (e) {
@@ -328,6 +339,11 @@ export default function TestRunner({
         setMarked((m) => ({ ...m, ...restoredMarked }));
         setVisited((v) => ({ ...v, ...restoredVisited }));
         setQuestionTimes(times => ({ ...times, ...restoredTimes }));
+        const recoveredDrafts:Record<string,number|null>={};
+        for(const [id,value] of Object.entries(draft.drafts??{}))if(known.has(id)&&(value===null||(Number.isInteger(value)&&Number(value)>=0&&Number(value)<4)))recoveredDrafts[id]=value as number|null;
+        setDrafts(recoveredDrafts);stateRef.current.drafts=recoveredDrafts;
+        if(draft.pending?.batchId && UUID.test(draft.pending.batchId) && validProgress(draft.pending.rows) && draft.pending.rows.every((row:AnswerRow)=>known.has(row.question_id)) && Number.isSafeInteger(draft.pending.tabs) && draft.pending.tabs>=0 && (draft.pending.lastQuestionId===null || known.has(draft.pending.lastQuestionId)))queue.current!.restorePending(draft.pending);
+        setPendingCommits(Object.fromEntries(draft.rows.map((row:AnswerRow)=>[row.question_id,true])));
         const restoredTabs =
           Number.isSafeInteger(draft.tabs) && draft.tabs >= 0
             ? Math.max(initialTabSwitches, draft.tabs)
@@ -405,7 +421,9 @@ export default function TestRunner({
 
   useEffect(() => {
     if (!ready) return;
+    const disconnected=()=>setOffline(true);
     const retry = () => {
+      setOffline(!navigator.onLine);
       if (performance.now() < deadline.current) void flush();
     };
     const timer = setInterval(retry, 3000);
@@ -418,10 +436,13 @@ export default function TestRunner({
       }
     };
     window.addEventListener("online", retry);
+    window.addEventListener("offline",disconnected);
+    setOffline(!navigator.onLine);
     window.addEventListener("beforeunload", beforeUnload);
     return () => {
       clearInterval(timer);
       window.removeEventListener("online", retry);
+      window.removeEventListener("offline",disconnected);
       window.removeEventListener("beforeunload", beforeUnload);
     };
   }, [ready, flush, storeDraft, creditTime]);
@@ -483,27 +504,34 @@ export default function TestRunner({
       </div>
     );
 
-  const selected = answers[question.id];
+  const {pending:hasDraft,value:selected}=draftSelection(answers,drafts,question.id);
   const isMarked = !!marked[question.id];
 
   const select = (optionIndex: number) => {
     if (submitted.current || performance.now() >= deadline.current) return;
-    setAnswers((a) => ({ ...a, [question.id]: optionIndex }));
+    const next={...stateRef.current.drafts,[question.id]:optionIndex};stateRef.current.drafts=next;setDrafts(next);storeDraft();
   };
 
   const clear = () => {
     if (submitted.current || performance.now() >= deadline.current) return;
-    setAnswers((a) => ({ ...a, [question.id]: null }));
+    const next={...stateRef.current.drafts,[question.id]:null};stateRef.current.drafts=next;setDrafts(next);storeDraft();
   };
 
   const toggleMark = (advance = false) => {
     if (submitted.current || performance.now() >= deadline.current) return;
     const next = !isMarked;
     setMarked((m) => ({ ...m, [question.id]: next }));
+    stateRef.current.marked={...stateRef.current.marked,[question.id]:next};
+    persist(question.id,answers[question.id]??null,next);
     if (advance) visit(Math.min(all.length - 1, idx + 1));
   };
 
   const saveAndNext = () => {
+    if(submitted.current || performance.now()>=deadline.current)return;
+    const confirmed=confirmDraft(stateRef.current.answers,stateRef.current.drafts,question.id);
+    stateRef.current.answers=confirmed.saved;setAnswers(confirmed.saved);
+    stateRef.current.drafts=confirmed.drafts;setDrafts(confirmed.drafts);
+    setPendingCommits(current=>({...current,[question.id]:true}));
     persist(question.id, selected ?? null, isMarked);
     visit(Math.min(all.length - 1, idx + 1));
   };
@@ -519,7 +547,8 @@ export default function TestRunner({
   const paletteButton = (q: Q, i: number) => {
     const answered = answers[q.id] !== null && answers[q.id] !== undefined;
     const mk = !!marked[q.id];
-    const cls = answered
+    const unsaved=Object.prototype.hasOwnProperty.call(drafts,q.id)||pendingCommits[q.id];
+    const cls = unsaved ? STATUS.seen : answered
       ? mk
         ? STATUS.answeredMarked
         : STATUS.answered
@@ -536,7 +565,7 @@ export default function TestRunner({
         aria-label={
           "Question " +
           (i + 1) +
-          (answered
+          (unsaved ? ", not saved" : answered
             ? ", answered"
             : visited[q.id]
               ? ", not answered"
@@ -634,7 +663,7 @@ export default function TestRunner({
             {question.options.map((opt, i) => (
               <button
                 key={i}
-                className={"opt" + (selected === i ? " is-on" : "")}
+                className={"opt" + (selected === i ? ` is-on${hasDraft||pendingCommits[question.id]?" is-draft":""}` : "")}
                 aria-pressed={selected === i}
                 onClick={() => select(i)}
                 disabled={!ready || submitting || remaining <= 0}
@@ -646,9 +675,10 @@ export default function TestRunner({
           </div>
           <div className="ex-save">
             <span role="status" aria-live="polite">
-              {saveState}
+              {Object.keys(drafts).length ? "Selection not saved. Use Save & next to confirm." : saveState}
             </span>
             {tabs > 0 && <span> · {tabs} tab switches logged</span>}
+            {offline && <p className="notice">You’re offline. Responses and selections are backed up on this device. The exam clock keeps running; saved responses synchronize when you reconnect.</p>}
             {saveError && (
               <div className="notice error" role="alert">
                 {saveError}{" "}
@@ -808,6 +838,7 @@ export default function TestRunner({
         onClose={() => setShowSubmit(false)}
       >
         <h2 id="submit-title">Submit your test?</h2>
+        {Object.keys(drafts).length>0 && <p className="notice error">{Object.keys(drafts).length} question(s) have unsaved changes. These changes will not be applied; only your last saved responses will be scored.</p>}
         {guest && <p className="notice">Your answers will be saved. Create a free account or sign in next to view your result.</p>}
         <p className="muted">
           You have {fmt(remaining)} left. Once you submit, your answers can’t be

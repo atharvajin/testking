@@ -1,17 +1,21 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { DIFFICULTIES, MOCK_TYPES } from "@/lib/mock-types";
 import { createMockFromQuestionBank } from "@/lib/question-bank-actions";
 import type { QuestionBankFile } from "@/lib/admin-types";
 import { UUID } from "@/lib/exam";
 
 export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
   const [open, setOpen] = useState(false);
+  const router=useRouter();
   const [state, generate, generating] = useActionState(
     async (_prev: { ok: boolean; error?: string; message?: string } | null, formData: FormData) =>
       createMockFromQuestionBank(formData),
     null,
   );
+  useEffect(()=>{if(state?.ok)router.refresh();},[state,router]);
 
   const slugify = (value: string) =>
     value
@@ -76,7 +80,7 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
               <input name="wrong_mark" type="number" step="0.25" defaultValue={-0.25} required />
             </label>
             <label>
-              Difficulty filter
+              Question difficulty filter
               <select name="difficulty_filter" defaultValue="all">
                 <option value="all">All difficulties</option>
                 <option value="easy">Easy only</option>
@@ -84,6 +88,8 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
                 <option value="hard">Hard only</option>
               </select>
             </label>
+            <label>Mock type<select name="mock_type" defaultValue={bank.mock_type??"full_length"}>{MOCK_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
+            <label>Paper difficulty<select name="difficulty" defaultValue={bank.difficulty??"medium"}>{DIFFICULTIES.map(value=><option key={value} value={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></label>
           </div>
           <button className="btn btn-pen" disabled={generating}>
             {generating ? "Building the mock…" : "Generate mock from these questions"}

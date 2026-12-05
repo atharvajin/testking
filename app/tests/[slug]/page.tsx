@@ -56,7 +56,7 @@ export default async function TestIntroPage({
       " mark. A wrong answer costs " +
       Math.abs(exam.wrong_mark) +
       " marks. A question you leave earns nothing.",
-    "Answers save automatically when you choose an option. Check the save status before moving away or closing the page.",
+    "Choose an option, then use Save & next to confirm it. Red selections are unsaved changes; only saved responses are scored. Your device keeps a recovery copy if your connection drops.",
     "Questions marked for review with an answer chosen are still scored.",
     "The clock keeps running if you close the tab. Come back to resume your saved answers and remaining time.",
     // TEMP: 20-minute submit lock disabled for testing.

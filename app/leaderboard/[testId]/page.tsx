@@ -33,7 +33,7 @@ export default async function LeaderboardPage({ params, searchParams }: {
         <div>
           <Link href="/exams" className="small">All exams</Link>
           <h1 className="space-top">Leaderboard: {test.name}</h1>
-          <p className="lead">{board.total} student{board.total === 1 ? "" : "s"} on this mock. Each student’s latest submission counts. Equal scores share a rank.</p>
+          <p className="lead">{board.total} entries, including labeled practice samples. Each student’s latest submission counts. Equal scores share a rank.</p>
         </div>
       </div>
       <div className="table-wrap">
@@ -43,7 +43,7 @@ export default async function LeaderboardPage({ params, searchParams }: {
             {board.rows.length ? board.rows.map((r) => (
               <tr key={r.ordinal} className={r.isMe ? "leaderboard-me" : undefined}>
                 <td><span className="leaderboard-rank">#{r.rank}</span></td>
-                <td><span className="leaderboard-name">{r.name}{r.isMe ? " (you)" : ""}</span></td>
+                <td><span className="leaderboard-name">{r.name}{r.isMe ? " (you)" : ""}</span>{r.isDemo && <span className="chip">Sample</span>}</td>
                 <td className="r leaderboard-score">{r.score}</td>
                 <td className="r">{r.accuracy === null ? "—" : r.accuracy + "%"}</td>
                 <td className="r">{r.submittedAt ? new Date(r.submittedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "Sample data"}</td>
