@@ -45,17 +45,32 @@ function friendly(error: { code?: string; message: string }, fallback: string): 
   return { ok: false, error: fallback };
 }
 
+const MIN_QUESTIONS: Record<string, number> = {
+  full_length: 60,
+  sectional_sprint: 20,
+  daily_practice: 10,
+};
+
+const MOCK_TYPE_LABELS: Record<string, string> = {
+  full_length: "Full-length mock test",
+  sectional_sprint: "Sectional sprint",
+  daily_practice: "Daily practice",
+};
+
 export async function uploadQuestionBankFile(formData: FormData): Promise<AdminActionResult> {
   const {
     data: { user },
   } = await getUser();
   if (!user) return { ok: false, error: "Please sign in." };
 
+  const mockType = String(formData.get("mock_type") ?? "full_length");
+  if (!(mockType in MIN_QUESTIONS)) return { ok: false, error: "Choose a valid mock type." };
+
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a PDF, DOCX or CSV file." };
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a CSV file." };
   if (file.size > MAX_BYTES) return { ok: false, error: "Files must be 10 MB or smaller." };
   const kind = kindOf(file.name, file.type);
-  if (!kind) return { ok: false, error: "Only PDF, DOCX and CSV files are supported." };
+  if (kind !== "csv") return { ok: false, error: "Only CSV files are accepted for question banks." };
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const supabase = await createClient();
@@ -64,27 +79,36 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
 
   const { error: uploadError } = await supabase.storage
     .from("question-banks")
-    .upload(storagePath, buffer, { contentType: MIME[kind], upsert: false });
+    .upload(storagePath, buffer, { contentType: "text/csv", upsert: false });
   if (uploadError) return friendly(uploadError, "Could not store the file.");
 
   let parsed: ParsedBank | null = null;
   let parseError: string | null = null;
   try {
     const text = await extractText(buffer, kind);
-    parsed = parseQuestionBank(text, kind === "csv" ? "csv" : "text");
+    parsed = parseQuestionBank(text, "csv");
   } catch (error) {
     parseError = error instanceof Error ? error.message : "Could not read this document.";
   }
 
+  if (!parsed || parsed.count < MIN_QUESTIONS[mockType]) {
+    await supabase.storage.from("question-banks").remove([storagePath]);
+    return {
+      ok: false,
+      error: `${MOCK_TYPE_LABELS[mockType]} needs at least ${MIN_QUESTIONS[mockType]} questions. This file has ${parsed?.count ?? 0}.`,
+    };
+  }
+
   const { error: insertError } = await supabase.from("question_banks").insert({
     file_name: file.name.slice(0, 240),
-    mime_type: MIME[kind],
+    mime_type: "text/csv",
     size_bytes: file.size,
     storage_path: storagePath,
-    status: parsed ? "parsed" : "failed",
-    question_count: parsed?.count ?? 0,
-    parsed_sections: parsed?.sections ?? null,
+    status: "parsed",
+    question_count: parsed.count,
+    parsed_sections: parsed.sections,
     parse_error: parseError,
+    mock_type: mockType,
     uploaded_by: user.id,
   });
   if (insertError) {
@@ -93,9 +117,11 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   }
 
   revalidatePath("/admin");
-  return parsed
-    ? { ok: true, message: `Read ${parsed.count} questions across ${parsed.sectionCount} section${parsed.sectionCount === 1 ? "" : "s"}.` }
-    : { ok: true, message: `File stored. ${parseError ?? "No questions could be read."}` };
+  revalidatePath("/admin/question-banks");
+  return {
+    ok: true,
+    message: `Read ${parsed.count} questions across ${parsed.sectionCount} section${parsed.sectionCount === 1 ? "" : "s"} for ${MOCK_TYPE_LABELS[mockType]}.`,
+  };
 }
 
 export async function createMockFromQuestionBank(formData: FormData): Promise<AdminActionResult> {

@@ -22,6 +22,7 @@ select set_config('guest.attempt',public.start_exam_attempt(current_setting('gue
 do $$ declare content jsonb; begin
   if public.start_exam_attempt(current_setting('guest.mock')::uuid)::text<>current_setting('guest.attempt') then raise exception 'FAIL: guest resume duplicated attempt'; end if;
   content:=public.get_exam_content(current_setting('guest.attempt')::uuid);
+  if public.get_attempt_race(current_setting('guest.attempt')::uuid)->'points'<>'null'::jsonb then raise exception 'FAIL: guest sees private replay while taking trial'; end if;
   if content->'sections'->0->'questions'->0 ? 'correct_index' then raise exception 'FAIL: guest sees answers during trial'; end if;
 end $$;
 reset role;
@@ -32,6 +33,7 @@ do $$ begin
   if exists(select 1 from public.attempts where id=current_setting('guest.attempt')::uuid) then raise exception 'FAIL: guest reads submitted score via table'; end if;
   if public.guest_trial_attempt()->>'status'<>'submitted' then raise exception 'FAIL: submitted gate state unavailable'; end if;
   begin perform public.get_exam_content(current_setting('guest.attempt')::uuid); raise exception 'FAIL: guest reads submitted solutions'; exception when insufficient_privilege then null; end;
+  begin perform public.get_attempt_race(current_setting('guest.attempt')::uuid); raise exception 'FAIL: guest reads submitted replay'; exception when insufficient_privilege then null; end;
   begin perform public.get_user_incorrect_questions(); raise exception 'FAIL: guest bypasses via notebook'; exception when insufficient_privilege then null; end;
   begin perform public.start_exam_attempt(current_setting('guest.mock')::uuid); raise exception 'FAIL: guest starts second trial'; exception when insufficient_privilege then null; end;
 end $$;

@@ -110,6 +110,9 @@ export default async function UICheck({
       testName="SNAP 2026 Mock Test 1"
       candidate="Test Student"
       sections={sections}
+      initialTimeMs={{}}
+      totalDurationMs={3600000}
+      race={null}
       initialAnswers={{ [uid(1)]: 2, [uid(3)]: 0 }}
       initialMarked={{ [uid(3)]: true, [uid(5)]: true }}
       initialVisited={{

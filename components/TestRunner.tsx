@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { saveProgress, submitAttempt } from "@/lib/actions";
 import { secondsLeft, validProgress } from "@/lib/exam";
 import { ProgressQueue } from "@/lib/progress";
+import RacePace from "@/components/RacePace";
+import { formatDuration } from "@/lib/analytics";
+import type { AttemptRace } from "@/lib/race";
 
 type Q = {
   id: string;
@@ -26,6 +29,9 @@ type Props = {
   initialAnswers: Record<string, number | null>;
   initialMarked: Record<string, boolean>;
   initialVisited: Record<string, boolean>;
+  initialTimeMs: Record<string, number>;
+  totalDurationMs: number;
+  race: AttemptRace | null;
   remainingSeconds: number;
   submitInSeconds: number;
   initialTabSwitches: number;
@@ -58,6 +64,9 @@ export default function TestRunner({
   initialAnswers,
   initialMarked,
   initialVisited,
+  initialTimeMs,
+  totalDurationMs,
+  race,
   remainingSeconds,
   submitInSeconds,
   initialTabSwitches,
@@ -86,6 +95,7 @@ export default function TestRunner({
   const [answers, setAnswers] = useState(initialAnswers);
   const [marked, setMarked] = useState(initialMarked);
   const [visited, setVisited] = useState(initialVisited);
+  const [questionTimes, setQuestionTimes] = useState(initialTimeMs);
   const [remaining, setRemaining] = useState(remainingSeconds);
   const [showSubmit, setShowSubmit] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -164,8 +174,10 @@ export default function TestRunner({
     if (!active.id || submitted.current) return;
     const now = performance.now();
     const ms = Math.round(Math.min(Math.max(now - active.at, 0), 600000));
-    active.at = now;
     if (ms < 500) return;
+    active.at = now;
+    const activeId = active.id;
+    setQuestionTimes(times => ({ ...times, [activeId]: (times[activeId] ?? 0) + ms }));
     const st = stateRef.current;
     queue.current!.put({
       question_id: active.id,
@@ -303,16 +315,19 @@ export default function TestRunner({
         const restoredAnswers: Record<string, number | null> = {};
         const restoredMarked: Record<string, boolean> = {};
         const restoredVisited: Record<string, boolean> = {};
+        const restoredTimes: Record<string, number> = {};
         for (const row of draft.rows) {
           if (!known.has(row.question_id)) continue;
           queue.current!.put(row);
           restoredAnswers[row.question_id] = row.selected_index;
           restoredMarked[row.question_id] = row.marked;
           restoredVisited[row.question_id] = row.visited;
+          restoredTimes[row.question_id] = (initialTimeMs[row.question_id] ?? 0) + (row.time_ms ?? 0);
         }
         setAnswers((a) => ({ ...a, ...restoredAnswers }));
         setMarked((m) => ({ ...m, ...restoredMarked }));
         setVisited((v) => ({ ...v, ...restoredVisited }));
+        setQuestionTimes(times => ({ ...times, ...restoredTimes }));
         const restoredTabs =
           Number.isSafeInteger(draft.tabs) && draft.tabs >= 0
             ? Math.max(initialTabSwitches, draft.tabs)
@@ -340,6 +355,7 @@ export default function TestRunner({
     all,
     initialTabSwitches,
     lastQuestionId,
+    initialTimeMs,
   ]);
 
   useEffect(() => {
@@ -592,9 +608,16 @@ export default function TestRunner({
             <h2>
               Question {idx + 1} <span className="muted">of {all.length}</span>
             </h2>
+            <RacePace race={race} elapsedMs={Math.max(0,totalDurationMs - remaining * 1000)} answered={stats.answered} />
             <span className="ex-marks">
               Correct <b>+{correctMark}</b> · Wrong <i>{wrongMark}</i>
             </span>
+          </div>
+          <div className="question-timing" aria-label="Question timing comparison">
+            <span>Your time: <b>{formatDuration(((questionTimes[question.id] ?? 0) + (ready && timeRef.current.id === question.id && !submitting ? Math.max(0,performance.now() - timeRef.current.at) : 0)) / 1000)}</b></span>
+            {(() => { const timing = race?.questionTimes.find(t => t.questionId === question.id); return timing?.averageMs != null
+              ? <span title="Other students’ latest correct attempts with recorded time">Average correct solve: <b>{formatDuration(timing.averageMs / 1000)}</b> ({timing.samples} {timing.samples === 1 ? "student" : "students"})</span>
+              : <span className="muted">Average correct solve: no recorded data yet</span>; })()}
           </div>
           <div className="rev-meta">
             {question.topic && <span className="chip">{question.topic}</span>}

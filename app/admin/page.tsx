@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { getAdminDashboard, getAdminUsers, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
 import { AdminActionButton } from "@/components/AdminActionButton";
-import { QuestionBankManager } from "@/components/QuestionBankManager";
 import { createClient, getUser } from "@/lib/supabase/server";
-import type { QuestionBankFile } from "@/lib/admin-types";
 
 export const metadata = { title: "Admin — TestKing" };
 
@@ -38,15 +36,7 @@ export default async function AdminPage({
     getAdminUsers(page),
   ]);
   const supabase = await createClient();
-  const [{ data: { user } }, { data: bankRows }] = await Promise.all([
-    getUser(),
-    supabase
-      .from("question_banks")
-      .select("id, file_name, mime_type, size_bytes, status, question_count, parse_error, created_at, imported_test_id")
-      .order("created_at", { ascending: false })
-      .limit(50),
-  ]);
-  const banks = (bankRows ?? []) as QuestionBankFile[];
+  const { data: { user } } = await getUser();
   const topMock = mostGiven[0]?.attempt_count ?? 1;
   const users = usersPage.users;
   const pageCount = Math.max(1, Math.ceil(usersPage.total / usersPage.pageSize));
@@ -206,16 +196,6 @@ export default async function AdminPage({
             {!mostGiven.length && <p className="muted space-top">No submitted attempts yet.</p>}
           </section>
         </div>
-
-        <section className="admin-panel" id="questions">
-          <div className="admin-panel-head">
-            <div>
-              <h2>Question banks</h2>
-              <p>Upload PDF, DOCX or CSV. We read the questions, keep the file, and build a new mock from it.</p>
-            </div>
-          </div>
-          <QuestionBankManager banks={banks} />
-        </section>
 
         <section className="admin-panel" id="reports">
           <div className="admin-panel-head">

@@ -4,6 +4,7 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import type { AnswerRow, AttemptContent } from "@/lib/types";
 import { UUID } from "@/lib/exam";
 import { GUEST_MOCK_SLUG, isGuest } from "@/lib/guest-access";
+import { getAttemptRace } from "@/lib/race-data";
 
 export default async function TakePage({
   params,
@@ -27,7 +28,7 @@ export default async function TakePage({
   const { data: attempt, error: attemptError } = await supabase
     .from("attempts")
     .select(
-      "id, test_id, status, deadline_at, submit_after, correct_mark, wrong_mark, tab_switches, last_question_id",
+      "id, test_id, status, started_at, deadline_at, submit_after, correct_mark, wrong_mark, tab_switches, last_question_id",
     )
     .eq("id", attemptId)
     .eq("user_id", user.id)
@@ -45,10 +46,10 @@ export default async function TakePage({
     throw new Error("Could not load the test questions.");
   const content = contentData as AttemptContent;
 
-  const { data: answerRows, error: answerError } = await supabase
-    .from("attempt_answers")
-    .select("question_id, selected_index, marked, visited")
-    .eq("attempt_id", attemptId);
+  const [{ data: answerRows, error: answerError }, race] = await Promise.all([
+    supabase.from("attempt_answers").select("question_id, selected_index, marked, visited, time_ms").eq("attempt_id", attemptId),
+    getAttemptRace(attemptId),
+  ]);
 
   if (answerError) throw new Error("Could not load your saved answers.");
   if ((answerRows?.length ?? 0) > 0) {
@@ -68,10 +69,12 @@ export default async function TakePage({
   const initialAnswers: Record<string, number | null> = {};
   const initialMarked: Record<string, boolean> = {};
   const initialVisited: Record<string, boolean> = {};
+  const initialTimeMs: Record<string, number> = {};
   (answerRows as AnswerRow[] | null)?.forEach((a) => {
     initialAnswers[a.question_id] = a.selected_index;
     initialMarked[a.question_id] = a.marked;
     initialVisited[a.question_id] = a.visited;
+    initialTimeMs[a.question_id] = a.time_ms ?? 0;
   });
 
   const now = new Date(content.server_now).getTime();
@@ -97,6 +100,9 @@ export default async function TakePage({
       initialAnswers={initialAnswers}
       initialMarked={initialMarked}
       initialVisited={initialVisited}
+      initialTimeMs={initialTimeMs}
+      totalDurationMs={new Date(attempt.deadline_at).getTime() - new Date(attempt.started_at).getTime()}
+      race={race}
       remainingSeconds={remainingSeconds}
       submitInSeconds={submitInSeconds}
       correctMark={Number(attempt.correct_mark)}

@@ -18,6 +18,8 @@ import ShareResult from "@/components/ShareResult";
 import { CollegeCompare } from "@/components/CollegeCompare";
 import GuestClaim from "@/components/GuestClaim";
 import { isGuest } from "@/lib/guest-access";
+import { getAttemptRace } from "@/lib/race-data";
+import RaceReplay from "@/components/RaceReplay";
 import type { ReviewItem } from "@/components/ResultReview";
 import type { Standing } from "@/lib/types";
 
@@ -46,16 +48,18 @@ export default async function ResultsPage({
   if (error) throw new Error("Could not load your result.");
   if (!attempt) notFound();
   if (attempt.status !== "submitted") redirect("/exam/take/" + attemptId);
-  const [contentResult, answerResult] = await Promise.all([
+  const [contentResult, answerResult, race] = await Promise.all([
     supabase.rpc("get_exam_content", { p_attempt_id: attemptId }),
     supabase
       .from("attempt_answers")
       .select("question_id,selected_index,marked,visited,time_ms")
       .eq("attempt_id", attemptId),
+    getAttemptRace(attemptId),
   ]);
   if (contentResult.error || answerResult.error || !contentResult.data)
     throw new Error("Could not load your question review.");
   const content = contentResult.data as AttemptContent;
+  const questionTimings = new Map(race?.questionTimes.map(t => [t.questionId,t]) ?? []);
   const answers = new Map(
     (answerResult.data as AnswerRow[]).map((a) => [a.question_id, a]),
   );
@@ -86,6 +90,8 @@ export default async function ResultsPage({
           marked: row?.marked ?? false,
           attemptId,
           timeMs,
+          averageTimeMs: questionTimings.get(q.id)?.averageMs ?? null,
+          timingSamples: questionTimings.get(q.id)?.samples ?? 0,
           slow: timeMs > 0 && timeMs / 1000 > target * 1.5,
         };
       }),
@@ -285,6 +291,7 @@ export default async function ResultsPage({
         </div>
       </section>
 
+      <RaceReplay race={race} />
       <section className="block" aria-labelledby="clock-title">
         <div className="res-section-head">
           <h2 id="clock-title">Where the clock went</h2>

@@ -15,6 +15,8 @@ export type ReviewItem = ReviewQuestion & {
   attemptId: string;
   timeMs: number;
   slow: boolean;
+  averageTimeMs?: number | null;
+  timingSamples?: number;
 };
 type Filter = "all" | "wrong" | "correct" | "skipped" | "marked" | "slow";
 function outcome(q: ReviewItem) {
@@ -150,6 +152,12 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
               )}
             </div>
             <h3 className="section-title">Question {question.number}</h3>
+            <div className="question-timing" aria-label="Question timing comparison">
+              <span>Your time: <b>{question.timeMs > 0 ? formatDuration(question.timeMs / 1000) : "Not recorded"}</b></span>
+              <span>Average correct solve: <b>{question.averageTimeMs != null ? formatDuration(question.averageTimeMs / 1000) : "No recorded data yet"}</b>
+                {question.averageTimeMs != null && <> ({question.timingSamples} {question.timingSamples === 1 ? "student" : "students"})</>}
+              </span>
+            </div>
             <p className="ex-stem review-stem">{question.stem}</p>
             <div className="ex-opts">
               {question.options.map((option, i) => (

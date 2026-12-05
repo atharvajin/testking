@@ -15,6 +15,12 @@ const date = (value: string) =>
 const size = (bytes: number) =>
   bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
 
+const MOCK_TYPES: { value: string; label: string; min: number }[] = [
+  { value: "full_length", label: "Full-length mock test", min: 60 },
+  { value: "sectional_sprint", label: "Sectional sprint", min: 20 },
+  { value: "daily_practice", label: "Daily practice", min: 10 },
+];
+
 const slugify = (value: string) =>
   value
     .toLowerCase()
@@ -150,14 +156,24 @@ export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
         <div>
           <b>Upload a question bank</b>
           <p className="muted small">
-            PDF, DOCX or CSV. We read the questions and keep the original file, then you can build a mock from it.
+            CSV only. We read the questions and keep the file, then you can build a mock from it.
           </p>
+          <label className="field">
+            <span>Mock type</span>
+            <select name="mock_type" defaultValue="full_length" required>
+              {MOCK_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label} ({t.min} questions min)
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         <input
           className="qb-file"
           type="file"
           name="file"
-          accept=".pdf,.docx,.csv"
+          accept=".csv"
           required
           onClick={(e) => {
             // On mobile, re-open picker if the same file is re-selected
