@@ -51,6 +51,28 @@
   color-scheme:dark;
 }
 
+/* ---------- dark mode stat card text override ---------- */
+/* In dark mode, --ink is white, but the stat band background is also var(--ink)
+   (white), so text must be black to stay visible. */
+[data-theme="dark"] .tk-stats .stat-label,
+[data-theme="dark"] .tk-stats .stat-value,
+[data-theme="dark"] .tk-stats .stats-note,
+[data-theme="dark"] .hero-stat-label,
+[data-theme="dark"] .hero-stat-value,
+[data-theme="dark"] .stats-note,
+[data-theme="dark"] .admin-stat-card b,
+[data-theme="dark"] .admin-stat-card > span:last-child {
+  color: #000 !important;
+}
+[data-theme="dark"] .tk-stats.block{
+  background:#fff !important;
+  color:#000 !important;
+}
+[data-theme="dark"] .tk-stats .stat-card + .stat-card{
+  border-left-color:#000 !important;
+  border-left-color:rgba(0,0,0,.14) !important;
+}
+
 /* ---------- dark mode contrast fixes ---------- */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
