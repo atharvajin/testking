@@ -47,7 +47,7 @@ function PaperTable({
                   {t.name}
                   <span className={`chip mock-level mock-level-${t.difficulty??"medium"}`}>{t.difficulty??"medium"}</span>
                   <span className="note">
-                    {t.description || "Full-length practice paper"}
+                    {t.description || "Practice paper"}
                   </span>
                 </td>
                 <td className="r hide-sm">{t.total_questions}</td>
