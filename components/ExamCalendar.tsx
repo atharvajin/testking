@@ -74,9 +74,55 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   return <div className="cal-page wrap">
     <section className="cal-hero" aria-labelledby="calendar-title">
       <div className="cal-hero-copy"><span className="cal-eyebrow"><CalendarIcon/> YOUR NEXT CHAPTER, ON TIME</span><h1 id="calendar-title">Big plans.<br/><em>Zero missed dates.</em></h1><p>Every exam you’re chasing. Every next step, together.<br className="cal-desktop-break"/> Build a calendar that follows your ambitions.</p><div className="cal-hero-facts"><span><b>{followed.length}</b> exams followed</span><span><b>{soon}</b> dates in the next 30 days</span><span>India time · IST</span></div></div>
-      <div className="cal-next-card">
-        <div className="cal-next-label"><span className="cal-live-dot"/> NEXT ON YOUR RADAR</div>
-        {next ? <><div className="cal-next-content"><div className="cal-date-tile"><span>{dateLabel(next.date,{month:"short"})}</span><b>{dateLabel(next.date,{day:"numeric"})}</b></div><div><span className={`cal-exam-badge cal-color-${examMap.get(next.examId)!.color}`}>{examMap.get(next.examId)!.name}</span><h2>{next.title}</h2><p>{next.tentative ? "Tentative · " : ""}{countdown(next.date,today)}</p></div></div><button className="cal-next-jump" onClick={()=>jump(next.date)}>Find it on my calendar <span aria-hidden="true">↗</span></button></> : <div className="cal-next-empty"><CalendarIcon/><h2>{selected.length ? "Room for what’s next." : "Start with your exams."}</h2><p>{selected.length ? "No upcoming verified date matches your filters." : "Select one or more exams below."}</p></div>}
+      <div className="cal-next-row">
+        <div className="cal-next-card">
+          <div className="cal-next-label"><span className="cal-live-dot"/> NEXT ON YOUR RADAR</div>
+          {next ? (
+            <>
+              <div className="cal-next-content">
+                <div className="cal-date-tile">
+                  <span>{dateLabel(next.date, { month: "short" })}</span>
+                  <b>{dateLabel(next.date, { day: "numeric" })}</b>
+                </div>
+                <div>
+                  <span className={`cal-exam-badge cal-color-${examMap.get(next.examId)!.color}`}>
+                    {examMap.get(next.examId)!.name}
+                  </span>
+                  <h2>{next.title}</h2>
+                  <p>{next.tentative ? "Tentative · " : ""}{countdown(next.date, today)}</p>
+                </div>
+              </div>
+              <button className="cal-next-jump" onClick={() => jump(next.date)}>
+                Find it on my calendar <span aria-hidden="true">↗</span>
+              </button>
+            </>
+          ) : (
+            <div className="cal-next-empty">
+              <CalendarIcon />
+              <h2>{selected.length ? "Room for what’s next." : "Start with your exams."}</h2>
+              <p>{selected.length ? "No upcoming verified date matches your filters." : "Select one or more exams below."}</p>
+            </div>
+          )}
+        </div>
+        <section ref={detailRef} className="cal-day-panel" aria-labelledby="calendar-day-title">
+          <div className="cal-section-heading">
+            <span className="cal-eyebrow">A CLOSER LOOK</span>
+            <h2 id="calendar-day-title">
+              {day === today ? "Today" : dateLabel(day, { weekday: "short", day: "numeric", month: "long" })}
+              <span className="cal-count-bubble">{dayEvents.length}</span>
+            </h2>
+          </div>
+          {dayEvents.length ? (
+            dayEvents.map((event) => <EventCard event={event} exam={examMap.get(event.examId)!} today={today} key={event.id} />)
+          ) : (
+            <div className="cal-day-empty">
+              <span aria-hidden="true">✧</span>
+              <h3>A little breathing room.</h3>
+              <p>No verified event for your selected exams on this date.</p>
+              <button className="cal-text-button" onClick={() => jump(today)}>Back to today</button>
+            </div>
+          )}
+        </section>
       </div>
     </section>
     <div className="cal-workspace">
@@ -103,7 +149,6 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
           <div className="cal-board-footer"><span><i className="cal-today-key"/>Today</span><span><i className="cal-selected-key"/>Selected day</span><span>Tap a date to see the details</span></div>
         </section>
         <div className="cal-lower-grid">
-          <section ref={detailRef} className="cal-day-panel" aria-labelledby="calendar-day-title"><div className="cal-section-heading"><span className="cal-eyebrow">A CLOSER LOOK</span><h2 id="calendar-day-title">{day===today?"Today":dateLabel(day,{weekday:"short",day:"numeric",month:"long"})}<span className="cal-count-bubble">{dayEvents.length}</span></h2></div>{dayEvents.length ? dayEvents.map(event=><EventCard event={event} exam={examMap.get(event.examId)!} today={today} key={event.id}/>) : <div className="cal-day-empty"><span aria-hidden="true">✧</span><h3>A little breathing room.</h3><p>No verified event for your selected exams on this date.</p><button className="cal-text-button" onClick={()=>jump(today)}>Back to today</button></div>}</section>
           <section className="cal-upcoming-panel" aria-labelledby="calendar-upcoming-title"><div className="cal-section-heading"><span className="cal-eyebrow">KEEP THESE CLOSE</span><h2 id="calendar-upcoming-title">Coming up next</h2></div>{upcoming.length ? upcoming.slice(0,4).map(event=><div className="cal-upcoming-item" key={event.id}><button className="cal-upcoming-date" aria-label={`Find ${examMap.get(event.examId)!.name} ${event.title} on calendar`} onClick={()=>jump(event.date)}><b>{dateLabel(event.date,{day:"numeric"})}</b><span>{dateLabel(event.date,{month:"short"})}</span></button><EventCard compact event={event} exam={examMap.get(event.examId)!} today={today}/></div>) : <p className="cal-small">No upcoming verified dates match this shortlist and filter.</p>}</section>
         </div>
         <section className="cal-awaiting" aria-labelledby="calendar-awaiting-title"><div className="cal-section-heading"><span className="cal-eyebrow">NO GUESSWORK</span><h2 id="calendar-awaiting-title">Awaiting verified dates <span className="cal-count-bubble">{awaiting.length}</span></h2><p>These milestones have no verified date in this edition. They won’t appear as guessed dates on your calendar.</p></div>{awaiting.length ? <div className="cal-awaiting-list">{awaiting.map(({exam,milestones})=><details key={exam.id} className={`cal-awaiting-exam cal-color-${exam.color}`}><summary><span className="cal-exam-dot"/><b>{exam.name}</b><span>{milestones.length} milestones</span></summary><div className="cal-awaiting-detail"><div>{milestones.map(milestone=><span className="cal-pending-chip" key={milestone}>{MILESTONE_LABELS[milestone]} · Date not verified</span>)}</div><a className="cal-source" target="_blank" rel="noreferrer" href={exam.officialUrl}>Check official exam portal ↗</a></div></details>)}</div> : <p className="cal-small">{selected.length?"All tracked milestones have a verified calendar date.":"Your selected exams will appear here."}</p>}</section>
