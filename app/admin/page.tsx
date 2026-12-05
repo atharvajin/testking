@@ -54,7 +54,7 @@ export default async function AdminPage({
         <nav className="admin-nav" aria-label="Admin sections">
           <a href="#top" className="admin-nav-link active"><span>◈</span>Overview</a>
           <a href="#users" className="admin-nav-link"><span>◉</span>Users</a>
-          <a href="#questions" className="admin-nav-link"><span>▤</span>Question banks</a>
+          <a href="/admin/question-banks" className="admin-nav-link"><span>▤</span>Question banks</a>
           <a href="#reports" className="admin-nav-link"><span>⚑</span>Reports</a>
           <a href="#mocks" className="admin-nav-link"><span>▥</span>Most given</a>
         </nav>
