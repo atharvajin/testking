@@ -1897,17 +1897,6 @@ body:has(.admin-shell) .skip-link { display: none; }
 .qb-form .btn { justify-self: start; }
 .qb-form .notice { margin: 0; }
 
-/* ---------- CSV template guide ---------- */
-.csv-template { margin-top: 12px; }
-.csv-example { margin-top: 16px; padding: 16px; background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 10px; }
-.csv-code {
-  width: 100%; overflow-x: auto; padding: 10px 12px; margin: 8px 0 4px;
-  background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px;
-  font-size: .8rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  color: var(--ink); line-height: 1.5; white-space: pre; word-wrap: normal;
-}
-.csv-example .btn { margin-top: 8px; }
-
 @media (max-width: 1180px) {
   .admin-sidebar { width: 220px; }
   .admin-main { margin-left: 220px; }
