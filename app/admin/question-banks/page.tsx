@@ -86,6 +86,101 @@ export default async function QuestionBanksPage() {
           <QuestionBankManager banks={[]} />
         </section>
 
+        <section className="admin-panel" style={{ marginTop: 20 }}>
+          <div className="admin-panel-head">
+            <div>
+              <h2>CSV template &amp; column guide</h2>
+              <p>Download the template, fill in your questions, then upload it.</p>
+            </div>
+          </div>
+          <div className="admin-panel-body">
+            <div className="csv-template">
+              <p className="muted small">Required columns:</p>
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th scope="col">Column</th>
+                    <th scope="col">Also accepted as</th>
+                    <th scope="col">Example</th>
+                    <th scope="col">Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Column"><b>question</b></td>
+                    <td data-label="Also accepted as">stem, question text</td>
+                    <td data-label="Example">What is the capital of India?</td>
+                    <td data-label="Notes">Question text (required)</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>option_a</b></td>
+                    <td data-label="Also accepted as">option_a, a, 1</td>
+                    <td data-label="Example">New Delhi</td>
+                    <td data-label="Notes">Option A (required)</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>option_b</b></td>
+                    <td data-label="Also accepted as">option_b, b, 2</td>
+                    <td data-label="Example">Mumbai</td>
+                    <td data-label="Notes">Option B (required)</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>option_c</b></td>
+                    <td data-label="Also accepted as">option_c, c, 3</td>
+                    <td data-label="Example">Kolkata</td>
+                    <td data-label="Notes">Option C (required)</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>option_d</b></td>
+                    <td data-label="Also accepted as">option_d, d, 4</td>
+                    <td data-label="Example">Chennai</td>
+                    <td data-label="Notes">Option D (required)</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>answer</b></td>
+                    <td data-label="Also accepted as">correct answer, key, ans</td>
+                    <td data-label="Example">a</td>
+                    <td data-label="Notes">a/b/c/d or 1/2/3/4 (required)</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>section</b></td>
+                    <td data-label="Also accepted as">section name, subject, category</td>
+                    <td data-label="Example">General Knowledge</td>
+                    <td data-label="Notes">Defaults to "General"</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>topic</b></td>
+                    <td data-label="Also accepted as">sub_topic, subtopic</td>
+                    <td data-label="Example">Capitals</td>
+                    <td data-label="Notes">Optional topic</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>difficulty</b></td>
+                    <td data-label="Also accepted as">level</td>
+                    <td data-label="Example">easy</td>
+                    <td data-label="Notes">easy/medium/hard</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Column"><b>explanation</b></td>
+                    <td data-label="Also accepted as">solution, reason</td>
+                    <td data-label="Example">New Delhi is the capital.</td>
+                    <td data-label="Notes">Optional explanation</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="csv-example">
+              <p className="muted small">Example CSV (save as .csv and upload):</p>
+              <div className="csv-code">
+                question,option_a,option_b,option_c,option_d,answer,section,topic,difficulty,explanation{"\n"}
+                What is the capital of India?,New Delhi,Mumbai,Kolkata,Chennai,a,General Knowledge,Capitals,easy,New Delhi is the capital of India.{"\n"}
+                Which planet is known as the Red Planet?,Venus,Mars,Jupiter,Saturn,b,Science,Astronomy,medium,Mars appears red.{"\n"}
+                What is 2 + 2?,3,4,5,6,b,Math,Arithmetic,easy,Two plus two equals four.
+              </div>
+            </div>
+          </div>
+        </section>
+
         {banks.length > 0 && (
           <section className="admin-panel" style={{ marginTop: 20 }}>
             <div className="admin-panel-head">
