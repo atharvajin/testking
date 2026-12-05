@@ -244,6 +244,7 @@ table.data td.r,table.data th.r{text-align:right;font-variant-numeric:tabular-nu
 .status{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:650;padding:3px 10px;border-radius:999px;background:var(--sheet-2);border:1px solid var(--rule);white-space:nowrap}
 .status.live{background:var(--green-soft);border-color:transparent;color:var(--green)}
 .status.soon{color:var(--graphite)}
+.status.blocked{background:var(--red-soft);border-color:transparent;color:var(--red)}
 .status.progress{background:var(--hl);border-color:transparent;color:var(--ink)}
 @media (max-width:700px){
   table.stack thead{display:none}
@@ -1786,6 +1787,9 @@ body:has(.admin-shell) .skip-link { display: none; }
 .admin-panel .chip { font-size: .7rem; padding: 2px 7px; margin-left: 6px; }
 .admin-panel details summary { cursor: pointer; }
 .admin-panel > p.muted { padding: 0 22px 18px; }
+.admin-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid var(--rule); }
+.admin-pager-info { font-size: .82rem; font-weight: 650; color: var(--graphite); font-variant-numeric: tabular-nums; }
+.admin-pager [aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 
 .admin-mocks { list-style: none; margin: 0; padding: 8px 12px 14px; display: grid; gap: 4px; }
 .admin-mocks li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; }

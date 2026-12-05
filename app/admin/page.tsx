@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAdminDashboard, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
+import { getAdminDashboard, getAdminUsers, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
 import { AdminActionButton } from "@/components/AdminActionButton";
 import { QuestionBankManager } from "@/components/QuestionBankManager";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -15,8 +15,28 @@ const date = (value: string) =>
     timeZone: "Asia/Kolkata",
   });
 
-export default async function AdminPage() {
-  const { stats, users, reported, mostGiven } = await getAdminDashboard();
+const ago = (value: string | null) => {
+  if (!value) return "Never";
+  const mins = Math.round((Date.now() - new Date(value).getTime()) / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  return days < 30 ? `${days}d ago` : date(value);
+};
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page: rawPage } = await searchParams;
+  const page = Math.max(1, Math.floor(Number(rawPage)) || 1);
+  const [{ stats, reported, mostGiven }, usersPage] = await Promise.all([
+    getAdminDashboard(),
+    getAdminUsers(page),
+  ]);
   const supabase = await createClient();
   const [{ data: { user } }, { data: bankRows }] = await Promise.all([
     getUser(),
@@ -28,6 +48,8 @@ export default async function AdminPage() {
   ]);
   const banks = (bankRows ?? []) as QuestionBankFile[];
   const topMock = mostGiven[0]?.attempt_count ?? 1;
+  const users = usersPage.users;
+  const pageCount = Math.max(1, Math.ceil(usersPage.total / usersPage.pageSize));
 
   return (
     <div className="admin-shell">
@@ -78,7 +100,7 @@ export default async function AdminPage() {
         <section className="admin-stats" aria-label="Key numbers">
           {[
             { value: stats.totalUsers, label: "Total users", icon: "◉", tone: "pen" },
-            { value: stats.activeUsers, label: "Active", icon: "✓", tone: "green" },
+            { value: stats.activeUsers, label: "Online now", icon: "✓", tone: "green" },
             { value: stats.guestUsers, label: "Guests", icon: "◌", tone: "amber" },
             { value: stats.bannedUsers, label: "Blocked", icon: "⊘", tone: "red" },
           ].map((card) => (
@@ -95,9 +117,9 @@ export default async function AdminPage() {
             <div className="admin-panel-head">
               <div>
                 <h2>Users</h2>
-                <p>Blocked accounts cannot practise. Administrators are protected.</p>
+                <p>Online means signed in within the last 30 minutes. Blocked accounts cannot practise.</p>
               </div>
-              <span className="admin-count">{users.length}</span>
+              <span className="admin-count">{usersPage.total}</span>
             </div>
             <div className="table-wrap">
               <table className="data stack">
@@ -120,12 +142,12 @@ export default async function AdminPage() {
                       </td>
                       <td data-label="Email">{u.email || "—"}</td>
                       <td data-label="Status">
-                        <span className={"status " + (u.is_banned ? "soon" : "live")}>
-                          {u.is_banned ? "Blocked" : "Active"}
+                        <span className={"status " + (u.is_banned ? "blocked" : u.is_online ? "live" : "soon")}>
+                          {u.is_banned ? "Blocked" : u.is_online ? "Online" : "Offline"}
                         </span>
                       </td>
                       <td data-label="Joined">{date(u.created_at)}</td>
-                      <td data-label="Last sign-in">{u.last_login_at ? date(u.last_login_at) : "—"}</td>
+                      <td data-label="Last sign-in">{u.last_login_at ? ago(u.last_login_at) : "Never"}</td>
                       <td data-label="Action">
                         {u.is_admin ? (
                           <span className="muted small">Protected</span>
@@ -143,6 +165,21 @@ export default async function AdminPage() {
               </table>
             </div>
             {!users.length && <p className="muted space-top">No accounts yet.</p>}
+            {pageCount > 1 && (
+              <nav className="admin-pager" aria-label="Users pages">
+                {page > 1 ? (
+                  <Link className="btn btn-quiet btn-sm" href={`/admin?page=${page - 1}#users`}>Prev</Link>
+                ) : (
+                  <span className="btn btn-quiet btn-sm" aria-disabled="true">Prev</span>
+                )}
+                <span className="admin-pager-info">Page {page} of {pageCount}</span>
+                {page < pageCount ? (
+                  <Link className="btn btn-quiet btn-sm" href={`/admin?page=${page + 1}#users`}>Next</Link>
+                ) : (
+                  <span className="btn btn-quiet btn-sm" aria-disabled="true">Next</span>
+                )}
+              </nav>
+            )}
           </section>
 
           <section className="admin-panel" id="mocks">

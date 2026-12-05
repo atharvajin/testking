@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { UUID } from "@/lib/exam";
-import type { AdminDashboard, AdminActionResult } from "@/lib/admin-types";
+import type { AdminDashboard, AdminActionResult, AdminUsersPage } from "@/lib/admin-types";
 
 function failure(error: { code?: string; message: string }, fallback: string): AdminActionResult {
   console.error("Admin operation failed", { code: error.code, message: error.message });
@@ -22,6 +22,20 @@ export async function getAdminDashboard(): Promise<AdminDashboard> {
   }
   if (!data) throw new Error("Could not load the admin console.");
   return data as AdminDashboard;
+}
+export async function getAdminUsers(page = 1): Promise<AdminUsersPage> {
+  const { data: { user } } = await getUser();
+  if (!user) redirect("/login?next=/admin");
+  const safePage = Number.isSafeInteger(page) && page > 0 && page <= 100000 ? page : 1;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_admin_users", { p_page: safePage });
+  if (error) {
+    if (error.code === "42501") redirect("/dashboard");
+    console.error("Admin users failed", { code: error.code, message: error.message });
+    throw new Error("Could not load the users list.");
+  }
+  if (!data) throw new Error("Could not load the users list.");
+  return data as AdminUsersPage;
 }
 export async function toggleBlockUser(userId: string, block: boolean): Promise<AdminActionResult> {
   if (typeof userId !== "string" || !UUID.test(userId) || typeof block !== "boolean") return { ok: false, error: "Invalid user or account status." };
