@@ -617,7 +617,7 @@ h1{font-family:var(--font-paper);font-stretch:112%}
 .hero-stats{display:flex;gap:26px;flex-wrap:wrap}
 .hero-stat{display:flex;flex-direction:column;gap:4px}
 .hero-stat-value{font-size:1.5rem;font-weight:760;color:var(--ink);font-variant-numeric:tabular-nums;font-stretch:116%}
-.hero-stat-label{font-size:.82rem;color:var(--graphite);text-transform:uppercase;letter-spacing:.06em}
+.hero-stat-label{font-size:.82rem;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;font-weight:650}
 
 .tk-pattern{padding:40px 0 32px}
 .section-head{margin-bottom:24px}
@@ -881,14 +881,15 @@ h1 {
 
 .stat-label {
   font-size: 0.82rem;
-  color: var(--graphite);
+  color: var(--ink);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  font-weight: 650;
 }
 
 .stats-note {
   font-size: 0.85rem;
-  color: var(--graphite);
+  color: var(--ink);
   margin-top: 8px;
   text-align: center;
 }
