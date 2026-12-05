@@ -43,11 +43,11 @@ export default async function QuestionBanksPage() {
           </span>
         </div>
         <nav className="admin-nav" aria-label="Admin sections">
-          <a href="/admin" className="admin-nav-link"><span>◈</span>Overview</a>
-          <a href="/admin/users" className="admin-nav-link"><span>◉</span>Users</a>
+          <a href="/admin#top" className="admin-nav-link"><span>◈</span>Overview</a>
+          <a href="/admin#users" className="admin-nav-link"><span>◉</span>Users</a>
           <a href="/admin/question-banks" className="admin-nav-link active"><span>▤</span>Question banks</a>
-          <a href="/admin/reports" className="admin-nav-link"><span>⚑</span>Reports</a>
-          <a href="/admin/mocks" className="admin-nav-link"><span>▥</span>Most given</a>
+          <a href="/admin#reports" className="admin-nav-link"><span>⚑</span>Reports</a>
+          <a href="/admin#mocks" className="admin-nav-link"><span>▥</span>Most given</a>
         </nav>
         <div className="admin-side-foot">
           <div className="admin-who">
