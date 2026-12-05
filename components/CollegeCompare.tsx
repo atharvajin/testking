@@ -1,44 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function CollegeCompare({
   colleges,
-  selectedCollege,
-  cutoff,
-  gap,
+  score,
   wrongest,
   attemptId,
   testId,
   unsaved,
 }: {
   colleges: { college: string; cutoff: number; percentile_low: number; percentile_high: number }[];
-  selectedCollege: string;
-  cutoff:
-    | { college: string; cutoff: number; percentile_low: number; percentile_high: number }
-    | null;
-  gap: number | null;
+  score: number | null;
   wrongest: { name: string; wrong: number } | null;
   attemptId: string;
   testId: string;
   unsaved: string | undefined;
 }) {
-  const router = useRouter();
-  const [college, setCollege] = useState(selectedCollege);
+  const [college, setCollege] = useState("");
 
-  useEffect(() => {
-    setCollege(selectedCollege);
-  }, [selectedCollege]);
-
-  const base = `/results/${attemptId}` + (unsaved === "1" ? "?unsaved=1" : "");
+  const cutoff = college ? colleges.find((c) => c.college === college) : null;
+  const gap = cutoff && score != null ? score - cutoff.cutoff : null;
 
   const handleChange = (value: string) => {
     setCollege(value);
-    const sep = base.includes("?") ? "&" : "?";
-    const collegeParam = value ? `college=${encodeURIComponent(value)}` : "";
-    router.push(base + sep + collegeParam, { scroll: false });
   };
 
   return (

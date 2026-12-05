@@ -11,7 +11,7 @@ import {
   timeSinks,
   whatIfSkipWrong,
 } from "@/lib/analytics";
-import { getAllColleges, getCutoff } from "@/lib/colleges";
+import { getAllColleges } from "@/lib/colleges";
 import ScoreCard from "@/components/ScoreCard";
 import ResultReview from "@/components/ResultReview";
 import ShareResult from "@/components/ShareResult";
@@ -28,11 +28,11 @@ export default async function ResultsPage({
   searchParams,
 }: {
   params: Promise<{ attemptId: string }>;
-  searchParams: Promise<{ unsaved?: string; college?: string }>;
+  searchParams: Promise<{ unsaved?: string }>;
 }) {
   const { attemptId } = await params;
   if (!UUID.test(attemptId)) notFound();
-  const { unsaved, college: selectedCollege } = await searchParams;
+  const { unsaved } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -133,9 +133,9 @@ export default async function ResultsPage({
   const weakest = [...sections].sort(
     (a, b) => a.score / (a.total || 1) - b.score / (b.total || 1),
   )[0];
-  const cutoff = selectedCollege ? getCutoff("snap", selectedCollege) : null;
-  const gap = cutoff ? Number(attempt.score ?? 0) - cutoff.cutoff : null;
   const wrongest = sections.length ? [...sections].sort((a, b) => b.wrong - a.wrong)[0] : null;
+
+  const score = attempt.score ?? null;
   const whatIf = whatIfSkipWrong(Number(attempt.score ?? 0), wrong, wrongMark);
   const sinks = timeSinks(
     items.map((q) => ({
@@ -237,9 +237,7 @@ export default async function ResultsPage({
           <div className="res-college">
             <CollegeCompare
               colleges={getAllColleges("snap")}
-              selectedCollege={selectedCollege ?? ""}
-              cutoff={cutoff ?? null}
-              gap={gap}
+              score={score}
               wrongest={wrongest}
               attemptId={attemptId}
               testId={attempt.test_id}
