@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { QuestionBankManager } from "@/components/QuestionBankManager";
 import { DeleteBankButton } from "@/components/DeleteBankButton";
+import { CreateMockFromBank } from "@/components/CreateMockFromBank";
 import type { QuestionBankFile } from "@/lib/admin-types";
 import Link from "next/link";
 
@@ -128,6 +129,9 @@ export default async function QuestionBanksPage() {
                       <td data-label="Uploaded">{date(bank.created_at)}</td>
                       <td data-label="Action">
                         <DeleteBankButton bankId={bank.id} />
+                        {bank.status === "parsed" && bank.question_count > 0 && (
+                          <CreateMockFromBank bank={bank} />
+                        )}
                       </td>
                     </tr>
                   ))}
