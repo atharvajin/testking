@@ -23,6 +23,11 @@
 .cal-next-empty svg { width: 34px; height: 34px; color: #a8baff; margin-bottom: 10px; }
 .cal-next-empty h2 { font-size: 1.15rem; color: #fff; }
 .cal-next-empty p { font-size: .85rem; color: #d1dcf7; margin-top: 8px; }
+
+.cal-next-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) {
+  .cal-next-row { grid-template-columns: 1fr; }
+}
 .cal-workspace { display: grid; grid-template-columns: 268px minmax(0,1fr); align-items: start; gap: 24px; }
 .cal-picker { border: 1px solid var(--rule); background: var(--sheet); border-radius: 18px; padding: 20px 15px 12px; position: sticky; top: 88px; }
 .cal-picker-heading { padding: 0 5px; }

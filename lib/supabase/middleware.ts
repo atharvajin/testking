@@ -45,15 +45,7 @@ export async function updateSession(request: NextRequest) {
       return redirected;
     }
     if (profile?.is_admin) {
-      // Admins get the admin console only.
-      if (STUDENT_ONLY.some((p) => path === p || path.startsWith(p + "/"))) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/admin";
-        url.search = "";
-        const redirected = NextResponse.redirect(url);
-        response.cookies.getAll().forEach(cookie => redirected.cookies.set(cookie));
-        return redirected;
-      }
+      // Admins can browse the whole site — no redirects.
     } else if (path === "/admin" || path.startsWith("/admin/")) {
       const url = request.nextUrl.clone();
       url.pathname = "/dashboard";
