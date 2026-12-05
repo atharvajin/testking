@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   createMockFromQuestionBank,
@@ -146,6 +146,8 @@ export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
     async (_prev: AdminActionResult | null, formData: FormData) => uploadQuestionBankFile(formData),
     null,
   );
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
 
   return (
     <div className="qb-manager">
@@ -169,18 +171,28 @@ export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
             </select>
           </label>
         </div>
-        <input
-          className="qb-file"
-          type="file"
-          name="file"
-          accept=".csv"
-          required
-          onClick={(e) => {
-            // On mobile, re-open picker if the same file is re-selected
-            (e.target as HTMLInputElement).value = "";
-          }}
-        />
-        <button className="btn btn-pen" disabled={uploading}>
+        <div className="qb-file-row">
+          <input
+            ref={fileInput}
+            className="qb-file"
+            type="file"
+            name="file"
+            accept=".csv"
+            required
+            onChange={(e) => {
+              const file = (e.target as HTMLInputElement).files?.[0];
+              setFileName(file ? file.name : null);
+            }}
+          />
+          <button
+            type="button"
+            className="btn btn-pen qb-browse-btn"
+            onClick={() => fileInput.current?.click()}
+          >
+            {fileName ? `Choose file: ${fileName}` : "Choose file"}
+          </button>
+        </div>
+        <button className="btn btn-pen" disabled={uploading || !fileName}>
           {uploading ? "Reading the file…" : "Upload question bank"}
         </button>
         {state && (
