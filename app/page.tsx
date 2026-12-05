@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { getExams, getTestsForExam } from "@/lib/queries";
 
-// Cache landing page for 1 hour (static at build time, revalidate hourly)
-export const dynamic = "force-static";
-export const revalidate = 3600;
+// The header reads session cookies; the public catalog has its own shared cache.
+export const dynamic = "force-dynamic";
 
 const FEATURES = [
   {

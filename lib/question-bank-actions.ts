@@ -157,16 +157,22 @@ export async function deleteQuestionBank(id: string): Promise<AdminActionResult>
   const supabase = await createClient();
   const { data: bank, error } = await supabase
     .from("question_banks")
-    .select("storage_path")
+    .select("storage_path, imported_test_id")
     .eq("id", id)
     .maybeSingle();
   if (error) return friendly(error, "Could not load the question bank.");
   if (!bank) return { ok: false, error: "Question bank not found." };
+
+  // If a mock was created from this bank, delete it too so mocks stay in sync.
+  if (bank.imported_test_id) {
+    await supabase.from("tests").delete().eq("id", bank.imported_test_id);
+  }
 
   await supabase.storage.from("question-banks").remove([bank.storage_path]);
   const { error: deleteError } = await supabase.from("question_banks").delete().eq("id", id);
   if (deleteError) return friendly(deleteError, "Could not delete the question bank.");
 
   revalidatePath("/admin");
+  revalidatePath("/exams");
   return { ok: true, message: "Question bank deleted." };
 }

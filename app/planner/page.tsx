@@ -5,8 +5,8 @@ import { getAttemptsForUser } from "@/lib/queries";
 import { getUserIncorrectQuestions } from "@/lib/actions";
 import { formatDuration } from "@/lib/analytics";
 import TestCountdown from "@/components/TestCountdown";
-export const dynamic = "force-static";
-export const revalidate = 3600;
+// The planner reads the signed-in user's cookies and private practice history.
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "SNAP 2026 planner",

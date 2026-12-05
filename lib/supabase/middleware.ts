@@ -4,7 +4,7 @@ import { isGuest } from "@/lib/guest-access";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
-const PROTECTED = ["/dashboard", "/exam", "/results", "/notebook", "/admin", "/analysis", "/leaderboard", "/personalized-mock"];
+const PROTECTED = ["/dashboard", "/planner", "/exam", "/results", "/notebook", "/admin", "/analysis", "/leaderboard", "/personalized-mock"];
 
 const STUDENT_ONLY = ["/dashboard", "/exams", "/planner", "/notebook", "/results", "/analysis", "/leaderboard", "/exam", "/tests", "/personalized-mock", "/incorrect-questions"];
 
@@ -72,7 +72,7 @@ export async function updateSession(request: NextRequest) {
     response.cookies.getAll().forEach((cookie) => redirected.cookies.set(cookie));
     return redirected;
   }
-  if (user && isGuest(user) && ["/dashboard", "/notebook", "/personalized-mock", "/leaderboard", "/incorrect-questions"].some(p => path === p || path.startsWith(p + "/"))) {
+  if (user && isGuest(user) && ["/dashboard", "/planner", "/notebook", "/personalized-mock", "/leaderboard", "/incorrect-questions"].some(p => path === p || path.startsWith(p + "/"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/guest-signup";
     url.search = "";

@@ -70,7 +70,7 @@ export default async function AdminPage() {
             <p>Accounts, question banks and reported issues in one place.</p>
           </div>
           <div className="admin-top-actions">
-            <Link className="btn btn-ghost btn-sm" href="/">View site</Link>
+            <Link className="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener noreferrer">View site</Link>
             <span className="admin-live"><i aria-hidden="true" />Live</span>
           </div>
         </header>

@@ -9,9 +9,8 @@ import { ExamPattern } from "@/components/ExamPattern";
 import TestTable from "@/components/TestTable";
 import Link from "next/link";
 
-// Cache SNAP series page for 1 hour (static at build time, revalidate hourly)
-export const dynamic = "force-static";
-export const revalidate = 3600;
+// Keep the signed-in header current while reusing the shared public catalog cache.
+export const dynamic = "force-dynamic";
 
 export const metadata = { title: "SNAP mock tests" };
 

@@ -8,15 +8,11 @@ export default function SiteHeader({ name }: { name: string | null }) {
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    // Default to light mode; only switch to dark if explicitly set via data-theme.
+    const stored = document.documentElement.dataset.theme;
     const sync = () =>
-      setDark(
-        document.documentElement.dataset.theme === "dark" ||
-          (!document.documentElement.dataset.theme && media.matches),
-      );
+      setDark(stored === "dark");
     sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
   }, []);
   useEffect(() => {
     setOpen(false);
