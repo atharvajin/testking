@@ -37,8 +37,8 @@
 }
 :root[data-theme="dark"]{
   --paper:#0D152C; --sheet:#141E3B; --sheet-2:#18244A;
-  --ink:#E7ECF7; --graphite:#A9B4CE; --faint:#8C97B4;
-  --rule:#243156; --rule-2:#33427A;
+  --ink:#E7ECF7; --graphite:#C7D2FE; --faint:#8C97B4;
+  --rule:#334155; --rule-2:#434C7A;
   --pen:#93A9FF; --pen-hover:#B4C3FF; --on-pen:#0D152C; --pen-soft:#1E2B57;
   --red:#FF8170; --red-soft:#3B1F2B;
   --green:#56D19C; --green-soft:#133A31;
@@ -49,6 +49,44 @@
   --bar:#08102A; --on-bar:#E7ECF7; --bar-2:#18244A;
   --shadow:0 1px 0 rgba(0,0,0,.2),0 12px 30px -18px rgba(0,0,0,.6);
   color-scheme:dark;
+}
+
+/* ---------- dark mode contrast fixes ---------- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --graphite:#C7D2FE;
+    --rule:#334155;
+    --rule-2:#434C7A;
+  }
+}
+
+/* Dark mode specific element overrides for visibility */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .nav a{
+    color:#C7D2FE;
+  }
+  :root:not([data-theme="light"]) .nav a:hover{
+    color:#fff;
+    background:var(--pen-soft);
+  }
+  :root:not([data-theme="light"]) .proto{
+    border-color:#434C7A;
+    color:#C7D2FE;
+  }
+  :root:not([data-theme="light"]) .muted{
+    color:#9CA3AF;
+  }
+  :root:not([data-theme="light"]) .meta-item{
+    color:#9CA3AF;
+  }
+  :root:not([data-theme="light"]) .exam-tagline{
+    color:#9CA3AF;
+  }
+  :root:not([data-theme="light"]) .exam-badge.soon{
+    background:#1E293B;
+    color:#9CA3AF;
+    border-color:#334155;
+  }
 }
 
 /* ---------- base ---------- */
