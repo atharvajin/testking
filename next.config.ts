@@ -1,6 +1,7 @@
 import path from "node:path";
 
 const nextConfig = {
+  distDir: process.env.TESTKING_BUILD_DIR || ".next",
   reactStrictMode: true,
   outputFileTracingRoot: path.join(process.cwd()),
   images: {

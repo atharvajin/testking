@@ -32,6 +32,7 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
     ["/planner", "Planner"],
     ["/dashboard", "Dashboard"],
     ["/notebook", "Notebook"],
+    ["/calendar", "Calendar"],
   ];
   return (
     <header className="site-head">

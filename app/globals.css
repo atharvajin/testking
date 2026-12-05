@@ -281,6 +281,13 @@ dialog.modal {
   margin: auto;
 }
 .guest-signup-modal { margin: auto; max-height: calc(100dvh - 32px); }
+@media (min-width: 861px) and (max-width: 1200px) {
+  .site-head .wrap { gap: 10px; }
+  .site-head .proto { display: none; }
+  .site-head .nav { margin-left: 4px; }
+  .site-head .nav a { padding: 8px 9px; font-size: .9rem; }
+}
+@media (min-width: 861px) and (max-width: 1100px) { .site-head .who-name { display: none; } }
 .ex-qhead { flex-wrap: wrap; gap: 12px; }
 .race-pace, .race-controls, .question-timing { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .race-pace { font-size: .8rem; }
