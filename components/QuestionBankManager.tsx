@@ -148,8 +148,12 @@ export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
           className="qb-file"
           type="file"
           name="file"
-          accept=".pdf,.docx,.csv,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          accept=".pdf,.docx,.csv"
           required
+          onClick={(e) => {
+            // On mobile, re-open picker if the same file is re-selected
+            (e.target as HTMLInputElement).value = "";
+          }}
         />
         <button className="btn btn-pen" disabled={uploading}>
           {uploading ? "Reading the file…" : "Upload question bank"}

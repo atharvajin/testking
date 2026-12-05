@@ -473,20 +473,17 @@ export default function TestRunner({
   const select = (optionIndex: number) => {
     if (submitted.current || performance.now() >= deadline.current) return;
     setAnswers((a) => ({ ...a, [question.id]: optionIndex }));
-    persist(question.id, optionIndex, isMarked);
   };
 
   const clear = () => {
     if (submitted.current || performance.now() >= deadline.current) return;
     setAnswers((a) => ({ ...a, [question.id]: null }));
-    persist(question.id, null, isMarked);
   };
 
   const toggleMark = (advance = false) => {
     if (submitted.current || performance.now() >= deadline.current) return;
     const next = !isMarked;
     setMarked((m) => ({ ...m, [question.id]: next }));
-    persist(question.id, selected ?? null, next);
     if (advance) visit(Math.min(all.length - 1, idx + 1));
   };
 
