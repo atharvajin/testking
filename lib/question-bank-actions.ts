@@ -126,6 +126,13 @@ export async function createMockFromQuestionBank(formData: FormData): Promise<Ad
   if (error) return friendly(error, "Could not read the question bank.");
   if (!bank?.parsed_sections) return { ok: false, error: "This file has no readable questions yet." };
 
+  const difficultyFilter = text("difficulty_filter");
+  let questions = bank.parsed_sections as Array<{ difficulty: string }>;
+  if (difficultyFilter && difficultyFilter !== "all") {
+    questions = questions.filter((q) => q.difficulty === difficultyFilter);
+  }
+  if (!questions.length) return { ok: false, error: `No questions found at "${difficultyFilter}" difficulty.` };
+
   const { data, error: rpcError } = await supabase.rpc("admin_upload_question_bank", {
     p_bank: {
       exam_slug: examSlug,
@@ -135,7 +142,7 @@ export async function createMockFromQuestionBank(formData: FormData): Promise<Ad
       duration_minutes: duration,
       correct_mark: correct,
       wrong_mark: wrong,
-      sections: bank.parsed_sections,
+      sections: questions,
     },
   });
   if (rpcError) return friendly(rpcError, "Could not create the mock. No changes were saved.");

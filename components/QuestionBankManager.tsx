@@ -111,6 +111,15 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
               Wrong mark
               <input name="wrong_mark" type="number" step="0.25" defaultValue={-0.25} required />
             </label>
+            <label>
+              Difficulty filter
+              <select name="difficulty_filter" defaultValue="all">
+                <option value="all">All difficulties</option>
+                <option value="easy">Easy only</option>
+                <option value="medium">Medium only</option>
+                <option value="hard">Hard only</option>
+              </select>
+            </label>
           </div>
           <button className="btn btn-pen" disabled={generating}>
             {generating ? "Building the mock…" : "Generate mock from these questions"}
