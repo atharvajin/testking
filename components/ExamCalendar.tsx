@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { calendarIcs, countdown, daysUntil, eventOnDay, indiaToday, MILESTONE_LABELS, monthDays, normalizeExamSelection, pendingMilestones, SELECTION_KEY, shiftMonth, sortedEvents, type CalendarEvent, type CalendarExam, type ExamCategory, type Milestone } from "@/lib/exam-calendar";
 
 const CATEGORIES: (ExamCategory | "All")[] = ["All","Management","College entrance","Government"];
@@ -34,6 +34,8 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   const [view,setView]=useState<"month" | "agenda">("month");
   const [pickerOpen,setPickerOpen]=useState(false);
   const [exportMessage,setExportMessage]=useState("");
+  const boardRef=useRef<HTMLElement>(null);
+  const detailRef=useRef<HTMLElement>(null);
   useEffect(()=>{
     try {
       const saved=localStorage.getItem(SELECTION_KEY);
@@ -51,14 +53,16 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   const next=upcoming[0];
   const monthEvents=useMemo(()=>filtered.filter(event=>event.date.slice(0,7)<=month && (event.endDate??event.date).slice(0,7)>=month),[filtered,month]);
   const gridDays=useMemo(()=>monthDays(month),[month]);
-  const eventsByDay=useMemo(()=>new Map(gridDays.map(date=>[date,monthEvents.filter(event=>eventOnDay(event,date))])),[gridDays,monthEvents]);
+  const eventsByDay=useMemo(()=>new Map(gridDays.map(date=>[date,filtered.filter(event=>eventOnDay(event,date))])),[gridDays,filtered]);
   const dayEvents=filtered.filter(event=>eventOnDay(event,day));
   const searchable=query.trim().toLowerCase();
   const matchingExams=exams.filter(exam=>(category==="All"||exam.category===category) && `${exam.name} ${exam.description} ${exam.searchTerms}`.toLowerCase().includes(searchable));
   const awaiting=followed.map(exam=>({exam,milestones:pendingMilestones(exam.id,events)})).filter(item=>item.milestones.length);
   const soon=selectedEvents.filter(event=>daysUntil(event.date,today)>=0 && daysUntil(event.date,today)<=30).length;
   const toggle=(id:string)=>setSelected(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id]);
-  const jump=(date:string)=>{setMonth(date.slice(0,7));setDay(date);};
+  const scrollTo=(element:HTMLElement|null)=>element?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  const jump=(date:string)=>{setMonth(date.slice(0,7));setDay(date);scrollTo(boardRef.current);};
+  const chooseDay=(date:string)=>{setDay(date);if(date.slice(0,7)!==month)setMonth(date.slice(0,7));if(window.matchMedia("(max-width: 650px)").matches)requestAnimationFrame(()=>scrollTo(detailRef.current));};
   const move=(delta:number)=>{const nextMonth=shiftMonth(month,delta);setMonth(nextMonth);setDay(nextMonth+"-01");};
   const exportCalendar=()=>{
     const exported=selectedEvents.filter(event=>(event.endDate??event.date)>=today);
@@ -88,18 +92,18 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
         </div>
       </aside>
       <div className="cal-main-column">
-        <section className="cal-board" aria-labelledby="calendar-month-title">
+        <section ref={boardRef} className="cal-board" aria-labelledby="calendar-month-title">
           <div className="cal-board-toolbar"><div className="cal-month-switch"><button aria-label="Previous month" onClick={()=>move(-1)}>‹</button><h2 id="calendar-month-title">{dateLabel(month+"-01",{month:"long",year:"numeric"})}</h2><button aria-label="Next month" onClick={()=>move(1)}>›</button><button className="cal-today" onClick={()=>jump(today)}>Today</button></div><div className="cal-view-switch" aria-label="Calendar view"><button aria-pressed={view==="month"} onClick={()=>setView("month")}>Month</button><button aria-pressed={view==="agenda"} onClick={()=>setView("agenda")}>Agenda</button></div></div>
           <div className="cal-following" aria-label="Following exams">{followed.length ? followed.map(exam=><button className={`cal-follow-chip cal-color-${exam.color}`} key={exam.id} aria-label={`Unfollow ${exam.name}`} onClick={()=>toggle(exam.id)}><span className="cal-exam-dot"/>{exam.shortName}<span aria-hidden="true">×</span></button>) : <span className="cal-small">Choose exams to bring your calendar to life.</span>}</div>
           <div className="cal-filter-row"><label>Show <select aria-label="Filter event type" value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">All milestones</option>{Object.entries(MILESTONE_LABELS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><span>{monthEvents.length} event{monthEvents.length===1?"":"s"} this month</span></div>
           {view==="month" ? <div className="cal-month-grid" role="group" aria-label="Month dates">
             {DAY_NAMES.map(name=><div className="cal-weekday" key={name}>{name}</div>)}
-            {gridDays.map(date=>{const items=eventsByDay.get(date)??[];return <button key={date} className={`cal-day${date.slice(0,7)!==month?" cal-outside":""}${date===today?" cal-is-today":""}${date===day?" cal-is-selected":""}${date<today?" cal-past":""}`} aria-label={`${dateLabel(date,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, ${items.length} events`} aria-pressed={date===day} aria-current={date===today?"date":undefined} onClick={()=>{setDay(date);if(date.slice(0,7)!==month)setMonth(date.slice(0,7));}}><span className="cal-day-number">{Number(date.slice(-2))}</span><span className="cal-day-events">{items.slice(0,2).map(event=><span className={`cal-day-event cal-color-${examMap.get(event.examId)!.color}`} key={event.id}><span className="cal-exam-dot"/><span className="cal-event-short">{examMap.get(event.examId)!.shortName} · {event.title}</span></span>)}{items.length>2 && <span className="cal-more">+{items.length-2}<span className="cal-more-word"> more</span></span>}</span></button>;})}
+            {gridDays.map(date=>{const items=eventsByDay.get(date)??[];return <button key={date} className={`cal-day${date.slice(0,7)!==month?" cal-outside":""}${date===today?" cal-is-today":""}${date===day?" cal-is-selected":""}${date<today?" cal-past":""}`} aria-label={`${dateLabel(date,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, ${items.length} events`} aria-pressed={date===day} aria-current={date===today?"date":undefined} onClick={()=>chooseDay(date)}><span className="cal-day-number">{Number(date.slice(-2))}</span><span className="cal-day-events">{items.slice(0,2).map(event=><span className={`cal-day-event cal-color-${examMap.get(event.examId)!.color}`} key={event.id}><span className="cal-exam-dot"/><span className="cal-event-short">{examMap.get(event.examId)!.shortName} · {event.title}</span></span>)}{items.length>2 && <span className="cal-more">+{items.length-2}<span className="cal-more-word"> more</span></span>}</span></button>;})}
           </div> : <div className="cal-agenda" aria-label="Monthly agenda">{monthEvents.length ? monthEvents.map(event=><div className="cal-agenda-row" key={event.id}><button className="cal-agenda-date" onClick={()=>{jump(event.date);setView("month");}} aria-label={`Show ${dateLabel(event.date)} on calendar`}><b>{dateLabel(event.date,{day:"numeric"})}</b><span>{dateLabel(event.date,{weekday:"short"})}</span></button><EventCard event={event} exam={examMap.get(event.examId)!} today={today}/></div>) : <div className="cal-empty"><CalendarIcon/><h3>No dates here yet.</h3><p>Try another month, add more exams, or check the unverified dates below.</p>{next && <button className="btn btn-quiet btn-sm" onClick={()=>jump(next.date)}>Jump to next event</button>}</div>}</div>}
           <div className="cal-board-footer"><span><i className="cal-today-key"/>Today</span><span><i className="cal-selected-key"/>Selected day</span><span>Tap a date to see the details</span></div>
         </section>
         <div className="cal-lower-grid">
-          <section className="cal-day-panel" aria-labelledby="calendar-day-title"><div className="cal-section-heading"><span className="cal-eyebrow">A CLOSER LOOK</span><h2 id="calendar-day-title">{day===today?"Today":dateLabel(day,{weekday:"short",day:"numeric",month:"long"})}<span className="cal-count-bubble">{dayEvents.length}</span></h2></div>{dayEvents.length ? dayEvents.map(event=><EventCard event={event} exam={examMap.get(event.examId)!} today={today} key={event.id}/>) : <div className="cal-day-empty"><span aria-hidden="true">✧</span><h3>A little breathing room.</h3><p>No verified event for your selected exams on this date.</p><button className="cal-text-button" onClick={()=>jump(today)}>Back to today</button></div>}</section>
+          <section ref={detailRef} className="cal-day-panel" aria-labelledby="calendar-day-title"><div className="cal-section-heading"><span className="cal-eyebrow">A CLOSER LOOK</span><h2 id="calendar-day-title">{day===today?"Today":dateLabel(day,{weekday:"short",day:"numeric",month:"long"})}<span className="cal-count-bubble">{dayEvents.length}</span></h2></div>{dayEvents.length ? dayEvents.map(event=><EventCard event={event} exam={examMap.get(event.examId)!} today={today} key={event.id}/>) : <div className="cal-day-empty"><span aria-hidden="true">✧</span><h3>A little breathing room.</h3><p>No verified event for your selected exams on this date.</p><button className="cal-text-button" onClick={()=>jump(today)}>Back to today</button></div>}</section>
           <section className="cal-upcoming-panel" aria-labelledby="calendar-upcoming-title"><div className="cal-section-heading"><span className="cal-eyebrow">KEEP THESE CLOSE</span><h2 id="calendar-upcoming-title">Coming up next</h2></div>{upcoming.length ? upcoming.slice(0,4).map(event=><div className="cal-upcoming-item" key={event.id}><button className="cal-upcoming-date" aria-label={`Find ${examMap.get(event.examId)!.name} ${event.title} on calendar`} onClick={()=>jump(event.date)}><b>{dateLabel(event.date,{day:"numeric"})}</b><span>{dateLabel(event.date,{month:"short"})}</span></button><EventCard compact event={event} exam={examMap.get(event.examId)!} today={today}/></div>) : <p className="cal-small">No upcoming verified dates match this shortlist and filter.</p>}</section>
         </div>
         <section className="cal-awaiting" aria-labelledby="calendar-awaiting-title"><div className="cal-section-heading"><span className="cal-eyebrow">NO GUESSWORK</span><h2 id="calendar-awaiting-title">Awaiting verified dates <span className="cal-count-bubble">{awaiting.length}</span></h2><p>These milestones have no verified date in this edition. They won’t appear as guessed dates on your calendar.</p></div>{awaiting.length ? <div className="cal-awaiting-list">{awaiting.map(({exam,milestones})=><details key={exam.id} className={`cal-awaiting-exam cal-color-${exam.color}`}><summary><span className="cal-exam-dot"/><b>{exam.name}</b><span>{milestones.length} milestones</span></summary><div className="cal-awaiting-detail"><div>{milestones.map(milestone=><span className="cal-pending-chip" key={milestone}>{MILESTONE_LABELS[milestone]} · Date not verified</span>)}</div><a className="cal-source" target="_blank" rel="noreferrer" href={exam.officialUrl}>Check official exam portal ↗</a></div></details>)}</div> : <p className="cal-small">{selected.length?"All tracked milestones have a verified calendar date.":"Your selected exams will appear here."}</p>}</section>

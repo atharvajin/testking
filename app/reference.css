@@ -1793,7 +1793,7 @@ body:has(.admin-shell) .skip-link { display: none; }
 .admin-stat-card.tone-red::before { background: var(--red); }
 .admin-stat-icon { position: absolute; top: 14px; right: 16px; font-size: .95rem; opacity: .55; }
 .admin-stat-card b { display: block; font-size: 1.75rem; font-weight: 780; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.admin-stat-card > span:last-child { display: block; margin-top: 6px; font-size: .74rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--graphite); }
+.admin-stat-card > span:last-child { display: block; margin-top: 6px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); opacity: .9; }
 
 .admin-split { display: grid; gap: 20px; padding: 20px 36px 0; }
 .admin-split-2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }

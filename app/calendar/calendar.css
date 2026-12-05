@@ -54,7 +54,7 @@
 .cal-device-note { border-top: 1px solid var(--rule); color: var(--faint); font-size: .65rem; padding: 12px 4px 0; margin-top: 10px; }
 .cal-picker-empty { padding: 20px 8px; font-size: .8rem; color: var(--graphite); }
 .cal-main-column { min-width: 0; }
-.cal-board { border: 1px solid var(--rule); background: var(--sheet); border-radius: 18px; overflow: hidden; }
+.cal-board { border: 1px solid var(--rule); background: var(--sheet); border-radius: 18px; overflow: hidden; scroll-margin-top: 88px; }
 .cal-board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 20px 14px; }
 .cal-month-switch { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .cal-month-switch h2 { font: 700 1.15rem/1.3 var(--font-ui); letter-spacing: -.025em; white-space: nowrap; min-width: 155px; text-align: center; }
@@ -92,7 +92,7 @@
 .cal-today-key { background: var(--pen); border-radius: 50%; }
 .cal-selected-key { background: var(--pen-soft); border: 1px solid var(--pen); border-radius: 2px; }
 .cal-lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; align-items: start; }
-.cal-day-panel, .cal-upcoming-panel { border: 1px solid var(--rule); border-radius: 16px; background: var(--sheet); padding: 20px; min-width: 0; }
+.cal-day-panel, .cal-upcoming-panel { border: 1px solid var(--rule); border-radius: 16px; background: var(--sheet); padding: 20px; min-width: 0; scroll-margin-top: 80px; }
 .cal-section-heading { margin-bottom: 18px; }
 .cal-section-heading h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; font: 700 1.08rem/1.3 var(--font-ui); letter-spacing: -.025em; margin-top: 7px; }
 .cal-section-heading > p { font-size: .78rem; color: var(--graphite); margin-top: 9px; line-height: 1.6; }
@@ -183,6 +183,8 @@
   .cal-picker h2 { font-size: .92rem; }
   .cal-picker-toggle { font-size: .7rem; padding: 8px; gap: 8px; }
   .cal-exam-options { grid-template-columns: 1fr; }
+  .cal-exam-choice b { font-size: .85rem; }
+  .cal-exam-choice small, .cal-source, .cal-event-meta, .cal-countdown, .cal-pending-chip { font-size: .73rem; }
   .cal-board-toolbar { padding: 15px 10px 12px; flex-wrap: wrap; }
   .cal-month-switch { gap: 5px; flex: 1; justify-content: flex-start; }
   .cal-month-switch h2 { min-width: 0; padding: 0 5px; font-size: 1rem; }
