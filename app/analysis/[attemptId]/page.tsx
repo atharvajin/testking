@@ -226,13 +226,13 @@ export default async function AnalysisPage({
             <tbody>
               {topicStats.map((t) => (
                 <tr key={t.topic}>
-                  <td>{t.topic}</td>
-                  <td className="r">{t.total}</td>
-                  <td className="r">{t.right}</td>
-                  <td className="r">{t.wrong}</td>
-                  <td className="r">{t.left}</td>
-                  <td className="r">{t.accuracy}%</td>
-                  <td className="r">{Math.round(t.avgSec)}s</td>
+                  <td data-label="Topic">{t.topic}</td>
+                  <td data-label="Questions" className="r">{t.total}</td>
+                  <td data-label="Correct" className="r">{t.right}</td>
+                  <td data-label="Wrong" className="r">{t.wrong}</td>
+                  <td data-label="Skipped" className="r">{t.left}</td>
+                  <td data-label="Accuracy" className="r">{t.accuracy}%</td>
+                  <td data-label="Avg sec/Q" className="r">{Math.round(t.avgSec)}s</td>
                 </tr>
               ))}
             </tbody>
@@ -265,12 +265,12 @@ export default async function AnalysisPage({
                 if (!stat) return null;
                 return (
                   <tr key={d}>
-                    <td>{d.charAt(0).toUpperCase() + d.slice(1)}</td>
-                    <td className="r">{stat.total}</td>
-                    <td className="r">{stat.right}</td>
-                    <td className="r">{stat.wrong}</td>
-                    <td className="r">{stat.left}</td>
-                    <td className="r">{stat.accuracy}%</td>
+                    <td data-label="Difficulty">{d.charAt(0).toUpperCase() + d.slice(1)}</td>
+                    <td data-label="Questions" className="r">{stat.total}</td>
+                    <td data-label="Correct" className="r">{stat.right}</td>
+                    <td data-label="Wrong" className="r">{stat.wrong}</td>
+                    <td data-label="Skipped" className="r">{stat.left}</td>
+                    <td data-label="Accuracy" className="r">{stat.accuracy}%</td>
                   </tr>
                 );
               })}
@@ -303,13 +303,13 @@ export default async function AnalysisPage({
             <tbody>
               {sections.map((s) => (
                 <tr key={s.id}>
-                  <td>{s.name}</td>
-                  <td className="r">{s.seconds ? formatDuration(s.seconds) : "—"}</td>
-                  <td className="r">{s.marksPerMinute}</td>
-                  <td className="r">{Math.round(s.avgSec)}s</td>
-                  <td className="r">{s.target}s</td>
-                  <td className="r">{s.accuracy}%</td>
-                  <td className="r">{s.score}</td>
+                  <td data-label="Section">{s.name}</td>
+                  <td data-label="Time" className="r">{s.seconds ? formatDuration(s.seconds) : "—"}</td>
+                  <td data-label="Marks/min" className="r">{s.marksPerMinute}</td>
+                  <td data-label="Avg sec/Q" className="r">{Math.round(s.avgSec)}s</td>
+                  <td data-label="Target" className="r">{s.target}s</td>
+                  <td data-label="Accuracy" className="r">{s.accuracy}%</td>
+                  <td data-label="Score" className="r">{s.score}</td>
                 </tr>
               ))}
             </tbody>
@@ -339,10 +339,10 @@ export default async function AnalysisPage({
               <tbody>
                 {sinks.map((s) => (
                   <tr key={s.number}>
-                    <td>{s.number}</td>
-                    <td className="r">{formatDuration(s.seconds)}</td>
-                    <td>{items.find((i) => i.number === s.number)?.sectionName || "—"}</td>
-                    <td className="r">{s.outcome === "skipped" ? "Unattempted" : s.outcome.charAt(0).toUpperCase() + s.outcome.slice(1)}</td>
+                    <td data-label="Q">{s.number}</td>
+                    <td data-label="Time" className="r">{formatDuration(s.seconds)}</td>
+                    <td data-label="Section">{items.find((i) => i.number === s.number)?.sectionName || "—"}</td>
+                    <td data-label="Outcome" className="r">{s.outcome === "skipped" ? "Unattempted" : s.outcome.charAt(0).toUpperCase() + s.outcome.slice(1)}</td>
                   </tr>
                 ))}
               </tbody>
