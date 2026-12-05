@@ -34,8 +34,8 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   const [view,setView]=useState<"month" | "agenda">("month");
   const [pickerOpen,setPickerOpen]=useState(false);
   const [exportMessage,setExportMessage]=useState("");
+  const [dayOpen,setDayOpen]=useState(false);
   const boardRef=useRef<HTMLElement>(null);
-  const detailRef=useRef<HTMLElement>(null);
   useEffect(()=>{
     try {
       const saved=localStorage.getItem(SELECTION_KEY);
@@ -45,6 +45,14 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   },[exams]);
   useEffect(()=>{ if (loaded) { try { localStorage.setItem(SELECTION_KEY,JSON.stringify(selected)); } catch { /* Device preferences are optional. */ } } },[selected,loaded]);
   useEffect(()=>{ const tick=()=>setToday(indiaToday()); tick(); const interval=setInterval(tick,60000); return ()=>clearInterval(interval); },[]);
+  useEffect(()=>{
+    if (!dayOpen) return;
+    const onKey=(event:KeyboardEvent)=>{ if (event.key==="Escape") setDayOpen(false); };
+    document.addEventListener("keydown",onKey);
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    return ()=>{ document.removeEventListener("keydown",onKey); document.body.style.overflow=previousOverflow; };
+  },[dayOpen]);
   const examMap=useMemo(()=>new Map(exams.map(exam=>[exam.id,exam])),[exams]);
   const followed=useMemo(()=>exams.filter(exam=>selected.includes(exam.id)),[exams,selected]);
   const selectedEvents=useMemo(()=>sortedEvents(events.filter(event=>selected.includes(event.examId))),[events,selected]);
@@ -62,7 +70,7 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   const toggle=(id:string)=>setSelected(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id]);
   const scrollTo=(element:HTMLElement|null)=>element?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   const jump=(date:string)=>{setMonth(date.slice(0,7));setDay(date);scrollTo(boardRef.current);};
-  const chooseDay=(date:string)=>{setDay(date);if(date.slice(0,7)!==month)setMonth(date.slice(0,7));if(window.matchMedia("(max-width: 650px)").matches)requestAnimationFrame(()=>scrollTo(detailRef.current));};
+  const chooseDay=(date:string)=>{setDay(date);if(date.slice(0,7)!==month)setMonth(date.slice(0,7));setDayOpen(true);};
   const move=(delta:number)=>{const nextMonth=shiftMonth(month,delta);setMonth(nextMonth);setDay(nextMonth+"-01");};
   const exportCalendar=()=>{
     const exported=selectedEvents.filter(event=>(event.endDate??event.date)>=today);
@@ -74,8 +82,7 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   return <div className="cal-page wrap">
     <section className="cal-hero" aria-labelledby="calendar-title">
       <div className="cal-hero-copy"><span className="cal-eyebrow"><CalendarIcon/> YOUR NEXT CHAPTER, ON TIME</span><h1 id="calendar-title">Big plans.<br/><em>Zero missed dates.</em></h1><p>Every exam you’re chasing. Every next step, together.<br className="cal-desktop-break"/> Build a calendar that follows your ambitions.</p><div className="cal-hero-facts"><span><b>{followed.length}</b> exams followed</span><span><b>{soon}</b> dates in the next 30 days</span><span>India time · IST</span></div></div>
-      <div className="cal-next-row">
-        <div className="cal-next-card">
+      <div className="cal-next-card">
           <div className="cal-next-label"><span className="cal-live-dot"/> NEXT ON YOUR RADAR</div>
           {next ? (
             <>
@@ -103,26 +110,6 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
               <p>{selected.length ? "No upcoming verified date matches your filters." : "Select one or more exams below."}</p>
             </div>
           )}
-        </div>
-        <section ref={detailRef} className="cal-day-panel" aria-labelledby="calendar-day-title">
-          <div className="cal-section-heading">
-            <span className="cal-eyebrow">A CLOSER LOOK</span>
-            <h2 id="calendar-day-title">
-              {day === today ? "Today" : dateLabel(day, { weekday: "short", day: "numeric", month: "long" })}
-              <span className="cal-count-bubble">{dayEvents.length}</span>
-            </h2>
-          </div>
-          {dayEvents.length ? (
-            dayEvents.map((event) => <EventCard event={event} exam={examMap.get(event.examId)!} today={today} key={event.id} />)
-          ) : (
-            <div className="cal-day-empty">
-              <span aria-hidden="true">✧</span>
-              <h3>A little breathing room.</h3>
-              <p>No verified event for your selected exams on this date.</p>
-              <button className="cal-text-button" onClick={() => jump(today)}>Back to today</button>
-            </div>
-          )}
-        </section>
       </div>
     </section>
     <div className="cal-workspace">
@@ -156,5 +143,31 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
         {exportMessage && <p className="notice" role="status">{exportMessage}</p>}
       </div>
     </div>
+    {dayOpen && (
+      <div className="cal-modal-backdrop" onClick={()=>setDayOpen(false)}>
+        <div className="cal-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-day-title" onClick={(event)=>event.stopPropagation()}>
+          <div className="cal-modal-head">
+            <div className="cal-section-heading">
+              <span className="cal-eyebrow">A CLOSER LOOK</span>
+              <h2 id="calendar-day-title">
+                {day === today ? "Today" : dateLabel(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                <span className="cal-count-bubble">{dayEvents.length}</span>
+              </h2>
+            </div>
+            <button autoFocus className="cal-modal-close" onClick={()=>setDayOpen(false)} aria-label="Close day details">×</button>
+          </div>
+          {dayEvents.length ? (
+            dayEvents.map((event) => <EventCard event={event} exam={examMap.get(event.examId)!} today={today} key={event.id} />)
+          ) : (
+            <div className="cal-day-empty">
+              <span aria-hidden="true">✧</span>
+              <h3>A little breathing room.</h3>
+              <p>No verified event for your selected exams on this date.</p>
+              <button className="cal-text-button" onClick={()=>{setDayOpen(false);jump(today);}}>Back to today</button>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
   </div>;
 }
