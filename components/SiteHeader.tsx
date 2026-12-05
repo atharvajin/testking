@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function SiteHeader({ name }: { name: string | null }) {
+export default function SiteHeader({ name, isAdmin = false }: { name: string | null; isAdmin?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
@@ -128,6 +128,11 @@ export default function SiteHeader({ name }: { name: string | null }) {
                 </span>
                 <span className="who-name">{name.split(" ")[0]}</span>
               </Link>
+              {isAdmin && (
+                <Link className="btn btn-quiet btn-sm" href="/admin">
+                  View admin
+                </Link>
+              )}
               <form action="/auth/signout" method="post">
                 <button className="btn btn-quiet btn-sm">Sign out</button>
               </form>
