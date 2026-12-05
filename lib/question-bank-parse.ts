@@ -11,6 +11,8 @@ export type ParsedQuestion = {
   correct_index: number;
   difficulty: "easy" | "medium" | "hard";
   topic?: string;
+  main_category?: string;
+  sub_topic?: string;
   explanation?: string;
 };
 
@@ -105,7 +107,14 @@ export function parseCsvBank(text: string): ParsedBank {
   const headers = rows[0].map(norm);
 
   const stemCol = findColumn(headers, ["question", "stem", "question text", "question stem"]);
-  const sectionCol = findColumn(headers, ["section", "section name", "topic", "subject", "category"]);
+  const sectionCol = findColumn(headers, [
+    "section", "section name", "section_name", "subject", "category",
+    "section_category", "cat", "cat_name", "category_name", "area", "stream",
+  ]);
+  const topicCol = findColumn(headers, [
+    "topic", "sub_topic", "subtopic", "main_category", "sub-category",
+    "sub category", "question_topic", "theme",
+  ]);
   const answerCol = findColumn(headers, ["answer", "correct answer", "correct option", "correct index", "key", "ans"]);
   const explanationCol = findColumn(headers, ["explanation", "solution", "reason"]);
   const difficultyCol = findColumn(headers, ["difficulty", "level"]);
@@ -136,6 +145,7 @@ export function parseCsvBank(text: string): ParsedBank {
     const correct = answerIndex(row[answerCol] ?? "");
     if (correct === null) continue;
     const sectionName = clean(row[sectionCol] ?? "") || "General";
+    const topicName = topicCol >= 0 ? clean(row[topicCol] ?? "") : undefined;
     const position = (counters.get(sectionName) ?? 0) + 1;
     counters.set(sectionName, position);
     questions.push({
@@ -146,6 +156,9 @@ export function parseCsvBank(text: string): ParsedBank {
       options,
       correct_index: correct,
       difficulty: difficultyOf(row[difficultyCol]),
+      topic: topicName || undefined,
+      main_category: topicName || sectionName,
+      sub_topic: topicName || undefined,
       explanation: explanationCol >= 0 ? clean(row[explanationCol] ?? "") || undefined : undefined,
     });
   }
