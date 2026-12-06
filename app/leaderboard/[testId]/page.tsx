@@ -43,7 +43,7 @@ export default async function LeaderboardPage({ params, searchParams }: {
             {board.rows.length ? board.rows.map((r) => (
               <tr key={r.ordinal} className={r.isMe ? "leaderboard-me" : undefined}>
                 <td><span className="leaderboard-rank">#{r.rank}</span></td>
-                <td><span className="leaderboard-name">{r.name}{r.isMe ? " (you)" : ""}</span>{r.isDemo && <span className="chip">Sample</span>}</td>
+                <td><span className="leaderboard-name">{r.name}{r.isMe ? " (you)" : ""}</span></td>
                 <td className="r leaderboard-score">{r.score}</td>
                 <td className="r">{r.accuracy === null ? "—" : r.accuracy + "%"}</td>
                 <td className="r">{r.submittedAt ? new Date(r.submittedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "Sample data"}</td>
