@@ -30,16 +30,17 @@ export default function AdminHeatmaps({pages,initialError,collection}:{pages:Hea
   const page=pages.find(p=>p.id===pageId);
   const [width,setWidth]=useState(()=>pages[0]?.widths.reduce((best,n)=>Math.abs(n-1280)<Math.abs(best-1280)?n:best,pages[0]?.widths[0]||1280)||1280);
   const [days,setDays]=useState(7),[view,setView]=useState<"click"|"scroll">("click");
-  const [data,setData]=useState<(HeatmapData&{checkedAt:string})|null>(null);
+  const [received,setData]=useState<(HeatmapData&{checkedAt:string;selection:string})|null>(null);
   const [error,setError]=useState(initialError||""),[loading,setLoading]=useState(false),[refresh,setRefresh]=useState(0);
   const [privacy,setPrivacy]=useState<boolean|null>(null);
   const [image,setImage]=useState<{key:string;width:number;height:number}|null>(null),[imageError,setImageError]=useState("");
   const selection=new URLSearchParams({page:pageId,width:String(width),days:String(days)}).toString(),imageKey=`${pageId}:${width}`;
+  const data=received?.selection===selection?received:null;
   useEffect(()=>{setPrivacy(browserPrivacyOptOut(navigator));},[]);
   useEffect(()=>{
     if(!pageId||!page?.widths.includes(width))return;
-    const controller=new AbortController();setLoading(true);setError("");setData(null);
-    void fetch(`/api/admin/heatmaps?${selection}`,{signal:controller.signal,cache:"no-store"}).then(async response=>{if(!response.ok){const body=await response.json();throw new Error(body.error);}return response.json();}).then(body=>{if(!controller.signal.aborted)setData(body);}).catch(reason=>{if(!controller.signal.aborted)setError(messages[reason.message]?reason.message:"unavailable");}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    const controller=new AbortController();setLoading(true);setError("");
+    void fetch(`/api/admin/heatmaps?${selection}`,{signal:controller.signal,cache:"no-store"}).then(async response=>{if(!response.ok){const body=await response.json();throw new Error(body.error);}return response.json();}).then(body=>{if(!controller.signal.aborted)setData({...body,selection,checkedAt:new Date().toISOString()});}).catch(reason=>{if(!controller.signal.aborted)setError(messages[reason.message]?reason.message:"unavailable");}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
   },[pageId,page,width,selection,refresh]);
   useEffect(()=>{const timer=setInterval(()=>{if(document.visibilityState==="visible")setRefresh(n=>n+1);},60000);return()=>clearInterval(timer);},[]);
@@ -75,7 +76,7 @@ export default function AdminHeatmaps({pages,initialError,collection}:{pages:Hea
         {imageError?<p className="hm-state">The page preview is temporarily unavailable. Refresh to try again.</p>:<div className="hm-preview-scroll"><div className="hm-preview" style={{maxWidth:width}}>
           {/* An authenticated image keeps snapshots private to admins. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={imageKey+refresh} src={`/api/admin/heatmaps/image?${selection}`} alt={`Page preview for ${page?.name}`} onLoad={e=>{const img=e.currentTarget;setImage({key:imageKey,width:img.naturalWidth,height:img.naturalHeight});}} onError={()=>setImageError(imageKey)}/>
+          <img key={imageKey} src={`/api/admin/heatmaps/image?page=${pageId}&width=${width}`} alt={`Page preview for ${page?.name}`} onLoad={e=>{const img=e.currentTarget;setImage({key:imageKey,width:img.naturalWidth,height:img.naturalHeight});}} onError={()=>setImageError(imageKey)}/>
           {currentImage&&view==="click"&&<ClickOverlay points={data.clicks} width={currentImage.width} height={currentImage.height}/>}
           {currentImage&&view==="scroll"&&data.scroll.length>0&&<div className="hm-scroll-overlay" aria-label="Scroll reach over the page">{Array.from({length:20},(_,i)=>{const reach=scrollReach(data.scroll,currentImage.height*i/20);return <div key={i} style={{background:`hsla(${240-(reach/100)*240},90%,50%,.36)`}} title={`About ${reach}% reached this depth`}/>;})}</div>}
         </div></div>}
