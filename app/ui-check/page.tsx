@@ -5,6 +5,8 @@ import ResultReview from "@/components/ResultReview";
 import type { ReviewItem } from "@/components/ResultReview";
 import TestTable from "@/components/TestTable";
 import type { TestMeta } from "@/lib/types";
+import ShareResult from "@/components/ShareResult";
+import AdminHeatmap from "@/components/AdminHeatmap";
 
 export default async function UICheck({
   searchParams,
@@ -13,6 +15,8 @@ export default async function UICheck({
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const { view } = await searchParams;
+  if(view==="share")return <div className="wrap page"><h1>Synthetic sharing fixture</h1><ShareResult text="Practice fixture: 42/60. Practise with ILoveMocks."/></div>;
+  if(view==="heatmap")return <div className="wrap page"><h1>Synthetic heatmap fixture</h1><AdminHeatmap data={{pages:[{path:"/",clicks:12}],cells:[{x:3,y:5,clicks:10},{x:10,y:20,clicks:2}]}}/></div>;
   const uid = (n: number) =>
     "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
   if(view==="catalogue")return <div className="wrap page"><h1>Practice catalogue fixture</h1><TestTable tests={[

@@ -33,7 +33,7 @@ export default function StartTestForm({
       </label>
       <div className="cta-row">
         <StartButton agreed={agreed} />
-        <Link className="btn btn-ghost" href="/exams/snap">
+        <Link className="btn btn-ghost" href="/exams">
           Back to mocks
         </Link>
       </div>

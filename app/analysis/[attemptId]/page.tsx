@@ -7,7 +7,7 @@ import { isGuest } from "@/lib/guest-access";
 import { sectionStyle, expectedMark, signed } from "@/lib/presentation";
 import { formatDuration, marksPerMinute, targetSeconds, timeSinks, whatIfSkipWrong } from "@/lib/analytics";
 
-export const metadata = { title: "Test Analysis - TestKing" };
+export const metadata = { title: "Test Analysis - ILoveMocks" };
 
 export default async function AnalysisPage({
   params,

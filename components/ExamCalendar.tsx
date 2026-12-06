@@ -76,7 +76,7 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
     const exported=selectedEvents.filter(event=>(event.endDate??event.date)>=today);
     const blob=new Blob([calendarIcs(exported,exams)],{type:"text/calendar;charset=utf-8"});
     const url=URL.createObjectURL(blob),link=document.createElement("a");
-    link.href=url;link.download="testking-exam-calendar.ics";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    link.href=url;link.download="ilovemocks-exam-calendar.ics";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     setExportMessage(`Exported ${exported.length} upcoming dates. This file is a snapshot, not a live subscription.`);
   };
   return <div className="cal-page wrap">

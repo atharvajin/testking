@@ -3,7 +3,7 @@ import { getAdminDashboard, getAdminUsers, toggleBlockUser, resolveReportedQuest
 import { AdminActionButton } from "@/components/AdminActionButton";
 import { createClient, getUser } from "@/lib/supabase/server";
 
-export const metadata = { title: "Admin — TestKing" };
+export const metadata = { title: "Admin — ILoveMocks" };
 
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", {
@@ -45,9 +45,9 @@ export default async function AdminPage({
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <span className="admin-brand-mark" aria-hidden="true">TK</span>
+          <span className="admin-brand-mark" aria-hidden="true">IM</span>
           <span>
-            <b>TestKing</b>
+            <b>ILoveMocks</b>
             <small>Admin console</small>
           </span>
         </div>
@@ -55,6 +55,7 @@ export default async function AdminPage({
           <a href="#top" className="admin-nav-link active"><span>◈</span>Overview</a>
           <a href="#users" className="admin-nav-link"><span>◉</span>Users</a>
           <a href="/admin/question-banks" className="admin-nav-link"><span>▤</span>Question banks</a>
+          <Link href="/admin/heatmaps" className="admin-nav-link"><span>◫</span>Heatmaps</Link>
           <a href="#reports" className="admin-nav-link"><span>⚑</span>Reports</a>
           <a href="#mocks" className="admin-nav-link"><span>▥</span>Most given</a>
         </nav>

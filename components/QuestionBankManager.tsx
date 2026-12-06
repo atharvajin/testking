@@ -93,11 +93,11 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
           <div className="qb-form-grid">
             <label>
               Exam name
-              <input name="exam_name" defaultValue="SNAP 2026" required />
+              <input name="exam_name" placeholder="Exam name" required />
             </label>
             <label>
               Exam slug
-              <input name="exam_slug" defaultValue="snap" required pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+              <input name="exam_slug" placeholder="exam-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" />
             </label>
             <label>
               Mock name

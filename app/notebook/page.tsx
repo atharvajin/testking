@@ -58,7 +58,7 @@ export default async function NotebookPage() {
             Complete a mock and your incorrect answers will appear here
             automatically.
           </p>
-          <Link className="btn btn-pen" href="/exams/snap">
+          <Link className="btn btn-pen" href="/exams">
             Choose a mock
           </Link>
         </div>

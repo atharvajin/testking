@@ -4,7 +4,7 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import { UUID } from "@/lib/exam";
 import type { MockLeaderboard } from "@/lib/types";
 
-export const metadata = { title: "Leaderboard - TestKing" };
+export const metadata = { title: "Leaderboard - ILoveMocks" };
 
 export default async function LeaderboardPage({ params, searchParams }: {
   params: Promise<{ testId: string }>;

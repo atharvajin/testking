@@ -17,7 +17,7 @@ export default function GuestClaim({ attemptId, next }: { attemptId?: string; ne
     <h1>{title}</h1>
     <p>{attemptId ? "Your answers have been submitted and saved." : "Try Mock 1 as a guest. A free account unlocks every mock and result."}</p>
     <dialog ref={dialog} className="modal guest-signup-modal" aria-labelledby="guest-signup-title"
-      onCancel={e => { e.preventDefault(); router.push("/exams/snap"); }}>
+      onCancel={e => { e.preventDefault(); router.push("/exams"); }}>
       <h2 id="guest-signup-title">{mode === "signin" ? "Sign in to continue" : title}</h2>
       <p className="muted small">{attemptId ? "Your submitted answers are safe. Sign up or sign in to view your score, analysis and solutions." : "Only Mock 1 is available to guests. Create your free account to take all mocks and view results."}</p>
       <form className="auth-form" onSubmit={async e => {
@@ -40,7 +40,7 @@ export default function GuestClaim({ attemptId, next }: { attemptId?: string; ne
       </form>
       <div className="row">
         <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(undefined); setMessage(undefined); }}>{mode === "signup" ? "Already have an account? Sign in" : "Create a new account"}</button>
-        <Link className="btn btn-ghost" href="/exams/snap">Back to mocks</Link>
+        <Link className="btn btn-ghost" href="/exams">Back to mocks</Link>
       </div>
     </dialog>
   </div>;

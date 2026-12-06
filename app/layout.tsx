@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
+import HeatmapTracker from "@/components/HeatmapTracker";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -19,11 +20,11 @@ const sourceSerif = Source_Serif_4({
 
 export const metadata: Metadata = {
   title: {
-    default: "TestKing — Free SNAP Mock Tests",
-    template: "%s | TestKing",
+    default: "ILoveMocks — Free Mock Tests & Exam Practice",
+    template: "%s | ILoveMocks",
   },
   description:
-    "Full-length SNAP practice mocks, a timed exam screen, saved progress, clear results and step-by-step explanations.",
+    "Prepare for your exams with full-length mocks, sectional tests, previous year papers, daily practice and detailed results.",
 };
 
 export default function RootLayout({
@@ -68,6 +69,7 @@ export default function RootLayout({
         <main id="main-content">{children}</main>
         <Footer />
         <AnalyticsTracker />
+        <HeatmapTracker />
       </body>
     </html>
   );

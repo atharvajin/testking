@@ -14,7 +14,7 @@ const date = (value: string) =>
     timeZone: "Asia/Kolkata",
   });
 
-export const metadata = { title: "Question banks — TestKing Admin" };
+export const metadata = { title: "Question banks — ILoveMocks Admin" };
 
 export default async function QuestionBanksPage() {
   const {
@@ -37,9 +37,9 @@ export default async function QuestionBanksPage() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <span className="admin-brand-mark" aria-hidden="true">TK</span>
+          <span className="admin-brand-mark" aria-hidden="true">IM</span>
           <span>
-            <b>TestKing</b>
+            <b>ILoveMocks</b>
             <small>Admin console</small>
           </span>
         </div>
@@ -49,7 +49,8 @@ export default async function QuestionBanksPage() {
           <a href="/admin/question-banks" className="admin-nav-link active"><span>▤</span>Question banks</a>
           <a href="/admin#reports" className="admin-nav-link"><span>⚑</span>Reports</a>
           <a href="/admin#mocks" className="admin-nav-link"><span>▥</span>Most given</a>
-        </nav>
+        <Link href="/admin/heatmaps" className="admin-nav-link"><span>◫</span>Heatmaps</Link>
+</nav>
         <div className="admin-side-foot">
           <div className="admin-who">
             <span className="admin-avatar" aria-hidden="true">

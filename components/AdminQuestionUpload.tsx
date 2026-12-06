@@ -48,10 +48,10 @@ export function AdminQuestionUpload() {
           value={json}
           onChange={(e) => setJson(e.target.value)}
           placeholder='{
-  "exam_slug": "snap",
-  "exam_name": "SNAP 2026",
-  "test_slug": "snap-mock-01",
-  "test_name": "SNAP Mock Test 01",
+  "exam_slug": "your-exam",
+  "exam_name": "Your Exam",
+  "test_slug": "your-exam-mock-01",
+  "test_name": "Your Exam Mock Test 01",
   "duration_minutes": 60,
   "correct_mark": 1,
   "wrong_mark": -0.25,

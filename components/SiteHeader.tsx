@@ -37,7 +37,7 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
   return (
     <header className="site-head">
       <div className="wrap">
-        <Link className="brand" href="/" aria-label="TestKing home">
+        <Link className="brand" href="/" aria-label="ILoveMocks home">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <g fill="none" strokeWidth="5" transform="rotate(-90 16 16)">
               <circle
@@ -73,9 +73,9 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
               />
             </g>
           </svg>
-          <span>TestKing</span>
+          <span>ILoveMocks</span>
         </Link>
-        <span className="proto">SNAP 2026</span>
+        <span className="proto">Mock tests</span>
         <nav
           className={"nav" + (open ? " open" : "")}
           id="site-navigation"
@@ -90,6 +90,7 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
               {label}
             </Link>
           ))}
+          {isAdmin && <Link className="nav-admin-link" href="/admin">Admin</Link>}
         </nav>
         <div className="head-actions">
           <button

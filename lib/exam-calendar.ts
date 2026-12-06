@@ -48,7 +48,7 @@ function foldIcs(line: string): string {
 }
 export function calendarIcs(events: CalendarEvent[], exams: CalendarExam[], now = new Date()): string {
   const names=new Map(exams.map(exam=>[exam.id,exam.name]));
-  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//TestKing//Exam Calendar//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:TestKing Exam Calendar"];
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ILoveMocks//Exam Calendar//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:ILoveMocks Exam Calendar"];
   const stamp=now.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
   for (const event of sortedEvents(events)) {
     lines.push("BEGIN:VEVENT",`UID:${event.id}@calendar.testking`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${event.date.replaceAll("-","")}`,`DTEND;VALUE=DATE:${addDays(event.endDate??event.date,1).replaceAll("-","")}`,`SUMMARY:${escapeIcs(`${names.get(event.examId)??event.examId}: ${event.title}`)}`,`DESCRIPTION:${escapeIcs(`${event.tentative?"Tentative schedule. ":""}${event.note??""}\nOfficial source: ${event.sourceUrl}\nThis export is a snapshot, not a live subscription.`)}`,`URL:${event.sourceUrl}`,`STATUS:${event.tentative?"TENTATIVE":"CONFIRMED"}`,"END:VEVENT");

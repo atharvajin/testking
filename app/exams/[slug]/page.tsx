@@ -43,8 +43,8 @@ export default async function ExamSeries({
             We’re preparing the papers. Explore the available mocks while you
             wait.
           </p>
-          <Link className="btn btn-pen" href="/exams/snap">
-            Explore SNAP mocks
+          <Link className="btn btn-pen" href="/exams">
+            Explore available mocks
           </Link>
         </div>
       )}

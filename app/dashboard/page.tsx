@@ -56,7 +56,7 @@ export default async function DashboardPage() {
             what comes next.
           </p>
         </div>
-        <Link className="btn btn-pen" href="/exams/snap">
+        <Link className="btn btn-pen" href="/exams">
           Take a mock
         </Link>
       </div>
@@ -102,7 +102,7 @@ export default async function DashboardPage() {
                 Choose a quiet hour. Pick a section order, keep an eye on the
                 clock, and leave time to review.
               </p>
-              <Link className="btn btn-ghost space-top" href="/exams/snap">
+              <Link className="btn btn-ghost space-top" href="/exams">
                 Start a mock
               </Link>
             </>
@@ -117,7 +117,7 @@ export default async function DashboardPage() {
           </p>
           <Link
             className="btn btn-ghost space-top"
-            href={completed.length ? "/notebook" : "/exams/snap"}
+            href={completed.length ? "/notebook" : "/exams"}
           >
             {completed.length
               ? "Open mistake notebook"
@@ -246,7 +246,7 @@ export default async function DashboardPage() {
           <div className="empty">
             <h3>A clean answer sheet.</h3>
             <p>Your results will appear here after you take a mock.</p>
-            <Link className="btn btn-pen" href="/exams/snap">
+            <Link className="btn btn-pen" href="/exams">
               Start your first mock
             </Link>
           </div>

@@ -22,9 +22,10 @@ function sectionPill(slug: string) {
   );
 }
 
-export const metadata = { title: "Exams - TestKing" };
+export const metadata = { title: "Exams - ILoveMocks" };
 
-export default async function ExamsPage() {
+export default async function ExamsPage({searchParams}:{searchParams:Promise<{type?:string}>}) {
+  const {type="all"}=await searchParams;
   const [exams,catalog,attempts] = await Promise.all([getExams(),getCatalog(),getAttemptsForUser()]);
   const live = exams.filter((e) => e.status === "live");
   const soon = exams.filter((e) => e.status !== "live");
@@ -39,7 +40,7 @@ export default async function ExamsPage() {
           </p>
         </div>
       </div>
-      <TestTable tests={catalog.tests} attempts={attempts} exams={exams}/>
+      <TestTable key={type} tests={catalog.tests} attempts={attempts} exams={exams} initialKind={type}/>
 
       {live.length > 0 && (
         <section className="block" aria-labelledby="live-heading">
@@ -124,11 +125,9 @@ export default async function ExamsPage() {
       )}
 
       <section className="block">
-        <h2>About TestKing practice</h2>
+        <h2>About ILoveMocks practice</h2>
         <p className="lead">
-          TestKing is an independent practice platform and is not affiliated with
-          Symbiosis International (Deemed University). Confirm official exam
-          details on the SNAP website.
+          ILoveMocks is an independent practice platform and is not affiliated with any exam authority, college or government body. Confirm official dates, eligibility and rules on the relevant exam authority’s website.
         </p>
       </section>
     </div>

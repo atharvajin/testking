@@ -582,7 +582,7 @@ export default function TestRunner({
     <div className="exam ex-shell">
       <header className="ex-bar">
         <div style={{ minWidth: 0 }}>
-          <div className="ex-brand">TestKing</div>
+          <div className="ex-brand">ILoveMocks</div>
           <div className="ex-title">{testName}</div>
         </div>
         <div className="ex-header-actions">

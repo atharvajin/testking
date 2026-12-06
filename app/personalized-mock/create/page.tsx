@@ -107,7 +107,7 @@ export default function CreatePersonalizedMockPage() {
               then come back here to review your mistakes.
             </p>
           </div>
-          <Link className="btn btn-pen" href="/exams/snap">
+          <Link className="btn btn-pen" href="/exams">
             Start a mock
           </Link>
         </div>

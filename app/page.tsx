@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { getExams, getTestsForExam } from "@/lib/queries";
+import { getCatalog } from "@/lib/catalog";
 
 // The header reads session cookies; the public catalog has its own shared cache.
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
   {
-    title: "SNAP-true",
-    label: "60 questions in 60 minutes",
-    desc: "English 10, Reasoning 20, Quant 20, Ethics 10. One shared clock, no sectional limits, +1 for right and −0.25 for wrong.",
+    title: "Exam-focused",
+    label: "The right paper for your goal",
+    desc: "Choose full-length mocks, sectional tests, previous year papers or daily practice. Check each paper’s timing, sections and marking rules before you begin.",
   },
   {
     title: "Free",
@@ -27,12 +27,6 @@ const FEATURES = [
   },
 ];
 
-const STATS = [
-  { value: "5", label: "full SNAP mocks" },
-  { value: "300", label: "pattern-true questions" },
-  { value: "4", label: "sections, one clock" },
-  { value: "100%", label: "free, no signup" },
-];
 
 const WHY = [
   {
@@ -52,19 +46,16 @@ const WHY = [
   },
   {
     title: "Planner",
-    label: "Best of three attempts",
-    desc: "Plan the 13, 19 and 26 December windows and take each mock up to three times, keeping your best score.",
+    label: "Build a steady practice routine",
+    desc: "Choose your next mock, review mistakes and practise weak concepts. Follow exam milestones in your calendar.",
   },
 ];
 
 export default async function Home() {
-  const exams = await getExams();
-  const exam = exams.find((e) => e.slug === "snap");
-  const tests = exam ? await getTestsForExam(exam.id) : [];
-  const first = tests.find((t) => t.status === "live");
-  const startHref = first ? "/tests/" + first.slug : "/exams/snap";
-  const correctMark = Number(exam?.correct_mark ?? 1);
-  const wrongMark = Number(exam?.wrong_mark ?? -0.25);
+  const {tests:papers} = await getCatalog();
+  const tests=papers.filter(paper=>paper.status==="live");
+  const startHref="/exams";
+  const STATS=[{value:String(tests.length),label:"available practice papers"},{value:String(tests.reduce((n,paper)=>n+paper.total_questions,0)),label:"questions across these papers"},{value:"4",label:"ways to practise"},{value:"Free",label:"account and practice"}];
 
   return (
     <>
@@ -75,39 +66,32 @@ export default async function Home() {
             <div className="hero-content">
               <div className="hero-eyebrow">Free practice mocks</div>
               <h1 id="hero-title">
-                Free SNAP 2026 mock tests with answers explained
+                Mock tests for your next big goal.
               </h1>
               <p className="hero-lede">
-                The real 60 questions in 60 minutes, one clock, no sectional
-                limits. Attempt it, mark for review, submit, then read why each
-                answer was right and where the clock actually went.
+                Choose your exam and practise at your pace. Take full mocks,
+                focus on a section or revisit previous year papers. Review your
+                answers, understand your mistakes and build confidence.
               </p>
               <div className="hero-categories">
-                {tests
-                  .filter((t) => t.status === "live")
-                  .slice(0, 5)
-                  .map((t, i) => (
-                    <Link key={t.id} href={"/tests/" + t.slug}>
-                      {i === 0 ? "SNAP 2026 Mock Test 1" : "Mock Test " + (i + 1)}
-                    </Link>
-                  ))}
+                {[["full","Full-length mocks"],["sprint","Sectional tests"],["pyq","Previous year papers"],["daily","Daily practice"]].map(([kind,label])=><Link key={kind} href={"/exams?type="+kind}>{label}</Link>)}
               </div>
               <div className="hero-actions">
                 <Link className="btn btn-pen btn-lg" href={startHref}>
                   Start a free mock
                 </Link>
-                <Link className="btn btn-ghost btn-lg" href="/exams/snap">
-                  See all SNAP mocks
+                <Link className="btn btn-ghost btn-lg" href="/exams">
+                  Explore all mocks
                 </Link>
               </div>
               <p className="hero-footer">
-                300 pattern-true questions across 5 full mocks. Updated 1 Dec 2026.
+                Full-length · Sectional · Previous year papers · Daily practice
               </p>
             </div>
             <div className="hero-preview">
               <div className="question-preview">
                 <div className="qc-header">
-                  <span className="qc-source">TestKing · SNAP 2026</span>
+                  <span className="qc-source">ILoveMocks · Practice preview</span>
                   <span className="qc-timer" id="qc-timer">40:48</span>
                 </div>
                 <div className="qc-question">
@@ -160,7 +144,7 @@ export default async function Home() {
             ))}
           </div>
           <p className="stats-note">
-            SNAP 2026 pattern · +1 for right, −0.25 for wrong, 0 for skipped.
+            Each paper has its own duration, sections and marking rules.
           </p>
         </div>
       </section>
@@ -169,10 +153,10 @@ export default async function Home() {
       <section className="tk-ai block" aria-labelledby="ai-title">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="ai-title">Built for the SNAP paper, not a generic mock</h2>
+            <h2 id="ai-title">A complete practice routine, across exams</h2>
             <p className="lead">
-              Same section split, same marking, same clock, and the review tools
-              that actually tell you where the marks went.
+              Find the right paper, practise with a timer and use your results
+              to decide what to work on next.
             </p>
           </div>
           <div className="feature-grid">
@@ -224,7 +208,7 @@ export default async function Home() {
             <div className="aiexp-preview">
               <div className="qc-card">
                 <div className="qc-card-header">
-                  <span className="qc-source">TestKing · SNAP 2026</span>
+                  <span className="qc-source">ILoveMocks · Practice preview</span>
                   <span className="qc-timer" id="qc-timer2">40:48</span>
                 </div>
                 <div className="qc-card-question">
@@ -288,7 +272,7 @@ export default async function Home() {
             <div className="ai-perf-preview">
               <div className="perf-card">
                 <div className="perf-card-header">
-                  <span className="perf-source">TestKing · SNAP 2026</span>
+                  <span className="perf-source">ILoveMocks · Practice preview</span>
                 </div>
                 <div className="perf-bars">
                   <div className="perf-bar-row">
@@ -331,7 +315,7 @@ export default async function Home() {
           <div className="section-head">
             <h2 id="daily-title">One question a day, with the trap explained</h2>
             <p className="lead">
-              One SNAP-style question a day, with the full solution, the fastest
+              Build a daily practice habit, with the full solution, the fastest
               method and the trap most aspirants fall for.
             </p>
           </div>
@@ -348,11 +332,11 @@ export default async function Home() {
                 </div>
                 <div className="daily-check">
                   <span className="check-mark">✓</span>
-                  <span>Or practise it properly in a full TestKing mock</span>
+                  <span>Or practise it properly in a full ILoveMocks mock</span>
                 </div>
               </div>
               <div className="daily-actions">
-                <Link className="btn btn-pen btn-sm" href="/exams/snap">
+                <Link className="btn btn-pen btn-sm" href="/exams">
                   See today&apos;s question →
                 </Link>
               </div>
@@ -360,7 +344,7 @@ export default async function Home() {
             <div className="daily-preview">
               <div className="qc-card">
                 <div className="qc-card-header">
-                  <span className="qc-source">TestKing · Daily question</span>
+                  <span className="qc-source">ILoveMocks · Daily question</span>
                   <span className="qc-sub-source">Quant</span>
                 </div>
                 <div className="qc-card-question">
@@ -398,11 +382,11 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Why Choose TestKing */}
+      {/* Why Choose ILoveMocks */}
       <section className="tk-why block" aria-labelledby="why-title">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="why-title">Why aspirants choose TestKing</h2>
+            <h2 id="why-title">Why aspirants choose ILoveMocks</h2>
           </div>
           <div className="why-grid">
             {WHY.map((f) => (
@@ -420,7 +404,7 @@ export default async function Home() {
       <section className="tk-faq block faq" aria-labelledby="faq-title">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="faq-title">TestKing FAQs</h2>
+            <h2 id="faq-title">ILoveMocks FAQs</h2>
           </div>
           <div className="faq-list">
             {[
@@ -433,8 +417,8 @@ export default async function Home() {
                 "Yes. Take full mocks, save progress and review results with a free account.",
               ],
               [
-                "Is this the real SNAP screen?",
-                "It is an independent practice interface inspired by computer-based exams. Not the official SNAP application.",
+                "Is this an official exam website?",
+                "No. This is an independent practice interface. Check the relevant exam authority’s website for official papers, rules and notices.",
               ],
               [
                 "What if my internet drops mid-test?",
@@ -442,15 +426,15 @@ export default async function Home() {
               ],
               [
                 "How is my score calculated?",
-                `${correctMark} for a right answer, ${wrongMark} for a wrong answer, zero for a question left.`,
+                "Marking rules vary by exam and paper. Read the instructions before starting; your result shows the marks earned and any penalties.",
               ],
               [
                 "Will I see a percentile?",
                 "Yes. Your rank uses each student’s latest submission on that mock, and equal scores share a rank. The percentile estimate is calculated across everyone on the leaderboard.",
               ],
               [
-                "Is TestKing linked to Symbiosis?",
-                "No. TestKing is independent and is not affiliated with Symbiosis International (Deemed University).",
+                "Is ILoveMocks affiliated with exam authorities?",
+                "No. ILoveMocks is independent and is not affiliated with any exam authority, college or government body.",
               ],
             ].map(([q, a]) => (
               <details key={q} className="faq-item">

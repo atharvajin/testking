@@ -1,4 +1,4 @@
-# TestKing
+# ILoveMocks
 
 Next.js 15 / React 19 exam practice app with Supabase authentication and PostgreSQL, timed attempts, saved progress, scored reviews, and Gemini explanations.
 
@@ -104,3 +104,11 @@ The repair_admin_workflows migration adds the missing is_banned flag and report-
 Question-bank imports go through one validated transaction. They sort each section by its supplied positions, preserve historical attempt snapshots, retain existing exam marking rules, publish the imported mock, and roll back completely on failure. Replacing a mock updates its live questions; the upload form describes this behavior. Admins can inspect report text, original options and explanations, then resolve all reports for a corrected question to restore its availability.
 
 Run npm test and node scripts/check-admin-workflows.mjs. Database checks use synthetic accounts/mocks and roll back every fixture; they cover student/anonymous denials, admin data access, atomic imports, reports, protected administrator accounts, and blocking/unblocking.
+
+## Site heatmaps and sharing
+
+The Admin console links to /admin/heatmaps. Clicks are grouped by page, mobile/tablet/desktop size and relative page region, with 1-, 7- and 30-day filters. Apply the site_click_heatmaps migration before deploying the tracker. Ingestion clears aggregate and anonymous session-limit rows older than 30 days. Heatmaps omit authentication, admin, notebook, result and active-exam pages, ignore form controls and respect Do Not Track / Global Privacy Control. No third-party tracking key is required.
+
+Result sharing opens a dialog with Copy link and Share summary. Result links keep the existing account-access rules; sharing a link does not publish private answers or results.
+
+The UI brand is ILoveMocks. Existing session, theme and exam-backup storage keys and guest-auth identifiers remain compatible. Shared pages link to the all-exam catalogue; exam-specific pages retain their actual names and rules.

@@ -587,3 +587,10 @@ h1 {
     flex: 1 1 100%;
   }
 }
+
+/* Admin click-density maps */
+.heatmap-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:24px;align-items:start}.heatmap-layout>.sheet{min-width:0;padding:24px}.heatmap-grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));grid-template-rows:repeat(50,minmax(0,1fr));gap:1px;aspect-ratio:2/3;max-width:480px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px auto}.heatmap-summary,.heatmap-scale{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.heatmap-scale i{height:10px;min-width:80px;flex:1;background:linear-gradient(90deg,#fff0ac,#ed2525);border-radius:6px}.heatmap-layout li{margin:12px 0;overflow-wrap:anywhere}.share-card dialog input{width:100%;min-width:0}.planner-card ul{padding-left:20px;margin:20px 0}.planner-card li{margin:10px 0}@media(max-width:760px){.heatmap-layout{grid-template-columns:minmax(0,1fr)}.heatmap-layout>.sheet{padding:16px}}
+
+.site-head .brand,.site-head .brand span,.head-actions .btn{white-space:nowrap;word-break:normal;overflow-wrap:normal}.site-head .brand{flex-shrink:0}@media(max-width:400px){.site-head .wrap{gap:6px;padding-inline:12px}.site-head .brand{font-size:.95rem;gap:6px}.site-head .brand svg{width:24px;height:24px}.site-head .head-actions{gap:4px}.site-head .head-actions .icon-btn{width:36px;height:36px;min-width:36px}.site-head .head-actions .btn-sm{font-size:.8rem;padding:8px}.site-head .head-actions .who{display:none}}
+
+.nav .nav-admin-link{display:none}@media(max-width:860px){.nav .nav-admin-link{display:block}.head-actions>a[href="/admin"]{display:none}}

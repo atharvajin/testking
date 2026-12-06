@@ -29,7 +29,7 @@ export default function TimedSample({ startHref }: { startHref: string }) {
   return (
     <aside className="try" aria-labelledby="try-title">
       <div className="try-head">
-        <h2 id="try-title">Try one SNAP question, timed</h2>
+        <h2 id="try-title">Try a practice question, timed</h2>
         <span className="try-clock" aria-label="Elapsed time">
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
         </span>

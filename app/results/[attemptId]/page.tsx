@@ -161,8 +161,8 @@ export default async function ResultsPage({
     ? Math.min(100, Math.round((timeUsedSeconds / durationSeconds) * 100))
     : 0;
   const shareText = wrong
-    ? `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions}. Skipping my slow wrong answers was worth +${Number(whatIf.delta.toFixed(2))} marks. Free SNAP mock: testking-one.vercel.app`
-    : `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions} at ${accuracyPct}% accuracy. Free SNAP mock: testking-one.vercel.app`;
+    ? `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions}. Skipping my slow wrong answers was worth +${Number(whatIf.delta.toFixed(2))} marks. Practise with ILoveMocks.`
+    : `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions} at ${accuracyPct}% accuracy. Practise with ILoveMocks.`;
   return (
     <div className="wrap page res-page">
       {unsaved === "1" && (
@@ -234,7 +234,7 @@ export default async function ResultsPage({
             </div>
           </div>
 
-          <div className="res-college">
+          {/^SNAP(?:\s|$)/i.test(content.exam_name) && Number(attempt.total_questions)===60 && <div className="res-college">
             <CollegeCompare
               colleges={getAllColleges("snap")}
               score={score}
@@ -243,7 +243,7 @@ export default async function ResultsPage({
               testId={attempt.test_id}
               unsaved={unsaved}
             />
-          </div>
+          </div>}
 
           <ShareResult text={shareText} />
         </aside>

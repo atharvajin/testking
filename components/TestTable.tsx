@@ -111,12 +111,14 @@ export default function TestTable({
   tests,
   attempts = [],
   exams = [],
+  initialKind = "all",
 }: {
   tests: TestMeta[];
   attempts?: AttemptSummary[];
   exams?: Pick<Exam,"id"|"name">[];
+  initialKind?: string;
 }) {
-  const [kind,setKind]=useState("all");
+  const [kind,setKind]=useState(MOCK_TYPES.some(type=>type.kind===initialKind)?initialKind:"all");
   const [difficulty,setDifficulty]=useState("all");
   const [search,setSearch]=useState("");
   const [examId,setExamId]=useState("all");

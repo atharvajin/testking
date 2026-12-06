@@ -28,5 +28,8 @@ try {
   console.log(raceResult.at(-1).rows[0].result);
   const flowResult=await db.exec(readFileSync("supabase/complete-exam-workflow-tests.sql","utf8"));
   console.log(flowResult.at(-1).rows[0].result);
+  await db.exec(readFileSync("supabase/migrations/20261206050321_site_click_heatmaps.sql","utf8"));
+  const heatmapResult=await db.exec(readFileSync("supabase/heatmap-workflow-tests.sql","utf8"));
+  console.log(heatmapResult.at(-1).rows[0].result);
 } catch(error) { console.error("Admin workflow check failed:",error.message,error.detail??"");process.exitCode=1; }
 finally { await db.close(); }
