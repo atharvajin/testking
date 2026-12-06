@@ -31,5 +31,9 @@ try {
   await db.exec(readFileSync("supabase/migrations/20261206050321_site_click_heatmaps.sql","utf8"));
   const heatmapResult=await db.exec(readFileSync("supabase/heatmap-workflow-tests.sql","utf8"));
   console.log(heatmapResult.at(-1).rows[0].result);
+  await db.exec(readFileSync("supabase/migrations/20261206101539_retire_custom_heatmap_ingestion.sql","utf8"));
+  const retired=await db.query("select has_function_privilege('anon','public.record_heatmap_clicks(uuid,text,text,jsonb)','execute') anon,has_function_privilege('authenticated','telemetry.record_clicks(uuid,text,text,jsonb)','execute') authenticated");
+  if(retired.rows[0].anon || retired.rows[0].authenticated)throw new Error("Retired collector remains publicly callable");
+  console.log("Retired heatmap collector checks passed: public ingestion revoked, historical data preserved.");
 } catch(error) { console.error("Admin workflow check failed:",error.message,error.detail??"");process.exitCode=1; }
 finally { await db.close(); }

@@ -18,6 +18,7 @@ export default function Footer() {
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/exams">All exams</Link>
           <Link href="/incorrect-questions">Incorrect Questions</Link>
+          <Link href="/analytics-preferences">Analytics preferences</Link>
         </nav>
       </div>
     </footer>

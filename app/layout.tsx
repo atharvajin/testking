@@ -4,7 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
-import HeatmapTracker from "@/components/HeatmapTracker";
+import SiteAnalytics from "@/components/SiteAnalytics";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -41,7 +41,6 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
         <meta httpEquiv="X-Content-Type-Options" content="nosniff" />
-        <meta httpEquiv="X-Frame-Options" content="DENY" />
         <meta httpEquiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
         <meta httpEquiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
         <script
@@ -69,7 +68,7 @@ export default function RootLayout({
         <main id="main-content">{children}</main>
         <Footer />
         <AnalyticsTracker />
-        <HeatmapTracker />
+        <SiteAnalytics />
       </body>
     </html>
   );

@@ -107,7 +107,15 @@ Run npm test and node scripts/check-admin-workflows.mjs. Database checks use syn
 
 ## Site heatmaps and sharing
 
-The Admin console links to /admin/heatmaps. Clicks are grouped by page, mobile/tablet/desktop size and relative page region, with 1-, 7- and 30-day filters. Apply the site_click_heatmaps migration before deploying the tracker. Ingestion clears aggregate and anonymous session-limit rows older than 30 days. Heatmaps omit authentication, admin, notebook, result and active-exam pages, ignore form controls and respect Do Not Track / Global Privacy Control. No third-party tracking key is required.
+Admin → Heatmaps opens the connected PostHog project's real click/scroll maps and shows browser and public project-configuration diagnostics. The legacy Supabase grid and client collector have been retired; historical migrations remain, and the retirement migration revokes the old public ingestion functions.
+
+Set NEXT_PUBLIC_POSTHOG_KEY to the publishable project token and NEXT_PUBLIC_POSTHOG_HOST to https://us.i.posthog.com or https://eu.i.posthog.com. POSTHOG_PROJECT_ID is optional and gives Admin a direct project link. Never use a personal API key in a NEXT_PUBLIC_ variable. Configure production before deployment; preview environments stay unconfigured by default.
+
+Enable heatmaps in the PostHog project and save the free plan's three capture URL patterns: the homepage, /exams* and /tests/* for the production domain. The in-app PostHog viewer is available on the free plan; toolbar heatmaps require pay-as-you-go. No payment card or paid plan is needed for this integration. The configured URL rules currently cover testking-one.vercel.app, not the separate custom domain.
+
+The SDK loads only after optional analytics is accepted on public eligible pages, and browser DNT/GPC opt-outs still prevent capture. Analytics identifiers stay in memory, person profiles and replay are disabled, element text/attributes are masked, and query strings, fragments, referrers and identity properties are removed before sending. Configure the project's IP data capture setting to Discard. No account IDs, names or emails are passed to PostHog. Authentication, admin, notebook, results and active-exam pages are excluded. Footer → Analytics preferences lets visitors change their choice.
+
+Only the public heatmap pages allow framing by the selected PostHog UI origin. Sensitive routes retain CSP frame-ancestors none and X-Frame-Options DENY. No reverse proxy is used to evade browser blockers.
 
 Result sharing opens a dialog with Copy link and Share summary. Result links keep the existing account-access rules; sharing a link does not publish private answers or results.
 
