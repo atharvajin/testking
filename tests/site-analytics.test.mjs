@@ -50,6 +50,13 @@ test("buffered heatmaps retain public clicks after navigation without retaining 
   assert.equal(api.filterAnalyticsEvent(event("$$heatmap",origin+"/",{$heatmap_data:{[origin+"/exam/take/private"]:points}}),"/",origin),null);
 });
 
+test("public scroll attribution survives SPA exits without exposing private destinations",()=>{
+  const exit=api.filterAnalyticsEvent(event("$pageview",origin+"/login?token=private",{$title:"Private login",$prev_pageview_pathname:"/exams",$prev_pageview_max_scroll:500,$prev_pageview_max_content:1300}),"/login",origin);
+  assert.equal(exit.event,"$pageleave");assert.equal(exit.properties.$current_url,origin+"/exams");assert.equal(exit.properties.$prev_pageview_pathname,"/exams");assert.equal(exit.properties.$prev_pageview_max_scroll,500);assert.doesNotMatch(JSON.stringify(exit),/private|Private|login/);
+  const entrance=api.filterAnalyticsEvent(event("$pageview",origin+"/exams",{$prev_pageview_pathname:"/results/private",$prev_pageview_max_scroll:300}),"/exams",origin);
+  assert.equal(entrance.properties.$prev_pageview_max_scroll,undefined);assert.equal(entrance.properties.$prev_pageview_pathname,undefined);
+});
+
 test("SDK configuration disables replay, profiles, form capture and unrelated products",()=>{
   const options=api.posthogOptions("https://us.i.posthog.com",()=>null);
   assert.equal(options.disable_session_recording,true);assert.equal(options.person_profiles,"never");assert.equal(options.persistence,"memory");

@@ -27,6 +27,13 @@ export function filterAnalyticsEvent(event: CaptureResult, currentPath: string, 
   try {
     let url = new URL(String(event.properties.$current_url || origin + currentPath));
     const properties: CaptureResult["properties"] = { ...event.properties, $geoip_disable: true };
+    const previousPath=typeof properties.$prev_pageview_pathname === "string" && analyticsPage(properties.$prev_pageview_pathname) ? properties.$prev_pageview_pathname : null;
+    let eventName=event.event;
+    // SPA navigation carries the previous page's scroll depth on the next pageview.
+    // Attribute a public exit without sending the private destination page.
+    if(eventName==="$pageview" && url.origin===origin && !analyticsPage(url.pathname) && previousPath){
+      eventName="$pageleave";url=new URL(origin+previousPath);delete properties.$title;
+    }
     if (event.event === "$$heatmap") {
       const data = event.properties.$heatmap_data;
       if (!data || typeof data !== "object" || Array.isArray(data)) return null;
@@ -50,8 +57,10 @@ export function filterAnalyticsEvent(event: CaptureResult, currentPath: string, 
     for (const key of Object.keys(properties)) {
       if (key.startsWith("$initial_") || /referr|utm_|gclid|fbclid/i.test(key) || ["email", "name", "$set", "$set_once", "$ip"].includes(key)
         || (/url|pathname/i.test(key) && !["$current_url", "$pathname"].includes(key))) delete properties[key];
+      if(key.startsWith("$prev_pageview_")&&!previousPath)delete properties[key];
     }
-    const safe = { ...event, properties };
+    if(previousPath)properties.$prev_pageview_pathname=previousPath;
+    const safe = { ...event, event:eventName, properties };
     delete safe.$set;
     delete safe.$set_once;
     return safe;

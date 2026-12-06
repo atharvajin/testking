@@ -107,9 +107,11 @@ Run npm test and node scripts/check-admin-workflows.mjs. Database checks use syn
 
 ## Site heatmaps and sharing
 
-Admin → Heatmaps opens the connected PostHog project's real click/scroll maps and shows browser and public project-configuration diagnostics. The legacy Supabase grid and client collector have been retired; historical migrations remain, and the retirement migration revokes the old public ingestion functions.
+Admin → Heatmaps displays click and scroll overlays on private page screenshots, with page, screen-size and period filters. Counts, collection status and this browser's privacy status are shown beside the maps. The viewer refreshes each minute while visible. Empty scroll data is reported honestly until page-exit data arrives. The legacy Supabase grid and client collector have been retired; historical migrations remain, and the retirement migration revokes the old public ingestion functions.
 
-Set NEXT_PUBLIC_POSTHOG_KEY to the publishable project token and NEXT_PUBLIC_POSTHOG_HOST to https://us.i.posthog.com or https://eu.i.posthog.com. POSTHOG_PROJECT_ID is optional and gives Admin a direct project link. Never use a personal API key in a NEXT_PUBLIC_ variable. Configure production before deployment; preview environments stay unconfigured by default.
+Set NEXT_PUBLIC_POSTHOG_KEY to the publishable project token and NEXT_PUBLIC_POSTHOG_HOST to https://us.i.posthog.com or https://eu.i.posthog.com. POSTHOG_PROJECT_ID selects the project for private Admin reads. Never use a personal API key in a NEXT_PUBLIC_ variable. Configure production before deployment; preview environments stay unconfigured by default.
+
+The in-Admin viewer additionally needs POSTHOG_PROJECT_ID and a server-only POSTHOG_PERSONAL_API_KEY restricted to that project with heatmap:read. It lists public screenshot heatmaps saved in PostHog and streams their images through admin-authorized endpoints; it does not publish shared dashboards or expose the key. Click coordinates and scroll buckets are read as aggregates. Matching nearby viewport widths are grouped around each available screenshot; the displayed layout can differ from an older visitor's page. Up to 5,000 hottest positions are rendered, with a notice if more exist.
 
 Enable heatmaps in the PostHog project and save the free plan's three capture URL patterns: the homepage, /exams* and /tests/* for the production domain. The in-app PostHog viewer is available on the free plan; toolbar heatmaps require pay-as-you-go. No payment card or paid plan is needed for this integration. The configured URL rules currently cover testking-one.vercel.app, not the separate custom domain.
 
