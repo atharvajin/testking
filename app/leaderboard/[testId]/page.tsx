@@ -33,7 +33,7 @@ export default async function LeaderboardPage({ params, searchParams }: {
         <div>
           <Link href="/exams" className="small">All exams</Link>
           <h1 className="space-top">Leaderboard: {test.name}</h1>
-          <p className="lead">{board.total} entries, including labeled practice samples. Each student’s latest submission counts. Equal scores share a rank.</p>
+          <p className="lead">{board.total} entries. Each student’s latest submission counts. Equal scores share a rank.</p>
         </div>
       </div>
       <div className="table-wrap">
