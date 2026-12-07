@@ -1687,9 +1687,9 @@ h1 {
 .stat-card:nth-child(2)::before{background:var(--green)}
 .stat-card:nth-child(3)::before{background:#D99323}
 .stat-card:nth-child(4)::before{background:var(--purple)}
-.tk-stats .stat-value{font-size:2.75rem;line-height:1;color:#fff}
-.tk-stats .stat-label{margin-top:10px;color:rgba(255,255,255,.88);font-weight:650}
-.tk-stats .stats-note{margin:0;padding:16px 0 26px;text-align:left;color:rgba(255,255,255,.75);border-top:1px solid rgba(255,255,255,.12)}
+.tk-stats .stat-value{font-size:2.75rem;line-height:1;color:var(--ds-on-band,#fff)}
+.tk-stats .stat-label{margin-top:10px;color:var(--ds-on-band,#fff);opacity:.72;font-weight:650}
+.tk-stats .stats-note{margin:0;padding:16px 0 26px;text-align:left;color:var(--ds-on-band,#fff);opacity:.62;border-top:1px solid var(--ds-band-rule,rgba(255,255,255,.12))}
 
 .feature-card,.why-card{position:relative;overflow:hidden;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .feature-card::after,.why-card::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--pen)}
@@ -1718,7 +1718,7 @@ h1 {
 /* Base mobile adjustments */
 @media (max-width: 640px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
-  .page { padding: 24px 0 56px; }
+  .page { padding-block: 24px 56px; }
   .block { margin-top: 40px; }
   .pad { padding: 16px; }
   .sheet { border-radius: 10px; }

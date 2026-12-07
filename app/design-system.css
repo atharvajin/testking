@@ -188,7 +188,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 0 24px;
 }
 
-.page { padding: 56px 0 88px; }
+.page { padding-block: 56px 88px; }
 .sheet {
   background: var(--ds-sheet);
   border: 1px solid var(--ds-rule);
@@ -1233,7 +1233,7 @@ table.data th.r { text-align: right; font-variant-numeric: tabular-nums; }
   margin-bottom: 12px;
 }
 .cta-card p {
-  color: rgba(255, 253, 248, 0.85);
+  color: rgba(255, 253, 248, 0.92);
   max-width: 44ch;
   font-size: 0.98rem;
   line-height: 1.65;
@@ -1249,7 +1249,7 @@ table.data th.r { text-align: right; font-variant-numeric: tabular-nums; }
   font-size: 0.64rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 253, 248, 0.7);
+  color: rgba(255, 253, 248, 0.82);
 }
 
 /* ---------- Homepage responsive ---------- */
@@ -1888,3 +1888,6 @@ body.exam-mode .toast { background: var(--ds-ink); color: var(--ds-paper); }
 }
 
 .exams-main table td.r { white-space: nowrap; }
+
+/* ---------- Dark contrast fixes ---------- */
+:root[data-theme="dark"] .exam-badge.live { color: #14120e; }

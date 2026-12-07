@@ -59,6 +59,7 @@
 .cal-exam-choice small { display: block; color: var(--graphite); font-size: .65rem; line-height: 1.4; margin-top: 3px; }
 .cal-choice-check { display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; border: 1px solid var(--rule-2); color: transparent; border-radius: 4px; font-size: .7rem; }
 .is-followed .cal-choice-check { background: var(--cal-ink); border-color: var(--cal-ink); color: #fff; }
+:root[data-theme="dark"] .is-followed .cal-choice-check { color: #14120e; }
 .cal-exam-dot { display: inline-block; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--cal-ink); }
 .cal-device-note { border-top: 1px solid var(--rule); color: var(--faint); font-size: .65rem; padding: 12px 4px 0; margin-top: 10px; }
 .cal-picker-empty { padding: 20px 8px; font-size: .8rem; color: var(--graphite); }
