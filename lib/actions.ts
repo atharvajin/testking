@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { UUID, validProgress } from "@/lib/exam";
 import type { AnswerRow, IncorrectQuestion } from "@/lib/types";
 import { GUEST_MOCK_SLUG, isGuest } from "@/lib/guest-access";
+import {analyticsPage} from "@/lib/site-analytics";
 
 function userMessage(
   error: { code?: string; message: string },
@@ -21,8 +22,11 @@ function userMessage(
 export async function startAttempt(
   testId: string,
   sessionId: string | null = null,
+  captchaToken = "",
 ) {
   if (!UUID.test(testId)) throw new Error("Invalid test.");
+  if(sessionId!==null&&(typeof sessionId!=="string"||!UUID.test(sessionId)))throw new Error("Invalid session.");
+  if(typeof captchaToken!=="string"||captchaToken.length>4096)throw new Error("Invalid verification.");
 
   const supabase = await createClient();
   const {
@@ -41,14 +45,17 @@ export async function startAttempt(
     }
   }
   if (!user) {
+    if(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY&&(!captchaToken||captchaToken.length>4096))throw new Error("Complete verification before starting your trial.");
     // A guest gets a throwaway account so the attempt can be saved and claimed later.
     const { data, error } = await supabase.auth.signUp({
       email: `guest-${crypto.randomUUID()}@guest.testking.dev`,
       password: crypto.randomUUID() + crypto.randomUUID(),
-      options: { data: { full_name: "Guest" } },
+      options: { data: { full_name: "Guest" },captchaToken:captchaToken||undefined },
     });
     if (error || !data.user)
-      throw new Error("Could not start the test. Please try again.");
+      throw new Error(/captcha/i.test(error?.message ?? "")
+        ? "Verification did not pass. Refresh the page and try again."
+        : "Could not start the test. Please try again.");
   }
   const { data, error } = await supabase.rpc("start_exam_attempt", {
     p_test_id: testId,
@@ -208,19 +215,20 @@ export async function logPageView({
   timeOnPageMs?: number;
   dropped?: boolean;
 }) {
+  if(typeof sessionId!=="string"||!UUID.test(sessionId)||typeof path!=="string"||!analyticsPage(path)||[screenWidth,screenHeight].some(n=>n!==undefined&&(!Number.isInteger(n)||n<0||n>16000))||(timeOnPageMs!==undefined&&(!Number.isInteger(timeOnPageMs)||timeOnPageMs<0||timeOnPageMs>86400000)))return {ok:false,error:"Invalid page view."};
   const supabase = await createClient();
   const { error } = await supabase.rpc("log_page_view", {
     p_session_id: sessionId,
     p_path: path,
-    p_referrer: referrer ?? null,
-    p_user_agent: userAgent ?? null,
+    p_referrer: null,
+    p_user_agent: null,
     p_screen_width: screenWidth ?? null,
     p_screen_height: screenHeight ?? null,
     p_time_on_page_ms: timeOnPageMs ?? null,
     p_dropped: dropped ?? false,
   });
   if (error)
-    return { ok: false, error: error.message };
+    return { ok: false, error: "Could not record this visit." };
   return { ok: true };
 }
 
