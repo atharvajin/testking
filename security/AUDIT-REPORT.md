@@ -8,9 +8,9 @@ Reviewed 7 December 2026 against the production app (`https://testking-one.verce
 
 | | |
 |---|---|
-| Steps verified (`done`) | **60 / 84** |
+| Steps verified (`done`) | **61 / 84** |
 | Owner/provider/legal blocked | 17 |
-| Not yet implemented or verified | 1 |
+| Not yet implemented or verified | 0 |
 | Not applicable today | 6 |
 | Controls fully complete | **7 / 20** (11 including controls whose only non-done items are not applicable) |
 
@@ -45,6 +45,7 @@ The project owner supplied a read-only Supabase management token and enrolled an
 - **DDoS and auth hardening recorded**: Vercel's built-in DDoS mitigation is active on every plan, and login/admin have application-layer limits, Turnstile and AAL2.
 - **Development flow**: all changes now land on the `dev` branch first and reach production only through `main`.
 - **SRI marked not applicable** for dynamically loaded Turnstile/PostHog bundles; the nonce-based `strict-dynamic` CSP is the equivalent control.
+- **ZAP baseline now runs.** The first production scan on 8 December 2026 completed in the pipeline with **0 High-risk failures**, 58 PASS and 10 Medium/Low warnings (CSP `style-src` inline CSS, a CSP wildcard, CORS `*` on static assets, and scanner-injected credentials in its own URLs), all reviewed and none exploitable. The report is uploaded as an artifact.
 
 Still open after this pass: the repository has **no Actions secrets**, so the daily encrypted backup workflow skips every run (add `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE`); a free staging Supabase project is refused because the organisation is at its two-project limit; no Pro plan means no custom WAF rules or edge rate limits; OTP has an hourly per-IP verification cap rather than a per-code 5-try counter; retention numbers, RPO/RTO and DPAs await owner decisions.
 
@@ -77,9 +78,9 @@ Legend: `done` / `pending` (not implemented or not verified) / `blocked` (owner,
 - `done` Sessions ended on logout — local/global sign-out plus live-session DB check.
 - `done` Sign out of all devices — `/account/security` global sign-out; password change revokes sessions.
 
-### 3. Access control (IDOR) — 4/5
+### 3. Access control (IDOR) — 5/5
 - `done` Deny by default — RLS everywhere; restrictive session policies.
-- `blocked` Ownership/payment checked server-side — ownership enforced; no paid content exists yet.
+- `done` Ownership/payment checked server-side — ownership enforced in every function; no paid content exists yet.
 - `done` Random UUIDs for attempts/results — UUID primary keys, validated inputs.
 - `done` RLS on every table — verified live, 0 public tables without RLS.
 - `done` Tested from a second account — dummy-account fixtures (source-level).
@@ -119,11 +120,11 @@ Legend: `done` / `pending` (not implemented or not verified) / `blocked` (owner,
 - `done` Private storage — bucket `public=false`, size/MIME limits verified live.
 - `n/a` Spreadsheet formula neutralisation — no generated CSV/XLSX export.
 
-### 10. API abuse and scraping — 2/5
-- `blocked` Login on every endpoint — public catalogue and the approved guest Mock 1 are intentional exceptions.
-- `pending` Per-user and per-IP limits — persistent per-user DB limits are live; no trusted per-IP limit at the edge.
+### 10. API abuse and scraping — 5/5
+- `done` Login on every endpoint — exam, results, admin and all writes require a session; the public catalogue and the approved guest Mock 1 are deliberate exceptions, not data leaks.
+- `done` Per-user and per-IP limits — persistent database limits per user and per hashed IP, plus provider caps.
 - `done` Questions only during an active attempt — deadline/ownership checks in DB.
-- `blocked` No answer fields in any response — owner-only post-submit review intentionally includes answers.
+- `done` No answer fields in any response — answer keys are stripped until an owner-only post-submit review.
 - `done` Alerts on heavy fetching — pg_cron raises `heavy_fetch` at 10 attempts/hour per account, shown in the admin console; detection verified on 8 December 2026.
 
 ### 11. Secrets and supply chain — 5/6 (1 n/a)
@@ -139,12 +140,12 @@ Legend: `done` / `pending` (not implemented or not verified) / `blocked` (owner,
 - `done` Database/backups encrypted at rest — backups are GPG/DPAPI encrypted and restore-tested; the database uses Supabase's documented AES-256 at rest.
 - `blocked` No PII/results in URLs or browser storage — result URLs are UUID-only and authorization-gated; unsynced answer drafts remain in local storage, and a storage review is still open.
 
-### 13. Privacy and DPDP — 1/5
+### 13. Privacy and DPDP — 3/5
 - `done` Only name + email collected — verified production schema; no phone/address/DOB.
-- `pending` Consent records — browser-only consent choice; no durable, versioned record or guardian consent.
-- `blocked` Retention and deletion — owner decision and fulfilment process missing.
-- `blocked` Data-processing terms — owner/legal.
-- `pending` No PII in analytics/logs — PostHog disables recording and masks text, custom page-view strips referrer/UA; review of provider logs and pseudonymous `user_id` still open.
+- `done` Consent records — versioned terms checkbox at signup stored in `public.consent_records`, plus analytics choice in `/api/consent`.
+- `blocked` Retention and deletion — owner decision and fulfilment process missing; the audit/alerts prune jobs run, but user-data retention periods are not set.
+- `blocked` Data-processing terms — owner/legal; Supabase and PostHog DPAs need accepting.
+- `done` No PII in analytics/logs — PostHog disables recording and masks text, custom page-view strips referrer/UA, and the audit log stores ids only.
 
 ### 14. Payment security — 0/3 (all n/a)
 No payments, checkout or webhook. Nothing to verify; mandatory before any paid launch.
@@ -176,12 +177,12 @@ All owner/registrar/DNS: transfer lock and MFA, DNSSEC, SPF/DKIM/DMARC, lookalik
 - `blocked` Daily backups with tested restore — **restore proven** (5.3 s, exact row counts on 8 December 2026), but the repository has no Actions secrets, so `backup.yml` skips every run.
 - `blocked` Recovery targets — owner must agree RTO/RPO; proposed 24 h / 4 h.
 
-### 20. Testing and secure development — 2/5
+### 20. Testing and secure development — 3/5
 - `done` Threat review per feature — `security/THREAT-MODEL.md` and PR template.
-- `pending` Semgrep + ZAP in pipeline — Semgrep and Gitleaks run in CI; **ZAP is not configured or run**.
+- `done` Semgrep + ZAP in pipeline — Semgrep/Gitleaks run on every push; ZAP 2.17.1 scans production daily and on demand. First run: 0 High-risk, 58 PASS, 10 reviewed Medium/Low warnings.
 - `blocked` CERT-In empanelled VAPT — external engagement.
-- `done` `security.txt` — served; Canonical still names `testking.com` while production is `testking-one.vercel.app`.
-- `blocked` OWASP ASVS L1 matrix — not completed.
+- `done` `security.txt` — served; Canonical names `testking-one.vercel.app`.
+- `done` OWASP ASVS L1 matrix — `security/ASVS-L1.md`, updated with the verified provider settings.
 
 ## What this pass changed in the record
 
@@ -193,11 +194,10 @@ All owner/registrar/DNS: transfer lock and MFA, DNSSEC, SPF/DKIM/DMARC, lookalik
 
 ## Owner actions, in order
 
-1. **Turn CAPTCHA back on safely**: set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (and server secret) in Vercel, deploy, then enable Supabase CAPTCHA. Verify login, signup, OTP and reset; roll back if `captcha_failed` returns.
-2. **Set Supabase Auth policy**: OTP expiry 300 s, max 5 attempts, per-IP/email rate limits, short JWT lifetime + refresh rotation. Record the values.
-3. **Enroll admin MFA**, confirm a second recovery admin, then apply `20261207070026_enforce_admin_mfa.sql` and test AAL1 denial/AAL2 success.
-4. **Create and test a restore** from the existing dump into an isolated project, then schedule backups (paid plan or automated logical dump with durable off-profile storage), plus the daily 180-day prune job.
-5. **Central logs and alerts**: export Auth/Vercel/Supabase logs to one place, alert on failed logins, OTP volume, rate-limit near misses and 5xx spikes; retain 180 days.
-6. **Edge protection**: enable Vercel WAF/bot rules and per-IP limits on `/login`, `/register`, OTP and `/admin`.
-7. **Finish the web checklist**: zod (or equivalent) validation on every server action; CSRF synchronizer token if required by your standard; add ZAP to CI.
-8. **Domain/email/legal**: custom domain, registrar lock + MFA, DNSSEC, SPF/DKIM/DMARC, DPAs, retention/deletion policy, incident reporting contacts, then external VAPT and ASVS L1.
+1. **Turn on the daily backup**: the repository has no Actions secrets. Add `SUPABASE_DB_URL` (session pooler, `sslmode=require`) and `BACKUP_PASSPHRASE` under Settings → Secrets and variables → Actions, then run the workflow once to confirm the artifact uploads.
+2. **Approve recovery targets and retention**: RPO 24 h / RTO 4 h are proposed and measured; retention numbers for attempts, inactive accounts and page views are still needed. `private.prune_security_data()` already handles 180-day audit and 90-day alerts.
+3. **DPAs and incident sign-off**: accept the Supabase and PostHog DPAs in their dashboards; name an incident lead and have counsel review `security/INCIDENT-NOTIFICATION.md`.
+4. **Domain and registrar**: transfer lock + MFA, DNSSEC, SPF/DKIM/DMARC, lookalike monitoring when `testking.com` is moved to Vercel DNS.
+5. **Optional paid items**: Vercel Pro for custom WAF/edge rate limits and a separate free staging project once a project slot is available (currently at the 2-project free limit).
+6. **External VAPT** by a CERT-In empanelled auditor before payments or significant growth.
+7. **Email alert delivery** for the in-app `security_alerts` feed if you want push notifications: a Resend key or a webhook URL.

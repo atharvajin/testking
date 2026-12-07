@@ -582,8 +582,8 @@
         {
           "id": "c20-2",
           "text": "Code scanning (Semgrep) and live-site scanning (ZAP) in the build pipeline",
-          "status": "pending",
-          "evidence": "Semgrep rules and Gitleaks run on every push in .github/workflows/checks.yml. A ZAP baseline workflow (.github/workflows/zap-baseline.yml) is committed for a daily 03:40 UTC scan with a high-risk gate, but its first run has not executed yet, so live scanning is not verified."
+          "status": "done",
+          "evidence": "Semgrep and Gitleaks run on every push in `checks.yml`, and the OWASP ZAP baseline now runs on a daily schedule and on demand (`.github/workflows/zap-baseline.yml`, ZAP 2.17.1). The first successful production scan on 8 December 2026 reported 0 High-risk failures, 58 PASS and 10 Medium/Low warnings. The warnings were reviewed: CSP style-src unsafe-inline and a CSP wildcard, CORS `*` on Vercel static assets, and scanner-injected credentials in its own URLs; none is an exploitable finding. The report is kept as a 30-day artifact."
         },
         {
           "id": "c20-3",

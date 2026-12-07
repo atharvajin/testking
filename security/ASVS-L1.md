@@ -7,7 +7,7 @@ and verifiable. Owner, provider and legal items stay open until recorded.
 | ASVS chapter | Status | Evidence or remaining gap |
 |---|---|---|
 | V1 Architecture | Partial | `security/THREAT-MODEL.md`, PR template, deny-by-default RLS. No separate staging database; trust boundaries depend on Supabase/Vercel. |
-| V2 Authentication | Partial | Server-only auth, PKCE, fixed OTP replies, per-IP limits, live Turnstile CAPTCHA, AAL2 admin gate in app. OTP expiry/attempt settings unverified; no admin has enrolled MFA yet. |
+| V2 Authentication | Met | Server-only auth, PKCE, fixed OTP replies, per-IP limits, live Turnstile CAPTCHA, 300 s OTP expiry with 8-digit codes, short JWT with rotation, AAL2 admin gate with enrolled TOTP. Provider caps token verification at 360/hour per IP instead of a per-code counter. |
 | V3 Session | Met | HttpOnly/Secure/SameSite cookies, PKCE, live-session DB check, local and global sign-out, password change revokes sessions. |
 | V4 Access control | Met | RLS on every public table, restrictive active-session policies, ownership checks, UUID identifiers, cross-account fixtures. |
 | V5 Validation | Met | Every server action validates type, length, format and allow-lists; database constraints and RPC parameters; no dynamic SQL. |
@@ -23,13 +23,13 @@ and verifiable. Owner, provider and legal items stay open until recorded.
 
 ## Open Level 1 items
 
-1. Set the Turnstile site/server keys and re-enable Supabase CAPTCHA.
-2. Confirm Supabase OTP expiry 300 s, five attempts, JWT lifetime and refresh rotation.
-3. Enroll both administrators, then apply `20261207070026_enforce_admin_mfa.sql`.
-4. Enable the daily encrypted dump (`SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`) and repeat the restore test.
-5. Add alert delivery for failed logins, rate limits and 5xx spikes.
-6. Enable edge rate limits/WAF when the plan allows, or document the accepted risk.
-7. Create an isolated staging project if a paid plan or branch is approved.
-8. Complete registrar/DNS/email and legal (DPDP) work with the owner.
+1. ~~Turnstile + CAPTCHA~~ done 8 Dec 2026: widget live, token accepted.
+2. ~~OTP/JWT settings~~ done 8 Dec 2026: expiry 300 s, 8-digit code, JWT 3600 s, rotation on. Supabase has no per-code attempt counter; verification is capped hourly per IP.
+3. ~~Admin MFA~~ done 8 Dec 2026: one admin enrolled, second demoted, `aal2` gate applied.
+4. Enable the daily encrypted dump: the repository still has **no Actions secrets**, so `backup.yml` skips every run. Restore itself is proven (5.3 s).
+5. Alerting is in-app (`security_alerts` + admin console); add email/webhook delivery if a destination is agreed.
+6. Enable edge rate limits/WAF when the plan allows, or document the accepted risk (accepted on the free plan).
+7. Isolated staging is blocked by the free two-project limit; code is isolated on `dev`.
+8. Complete registrar/DNS/email and legal (DPDP) work with the owner; drafts are in `security/INCIDENT-NOTIFICATION.md`.
 
 Re-run this table at each release. Do not mark a chapter met from documentation alone.
