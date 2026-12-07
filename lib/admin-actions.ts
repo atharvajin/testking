@@ -17,7 +17,7 @@ export async function getAdminDashboard(): Promise<AdminDashboard> {
   const { data, error } = await supabase.rpc("get_admin_dashboard");
   if (error) {
     if (error.code === "42501") redirect("/dashboard");
-    console.error("Admin dashboard failed", { code: error.code, message: error.message });
+    console.error("Admin dashboard failed", { code: error.code });
     throw new Error("Could not load the admin console.");
   }
   if (!data) throw new Error("Could not load the admin console.");
@@ -31,7 +31,7 @@ export async function getAdminUsers(page = 1): Promise<AdminUsersPage> {
   const { data, error } = await supabase.rpc("get_admin_users", { p_page: safePage });
   if (error) {
     if (error.code === "42501") redirect("/dashboard");
-    console.error("Admin users failed", { code: error.code, message: error.message });
+    console.error("Admin users failed", { code: error.code });
     throw new Error("Could not load the users list.");
   }
   if (!data) throw new Error("Could not load the users list.");

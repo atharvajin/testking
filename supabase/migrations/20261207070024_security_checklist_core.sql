@@ -69,7 +69,6 @@ revoke all on function private.consume_security_limit(text) from public,anon,aut
 do $$ declare sig text;kind text;definition text;begin
  for sig,kind in select * from(values
  ('private.start_exam_attempt(uuid)','start'),
- ('private.get_exam_content(uuid)','content'),
  ('private.save_exam_progress(uuid,jsonb,integer,uuid)','save'),
  ('private.submit_exam_attempt(uuid,jsonb,integer,uuid)','submit')) v(signature,operation) loop
   definition:=pg_get_functiondef(sig::regprocedure);
@@ -79,12 +78,32 @@ do $$ declare sig text;kind text;definition text;begin
  end loop;
 end $$;
 
--- Also strip legacy answer aliases if an older importer included them in a snapshot.
-do $$ declare definition text;begin
- definition:=pg_get_functiondef('private.get_exam_content(uuid)'::regprocedure);
- if position('''correct_index''' in definition)=0 then raise exception 'Missing answer projection.';end if;
- execute replace(definition,'''correct_index''','''answer''-''correct_index''');
+create or replace function private.get_exam_content(p_attempt_id uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare a public.attempts;content jsonb;result jsonb;
+begin
+ perform private.consume_security_limit('content');
+ select * into a from public.attempts where id=p_attempt_id and user_id=auth.uid();
+ if not found then raise exception 'Attempt not found.' using errcode='42501';end if;
+ if private.is_guest_user() and (a.status='submitted' or not exists(select 1 from public.tests where id=a.test_id and slug='snap-mock-1')) then
+  raise exception 'Create a free account to view your result or take this mock.' using errcode='42501';
+ end if;
+ if a.status<>'submitted' and clock_timestamp()>=a.deadline_at then raise exception 'Attempt expired.';end if;
+ select to_jsonb(ac)-'attempt_id' into result from private.attempt_content ac where ac.attempt_id=a.id;
+ if result is null then raise exception 'Attempt content not found.';end if;
+ if a.status<>'submitted' then
+  select coalesce(jsonb_agg(s||jsonb_build_object('questions',(
+   select coalesce(jsonb_agg(q-'answer'-'correct_index'-'explanation'-'fastest_method'-'trap_details'),'[]'::jsonb) from jsonb_array_elements(s->'questions') q
+  ))),'[]'::jsonb) into content from jsonb_array_elements(result->'sections') s;
+  result:=jsonb_set(result,'{sections}',content);
+ end if;
+ return result||jsonb_build_object('server_now',clock_timestamp());
 end $$;
+
+alter policy runner_questions on public.questions using (
+ exists(select 1 from public.sections s join public.attempts a on a.test_id=s.test_id
+  where s.id=section_id and a.user_id=(select auth.uid()) and a.status='in_progress' and a.deadline_at>clock_timestamp())
+);
 
 -- Snapshots preserve the option permutation and corresponding correct index for the entire attempt.
 create function private.shuffle_attempt_options() returns trigger

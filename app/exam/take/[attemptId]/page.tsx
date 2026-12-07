@@ -42,6 +42,11 @@ export default async function TakePage({
     "get_exam_content",
     { p_attempt_id: attemptId },
   );
+  if(contentError?.message==="Attempt expired."){
+    const {error}=await supabase.rpc("submit_exam_attempt",{p_attempt_id:attemptId,p_answers:[],p_tab_switches:attempt.tab_switches,p_last_question_id:attempt.last_question_id});
+    if(error)throw new Error("Could not finish your expired attempt. Please try again.");
+    redirect(`/results/${attemptId}`);
+  }
   if (contentError || !contentData)
     throw new Error("Could not load the test questions.");
   const content = contentData as AttemptContent;

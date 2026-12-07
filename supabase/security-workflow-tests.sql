@@ -34,12 +34,28 @@ do $$ declare question jsonb;begin
  select sections->0->'questions'->0 into question from private.attempt_content where attempt_id=current_setting('security.attempt')::uuid;
  if question->'options'->>((question->>'correct_index')::integer)<>'A' then raise exception 'FAIL: option permutation broke correct answer';end if;
  if (select count(distinct x) from jsonb_array_elements_text(question->'options') x)<>4 then raise exception 'FAIL: shuffle lost options';end if;
+ perform set_config('security.answer',question->>'correct_index',true);
 end $$;
+set local role authenticated;
+select public.save_exam_progress(current_setting('security.attempt')::uuid,jsonb_build_array(jsonb_build_object('question_id','97000000-0000-4000-8000-000000000013','selected_index',current_setting('security.answer')::integer,'marked',false,'visited',true,'time_ms',100)),0,null);
+reset role;
 select set_config('request.jwt.claims','{"sub":"97000000-0000-4000-8000-000000000003","session_id":"97000000-0000-4000-8000-000000000003","aal":"aal1"}',true);
 set local role authenticated;
 do $$ begin
  if exists(select 1 from public.attempts where id=current_setting('security.attempt')::uuid) then raise exception 'FAIL: other account reads attempt';end if;
  begin perform public.get_exam_content(current_setting('security.attempt')::uuid);raise exception 'FAIL: other account reads snapshot';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+update public.attempts set deadline_at=clock_timestamp()-interval '1 second' where id=current_setting('security.attempt')::uuid;
+select set_config('request.jwt.claims','{"sub":"97000000-0000-4000-8000-000000000002","session_id":"97000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
+set local role authenticated;
+do $$ declare expired boolean:=false;begin
+ begin perform public.get_exam_content(current_setting('security.attempt')::uuid);exception when raise_exception then if sqlerrm='Attempt expired.' then expired:=true;else raise;end if;end;
+ if not expired then raise exception 'FAIL: expired questions served';end if;
+ if exists(select 1 from public.questions where id='97000000-0000-4000-8000-000000000013') then raise exception 'FAIL: expired question bank access';end if;
+ perform public.submit_exam_attempt(current_setting('security.attempt')::uuid,'[]',0,null);
+ if not exists(select 1 from public.attempts where id=current_setting('security.attempt')::uuid and status='submitted' and score=1) then raise exception 'FAIL: shuffled answer graded incorrectly';end if;
+ if not ((public.get_exam_content(current_setting('security.attempt')::uuid)->'sections'->0->'questions'->0) ? 'correct_index') then raise exception 'FAIL: owned submitted review missing';end if;
 end $$;
 reset role;
 delete from auth.sessions where id='97000000-0000-4000-8000-000000000002';
