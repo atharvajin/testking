@@ -1796,11 +1796,8 @@ h1 {
   .admin-table-wrap { overflow-x: auto; }
 
   /* Result page mobile */
-  .score-facts { grid-template-columns: 1fr !important; gap: 12px 0 !important; }
   .score-facts > div { border-left: 0; border-top: 1px solid var(--rule); padding-top: 10px; }
   .score-facts > div:first-child { border-top: 0; padding-top: 0; }
-  .score-ring { width: 160px; height: 100px; }
-  .score-ring .big { font-size: 2.5rem; }
   .insight { padding: 16px; margin-bottom: 8px; }
   .insight .figure { font-size: 1.6rem; }
 
