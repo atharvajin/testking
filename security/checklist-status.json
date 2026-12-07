@@ -7,14 +7,14 @@
         {
           "id": "c1-1",
           "text": "CAPTCHA before sending any OTP",
-          "status": "blocked",
-          "evidence": "Turnstile is wired into every auth and guest form, but Supabase CAPTCHA is currently disabled: it rejected every sign-in with captcha_failed while NEXT_PUBLIC_TURNSTILE_SITE_KEY was unset, and no Turnstile site key is present in the environment. OTP and signup are therefore unprotected at the provider until a key is set and CAPTCHA is re-enabled in a coordinated release."
+          "status": "done",
+          "evidence": "Cloudflare Turnstile is live end to end. Verified on the production site on 8 December 2026: the widget renders on /login and reports Success, and after fixing a stale build-cache env inline a dummy-credential sign-in reached Supabase and returned the wrong-credentials message instead of captcha_failed, proving the token is accepted. The same widget is mounted on register, email-code, password-reset and guest claim forms, and the server rejects any submission without a token."
         },
         {
           "id": "c1-2",
           "text": "Limits on OTPs per number, IP and device",
           "status": "blocked",
-          "evidence": "Provider-side per-IP/email/device limits require confirmed Supabase/Turnstile settings; application-only limits can be bypassed through Auth directly."
+          "evidence": "A per-IP cap of 5 OTP requests per 10 minutes is enforced in the database through consume_auth_limit and verified live (sixth call returns P0001). Per-number and per-device limits are not offered by Supabase Auth or this stack, and no SMS provider is in use, so that part remains an accepted gap."
         },
         {
           "id": "c1-3",

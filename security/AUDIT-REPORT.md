@@ -27,7 +27,9 @@ Sixteen steps changed after the fixes below were implemented, tested and, where 
 - `security/ASVS-L1.md` adopts OWASP ASVS 4.0.3 L1 with a per-chapter gap register. CI gained a dependency-review job, a daily ZAP baseline workflow and CODEOWNERS for security-sensitive paths; `security/OPERATIONS.md` gained offboarding and retention runbooks.
 - Gates: `npm test` 74/74, `npx tsc --noEmit` clean, `npm audit --omit=dev` 0 vulnerabilities.
 
-Still open after this pass: Supabase CAPTCHA and OTP expiry/attempt settings are provider configuration (no admin token on this machine); no administrator has enrolled an authenticator, so the AAL2 database migration stays unapplied; the daily backup workflow needs `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE` repository secrets, so no automatic backup runs yet; WAF/edge rate limits, separate staging and registrar/DNS/legal work remain owner actions.
+Still open after this pass: Supabase OTP expiry and attempt settings are provider configuration (no admin token on this machine); no administrator has enrolled an authenticator, so the AAL2 database migration stays unapplied; the daily backup workflow needs `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE` repository secrets, so no automatic backup runs yet; WAF/edge rate limits, separate staging and registrar/DNS/legal work remain owner actions.
+
+**Regression found and fixed during this pass:** the Vercel build cache restored a client bundle built before `NEXT_PUBLIC_TURNSTILE_SITE_KEY` existed, while the server runtime read the variable and required a token. Every sign-in and OTP request was rejected with "complete verification" and no widget to solve. The public site key now lives in `lib/captcha.ts` with the env value as an override, which survives a stale cache. Avoid changing Turnstile keys without clearing the build cache.
 
 
 ## Verification performed in this pass
@@ -45,9 +47,9 @@ Still open after this pass: Supabase CAPTCHA and OTP expiry/attempt settings are
 
 Legend: `done` / `pending` (not implemented or not verified) / `blocked` (owner, provider, legal or external dependency) / `n/a`.
 
-### 1. Authentication — 2/5
-- `blocked` CAPTCHA before any OTP — **Turnstile is wired in code, but Supabase CAPTCHA is disabled** (it caused the `captcha_failed` sign-in outage and no `NEXT_PUBLIC_TURNSTILE_SITE_KEY` exists in the environment). OTP/signup are currently unprotected.
-- `blocked` Limits on OTPs per number, IP and device — provider-only; unverified.
+### 1. Authentication — 3/5
+- `done` CAPTCHA before any OTP — **Turnstile is live.** On 8 December 2026 the production widget rendered and solved on `/login`, and a dummy-credential sign-in reached Supabase and returned the wrong-credentials message rather than `captcha_failed`, so the token is accepted. A stale Vercel build cache had shipped a client bundle with no site key while the server required one, which blocked every sign-in until the public key was moved into `lib/captcha.ts`.
+- `blocked` Limits on OTPs per number, IP and device — the per-IP cap (5 per 10 minutes) is implemented and verified; per-number and per-device limits are not available in this stack.
 - `blocked` OTP valid 5 minutes, 5 tries — provider-only; unverified.
 - `done` Same reply whether an account exists — fixed messages for OTP/recovery; covered by tests.
 - `done` Google sign-in uses PKCE — PKCE flow configured, allowlisted redirect.

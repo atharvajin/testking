@@ -7,7 +7,7 @@ and verifiable. Owner, provider and legal items stay open until recorded.
 | ASVS chapter | Status | Evidence or remaining gap |
 |---|---|---|
 | V1 Architecture | Partial | `security/THREAT-MODEL.md`, PR template, deny-by-default RLS. No separate staging database; trust boundaries depend on Supabase/Vercel. |
-| V2 Authentication | Partial | Server-only auth, PKCE, fixed OTP replies, per-IP limits, AAL2 admin gate in app. CAPTCHA is off until a Turnstile key is set; OTP expiry/attempt settings unverified; no admin has enrolled MFA yet. |
+| V2 Authentication | Partial | Server-only auth, PKCE, fixed OTP replies, per-IP limits, live Turnstile CAPTCHA, AAL2 admin gate in app. OTP expiry/attempt settings unverified; no admin has enrolled MFA yet. |
 | V3 Session | Met | HttpOnly/Secure/SameSite cookies, PKCE, live-session DB check, local and global sign-out, password change revokes sessions. |
 | V4 Access control | Met | RLS on every public table, restrictive active-session policies, ownership checks, UUID identifiers, cross-account fixtures. |
 | V5 Validation | Met | Every server action validates type, length, format and allow-lists; database constraints and RPC parameters; no dynamic SQL. |
