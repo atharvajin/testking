@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Security checklist · SNAP mock website</title>
+<meta name="description" content="20 security controls for the SNAP mock website, mapped to the OWASP Top 10 (2021). Tick steps as they are done, then share progress on WhatsApp.">
+<style>
+:root{
+  --paper:#f5f3ed;--sheet:#ffffff;--ink:#15203d;--muted:#5b6477;--rule:#e1e4eb;--rule-2:#c9cedb;
+  --pen:#2453c9;--pen-soft:#e9effd;--green:#1d7a4c;--green-soft:#e2f3e9;--red:#b3261e;--red-soft:#fbe9e7;--amber:#8a5a00;--amber-soft:#fff2d1;
+  --shadow:0 1px 2px rgba(21,32,61,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#11151f;--sheet:#1a2030;--ink:#e8ebf2;--muted:#a3abbd;--rule:#2b3346;--rule-2:#3b4560;
+    --pen:#8aa8ff;--pen-soft:#22305a;--green:#5cc98e;--green-soft:#163a29;--red:#ff8a80;--red-soft:#3f1d1b;--amber:#f2c66b;--amber-soft:#3a2f12;
+    --shadow:none;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11151f;--sheet:#1a2030;--ink:#e8ebf2;--muted:#a3abbd;--rule:#2b3346;--rule-2:#3b4560;
+  --pen:#8aa8ff;--pen-soft:#22305a;--green:#5cc98e;--green-soft:#163a29;--red:#ff8a80;--red-soft:#3f1d1b;--amber:#f2c66b;--amber-soft:#3a2f12;
+  --shadow:none;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:6px}
+
+/* header */
+.top{background:var(--sheet);border-bottom:1px solid var(--rule)}
+.top .wrap{padding-top:24px;padding-bottom:18px}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pen)}
+h1{font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.15;margin-top:4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin-top:8px;max-width:60ch}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+.who label{font-size:.9rem;font-weight:600}
+.who input{flex:1 1 180px;max-width:280px;padding:9px 12px;border:1.5px solid var(--rule-2);border-radius:10px;background:var(--paper)}
+.updated{font-size:.85rem;color:var(--muted);width:100%}
+
+/* sticky progress and filters */
+.bar-wrap{position:sticky;top:0;z-index:5;background:var(--paper);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.bar-wrap .wrap{padding-top:10px;padding-bottom:10px}
+.count{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.count b{font-size:1rem}
+.track{height:8px;border-radius:4px;background:var(--rule);overflow:hidden;margin:6px 0 10px}
+.track span{display:block;height:100%;width:0;background:var(--green);border-radius:4px;transition:width .25s}
+.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;border:1.5px solid var(--rule-2);background:var(--sheet);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:600;cursor:pointer;min-height:36px}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+.filters .n{font-weight:500;opacity:.75;margin-left:4px}
+
+/* threat model */
+.model{margin:18px 0 6px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow)}
+.model summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.model summary::-webkit-details-marker{display:none}
+.model summary::after{content:"Show";font-weight:600;font-size:.85rem;color:var(--pen)}
+.model[open] summary::after{content:"Hide"}
+.model ul{margin:0;padding:0 16px 14px 34px}
+.model li{margin:6px 0}
+
+/* groups and controls */
+.group{font-size:.8rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:26px 0 8px}
+.ctl{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--rule-2);border-radius:12px;padding:14px 16px 12px;margin:10px 0;box-shadow:var(--shadow)}
+.ctl.partial{border-left-color:var(--amber)}
+.ctl.done{border-left-color:var(--green)}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.head input{grid-row:span 2}
+.ttl{font-size:1.05rem;font-weight:700;line-height:1.3}
+.ttl .num{color:var(--muted);font-weight:600;margin-right:6px;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pen-soft);color:var(--pen);letter-spacing:.02em}
+.tag.first{background:var(--red-soft);color:var(--red)}
+.tag.legal{background:var(--amber-soft);color:var(--amber)}
+.tag.prog{background:transparent;color:var(--muted);padding-left:0;font-weight:600}
+.threat{font-size:.92rem;color:var(--muted);margin:10px 0 4px}
+.threat b{color:var(--ink);font-weight:650}
+.steps{list-style:none;margin:6px 0 0;padding:0}
+.steps label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:8px 2px;border-top:1px dashed var(--rule);cursor:pointer;min-height:44px}
+.steps li:first-child label{border-top:0}
+.steps input:checked + span{color:var(--muted)}
+input[type="checkbox"]{width:22px;height:22px;margin:1px 0 0;accent-color:var(--green);cursor:pointer;flex:none}
+.head input[type="checkbox"]{width:24px;height:24px}
+.note{margin-top:8px}
+.note input{width:100%;padding:8px 12px;border:1.5px dashed var(--rule-2);border-radius:10px;background:transparent;font-size:.9rem}
+.note input:focus{border-style:solid}
+.empty{display:none;text-align:center;color:var(--muted);padding:28px 8px}
+.foot{margin:28px 0 8px;font-size:.88rem;color:var(--muted)}
+.foot p+p{margin-top:8px}
+.reset{background:none;border:0;color:var(--red);font-weight:650;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* action bar */
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--sheet);border-top:1px solid var(--rule);box-shadow:0 -4px 16px rgba(21,32,61,.08);padding-bottom:env(safe-area-inset-bottom)}
+.actions .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;padding-bottom:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;border:1.5px solid var(--rule-2);background:var(--sheet);font-weight:700;font-size:.95rem;cursor:pointer;text-decoration:none;padding:0 12px}
+.btn.wa{grid-column:1 / -1;background:var(--green);border-color:var(--green);color:#fff}
+:root[data-theme="dark"] .btn.wa{color:#0b2416}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.wa{color:#0b2416}}
+.btn svg{width:18px;height:18px;flex:none}
+@media (min-width:640px){
+  body{padding-bottom:96px}
+  .actions .wrap{grid-template-columns:2fr 1fr 1fr}
+  .btn.wa{grid-column:auto}
+}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:10px;font-size:.9rem;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (min-width:640px){.toast{bottom:104px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* print: a clean record of what is done */
+@media print{
+  body{background:#fff;color:#000;padding:0;font-size:11pt}
+  .actions,.toast,.filters,.reset,.model summary::after{display:none!important}
+  .bar-wrap{position:static;background:#fff;border:0}
+  .top{border:0}
+  .ctl{break-inside:avoid;box-shadow:none;border-color:#bbb}
+  .ctl[hidden],.group[hidden]{display:block!important}
+  .model{border-color:#bbb}
+  .ctl{padding:10px 14px 8px;margin:8px 0}
+  .group{break-after:avoid}
+  .steps label{min-height:0;padding:4px 2px}
+  input[type="checkbox"]{width:16px;height:16px}
+  .head input[type="checkbox"]{width:18px;height:18px}
+  .who input{border:0;background:none;padding:0;font-weight:600}
+  .note input{border:0;padding:0}
+  .note input:placeholder-shown{display:none}
+  a{color:#000}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">SNAP mock website</p>
+    <h1>Security checklist</h1>
+    <p class="sub">20 controls, each with the steps that complete it, mapped to the OWASP Top 10 (2021). Tick steps as they're done. Your ticks stay on this device, and “Save a copy” puts them inside the file you send.</p>
+    <div class="who">
+      <label for="who">Updated by</label>
+      <input id="who" type="text" autocomplete="name" maxlength="40" placeholder="Your name">
+      <p class="updated" id="updated"></p>
+    </div>
+  </div>
+</header>
+
+<div class="bar-wrap">
+  <div class="wrap">
+    <div class="count"><span><b id="ctlDone">0</b> of 20 controls done</span><span id="stepDone">0 of 0 steps</span></div>
+    <div class="track" role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><span id="fill"></span></div>
+    <div class="filters" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All<span class="n" id="nAll"></span></button>
+      <button type="button" data-f="first" aria-pressed="false">Fix first<span class="n" id="nFirst"></span></button>
+      <button type="button" data-f="open" aria-pressed="false">Not done<span class="n" id="nOpen"></span></button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <details class="model">
+    <summary>Threat model: what we protect, and from whom</summary>
+    <ul>
+      <li><b>What attackers want:</b> the answer keys and question bank, student scores and ranks, student personal data, test-day uptime, our domain and brand, and later our payments.</li>
+      <li><b>Who will attack:</b> students trying to see answers early or push up their scores, competitors and Telegram groups copying questions, bots (SMS fraud, scraping, login guessing), scammers pretending to be us, and general attacks such as DDoS, defacement and ransomware.</li>
+      <li><b>What matters most:</b> integrity (trustworthy scores and answers) loses students fastest, then confidentiality (keys and personal data), then availability (staying up on test days).</li>
+    </ul>
+  </details>
+  <div id="list"></div>
+  <p class="empty" id="empty">Nothing left here. Every control in this view is done.</p>
+  <div class="foot">
+    <p>Codes like A01 refer to the OWASP Top 10 (2021); API1, API4 and API6 refer to the OWASP API Security Top 10 (2023). Items marked “Legal” touch Indian law (DPDP Act, RBI rules, CERT-In directions): have a lawyer confirm what applies.</p>
+    <p><button type="button" class="reset" id="reset">Clear all ticks and notes</button></p>
+  </div>
+</main>
+
+<nav class="actions" aria-label="Share and save">
+  <div class="wrap">
+    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>Share progress on WhatsApp</a>
+    <button type="button" class="btn" id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Save a copy</button>
+    <button type="button" class="btn" id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Print or PDF</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="state" type="application/json">{}</script>
+<script>
+(function () {
+  "use strict";
+  // The page as it was opened, used to write a copy that carries the current ticks.
+  var SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var KEY = "snap-security-checklist-v1";
+  var TITLE = "Security checklist: SNAP mock website";
+
+  var GROUPS = ["Identity and access", "Application security", "Data protection", "Infrastructure and network", "Detection and response", "Testing"];
+  var C = [
+    { n: 1, g: 0, t: "Authentication", tags: ["A07"], first: true, threat: "Guessing OTPs, SMS pumping (bots triggering paid OTP texts), and checking which phone numbers have accounts.",
+      steps: ["CAPTCHA before sending any OTP", "Limits on OTPs per number, IP and device", "OTP valid for 5 minutes, with 5 tries", "Same reply whether or not an account exists", "Google sign-in uses PKCE"] },
+    { n: 2, g: 0, t: "Session management", tags: ["A07"], threat: "Stolen session tokens used to take over accounts.",
+      steps: ["Short-lived tokens with refresh rotation", "Cookies set HttpOnly, Secure and SameSite", "Sessions ended on logout", "“Sign out of all devices” option"] },
+    { n: 3, g: 0, t: "Access control (IDOR)", tags: ["A01", "API1"], first: true, threat: "Changing an attempt ID in a request to read someone else's result, or opening paid mocks without paying.",
+      steps: ["Deny by default", "Ownership and payment checked on the server for every request", "Random IDs (UUIDs) for attempts and results", "Supabase Row Level Security on every table", "Tested from a second account"] },
+    { n: 4, g: 0, t: "Admin and cloud accounts", tags: ["A01"], first: true, threat: "One hacked admin or cloud account leaks every answer key or wipes the database.",
+      steps: ["Roles give each person only the access they need", "Two-factor login on the admin panel", "Two-factor login on GitHub, Vercel, Supabase, the registrar and Razorpay", "Every admin action logged", "Access removed the day someone leaves"] },
+    { n: 5, g: 1, t: "Exam integrity by design", tags: ["A04"], first: true, threat: "Anything in the browser can be read or changed, so answer keys, timers and scores kept there can be tampered with.",
+      steps: ["Answer keys stay on the server until submit", "Timer and scoring run on the server", "An attempt locks once submitted", "Answers for questions outside the attempt are rejected", "Option order shuffled per attempt"] },
+    { n: 6, g: 1, t: "Injection", tags: ["A03"], threat: "SQL injection through search, filters or admin tools.",
+      steps: ["Parameterised queries or an ORM only", "Schema check (for example, zod) on every input", "Allow-lists for sort and filter fields"] },
+    { n: 7, g: 1, t: "Cross-site scripting (XSS)", tags: ["A03"], threat: "A script hidden in question HTML, an error report or a challenge name runs in other students' browsers and steals their sessions.",
+      steps: ["All output encoded by default", "DOMPurify on any HTML that must be shown", "Strict Content Security Policy, no inline scripts"] },
+    { n: 8, g: 1, t: "CSRF and clickjacking", tags: ["A01"], threat: "Another site tricks a logged-in student or admin into submitting, deleting or publishing.",
+      steps: ["SameSite cookies", "CSRF tokens on every request that changes data", "frame-ancestors rule, so pages can't be shown inside a frame"] },
+    { n: 9, g: 1, t: "File uploads", tags: ["A03", "A04"], threat: "A malicious CSV or Excel file uploaded through the admin panel, and formula injection in exported reports.",
+      steps: ["File type and size checked", "Files parsed on the server, no macros", "Files stored outside the public site folder", "Exported cells starting with = + - @ made harmless"] },
+    { n: 10, g: 1, t: "API abuse and scraping", tags: ["API4", "API6"], threat: "Bots pulling the whole question bank or flooding the submit endpoint.",
+      steps: ["Login required on every endpoint", "Limits per user and per IP", "Questions served only during an active attempt", "No answer fields in any response", "Alerts on accounts that fetch unusually many mocks"] },
+    { n: 11, g: 1, t: "Secrets and supply chain", tags: ["A06", "A08"], first: true, threat: "Keys leaked in GitHub or in frontend code, or a malicious or outdated npm package.",
+      steps: ["Secrets only in server settings or a vault", "Secret scanning (gitleaks) on the code", "Dependency scanning (Dependabot or Snyk)", "Lock file committed", "Integrity checks (SRI) on third-party scripts", "New packages reviewed before they're added"] },
+    { n: 12, g: 2, t: "Encryption", tags: ["A02"], threat: "Data read while in transit, or from a stolen backup.",
+      steps: ["TLS 1.2 or higher everywhere, with HSTS", "Database and backups encrypted at rest", "No personal data or results in URLs or browser storage"] },
+    { n: 13, g: 2, t: "Privacy and the DPDP Act", tags: [], legal: true, threat: "A breach exposes more data than we needed to hold, followed by regulatory action.",
+      steps: ["Only name plus email or phone collected", "Consent records kept", "Retention period set, and data deleted on request", "Data-processing terms signed with Supabase, the SMS provider and analytics tools", "No personal data in analytics or logs"] },
+    { n: 14, g: 2, t: "Payment security", tags: ["PCI DSS"], legal: true, threat: "Fake “payment successful” requests unlocking paid content, and card data exposure.",
+      steps: ["Razorpay hosted checkout, so card data never touches our servers", "Payment signature and webhooks verified on the server", "The same payment can't be processed twice"] },
+    { n: 15, g: 3, t: "Firewall, DDoS and bot protection", tags: [], threat: "DDoS or bot floods around the test dates (13, 19 and 26 Dec).",
+      steps: ["Cloudflare or Vercel firewall with managed rules", "DDoS protection and bot blocking turned on", "Server reachable only through the firewall", "Stricter rules on the login and admin pages"] },
+    { n: 16, g: 3, t: "Secure configuration", tags: ["A05"], threat: "Settings mistakes: Row Level Security off, CORS open to every site, error details shown to users, test keys in production.",
+      steps: ["Security headers: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy", "CORS limited to our own domains", "Plain error pages, no error details shown", "Separate development, staging and production, with separate keys"] },
+    { n: 17, g: 3, t: "Domain, DNS and email", tags: [], threat: "Someone takes over the domain, or scammers email students in our name (“pay ₹499 to see your percentile”).",
+      steps: ["Registrar lock and two-factor login on the registrar", "DNSSEC turned on", "SPF, DKIM and DMARC set, with DMARC moved up to “reject”", "Lookalike domains watched"] },
+    { n: 18, g: 4, t: "Logging and monitoring", tags: ["A09"], threat: "Attacks nobody notices until students complain.",
+      steps: ["One central log: logins, OTP requests, admin actions, submissions, error spikes", "Alerts on unusual activity", "Logs kept for 180 days (CERT-In)"] },
+    { n: 19, g: 4, t: "Incident response and recovery", tags: [], legal: true, threat: "An answer-key leak, defacement, ransomware or a data breach, with no plan ready.",
+      steps: ["Written plan for leaks, defacement, ransomware and breaches", "CERT-In reporting within 6 hours", "DPDP breach notice to the Data Protection Board and affected students", "Daily backups, with a tested restore", "Target time to recover agreed"] },
+    { n: 20, g: 5, t: "Security testing (VAPT) and secure development", tags: [], threat: "Weaknesses go live because nobody checked.",
+      steps: ["Short threat review for each new feature", "Code scanning (Semgrep) and live-site scanning (ZAP) in the build pipeline", "VAPT by a CERT-In empanelled auditor before payments or growth", "security.txt page so people can report problems", "OWASP ASVS Level 1 as the minimum standard"] }
+  ];
+  var TOTAL = C.reduce(function (a, c) { return a + c.steps.length; }, 0);
+
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); };
+  var sid = function (c, k) { return "c" + c.n + "-" + (k + 1); };
+
+  // State: ticks (s), notes (n), name (who) and last change (at). The newer of the copy in the file and this device wins.
+  function clean(o) {
+    o = o && typeof o === "object" ? o : {};
+    return { at: +o.at || 0, who: typeof o.who === "string" ? o.who.slice(0, 40) : "", s: o.s && typeof o.s === "object" ? o.s : {}, n: o.n && typeof o.n === "object" ? o.n : {} };
+  }
+  var embedded = {}, local = null;
+  try { embedded = JSON.parse(document.getElementById("state").textContent || "{}"); } catch (e) { embedded = {}; }
+  try { local = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { local = null; }
+  embedded = clean(embedded);
+  var state = local && clean(local).at > embedded.at ? clean(local) : embedded;
+  var filter = "all";
+
+  function persist() {
+    state.at = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage may be off: "Save a copy" still keeps the ticks */ }
+  }
+  var doneIn = function (c) { return c.steps.filter(function (_, k) { return !!state.s[sid(c, k)]; }).length; };
+  var fmtDate = function (t) { try { return new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } };
+
+  function render() {
+    var html = "", lastG = -1;
+    C.forEach(function (c) {
+      if (c.g !== lastG) { html += '<h2 class="group" data-g="' + c.g + '">' + esc(GROUPS[c.g]) + "</h2>"; lastG = c.g; }
+      var tags = c.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") +
+        (c.first ? '<span class="tag first">Fix first</span>' : "") + (c.legal ? '<span class="tag legal">Legal</span>' : "") +
+        '<span class="tag prog" data-prog="' + c.n + '"></span>';
+      html += '<section class="ctl" data-n="' + c.n + '" aria-labelledby="t' + c.n + '">' +
+        '<div class="head"><input type="checkbox" data-all="' + c.n + '" aria-label="Mark all steps of ' + esc(c.t) + ' as done">' +
+        '<h3 class="ttl" id="t' + c.n + '"><span class="num">' + c.n + ".</span>" + esc(c.t) + '</h3><div class="tags">' + tags + "</div></div>" +
+        '<p class="threat"><b>Threat:</b> ' + esc(c.threat) + "</p>" +
+        '<ul class="steps">' + c.steps.map(function (s, k) {
+          return '<li><label><input type="checkbox" data-s="' + sid(c, k) + '"><span>' + esc(s) + "</span></label></li>";
+        }).join("") + "</ul>" +
+        '<div class="note"><input type="text" data-note="c' + c.n + '" maxlength="120" placeholder="Owner or note, e.g. Ravi, by 10 Dec" aria-label="Owner or note for ' + esc(c.t) + '"></div>' +
+        "</section>";
+    });
+    $("#list").innerHTML = html;
+    // values go in through properties, never through HTML
+    Array.prototype.forEach.call(document.querySelectorAll("[data-s]"), function (el) { el.checked = !!state.s[el.getAttribute("data-s")]; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-note]"), function (el) { el.value = typeof state.n[el.getAttribute("data-note")] === "string" ? state.n[el.getAttribute("data-note")] : ""; });
+    $("#who").value = state.who || "";
+    update();
+  }
+
+  function update() {
+    var steps = 0, ctls = 0, open = 0, firstOpen = 0;
+    C.forEach(function (c) {
+      var d = doneIn(c), all = d === c.steps.length;
+      steps += d; if (all) ctls++; else { open++; if (c.first) firstOpen++; }
+      var box = document.querySelector('[data-all="' + c.n + '"]'), sec = document.querySelector('.ctl[data-n="' + c.n + '"]');
+      if (box) { box.checked = all; box.indeterminate = d > 0 && !all; }
+      if (sec) {
+        sec.classList.toggle("done", all); sec.classList.toggle("partial", d > 0 && !all);
+        sec.hidden = (filter === "first" && !c.first) || (filter === "open" && all);
+      }
+      var p = document.querySelector('[data-prog="' + c.n + '"]'); if (p) p.textContent = d + " of " + c.steps.length;
+    });
+    GROUPS.forEach(function (_, g) {
+      var h = document.querySelector('.group[data-g="' + g + '"]'); if (!h) return;
+      h.hidden = !Array.prototype.some.call(document.querySelectorAll(".ctl"), function (s) { var c = C[+s.getAttribute("data-n") - 1]; return c.g === g && !s.hidden; });
+    });
+    var pct = Math.round(steps / TOTAL * 100);
+    $("#ctlDone").textContent = ctls;
+    $("#stepDone").textContent = steps + " of " + TOTAL + " steps";
+    $("#fill").style.width = pct + "%";
+    $("#track").setAttribute("aria-valuenow", String(pct));
+    $("#nAll").textContent = C.length; $("#nFirst").textContent = C.filter(function (c) { return c.first; }).length; $("#nOpen").textContent = open;
+    $("#empty").style.display = Array.prototype.some.call(document.querySelectorAll(".ctl"), function (s) { return !s.hidden; }) ? "none" : "block";
+    $("#updated").textContent = state.at ? "Last updated " + fmtDate(state.at) + (state.who ? " by " + state.who : "") : "";
+    $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(shareText());
+  }
+
+  function shareText() {
+    var steps = C.reduce(function (a, c) { return a + doneIn(c); }, 0);
+    var done = C.filter(function (c) { return doneIn(c) === c.steps.length; });
+    var openFirst = C.filter(function (c) { return c.first && doneIn(c) < c.steps.length; });
+    var openOther = C.filter(function (c) { return !c.first && doneIn(c) < c.steps.length; });
+    var line = function (c) { return "- " + c.n + ". " + c.t + " (" + doneIn(c) + " of " + c.steps.length + ")"; };
+    var out = ["*" + TITLE + "*"];
+    if (state.at) out.push("Updated " + fmtDate(state.at) + (state.who ? " by " + state.who : ""));
+    out.push("Done: " + done.length + " of " + C.length + " controls, " + steps + " of " + TOTAL + " steps");
+    if (openFirst.length) { out.push("", "*Fix first, still open*"); openFirst.forEach(function (c) { out.push(line(c)); }); }
+    if (openOther.length) { out.push("", "*Other open controls*"); openOther.forEach(function (c) { out.push(line(c)); }); }
+    if (!openFirst.length && !openOther.length) out.push("", "All 20 controls are done.");
+    return out.join("\n");
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+  }
+
+  function copyHtml() {
+    var json = JSON.stringify(state).replace(/</g, "\\u003c");
+    return SOURCE.replace(/(<script id="state" type="application\/json">)[\s\S]*?(<\/script>)/, function (_, a, b) { return a + json + b; });
+  }
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function saveCopy() {
+    var done = C.filter(function (c) { return doneIn(c) === c.steps.length; }).length;
+    var name = "security-checklist-" + done + "-of-20.html";
+    var blob = new Blob([copyHtml()], { type: "text/html" });
+    var file = null;
+    try { file = new File([blob], name, { type: "text/html" }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.share) {
+      var ok = false;
+      try { ok = navigator.canShare({ files: [file] }); } catch (e) { ok = false; }
+      if (ok) {
+        navigator.share({ files: [file], title: TITLE }).catch(function (e) { if (!e || e.name !== "AbortError") { download(blob, name); toast("Saved to your downloads. In WhatsApp, attach it as a document."); } });
+        return;
+      }
+    }
+    download(blob, name);
+    toast("Saved with your ticks. In WhatsApp, attach it as a document.");
+  }
+
+  // events
+  $("#list").addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.hasAttribute("data-s")) { if (el.checked) state.s[el.getAttribute("data-s")] = true; else delete state.s[el.getAttribute("data-s")]; }
+    else if (el.hasAttribute("data-all")) {
+      var c = C[+el.getAttribute("data-all") - 1], on = el.checked;
+      c.steps.forEach(function (_, k) { var id = sid(c, k); if (on) state.s[id] = true; else delete state.s[id]; var b = document.querySelector('[data-s="' + id + '"]'); if (b) b.checked = on; });
+    } else return;
+    persist(); update();
+  });
+  var noteTimer = null;
+  $("#list").addEventListener("input", function (e) {
+    var el = e.target; if (!el.hasAttribute("data-note")) return;
+    var v = el.value.slice(0, 120); if (v) state.n[el.getAttribute("data-note")] = v; else delete state.n[el.getAttribute("data-note")];
+    clearTimeout(noteTimer); noteTimer = setTimeout(function () { persist(); update(); }, 400);
+  });
+  $("#who").addEventListener("input", function (e) { state.who = e.target.value.slice(0, 40); clearTimeout(noteTimer); noteTimer = setTimeout(function () { persist(); update(); }, 400); });
+  Array.prototype.forEach.call(document.querySelectorAll(".filters button"), function (b) {
+    b.addEventListener("click", function () {
+      filter = b.getAttribute("data-f");
+      Array.prototype.forEach.call(document.querySelectorAll(".filters button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      update();
+    });
+  });
+  $("#wa").addEventListener("click", function () { this.href = "https://wa.me/?text=" + encodeURIComponent(shareText()); });
+  $("#save").addEventListener("click", saveCopy);
+  // the threat model opens for printing, however printing is started
+  var modelWasOpen = false;
+  window.addEventListener("beforeprint", function () { var m = $(".model"); modelWasOpen = m.open; m.open = true; });
+  window.addEventListener("afterprint", function () { $(".model").open = modelWasOpen; });
+  $("#print").addEventListener("click", function () { window.print(); });
+  var armed = false, armTimer = null;
+  $("#reset").addEventListener("click", function () {
+    if (!armed) { armed = true; this.textContent = "Tap again to clear everything"; var self = this; armTimer = setTimeout(function () { armed = false; self.textContent = "Clear all ticks and notes"; }, 4000); return; }
+    clearTimeout(armTimer); armed = false; this.textContent = "Clear all ticks and notes";
+    state = { at: 0, who: state.who, s: {}, n: {} }; persist(); render(); toast("All ticks and notes cleared.");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

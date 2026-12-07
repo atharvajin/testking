@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./design-system.css";
 import Header from "@/components/Header";
@@ -9,14 +9,15 @@ import SiteAnalytics from "@/components/SiteAnalytics";
 import { headers } from "next/headers";
 import {getUser} from "@/lib/supabase/server";
 
-const archivo = Archivo({
-  subsets: ["latin"],
+const archivo = localFont({
+  src: "./fonts/archivo-latin.woff2",
+  weight: "100 900",
   variable: "--font-archivo",
   display: "swap",
-  axes: ["wdth"],
 });
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
+const sourceSerif = localFont({
+  src: "./fonts/source-serif-latin.woff2",
+  weight: "200 900",
   variable: "--font-source-serif",
   display: "swap",
 });
@@ -56,13 +57,8 @@ export default async function RootLayout({
               "try{var t=localStorage.getItem('testking:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
           }}
         />
-        {/* Preconnect to Supabase and Google Fonts to reduce latency */}
+        {/* Fonts are served locally; builds do not contact Google. */}
         <link rel="preconnect" href="https://mnsdjtmmljgnhghmawgs.supabase.co" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Preload critical fonts */}
-        <link rel="preload" as="font" href={`${archivo.variable}`} type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" as="font" href={`${sourceSerif.variable}`} type="font/woff2" crossOrigin="anonymous" />
         {/* Favicon / website logo in browser tab */}
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />

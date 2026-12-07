@@ -19,6 +19,7 @@ function setup() {
   let user={id:"guest",email:"guest-sample@guest.testking.dev"},session={user:{id:"student",email:input.email}};
   const api=load("../lib/guest-actions.ts",{
     "@/lib/guest-access":access,"@/lib/exam":exam,
+    "@/lib/security/site-origin":{siteOrigin:async()=>"https://testking-one.vercel.app"},
     "@/lib/guest-claim":{prepareGuestClaim:async(_,id)=>calls.push(["prepare",id]),completeGuestClaim:async()=>{calls.push(["claim"]);return `/results/${attempt}`;}},
     "@/lib/supabase/server":{
       getUser:async()=>({data:{user}}),createClient:async()=>({

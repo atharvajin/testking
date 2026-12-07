@@ -2,7 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/exam";
 import { completeGuestClaim } from "@/lib/guest-claim";
-import {headers} from "next/headers";
+import {siteOrigin} from "@/lib/security/site-origin";
 
 const EMAIL=/^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/;
 function emailAddress(value:unknown){return typeof value==="string"&&value.length<=254&&EMAIL.test(value.trim())?value.trim().toLowerCase():null;}
@@ -10,11 +10,6 @@ function captchaOptions(token:unknown){return typeof token==="string"&&token.len
 function captchaMissing(token:unknown){return Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)&&!(typeof token==="string"&&token.length>0&&token.length<=4096);}
 const VERIFY_FAILED="Verification did not pass. Refresh the page and try again.";
 function captchaFailed(error:{message?:string}|null){return Boolean(error&&/captcha/i.test(error.message||""));}
-async function siteOrigin(){
-  const origin=(await headers()).get("origin");
-  if(origin&&["https://testking.com","https://testking-one.vercel.app",...(process.env.NODE_ENV!=="production"?["http://localhost:3000","http://localhost:3100"]:[])].includes(origin))return origin;
-  return process.env.NEXT_PUBLIC_SITE_URL||"https://testking-one.vercel.app";
-}
 async function destination(next:string){
   const client=await createClient();const {data:{user}}=await client.auth.getUser();
   if(!user)return {ok:false as const,error:"Could not complete sign-in. Please try again."};

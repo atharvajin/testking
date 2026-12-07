@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { getSessionId } from "@/lib/session";
+import Captcha from "@/components/Captcha";
 function StartButton({ agreed }: { agreed: boolean }) {
   const { pending } = useFormStatus();
   return (
@@ -13,14 +14,19 @@ function StartButton({ agreed }: { agreed: boolean }) {
 }
 export default function StartTestForm({
   action,
+  guest = false,
 }: {
-  action: (sessionId: string) => Promise<void>;
+  action: (sessionId: string,captchaToken:string) => Promise<void>;
+  guest?:boolean;
 }) {
   const [agreed, setAgreed] = useState(false);
+  const [captcha,setCaptcha]=useState("");
+  const [captchaReset,setCaptchaReset]=useState(0);
   return (
     <form
       action={async () => {
-        await action(getSessionId());
+        try { await action(getSessionId(),captcha); }
+        finally { setCaptcha(""); setCaptchaReset(value=>value+1); }
       }}
     >
       <label className="check">
@@ -31,6 +37,7 @@ export default function StartTestForm({
         />
         I have read the instructions.
       </label>
+      {guest&&<Captcha key={captchaReset} onToken={setCaptcha}/>}
       <div className="cta-row">
         <StartButton agreed={agreed} />
         <Link className="btn btn-ghost" href="/exams">

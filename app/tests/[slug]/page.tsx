@@ -140,6 +140,7 @@ export default async function TestIntroPage({
             </>
           ) : (
             <StartTestForm
+              guest={!user}
               action={startAttempt.bind(null, test.id)}
             />
           )}
