@@ -20,7 +20,7 @@ state = {
 }
 template=template.replace('SNAP mock website','ILoveMocks')
 template=template.replace('snap-security-checklist-v1','ilovemocks-security-checklist-v1')
-template=template.replace('Your ticks stay on this device,', 'Only verified completed steps are pre-ticked. Blocked and not-applicable steps remain unticked. Your ticks stay on this device,')
+template=template.replace('Your ticks stay on this device,', 'Ticks record verified source/test work; they do not mean every control is live in production. This release awaits backup readiness. Blocked and not-applicable steps remain unticked. Your ticks stay on this device,')
 needle='s: o.s && typeof o.s === "object" ? o.s : {}, n:'
 assert needle in template
 template=template.replace(needle,'s: o.s && typeof o.s === "object" ? o.s : {}, e: o.e && typeof o.e === "object" ? o.e : {}, n:')

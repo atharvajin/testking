@@ -29,6 +29,8 @@ Owner contact: manishlingesan@gmail.com. This runbook records work to perform; i
 
 ## Backups and recovery
 
+- Verified in the TestKing Supabase dashboard on 7 December 2026: the current Free plan has no scheduled backups available. No restore was attempted and no paid plan was enabled. A CLI dry-run can prepare a logical dump, but this computer has no native `pg_dump`/`pg_restore`; Docker is unavailable. A dry-run is not a backup.
+- For a free logical backup, install PostgreSQL client tools matching or newer than the server, then use the Supabase CLI's remote schema/role/data dump procedure with a private connection. Keep database passwords out of chat, source control, shell history and CI. Store the output in access-restricted encrypted storage outside this repository. Include the application's private schemas and the required Auth/Storage metadata; back up stored files separately. Verify the chosen restore procedure in an isolated database before relying on it.
 - Confirm the current Supabase plan's backup frequency and retention; do not claim daily backups without evidence. Record the backup identifier and date before database changes.
 - Restore into an isolated, access-restricted nonproduction project with separate credentials. Disable outbound notifications and analytics. Compare row counts, ownership, scoring and administrator access using approved fixtures.
 - Record the actual restore duration and acceptable data loss. The owner must agree recovery-time and recovery-point objectives; neither is currently certified by this checklist.
