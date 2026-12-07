@@ -13,12 +13,12 @@ select set_config('request.jwt.claims','{"sub":"97000000-0000-4000-8000-00000000
 set local role authenticated;
 do $$ begin
  if private.is_admin() then raise exception 'FAIL: AAL1 admin accepted';end if;
- begin perform private.require_admin();raise exception 'FAIL: missing MFA accepted';exception when insufficient_privilege then null;end;
+ begin perform public.get_admin_dashboard();raise exception 'FAIL: missing MFA accepted';exception when insufficient_privilege then null;end;
 end $$;
 reset role;
 select set_config('request.jwt.claims','{"sub":"97000000-0000-4000-8000-000000000001","session_id":"97000000-0000-4000-8000-000000000001","aal":"aal2"}',true);
 set local role authenticated;
-do $$ begin if not private.is_admin() then raise exception 'FAIL: AAL2 admin rejected';end if;perform private.require_admin();end $$;
+do $$ begin if not private.is_admin() then raise exception 'FAIL: AAL2 admin rejected';end if;perform public.get_admin_dashboard();end $$;
 reset role;
 select set_config('request.jwt.claims','{"sub":"97000000-0000-4000-8000-000000000002","session_id":"97000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
 set local role authenticated;

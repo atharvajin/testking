@@ -1,0 +1,26 @@
+rules:
+  - id: no-dynamic-code-execution
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Do not execute strings as JavaScript.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: no-service-key-in-ui
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Privileged credentials must remain in server-only modules.
+    paths:
+      include: [components/**]
+    pattern-either:
+      - pattern: process.env.SUPABASE_SERVICE_ROLE_KEY
+      - pattern: process.env.POSTHOG_PERSONAL_API_KEY
+  - id: no-shell-command-execution
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Web request handlers must not execute shell commands.
+    paths:
+      include: [app/**, lib/**]
+    pattern-either:
+      - pattern: exec(...)
+      - pattern: execSync(...)
