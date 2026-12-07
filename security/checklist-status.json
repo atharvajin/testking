@@ -560,7 +560,7 @@
           "id": "c19-4",
           "text": "Daily backups, with a tested restore",
           "status": "blocked",
-          "evidence": "Restore is proven: a full production dump restored in 5.3 s with exact row counts on 8 December 2026. The daily schedule is blocked because the repository has no Actions secrets - the secrets list for atharvajin/testking is empty, so `backup.yml` skips every run. Add SUPABASE_DB_URL and BACKUP_PASSPHRASE under Settings -> Secrets and variables -> Actions."
+          "evidence": "Restore is proven: a full production dump restored in 5.3 s with exact row counts on 8 December 2026. The daily schedule is blocked because the repository has no Actions secrets - the secrets list for atharvajin/testking is empty, and a manual dispatch of `backup.yml` on 8 December 2026 took the \"Skip until the two repository secrets exist\" branch. Add SUPABASE_DB_URL and BACKUP_PASSPHRASE under Settings -> Secrets and variables -> Actions; the workflow needs no code change."
         },
         {
           "id": "c19-5",
