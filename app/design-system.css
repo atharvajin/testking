@@ -1233,7 +1233,8 @@ table.data th.r { text-align: right; font-variant-numeric: tabular-nums; }
   margin-bottom: 12px;
 }
 .cta-card p {
-  color: rgba(255, 253, 248, 0.92);
+  color: var(--ds-on-pen);
+  opacity: 0.88;
   max-width: 44ch;
   font-size: 0.98rem;
   line-height: 1.65;
@@ -1249,7 +1250,8 @@ table.data th.r { text-align: right; font-variant-numeric: tabular-nums; }
   font-size: 0.64rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 253, 248, 0.82);
+  color: var(--ds-on-pen);
+  opacity: 0.8;
 }
 
 /* ---------- Homepage responsive ---------- */
