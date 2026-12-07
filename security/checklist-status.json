@@ -7,8 +7,8 @@
         {
           "id": "c1-1",
           "text": "CAPTCHA before sending any OTP",
-          "status": "pending",
-          "evidence": "Turnstile is wired into authentication and guest forms; owner reports provider setup configured. Live provider enforcement and coordinated activation still need verification."
+          "status": "blocked",
+          "evidence": "Turnstile is wired into every auth and guest form, but Supabase CAPTCHA is currently disabled: it rejected every sign-in with captcha_failed while NEXT_PUBLIC_TURNSTILE_SITE_KEY was unset, and no Turnstile site key is present in the environment. OTP and signup are therefore unprotected at the provider until a key is set and CAPTCHA is re-enabled in a coordinated release."
         },
         {
           "id": "c1-2",
@@ -26,13 +26,13 @@
           "id": "c1-4",
           "text": "Same reply whether or not an account exists",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Auth action fixtures verify identical OTP and recovery responses for existing and missing accounts."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Auth action fixtures verify identical OTP and recovery responses for existing and missing accounts."
         },
         {
           "id": "c1-5",
           "text": "Google sign-in uses PKCE",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Supabase server/middleware explicitly use PKCE; OAuth callbacks stay on an allowlisted current domain."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Supabase server/middleware explicitly use PKCE; OAuth callbacks stay on an allowlisted current domain."
         }
       ]
     },
@@ -49,19 +49,19 @@
           "id": "c2-2",
           "text": "Cookies set HttpOnly, Secure and SameSite",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Server and middleware set HttpOnly, production Secure and SameSite=Lax on auth cookies; browser auth calls were replaced by server actions."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Server and middleware set HttpOnly, production Secure and SameSite=Lax on auth cookies; browser auth calls were replaced by server actions."
         },
         {
           "id": "c2-3",
           "text": "Sessions ended on logout",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Local/global Auth sign-out is combined with native-session database checks; revoked-session fixtures deny direct reads and RPC access."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Local/global Auth sign-out is combined with native-session database checks; revoked-session fixtures deny direct reads and RPC access."
         },
         {
           "id": "c2-4",
           "text": "“Sign out of all devices” option",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Account security provides global sign-out; password-change fixtures verify global session revocation."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Account security provides global sign-out; password-change fixtures verify global session revocation."
         }
       ]
     },
@@ -90,13 +90,13 @@
           "id": "c3-4",
           "text": "Supabase Row Level Security on every table",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Core migration enables RLS and restrictive live-session policies on private-data public tables, preserving existing owner policies and intentional public catalogue access."
+          "evidence": "Deployed in production; source and database state re-checked on 7 December 2026. RLS is enabled on all public tables (0 off), and the core migration added 10 restrictive active_session_required policies backed by a live auth.sessions check."
         },
         {
           "id": "c3-5",
           "text": "Tested from a second account",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Two independent dummy student accounts test both table and snapshot ownership in security-workflow-tests.sql. No real student records were used."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Two independent dummy student accounts test both table and snapshot ownership in security-workflow-tests.sql. No real student records were used."
         }
       ]
     },
@@ -113,7 +113,7 @@
           "id": "c4-2",
           "text": "Two-factor login on the admin panel",
           "status": "pending",
-          "evidence": "AAL1/AAL2 fixtures pass, and authenticator setup UI is implemented. Production enforcement remains blocked until owner enrollment/recovery access and release are confirmed."
+          "evidence": "App-layer AAL2 enforcement and the /account/security authenticator UI are deployed; adminAccess returns 403 at AAL1 and fixtures cover both levels. The database gate 20261207070026_enforce_admin_mfa.sql is NOT applied: private.is_admin still lacks an aal2 condition in production. Apply it only after owner enrollment and an independent recovery administrator exist."
         },
         {
           "id": "c4-3",
@@ -166,7 +166,7 @@
           "id": "c5-5",
           "text": "Option order shuffled per attempt",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Database fixtures verify stable per-attempt option permutations and correct scoring after shuffling. Existing attempt snapshots remain unchanged."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Database fixtures verify stable per-attempt option permutations and correct scoring after shuffling. Existing attempt snapshots remain unchanged."
         }
       ]
     },
@@ -212,7 +212,7 @@
           "id": "c7-3",
           "text": "Strict Content Security Policy, no inline scripts",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Middleware creates a per-request nonce; CSP uses nonce/strict-dynamic without production unsafe-inline or unsafe-eval for scripts. Theme and Turnstile scripts receive the nonce."
+          "evidence": "Deployed in production; source and database state re-checked on 7 December 2026. /login returned a per-request nonce CSP with strict-dynamic, no unsafe-inline or unsafe-eval for scripts, object-src none, base-uri self and form-action self. style-src still permits unsafe-inline."
         }
       ]
     },
@@ -223,7 +223,7 @@
           "id": "c8-1",
           "text": "SameSite cookies",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Auth cookies explicitly use SameSite=Lax."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Auth cookies explicitly use SameSite=Lax."
         },
         {
           "id": "c8-2",
@@ -235,7 +235,7 @@
           "id": "c8-3",
           "text": "frame-ancestors rule, so pages can't be shown inside a frame",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Private routes use frame-ancestors none; public heatmap pages allow only self and the selected PostHog dashboard."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Private routes use frame-ancestors none; public heatmap pages allow only self and the selected PostHog dashboard."
         }
       ]
     },
@@ -246,13 +246,13 @@
           "id": "c9-1",
           "text": "File type and size checked",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. CSV uploads are restricted to 3 MB with extension/MIME checks and fatal UTF-8 decoding; the private bucket receives matching limits."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. CSV uploads are restricted to 3 MB with extension/MIME checks and fatal UTF-8 decoding; the private bucket receives matching limits."
         },
         {
           "id": "c9-2",
           "text": "Files parsed on the server, no macros",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. CSV parsing runs on the server. PDF/DOCX parser dependencies were removed; macro-capable uploads are not accepted."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. CSV parsing runs on the server. PDF/DOCX parser dependencies were removed; macro-capable uploads are not accepted."
         },
         {
           "id": "c9-3",
@@ -287,7 +287,7 @@
           "id": "c10-3",
           "text": "Questions served only during an active attempt",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Deadline fixtures reject expired question fetches and direct question-bank reads. The exam page safely finishes expired attempts from saved answers; owned submitted review remains available."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Deadline fixtures reject expired question fetches and direct question-bank reads. The exam page safely finishes expired attempts from saved answers; owned submitted review remains available."
         },
         {
           "id": "c10-4",
@@ -316,13 +316,13 @@
           "id": "c11-2",
           "text": "Secret scanning (gitleaks) on the code",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Full tracked-history Gitleaks scan passed: 116 commits scanned, no leaks reported. Output is redacted; scanner runs offline in a restricted container."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Full tracked-history Gitleaks scan passed: 116 commits scanned, no leaks reported. Output is redacted; scanner runs offline in a restricted container."
         },
         {
           "id": "c11-3",
           "text": "Dependency scanning (Dependabot or Snyk)",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Weekly Dependabot configuration and a production lockfile advisory gate are present. Latest audit passed after pinning PostCSS to 8.5.34."
+          "evidence": "Source verified in PR #1 and isolated CI passed. Dependabot config is present and npm audit --omit=dev --audit-level=high reported 0 vulnerabilities on 7 December 2026."
         },
         {
           "id": "c11-4",
@@ -350,8 +350,8 @@
         {
           "id": "c12-1",
           "text": "TLS 1.2 or higher everywhere, with HSTS",
-          "status": "pending",
-          "evidence": "Implementation or verification is in progress; not yet marked complete."
+          "status": "done",
+          "evidence": "Deployed in production; source and database state re-checked on 7 December 2026. HTTPS only with Strict-Transport-Security: max-age=31536000; includeSubDomains and upgrade-insecure-requests in the CSP; Vercel terminates TLS 1.2 or higher."
         },
         {
           "id": "c12-2",
@@ -373,8 +373,8 @@
         {
           "id": "c13-1",
           "text": "Only name plus email or phone collected",
-          "status": "pending",
-          "evidence": "Implementation or verification is in progress; not yet marked complete."
+          "status": "done",
+          "evidence": "Deployed in production; source and database state re-checked on 7 December 2026. public.profiles contains only id, email, full_name, created_at, is_admin and is_banned; signup collects name and email only, with no phone, address or date-of-birth fields."
         },
         {
           "id": "c13-2",
@@ -461,19 +461,19 @@
           "id": "c16-1",
           "text": "Security headers: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Nonce CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy are configured; header/CSP fixtures and production build passed."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Nonce CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy are configured; header/CSP fixtures and production build passed."
         },
         {
           "id": "c16-2",
           "text": "CORS limited to our own domains",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. Cross-origin mutations are rejected by exact Origin and Fetch Metadata checks; no permissive cross-origin credential policy is added."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. Cross-origin mutations are rejected by exact Origin and Fetch Metadata checks; no permissive cross-origin credential policy is added."
         },
         {
           "id": "c16-3",
           "text": "Plain error pages, no error details shown",
-          "status": "pending",
-          "evidence": "Implementation or verification is in progress; not yet marked complete."
+          "status": "done",
+          "evidence": "Deployed in production; source and database state re-checked on 7 December 2026. app/error.tsx renders a generic retry page without digest or stack; auth, upload, explain and telemetry actions return fixed user-facing messages and keep details in server logs; the live 404 is the standard Next page."
         },
         {
           "id": "c16-4",
@@ -519,7 +519,7 @@
           "id": "c18-1",
           "text": "One central log: logins, OTP requests, admin actions, submissions, error spikes",
           "status": "pending",
-          "evidence": "Protected database audit events cover attempts and administrative mutations. Centralized Auth/OTP/error log export and administrator reads remain incomplete."
+          "evidence": "Database triggers cover attempts, admin mutations and question-bank storage (9 triggers), but the application never calls public.record_security_audit and private.security_audit had zero rows on 7 December 2026. Logins, OTP requests, admin reads and error spikes are not centralized yet."
         },
         {
           "id": "c18-2",
@@ -542,7 +542,7 @@
           "id": "c19-1",
           "text": "Written plan for leaks, defacement, ransomware and breaches",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. security/OPERATIONS.md contains containment, evidence preservation, recovery, notification assessment and incident follow-up instructions."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. security/OPERATIONS.md contains containment, evidence preservation, recovery, notification assessment and incident follow-up instructions."
         },
         {
           "id": "c19-2",
@@ -560,7 +560,7 @@
           "id": "c19-4",
           "text": "Daily backups, with a tested restore",
           "status": "blocked",
-          "evidence": "Verified in the Supabase dashboard on 7 December 2026: this Free plan has no scheduled backups available. CLI dry-run prepares a logical dump, but local PostgreSQL client tools and a tested restore are missing. No upgrade or paid backup service was enabled."
+          "evidence": "A point-in-time encrypted logical dump (public/private/telemetry/auth/storage metadata) was created on 7 December 2026: DPAPI-encrypted, 57 table-data entries, archive catalogue verified, storage files excluded, restoreTested=false. The Supabase Free plan still has no scheduled daily backup and no restore has been tested; recovery needs the same Windows profile or a durable copy."
         },
         {
           "id": "c19-5",
@@ -577,7 +577,7 @@
           "id": "c20-1",
           "text": "Short threat review for each new feature",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. security/THREAT-MODEL.md reviews actors, boundaries and limits for this release; the PR template requires a short review for future features."
+          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Deployed in production; source and database state re-checked on 7 December 2026. security/THREAT-MODEL.md reviews actors, boundaries and limits for this release; the PR template requires a short review for future features."
         },
         {
           "id": "c20-2",
@@ -595,7 +595,7 @@
           "id": "c20-4",
           "text": "security.txt page so people can report problems",
           "status": "done",
-          "evidence": "Source verified in PR #1; isolated CI run 47870530272 passed. Production rollout is pending backup readiness. public/.well-known/security.txt contains the owner-approved security contact, preferred language, canonical URL and expiry."
+          "evidence": "Deployed in production; source and database state re-checked on 7 December 2026. public/.well-known/security.txt is served with an owner contact and expiry. Its Canonical still names https://testking.com while production serves https://testking-one.vercel.app; update it when the final domain is chosen."
         },
         {
           "id": "c20-5",

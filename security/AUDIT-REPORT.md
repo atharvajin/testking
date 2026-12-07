@@ -1,0 +1,167 @@
+# Security checklist audit report
+
+Reviewed 7 December 2026 against the production app (`https://testking-one.vercel.app`) and the production Supabase project `mnsdjtmmljgnhghmawgs`. This continues the earlier source-and-fixture pass (commit `2219365`) and re-verifies every control rather than repeating its claims.
+
+**What "done" means here:** the step is implemented in source, and where possible verified in the deployed app or production database. It does **not** mean independently penetration-tested or legally compliant. Owner/provider actions that cannot be evidenced from this machine stay `blocked`. The dummy-account SQL fixture suites from the earlier pass were not re-executed against production, to avoid writing test data to live tables; their evidence is retained as recorded.
+
+## Headline
+
+| | |
+|---|---|
+| Steps verified (`done`) | **36 / 84** |
+| Owner/provider/legal blocked | 31 |
+| Not yet implemented or verified | 12 |
+| Not applicable today | 5 |
+| Controls fully complete | **1 / 20** (control 5, exam integrity) |
+
+Machine-readable detail: `security/checklist-status.json`. Rendered checklist: `security/security-checklist.html`.
+
+## Verification performed in this pass
+
+- `npm test` — 73/73 passed; `npx tsc --noEmit` clean; `npm audit --omit=dev --audit-level=high` — 0 vulnerabilities.
+- Live response headers for `/login`: nonce CSP (`strict-dynamic`, no `unsafe-inline`/`unsafe-eval` for scripts), HSTS `max-age=31536000; includeSubDomains`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`.
+- Cross-site `POST /login` with a foreign `Origin` returns **403**; anonymous `/admin` redirects to `/login`.
+- `/.well-known/security.txt` returns 200; unknown route returns a plain 404.
+- Production database: migration `20261207070024_security_checklist_core` **is applied** — session-validity function, audit and rate-limit tables, guarded exam functions, option-shuffle trigger, 9 audit triggers, RLS on every public table, 10 restrictive policies, private `question-banks` bucket (3 MB, `text/csv`).
+- Admin MFA migration `20261207070026_enforce_admin_mfa` is **not applied**: `private.is_admin` has no `aal2` condition. App-level AAL2 enforcement is live (`lib/admin-access.ts`, `/admin` middleware).
+- `private.security_audit` and `private.security_usage` contained **0 rows**: no authenticated exam/admin activity has run through the new paths since migration, and the app never calls `record_security_audit`.
+- `app/error.tsx`, API routes and server actions return generic messages; provider/env keys are server-only, no `NEXT_PUBLIC_*` secret pattern present.
+
+## Control-by-control
+
+Legend: `done` / `pending` (not implemented or not verified) / `blocked` (owner, provider, legal or external dependency) / `n/a`.
+
+### 1. Authentication — 2/5
+- `blocked` CAPTCHA before any OTP — **Turnstile is wired in code, but Supabase CAPTCHA is disabled** (it caused the `captcha_failed` sign-in outage and no `NEXT_PUBLIC_TURNSTILE_SITE_KEY` exists in the environment). OTP/signup are currently unprotected.
+- `blocked` Limits on OTPs per number, IP and device — provider-only; unverified.
+- `blocked` OTP valid 5 minutes, 5 tries — provider-only; unverified.
+- `done` Same reply whether an account exists — fixed messages for OTP/recovery; covered by tests.
+- `done` Google sign-in uses PKCE — PKCE flow configured, allowlisted redirect.
+
+### 2. Session management — 3/4
+- `pending` Short-lived tokens with refresh rotation — Supabase provider JWT lifetime/rotation settings unverified.
+- `done` Cookies HttpOnly, Secure, SameSite=Lax — set in server client and middleware.
+- `done` Sessions ended on logout — local/global sign-out plus live-session DB check.
+- `done` Sign out of all devices — `/account/security` global sign-out; password change revokes sessions.
+
+### 3. Access control (IDOR) — 4/5
+- `done` Deny by default — RLS everywhere; restrictive session policies.
+- `blocked` Ownership/payment checked server-side — ownership enforced; no paid content exists yet.
+- `done` Random UUIDs for attempts/results — UUID primary keys, validated inputs.
+- `done` RLS on every table — verified live, 0 public tables without RLS.
+- `done` Tested from a second account — dummy-account fixtures (source-level).
+
+### 4. Admin and cloud accounts — 0/5
+- `pending` Least-privilege roles — single `is_admin` boolean, no granular roles.
+- `pending` Two-factor on admin panel — UI and app-level AAL2 gate deployed; **DB MFA gate not applied**; owner enrollment not confirmed.
+- `blocked` Two-factor on GitHub, Vercel, Supabase, registrar — owner action.
+- `pending` Every admin action logged — DB triggers fire on mutations; admin reads and explicit app events are not logged (`record_security_audit` unused, audit table empty).
+- `blocked` Access removed on departure — needs named owner and access review.
+
+### 5. Exam integrity — 5/5 ✅
+- `done` Answer keys server-only until submit — `get_exam_content` strips keys/explanations.
+- `done` Server timer and scoring.
+- `done` Attempt locks once submitted.
+- `done` Questions outside the attempt rejected.
+- `done` Option order shuffled per attempt — trigger present and applied.
+
+### 6. Injection — 2/3
+- `done` Parameterised queries/ORM — Supabase query builder and RPC parameters.
+- `pending` Schema validation on every input — manual checks are widespread, but no zod/central validation layer; not every action is covered.
+- `done` Allow-lists for sort/filter — mock types, difficulties, report categories, IDs, bounds.
+
+### 7. XSS — 2/3
+- `done` Output encoded by default — React text rendering, no raw HTML.
+- `n/a` DOMPurify — no HTML rendering path exists.
+- `done` Strict CSP — verified live; style-src still allows inline CSS (not scripts).
+
+### 8. CSRF and clickjacking — 2/3
+- `done` SameSite cookies.
+- `pending` CSRF tokens — exact Origin + Fetch Metadata + server-action protections are live, but no synchronizer tokens.
+- `done` `frame-ancestors` — `'none'` on private routes, allowlisted preview pages only.
+
+### 9. File uploads — 3/4
+- `done` Type and size checked — 3 MB, `.csv`, MIME allowlist, fatal UTF-8, NUL check.
+- `done` Server-side parsing, no macros.
+- `done` Private storage — bucket `public=false`, size/MIME limits verified live.
+- `n/a` Spreadsheet formula neutralisation — no generated CSV/XLSX export.
+
+### 10. API abuse and scraping — 1/5
+- `blocked` Login on every endpoint — public catalogue and the approved guest Mock 1 are intentional exceptions.
+- `pending` Per-user and per-IP limits — persistent per-user DB limits are live; no trusted per-IP limit at the edge.
+- `done` Questions only during an active attempt — deadline/ownership checks in DB.
+- `blocked` No answer fields in any response — owner-only post-submit review intentionally includes answers.
+- `pending` Alerts on heavy fetching — near-limit events are recorded; no alert delivery.
+
+### 11. Secrets and supply chain — 4/6
+- `done` Secrets server-side only — env separation, no public secret names.
+- `done` Gitleaks in CI — full-history scan in workflow, redacted output.
+- `done` Dependency scanning — Dependabot plus lockfile advisory gate; 0 high/critical prod advisories today.
+- `done` Lock file committed.
+- `blocked` SRI on third-party scripts — Turnstile/PostHog load dynamically; no vendor SRI support.
+- `blocked` Package review gate — needs repository-owner approval workflow confirmation.
+
+### 12. Encryption — 1/3
+- `done` TLS 1.2+ and HSTS — **verified live**.
+- `blocked` Database/backups encrypted at rest — provider settings unverified.
+- `blocked` No PII/results in URLs or browser storage — result URLs are UUID-only and authorization-gated; unsynced answer drafts remain in local storage, and a storage review is still open.
+
+### 13. Privacy and DPDP — 1/5
+- `done` Only name + email collected — verified production schema; no phone/address/DOB.
+- `pending` Consent records — browser-only consent choice; no durable, versioned record or guardian consent.
+- `blocked` Retention and deletion — owner decision and fulfilment process missing.
+- `blocked` Data-processing terms — owner/legal.
+- `pending` No PII in analytics/logs — PostHog disables recording and masks text, custom page-view strips referrer/UA; review of provider logs and pseudonymous `user_id` still open.
+
+### 14. Payment security — 0/3 (all n/a)
+No payments, checkout or webhook. Nothing to verify; mandatory before any paid launch.
+
+### 15. Firewall, DDoS and bot protection — 0/4
+All owner/provider: Vercel WAF/rules, DDoS/bot settings, direct Supabase exposure, stricter auth/admin rules. No paid plan enabled.
+
+### 16. Secure configuration — 3/4
+- `done` Security headers — verified live.
+- `done` CORS/origin limited — cross-site mutation returned 403.
+- `done` Plain errors — generic error page and API messages, verified.
+- `blocked` Separate dev/staging/prod — no staging project verified.
+
+### 17. Domain, DNS and email — 0/4
+All owner/registrar/DNS: transfer lock and MFA, DNSSEC, SPF/DKIM/DMARC, lookalike monitoring. Production currently runs on a `vercel.app` subdomain, so these need the final custom domain.
+
+### 18. Logging and monitoring — 0/3
+- `pending` Central log — DB audit triggers exist, but login/OTP/admin-read/error events are not centralized and the audit table is empty.
+- `blocked` Alerts — no destination or verified delivery.
+- `blocked` 180-day retention — provider retention/export unverified; the DB prune function has no scheduled job.
+
+### 19. Incident response and recovery — 1/5
+- `done` Written incident plan — `security/OPERATIONS.md`.
+- `blocked` CERT-In 6-hour reporting — legal applicability and process unconfirmed.
+- `blocked` DPDP breach notice — legal review.
+- `blocked` Daily backups with tested restore — **improved:** an encrypted point-in-time logical dump exists (7 Dec 2026, archive catalogue verified), but there is no schedule and restore has not been tested (`restoreTested=false`); recovery needs the same Windows profile/DPAPI keys.
+- `blocked` Recovery targets — owner must agree RTO/RPO.
+
+### 20. Testing and secure development — 2/5
+- `done` Threat review per feature — `security/THREAT-MODEL.md` and PR template.
+- `pending` Semgrep + ZAP in pipeline — Semgrep and Gitleaks run in CI; **ZAP is not configured or run**.
+- `blocked` CERT-In empanelled VAPT — external engagement.
+- `done` `security.txt` — served; Canonical still names `testking.com` while production is `testking-one.vercel.app`.
+- `blocked` OWASP ASVS L1 matrix — not completed.
+
+## What this pass changed in the record
+
+- Corrected CAPTCHA status: from "provider configured" to **blocked** — Supabase CAPTCHA is off and no Turnstile key is present.
+- Recognised the core security migration as applied in production (RLS count, triggers, bucket limits verified) and the MFA migration as **not** applied.
+- Marked TLS/HSTS, plain error pages and minimal profile data as **done** with live evidence.
+- Replaced the stale "production rollout is pending backup readiness" note — the app and core migration are live.
+- Recorded the new encrypted backup and the fact that restore is still untested.
+
+## Owner actions, in order
+
+1. **Turn CAPTCHA back on safely**: set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (and server secret) in Vercel, deploy, then enable Supabase CAPTCHA. Verify login, signup, OTP and reset; roll back if `captcha_failed` returns.
+2. **Set Supabase Auth policy**: OTP expiry 300 s, max 5 attempts, per-IP/email rate limits, short JWT lifetime + refresh rotation. Record the values.
+3. **Enroll admin MFA**, confirm a second recovery admin, then apply `20261207070026_enforce_admin_mfa.sql` and test AAL1 denial/AAL2 success.
+4. **Create and test a restore** from the existing dump into an isolated project, then schedule backups (paid plan or automated logical dump with durable off-profile storage), plus the daily 180-day prune job.
+5. **Central logs and alerts**: export Auth/Vercel/Supabase logs to one place, alert on failed logins, OTP volume, rate-limit near misses and 5xx spikes; retain 180 days.
+6. **Edge protection**: enable Vercel WAF/bot rules and per-IP limits on `/login`, `/register`, OTP and `/admin`.
+7. **Finish the web checklist**: zod (or equivalent) validation on every server action; CSRF synchronizer token if required by your standard; add ZAP to CI.
+8. **Domain/email/legal**: custom domain, registrar lock + MFA, DNSSEC, SPF/DKIM/DMARC, DPAs, retention/deletion policy, incident reporting contacts, then external VAPT and ASVS L1.
