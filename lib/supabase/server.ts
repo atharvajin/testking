@@ -11,6 +11,8 @@ export const createClient = cache(async () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions:{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/"},
+      auth:{flowType:"pkce"},
       global: {
         fetch: (input: RequestInfo | URL, init?: RequestInit) =>
           fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
@@ -22,7 +24,7 @@ export const createClient = cache(async () => {
         setAll(cookiesToSet: CookieToSet[]) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options),
+              cookieStore.set(name,value,{...options,httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/"}),
             );
           } catch {
             // Server Component renders cannot write cookies; middleware refreshes them.

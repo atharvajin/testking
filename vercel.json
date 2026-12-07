@@ -1,5 +1,6 @@
 {
   "framework": "nextjs",
+  "git": { "deploymentEnabled": { "security-checklist-hardening": false } },
   "regions": [
     "bom1"
   ],

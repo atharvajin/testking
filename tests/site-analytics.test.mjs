@@ -70,9 +70,12 @@ test("SDK configuration disables replay, profiles, form capture and unrelated pr
 test("PostHog can frame only public heatmap pages; sensitive pages retain frame protections",async()=>{
   const config=load("../next.config.ts",{"node:path":{default:{join:(...parts)=>parts.join("/")}}},{process:{env:{NODE_ENV:"production",NEXT_PUBLIC_POSTHOG_HOST:"https://us.i.posthog.com"},cwd:()=>"/test"}}).default;
   const rules=await config.headers();
-  const base=rules.find(rule=>rule.source==="/:path*").headers.find(header=>header.key==="Content-Security-Policy").value;
+  const policies=load("../lib/security/csp.ts");
+  const base=policies.contentSecurityPolicy("test-nonce","/login");
   assert.match(base,/frame-ancestors 'none'/);assert.match(base,/https:\/\/us\.i\.posthog\.com/);assert.doesNotMatch(base,/'unsafe-eval'/);
-  const publicRule=rules.find(rule=>rule.source==="/exams");assert.match(publicRule.headers[0].value,/frame-ancestors https:\/\/us\.posthog\.com/);
+  assert.match(policies.contentSecurityPolicy("test-nonce","/exams"),/frame-ancestors 'self' https:\/\/us\.posthog\.com/);
+  assert.match(base,/'nonce-test-nonce' 'strict-dynamic'/);assert.doesNotMatch(base,/script-src[^;]*'unsafe-inline'/);
+  assert.equal(rules[0].headers.find(header=>header.key==="Strict-Transport-Security").value,"max-age=31536000; includeSubDomains");
   for(const path of ["/admin/:path*","/exam/:path*","/login","/results/:path*"])assert.equal(rules.find(rule=>rule.source===path).headers.find(header=>header.key==="X-Frame-Options").value,"DENY");
 });
 

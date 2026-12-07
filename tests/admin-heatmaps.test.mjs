@@ -50,7 +50,7 @@ test('scroll reach uses page-exit counts, supports shallow pages, and never inve
 });
 test('admin checks reject guests, ordinary users and banned admins',async()=>{
  for(const [user,profile,status] of [[null,null,401],[{id:'x'},{is_admin:false},403],[{id:'x'},{is_admin:true,is_banned:true},403],[{id:'x'},{is_admin:true,is_banned:false},null]]){
-   const api=load('../lib/admin-access.ts',{'@/lib/supabase/server':{getUser:async()=>({data:{user}}),createClient:async()=>({from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:profile})})})})})}});
+   const api=load('../lib/admin-access.ts',{'@/lib/supabase/server':{getUser:async()=>({data:{user}}),createClient:async()=>({auth:{mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal2'},error:null})}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:profile})})})})})}});
    assert.equal(await api.adminAccess(),status);
  }
 });

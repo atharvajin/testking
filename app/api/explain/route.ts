@@ -102,7 +102,7 @@ Explain in under 140 words: the concept being tested, the step-by-step reasoning
     return NextResponse.json({ body }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "AI unavailable." },
+      { error: "The explanation service is temporarily unavailable. Please try again." },
       { status: 502 }
     );
   }
