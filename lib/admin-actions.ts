@@ -7,7 +7,7 @@ import { UUID } from "@/lib/exam";
 import type { AdminDashboard, AdminActionResult, AdminUsersPage } from "@/lib/admin-types";
 
 function failure(error: { code?: string; message: string }, fallback: string): AdminActionResult {
-  console.error("Admin operation failed", { code: error.code, message: error.message });
+  console.error("Admin operation failed", { code: error.code });
   return { ok: false, error: error.code === "P0001" || error.code === "42501" ? error.message : fallback };
 }
 export async function getAdminDashboard(): Promise<AdminDashboard> {

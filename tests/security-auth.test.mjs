@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
+
+function load(file,modules={},env={}){
+ const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
+ const exports={};runInNewContext(outputText,{exports,require:name=>{if(!(name in modules))throw Error(name);return modules[name];},URL,process:{env},Buffer});return exports;
+}
+const exam=load('../lib/exam.ts');
+function authFixture({error=null,captcha=true}={}){
+ const calls=[];
+ const auth={};
+ for(const method of ['signInWithPassword','signInWithOtp','verifyOtp','signUp','resetPasswordForEmail','updateUser','signOut','signInWithOAuth'])auth[method]=async input=>{calls.push({method,input});return {error,data:{url:'https://auth.example.invalid/authorize',session:{access_token:'must-never-leak'},user:{id:'student'}}};};
+ auth.getUser=async()=>({data:{user:{id:'student'}}});
+ const api=load('../lib/auth-actions.ts',{
+  '@/lib/exam':exam,'@/lib/guest-claim':{completeGuestClaim:async()=>null},
+  '@/lib/security/site-origin':{siteOrigin:async()=>'https://testking.com'},
+  '@/lib/supabase/server':{createClient:async()=>({auth,from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:false,is_banned:false},error:null})})})})})},
+ },{NEXT_PUBLIC_TURNSTILE_SITE_KEY:captcha?'public-site-key':''});
+ return {api,calls};
+}
+
+test('authentication requires verification and keeps session tokens on the server',async()=>{
+ const {api,calls}=authFixture();
+ assert.equal((await api.passwordSignIn('student@example.invalid','password','/dashboard','')).ok,false);assert.equal(calls.length,0);
+ const result=await api.passwordSignIn('student@example.invalid','password','/dashboard','verified-token');
+ assert.equal(result.ok,true);assert.equal(result.next,'/dashboard');assert.equal(calls[0].input.options.captchaToken,'verified-token');
+ assert.doesNotMatch(JSON.stringify(result),/must-never-leak|access_token|session/);
+ assert.equal((await api.verifyEmailCode('student@example.invalid','1234567','/dashboard')).ok,false);
+});
+
+test('OTP and recovery replies do not reveal whether an email exists',async()=>{
+ for(const method of ['sendEmailCode','sendPasswordRecovery']){
+  const existing=authFixture(),missing=authFixture({error:{message:'User not found'}});
+  const a=await existing.api[method]('student@example.invalid','captcha');
+  const b=await missing.api[method]('student@example.invalid','captcha');
+  assert.equal(JSON.stringify(a),JSON.stringify(b));assert.equal(a.ok,true);
+ }
+ const blocked=authFixture({error:{message:'captcha verification failed'}});
+ assert.equal((await blocked.api.sendEmailCode('student@example.invalid','captcha')).ok,false);
+});
+
+test('password changes revoke all sessions and recovery redirects stay on the current trusted domain',async()=>{
+ const {api,calls}=authFixture();
+ assert.equal((await api.updateOwnPassword('new-password','different')).ok,false);assert.equal(calls.length,0);
+ assert.equal((await api.updateOwnPassword('new-password','new-password')).ok,true);
+ assert.equal(calls.at(-1).method,'signOut');assert.equal(calls.at(-1).input.scope,'global');
+ await api.sendPasswordRecovery('student@example.invalid','captcha');
+ assert.equal(calls.at(-1).input, 'student@example.invalid');
+ await api.googleSignIn('https://attacker.example/');
+ assert.equal(calls.at(-1).input.options.redirectTo,'https://testking.com/auth/callback?next=%2Fdashboard');
+});
+
+test('same-origin writes reject missing, malformed and cross-site origins',()=>{
+ const {mutationIsSameOrigin:allowed,contentSecurityPolicy:csp}=load('../lib/security/csp.ts');
+ const expected='https://testking.com/api/analytics/page-view';
+ assert.equal(allowed('https://testking.com',expected,'same-origin'),true);
+ for(const origin of [null,'null','https://testking.com.attacker.invalid','http://testking.com'])assert.equal(allowed(origin,expected,'same-origin'),false);
+ assert.equal(allowed('https://testking.com',expected,'cross-site'),false);
+ assert.match(csp('nonce-one','/admin'),/frame-ancestors 'none'/);
+ assert.match(csp('nonce-two','/exams'),/'nonce-nonce-two'/);
+ assert.doesNotMatch(csp('nonce-one','/'),/script-src[^;]*'unsafe-inline'/);
+});
+
+test('administrator API access requires a verified second factor',async()=>{
+ for(const level of ['aal1','aal2']){
+  const api=load('../lib/admin-access.ts',{'@/lib/supabase/server':{
+   getUser:async()=>({data:{user:{id:'admin'}}}),
+   createClient:async()=>({auth:{mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level},error:null})}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:true,is_banned:false},error:null})})})})}),
+  }});
+  assert.equal(await api.adminAccess(),level==='aal2'?null:403);
+ }
+});

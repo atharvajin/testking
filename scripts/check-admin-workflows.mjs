@@ -1,4 +1,4 @@
-import { PGlite } from "../.verification/node_modules/@electric-sql/pglite/dist/index.js";
+import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 const db = new PGlite();
 try {
@@ -35,5 +35,13 @@ try {
   const retired=await db.query("select has_function_privilege('anon','public.record_heatmap_clicks(uuid,text,text,jsonb)','execute') anon,has_function_privilege('authenticated','telemetry.record_clicks(uuid,text,text,jsonb)','execute') authenticated");
   if(retired.rows[0].anon || retired.rows[0].authenticated)throw new Error("Retired collector remains publicly callable");
   console.log("Retired heatmap collector checks passed: public ingestion revoked, historical data preserved.");
+  await db.exec(`create table auth.sessions(id uuid primary key,user_id uuid not null,not_after timestamptz);
+    create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb) $$;
+    create schema storage;
+    create table storage.buckets(id text primary key,public boolean,file_size_limit bigint,allowed_mime_types text[]);`);
+  await db.exec(readFileSync("supabase/migrations/20261207070024_security_checklist_core.sql","utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261207070026_enforce_admin_mfa.sql","utf8"));
+  const securityResult=await db.exec(readFileSync("supabase/security-workflow-tests.sql","utf8"));
+  console.log(securityResult.at(-1).rows[0].result);
 } catch(error) { console.error("Admin workflow check failed:",error.message,error.detail??"");process.exitCode=1; }
 finally { await db.close(); }

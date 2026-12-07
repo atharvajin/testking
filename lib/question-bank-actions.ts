@@ -7,39 +7,12 @@ import { UUID } from "@/lib/exam";
 import { parseQuestionBank, type ParsedBank } from "@/lib/question-bank-parse";
 import type { AdminActionResult } from "@/lib/admin-types";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 3 * 1024 * 1024;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-type FileKind = "csv" | "pdf" | "docx";
-
-function kindOf(name: string, mime: string): FileKind | null {
-  const lower = name.toLowerCase();
-  if (lower.endsWith(".csv") || mime === "text/csv") return "csv";
-  if (lower.endsWith(".pdf") || mime === "application/pdf") return "pdf";
-  if (lower.endsWith(".docx") || mime.includes("wordprocessingml.document")) return "docx";
-  return null;
-}
-
-const MIME: Record<FileKind, string> = {
-  csv: "text/csv",
-  pdf: "application/pdf",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-};
-
-async function extractText(buffer: Buffer, kind: FileKind): Promise<string> {
-  if (kind === "csv") return buffer.toString("utf8");
-  if (kind === "docx") {
-    const mammoth = await import("mammoth");
-    const result = await mammoth.extractRawText({ buffer });
-    return result.value;
-  }
-  const pdfParse = (await import("pdf-parse")).default;
-  const result = await pdfParse(buffer);
-  return result.text;
-}
 
 function friendly(error: { code?: string; message: string }, fallback: string): AdminActionResult {
-  console.error("Question bank operation failed", { code: error.code, message: error.message });
+  console.error("Question bank operation failed", { code: error.code });
   if (error.code === "P0001" || error.code === "42501") return { ok: false, error: error.message };
   if (/already exists/i.test(error.message)) return { ok: false, error: "That mock slug is already used. Pick another." };
   return { ok: false, error: fallback };
@@ -72,11 +45,12 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   if (!["easy","medium","hard"].includes(difficulty)) return {ok:false,error:"Choose a valid paper difficulty."};
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a CSV file." };
-  if (file.size > MAX_BYTES) return { ok: false, error: "Files must be 10 MB or smaller." };
-  const kind = kindOf(file.name, file.type);
-  if (kind !== "csv") return { ok: false, error: "Only CSV files are accepted for question banks." };
+  if (file.size > MAX_BYTES) return { ok: false, error: "Files must be 3 MB or smaller." };
+  if (!file.name.toLowerCase().endsWith(".csv")||!["","text/csv","text/plain","application/vnd.ms-excel"].includes(file.type))return {ok:false,error:"Only CSV files are accepted for question banks."};
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  let text:string;
+  try{text=new TextDecoder("utf-8",{fatal:true}).decode(buffer);if(text.includes("\u0000"))throw new Error();}catch{return {ok:false,error:"Use a plain UTF-8 CSV file."};}
   const supabase = await createClient();
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-120);
   const storagePath = `${user.id}/${crypto.randomUUID()}-${safeName}`;
@@ -89,7 +63,6 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   let parsed: ParsedBank | null = null;
   let parseError: string | null = null;
   try {
-    const text = await extractText(buffer, kind);
     parsed = parseQuestionBank(text, "csv");
   } catch (error) {
     parseError = error instanceof Error ? error.message : "Could not read this document.";

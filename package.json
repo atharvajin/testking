@@ -14,14 +14,13 @@
   "dependencies": {
     "@supabase/ssr": "0.6.1",
     "@supabase/supabase-js": "2.120.0",
-    "mammoth": "^1.8.0",
     "next": "^15.3.3",
-    "pdf-parse": "^1.1.1",
     "posthog-js": "1.457.11",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
     "@tailwindcss/postcss": "^4.1.8",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",

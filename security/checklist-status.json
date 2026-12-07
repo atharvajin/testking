@@ -1,0 +1,609 @@
+{
+  "updated": "2026-12-07",
+  "controls": [
+    {
+      "number": 1,
+      "steps": [
+        {
+          "id": "c1-1",
+          "text": "CAPTCHA before sending any OTP",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c1-2",
+          "text": "Limits on OTPs per number, IP and device",
+          "status": "blocked",
+          "evidence": "Provider-side per-IP/email/device limits require confirmed Supabase/Turnstile settings; application-only limits can be bypassed through Auth directly."
+        },
+        {
+          "id": "c1-3",
+          "text": "OTP valid for 5 minutes, with 5 tries",
+          "status": "blocked",
+          "evidence": "OTP expiry and five-try enforcement need provider configuration and controlled verification."
+        },
+        {
+          "id": "c1-4",
+          "text": "Same reply whether or not an account exists",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c1-5",
+          "text": "Google sign-in uses PKCE",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "steps": [
+        {
+          "id": "c2-1",
+          "text": "Short-lived tokens with refresh rotation",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c2-2",
+          "text": "Cookies set HttpOnly, Secure and SameSite",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c2-3",
+          "text": "Sessions ended on logout",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c2-4",
+          "text": "“Sign out of all devices” option",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "steps": [
+        {
+          "id": "c3-1",
+          "text": "Deny by default",
+          "status": "done",
+          "evidence": "Source verified: RLS defaults and owner checks in schema.sql and harden_exam_attempts.sql; new changes still need regression checks."
+        },
+        {
+          "id": "c3-2",
+          "text": "Ownership and payment checked on the server for every request",
+          "status": "blocked",
+          "evidence": "No paid mocks exist. Ownership is enforced; a payment entitlement check is not applicable today."
+        },
+        {
+          "id": "c3-3",
+          "text": "Random IDs (UUIDs) for attempts and results",
+          "status": "done",
+          "evidence": "Attempt IDs are UUID primary keys; lib/exam.ts validates UUID inputs."
+        },
+        {
+          "id": "c3-4",
+          "text": "Supabase Row Level Security on every table",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c3-5",
+          "text": "Tested from a second account",
+          "status": "blocked",
+          "evidence": "Needs isolated two-account regression verification; do not test against unrelated live accounts."
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "steps": [
+        {
+          "id": "c4-1",
+          "text": "Roles give each person only the access they need",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c4-2",
+          "text": "Two-factor login on the admin panel",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c4-3",
+          "text": "Two-factor login on GitHub, Vercel, Supabase, the registrar and Razorpay",
+          "status": "blocked",
+          "evidence": "Account owners must enroll MFA on GitHub, Vercel, Supabase and the registrar. Razorpay is not used."
+        },
+        {
+          "id": "c4-4",
+          "text": "Every admin action logged",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c4-5",
+          "text": "Access removed the day someone leaves",
+          "status": "blocked",
+          "evidence": "Needs an assigned offboarding owner and a completed access review."
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "steps": [
+        {
+          "id": "c5-1",
+          "text": "Answer keys stay on the server until submit",
+          "status": "done",
+          "evidence": "private.get_exam_content strips correct_index and explanations before submission; owners review keys only afterwards."
+        },
+        {
+          "id": "c5-2",
+          "text": "Timer and scoring run on the server",
+          "status": "done",
+          "evidence": "Database deadline_at and submit_exam_attempt grade against private snapshots, not browser scores."
+        },
+        {
+          "id": "c5-3",
+          "text": "An attempt locks once submitted",
+          "status": "done",
+          "evidence": "save_exam_progress rejects submitted attempts; submit is locked and idempotent."
+        },
+        {
+          "id": "c5-4",
+          "text": "Answers for questions outside the attempt are rejected",
+          "status": "done",
+          "evidence": "save_exam_progress checks every question against the owned attempt snapshot."
+        },
+        {
+          "id": "c5-5",
+          "text": "Option order shuffled per attempt",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "steps": [
+        {
+          "id": "c6-1",
+          "text": "Parameterised queries or an ORM only",
+          "status": "done",
+          "evidence": "Application reads use Supabase parameterised query builders and RPC parameters; SQL format identifiers are not user query text."
+        },
+        {
+          "id": "c6-2",
+          "text": "Schema check (for example, zod) on every input",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c6-3",
+          "text": "Allow-lists for sort and filter fields",
+          "status": "done",
+          "evidence": "Mock types, difficulties, report categories, IDs and page bounds use explicit allowlists."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "steps": [
+        {
+          "id": "c7-1",
+          "text": "All output encoded by default",
+          "status": "done",
+          "evidence": "Question stems, options, reports and names are React text output; no user-controlled raw HTML rendering."
+        },
+        {
+          "id": "c7-2",
+          "text": "DOMPurify on any HTML that must be shown",
+          "status": "not_applicable",
+          "evidence": "No imported HTML is rendered. Plain text is escaped; adding HTML later requires a reviewed sanitizer."
+        },
+        {
+          "id": "c7-3",
+          "text": "Strict Content Security Policy, no inline scripts",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "steps": [
+        {
+          "id": "c8-1",
+          "text": "SameSite cookies",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c8-2",
+          "text": "CSRF tokens on every request that changes data",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c8-3",
+          "text": "frame-ancestors rule, so pages can't be shown inside a frame",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "steps": [
+        {
+          "id": "c9-1",
+          "text": "File type and size checked",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c9-2",
+          "text": "Files parsed on the server, no macros",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c9-3",
+          "text": "Files stored outside the public site folder",
+          "status": "done",
+          "evidence": "Question-bank bucket is private with admin-only storage policies; it is not served from public/."
+        },
+        {
+          "id": "c9-4",
+          "text": "Exported cells starting with = + - @ made harmless",
+          "status": "not_applicable",
+          "evidence": "There is no generated spreadsheet/CSV export. Original private uploads are not executed by the server."
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "steps": [
+        {
+          "id": "c10-1",
+          "text": "Login required on every endpoint",
+          "status": "blocked",
+          "evidence": "Public catalogue and the approved guest Mock 1 trial are intentional exceptions. Private endpoints require authentication."
+        },
+        {
+          "id": "c10-2",
+          "text": "Limits per user and per IP",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c10-3",
+          "text": "Questions served only during an active attempt",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c10-4",
+          "text": "No answer fields in any response",
+          "status": "blocked",
+          "evidence": "Answer keys must be hidden before submit, but owner-only submitted results intentionally include answers."
+        },
+        {
+          "id": "c10-5",
+          "text": "Alerts on accounts that fetch unusually many mocks",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "steps": [
+        {
+          "id": "c11-1",
+          "text": "Secrets only in server settings or a vault",
+          "status": "done",
+          "evidence": "Server keys use non-NEXT_PUBLIC environment variables; local .env files are gitignored."
+        },
+        {
+          "id": "c11-2",
+          "text": "Secret scanning (gitleaks) on the code",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c11-3",
+          "text": "Dependency scanning (Dependabot or Snyk)",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c11-4",
+          "text": "Lock file committed",
+          "status": "done",
+          "evidence": "package-lock.json is versioned; dependency removal updates the lock alongside package.json."
+        },
+        {
+          "id": "c11-5",
+          "text": "Integrity checks (SRI) on third-party scripts",
+          "status": "blocked",
+          "evidence": "Turnstile and some vendor loaders are dynamic. SRI cannot be claimed without vendor-supported immutable assets."
+        },
+        {
+          "id": "c11-6",
+          "text": "New packages reviewed before they're added",
+          "status": "blocked",
+          "evidence": "Documented review and protected-branch enforcement require the repository owner to confirm the approval workflow."
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "steps": [
+        {
+          "id": "c12-1",
+          "text": "TLS 1.2 or higher everywhere, with HSTS",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c12-2",
+          "text": "Database and backups encrypted at rest",
+          "status": "blocked",
+          "evidence": "Provider encryption and encrypted backup configuration must be verified in the cloud account."
+        },
+        {
+          "id": "c12-3",
+          "text": "No personal data or results in URLs or browser storage",
+          "status": "blocked",
+          "evidence": "No scores/answer keys are stored in URLs; UUID result links and unsynced offline answer drafts support existing requested features. Raw-PII/storage review remains open."
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "steps": [
+        {
+          "id": "c13-1",
+          "text": "Only name plus email or phone collected",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c13-2",
+          "text": "Consent records kept",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c13-3",
+          "text": "Retention period set, and data deleted on request",
+          "status": "blocked",
+          "evidence": "Owner must approve retention for account/attempt data and verify deletion fulfilment; do not delete student history automatically."
+        },
+        {
+          "id": "c13-4",
+          "text": "Data-processing terms signed with Supabase, the SMS provider and analytics tools",
+          "status": "blocked",
+          "evidence": "Provider data-processing agreements require the account owner and legal review."
+        },
+        {
+          "id": "c13-5",
+          "text": "No personal data in analytics or logs",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "steps": [
+        {
+          "id": "c14-1",
+          "text": "Razorpay hosted checkout, so card data never touches our servers",
+          "status": "not_applicable",
+          "evidence": "The site is free and has no Razorpay/card checkout. Do not add payments merely to tick this item."
+        },
+        {
+          "id": "c14-2",
+          "text": "Payment signature and webhooks verified on the server",
+          "status": "not_applicable",
+          "evidence": "No payment or webhook endpoint exists. Server verification is mandatory before any future payment launch."
+        },
+        {
+          "id": "c14-3",
+          "text": "The same payment can't be processed twice",
+          "status": "not_applicable",
+          "evidence": "No payment processing exists. Idempotency must be tested when a payment workflow is introduced."
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "steps": [
+        {
+          "id": "c15-1",
+          "text": "Cloudflare or Vercel firewall with managed rules",
+          "status": "blocked",
+          "evidence": "Needs Vercel firewall configuration verification; no paid WAF plan has been enabled."
+        },
+        {
+          "id": "c15-2",
+          "text": "DDoS protection and bot blocking turned on",
+          "status": "blocked",
+          "evidence": "Needs provider confirmation of DDoS and bot rules, including direct Supabase Auth access."
+        },
+        {
+          "id": "c15-3",
+          "text": "Server reachable only through the firewall",
+          "status": "blocked",
+          "evidence": "Vercel Functions are platform-hosted; direct Supabase access also needs server-enforced rules and provider protection."
+        },
+        {
+          "id": "c15-4",
+          "text": "Stricter rules on the login and admin pages",
+          "status": "blocked",
+          "evidence": "Needs verified login/admin rate and firewall rules without locking out legitimate students."
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "steps": [
+        {
+          "id": "c16-1",
+          "text": "Security headers: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c16-2",
+          "text": "CORS limited to our own domains",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c16-3",
+          "text": "Plain error pages, no error details shown",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c16-4",
+          "text": "Separate development, staging and production, with separate keys",
+          "status": "blocked",
+          "evidence": "Production keys are separate env vars, but a separate staging Supabase project has not been verified."
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "steps": [
+        {
+          "id": "c17-1",
+          "text": "Registrar lock and two-factor login on the registrar",
+          "status": "blocked",
+          "evidence": "Registrar account owner must verify transfer lock and MFA."
+        },
+        {
+          "id": "c17-2",
+          "text": "DNSSEC turned on",
+          "status": "blocked",
+          "evidence": "DNSSEC must be verified at the authoritative DNS provider and registrar."
+        },
+        {
+          "id": "c17-3",
+          "text": "SPF, DKIM and DMARC set, with DMARC moved up to “reject”",
+          "status": "blocked",
+          "evidence": "SPF/DKIM/DMARC need the actual outbound mail provider and DNS owner. Do not set reject before mail is verified."
+        },
+        {
+          "id": "c17-4",
+          "text": "Lookalike domains watched",
+          "status": "blocked",
+          "evidence": "Needs an assigned owner and configured lookalike-domain monitoring."
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "steps": [
+        {
+          "id": "c18-1",
+          "text": "One central log: logins, OTP requests, admin actions, submissions, error spikes",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c18-2",
+          "text": "Alerts on unusual activity",
+          "status": "blocked",
+          "evidence": "Needs an alert destination and verified delivery; no messages are sent without authorization."
+        },
+        {
+          "id": "c18-3",
+          "text": "Logs kept for 180 days (CERT-In)",
+          "status": "blocked",
+          "evidence": "Native provider log retention and archive delivery have not been verified for 180 days."
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "steps": [
+        {
+          "id": "c19-1",
+          "text": "Written plan for leaks, defacement, ransomware and breaches",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c19-2",
+          "text": "CERT-In reporting within 6 hours",
+          "status": "blocked",
+          "evidence": "Legal applicability and incident-reporting process must be confirmed; a runbook alone is not compliance."
+        },
+        {
+          "id": "c19-3",
+          "text": "DPDP breach notice to the Data Protection Board and affected students",
+          "status": "blocked",
+          "evidence": "DPDP duties and effective dates require legal review; the audience includes under-18 students."
+        },
+        {
+          "id": "c19-4",
+          "text": "Daily backups, with a tested restore",
+          "status": "blocked",
+          "evidence": "Needs encrypted daily backup configuration and an isolated successful restore exercise."
+        },
+        {
+          "id": "c19-5",
+          "text": "Target time to recover agreed",
+          "status": "blocked",
+          "evidence": "Site owner must agree recovery-time and recovery-point targets."
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "steps": [
+        {
+          "id": "c20-1",
+          "text": "Short threat review for each new feature",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c20-2",
+          "text": "Code scanning (Semgrep) and live-site scanning (ZAP) in the build pipeline",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c20-3",
+          "text": "VAPT by a CERT-In empanelled auditor before payments or growth",
+          "status": "blocked",
+          "evidence": "Requires an independent CERT-In empanelled auditor; coding work cannot substitute for VAPT."
+        },
+        {
+          "id": "c20-4",
+          "text": "security.txt page so people can report problems",
+          "status": "pending",
+          "evidence": "Implementation or verification is in progress; not yet marked complete."
+        },
+        {
+          "id": "c20-5",
+          "text": "OWASP ASVS Level 1 as the minimum standard",
+          "status": "blocked",
+          "evidence": "Needs a completed ASVS verification matrix; checklist work is not certification."
+        }
+      ]
+    }
+  ]
+}

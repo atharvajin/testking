@@ -1,16 +1,8 @@
-const SESSION_KEY = "testking:session_id";
+let memorySession:string|undefined;
 
 export function getSessionId(): string {
   if (typeof window === "undefined") return "";
-  try {
-    const saved = localStorage.getItem(SESSION_KEY);
-    if (saved) return saved;
-    const sid = crypto.randomUUID();
-    localStorage.setItem(SESSION_KEY, sid);
-    return sid;
-  } catch {
-    return crypto.randomUUID();
-  }
+  return memorySession??=crypto.randomUUID();
 }
 
 export function getScreenSize(): { width: number; height: number } {

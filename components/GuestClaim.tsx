@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { registerForMock } from "@/lib/guest-actions";
+import Captcha from "@/components/Captcha";
 
 export default function GuestClaim({ attemptId, next }: { attemptId?: string; next: string }) {
   const router = useRouter();
@@ -11,6 +12,7 @@ export default function GuestClaim({ attemptId, next }: { attemptId?: string; ne
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState<string>();
+  const [captcha,setCaptcha]=useState(""),[captchaReset,setCaptchaReset]=useState(0);
   useEffect(() => { if (!dialog.current?.open) dialog.current?.showModal(); }, []);
   const title = attemptId ? "Create an account to see your result" : "Create an account to unlock this mock";
   return <div className="wrap page guest-gate">
@@ -25,15 +27,16 @@ export default function GuestClaim({ attemptId, next }: { attemptId?: string; ne
         const form = new FormData(e.currentTarget);
         setBusy(true); setError(undefined); setMessage(undefined);
         try {
-          const result = await registerForMock({ email: String(form.get("email") ?? ""), password: String(form.get("password") ?? ""), name: String(form.get("name") ?? ""), mode, next, attemptId });
+          const result = await registerForMock({ email: String(form.get("email") ?? ""), password: String(form.get("password") ?? ""), name: String(form.get("name") ?? ""), mode, next, attemptId,captchaToken:captcha });
           if (!result.ok) { setError(result.error); setMessage(result.message); return; }
           router.replace(result.next ?? next); router.refresh();
         } catch { setError("Could not connect. Please try again. Your submitted answers are saved."); }
-        finally { setBusy(false); }
+        finally { setBusy(false);setCaptcha("");setCaptchaReset(n=>n+1); }
       }}>
         {mode === "signup" && <div className="field"><label htmlFor="guest-name">Your name</label><input id="guest-name" name="name" required maxLength={120} autoComplete="name" /></div>}
         <div className="field"><label htmlFor="guest-email">Email address</label><input id="guest-email" name="email" type="email" required autoComplete="email" /></div>
         <div className="field"><label htmlFor="guest-password">{mode === "signup" ? "Choose a password" : "Password"}</label><input id="guest-password" name="password" type="password" required minLength={mode === "signup" ? 8 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} /></div>
+        <Captcha key={captchaReset} onToken={setCaptcha}/>
         {error && <p className="notice error" role="alert">{error}</p>}
         {message && <p className="notice" role="status">{message}</p>}
         <button className="btn btn-pen" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create free account" : "Sign in"}</button>

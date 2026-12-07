@@ -2,11 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { finishGuestSignIn } from "@/lib/guest-actions";
+import {createAccount} from "@/lib/auth-actions";
+import Captcha from "@/components/Captcha";
 
 export default function RegisterPage() {
-  const supabase = createClient();
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -14,41 +13,20 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [captcha,setCaptcha]=useState(""),[captchaReset,setCaptchaReset]=useState(0);
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     setMessage(null);
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name: name.trim() },
-          emailRedirectTo: window.location.origin + "/auth/callback",
-        },
-      });
-      if (error) {
-        setError(error.message);
-        return;
-      }
-      if (!data.session) {
-        setMessage("Check your email to confirm your account, then sign in.");
-        return;
-      }
-      await supabase.rpc("log_event", {
-        p_name: "signed_up",
-        p_attempt_id: null,
-        p_props: {},
-      });
-      const claim = await finishGuestSignIn();
-      if (!claim.ok) { setError(claim.error ?? "Could not link your result."); return; }
-      router.push(claim.next ?? "/dashboard");
-      router.refresh();
+      const result=await createAccount(name,email,password,captcha);
+      if(!result.ok){if("error" in result)setError(result.error||null);if("message" in result)setMessage(result.message||null);return;}
+      router.push(result.next);router.refresh();
     } catch {
       setError("Could not connect. Please try again.");
     } finally {
-      setBusy(false);
+      setBusy(false);setCaptcha("");setCaptchaReset(n=>n+1);
     }
   }
   return (
@@ -110,6 +88,7 @@ export default function RegisterPage() {
             {busy ? "Creating account…" : "Create free account"}
           </button>
         </form>
+        <Captcha key={captchaReset} onToken={setCaptcha}/>
         <p className="auth-switch muted small">
           Already have an account?{" "}
           <Link className="inline-link" href="/login">

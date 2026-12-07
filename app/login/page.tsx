@@ -2,12 +2,11 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import Captcha from "@/components/Captcha";
+import {passwordSignIn,sendEmailCode,verifyEmailCode,googleSignIn} from "@/lib/auth-actions";
 import { safeNext } from "@/lib/exam";
-import { finishGuestSignIn } from "@/lib/guest-actions";
 
 function LoginForm() {
-  const supabase = createClient();
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
@@ -19,89 +18,25 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  async function finishSignIn() {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-    if (userError || !user) throw new Error("Could not verify the signed-in account.");
-    const { data: profile, error: profileError } = await supabase.from("profiles")
-      .select("is_admin, is_banned").eq("id", user.id).maybeSingle();
-    if (profileError || !profile) { setError("Could not verify your account. Please try again."); return; }
-    if (profile.is_banned) {
-      await supabase.auth.signOut();
-      setError("This account is blocked. Contact the administrator.");
-      return;
-    }
-    // Guest linking is optional — never block sign-in because of it.
-    let claimNext: string | null = null;
-    try {
-      const claim = await finishGuestSignIn();
-      if (claim.ok) claimNext = claim.next ?? null;
-    } catch { /* guest linking failed, proceed to dashboard anyway */ }
-    router.push(claimNext ?? (next !== "/dashboard" ? next : profile.is_admin ? "/admin" : "/dashboard"));
-    router.refresh();
+  const [captcha,setCaptcha]=useState(""),[captchaReset,setCaptchaReset]=useState(0);
+  const finishSignIn=(target:string)=>{router.push(target);router.refresh();};
+  async function onSubmit(e:React.FormEvent){
+    e.preventDefault();setBusy(true);setError(null);setMessage(null);
+    try{const result=await passwordSignIn(email,password,next,captcha);if(!result.ok){setError(result.error);return;}finishSignIn(result.next);}
+    catch{setError("Could not connect. Please try again.");}
+    finally{setBusy(false);setCaptcha("");setCaptchaReset(n=>n+1);}
   }
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    setMessage(null);
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) {
-        setError(error.message);
-        return;
-      }
-      await finishSignIn();
-    } catch {
-      setError("Could not connect. Please try again.");
-    } finally {
-      setBusy(false);
-    }
+  async function sendCode(e:React.FormEvent){
+    e.preventDefault();setBusy(true);setError(null);setMessage(null);
+    try{const result=await sendEmailCode(email,captcha);if(!result.ok){setError(result.error||"Could not request a code.");return;}setSent(true);setMessage(result.message||null);}
+    catch{setError("Could not connect. Please try again.");}
+    finally{setBusy(false);setCaptcha("");setCaptchaReset(n=>n+1);}
   }
-  async function sendCode(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    setMessage(null);
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: true },
-      });
-      if (error) {
-        setError(error.message);
-        return;
-      }
-      setSent(true);
-      setMessage("Check your email for a six-digit code.");
-    } catch {
-      setError("Could not connect. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function verifyCode(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const { error } = await supabase.auth.verifyOtp({
-        email,
-        token: code.trim(),
-        type: "email",
-      });
-      if (error) {
-        setError(error.message);
-        return;
-      }
-      await finishSignIn();
-    } catch {
-      setError("Could not connect. Please try again.");
-    } finally {
-      setBusy(false);
-    }
+  async function verifyCode(e:React.FormEvent){
+    e.preventDefault();setBusy(true);setError(null);
+    try{const result=await verifyEmailCode(email,code,next);if(!result.ok){setError(result.error);return;}finishSignIn(result.next);}
+    catch{setError("Could not connect. Please try again.");}
+    finally{setBusy(false);}
   }
   const switchMode = (value: "password" | "code") => {
     setMode(value);
@@ -223,22 +158,13 @@ function LoginForm() {
           </button>
         </form>
       )}
+      {!sent&&<Captcha key={captchaReset} onToken={setCaptcha}/>}
       <p className="auth-switch"><Link href="/forgot-password">Forgot password?</Link></p>
       {process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1" && (
         <button
           type="button"
           className="btn btn-ghost space-top"
-          onClick={() =>
-            supabase.auth.signInWithOAuth({
-              provider: "google",
-              options: {
-                redirectTo:
-                  window.location.origin +
-                  "/auth/callback?next=" +
-                  encodeURIComponent(next),
-              },
-            })
-          }
+          onClick={async()=>{setBusy(true);try{const result=await googleSignIn(next);if(result.ok)window.location.assign(result.url);else setError(result.error);}catch{setError("Could not start Google sign-in.");}finally{setBusy(false);}}}
         >
           Continue with Google
         </button>

@@ -86,7 +86,7 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
 });
 
 test("analytics sends one entry and one exit even if hide, pagehide, and cleanup all run", async () => {
-  let effect;
+  const effects=[];
   let now = 1000;
   const events = new Map();
   const requests = [];
@@ -94,21 +94,22 @@ test("analytics sends one entry and one exit even if hide, pagehide, and cleanup
   const document = { referrer: "", visibilityState: "visible", addEventListener: (name, fn) => events.set(name, fn), removeEventListener: name => events.delete(name) };
   const window = { addEventListener: (name, fn) => events.set(name, fn), removeEventListener: name => events.delete(name) };
   const api = load("../components/AnalyticsTracker.tsx", {
-    react: { useEffect: fn => { effect = fn; } },
+    react: { useState: () => [true,()=>{}], useEffect: fn => { effects.push(fn); } },
     "next/navigation": { usePathname: () => "/exams" },
     "@/lib/session": { getSessionId: () => "test-session", getScreenSize: () => ({ width: 390, height: 667 }) },
+    "@/lib/site-analytics": {ANALYTICS_CONSENT_KEY:"consent",ANALYTICS_CONSENT_EVENT:"consent-change",analyticsPage:()=>true,browserPrivacyOptOut:()=>false},
   }, { window, document, navigator: { userAgent: "test", sendBeacon: (_url, body) => { beacons.push(body); return true; } },
-    Date: { now: () => now }, Blob,
+    Date: { now: () => now }, Blob,localStorage:{getItem:()=>"accepted"},
     fetch: (_url, init) => { requests.push(JSON.parse(init.body)); return Promise.resolve({ ok: true }); },
   });
-  api.default();
-  const cleanup = effect();
+  api.default({authenticated:true});
+  const cleanups=effects.map(effect=>effect());
   assert.equal(requests.length, 1);
   now = 2500;
   document.visibilityState = "hidden";
   events.get("visibilitychange")();
   events.get("pagehide")();
-  cleanup();
+  cleanups.forEach(cleanup=>cleanup?.());
   assert.equal(beacons.length, 1);
   assert.equal(JSON.parse(await beacons[0].text()).timeOnPageMs, 1500);
   assert.equal(events.size, 0);
