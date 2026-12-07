@@ -1,16 +1,19 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect,useState } from "react";
 import { usePathname } from "next/navigation";
 import { getSessionId, getScreenSize } from "@/lib/session";
+import {ANALYTICS_CONSENT_KEY,ANALYTICS_CONSENT_EVENT,analyticsPage,browserPrivacyOptOut} from "@/lib/site-analytics";
 
-export default function AnalyticsTracker() {
+export default function AnalyticsTracker({authenticated=false}:{authenticated?:boolean}) {
   const pathname = usePathname();
+  const [allowed,setAllowed]=useState(false);
+  useEffect(()=>{const sync=()=>{try{setAllowed(localStorage.getItem(ANALYTICS_CONSENT_KEY)==="accepted"&&!browserPrivacyOptOut(navigator));}catch{setAllowed(false);}};sync();window.addEventListener(ANALYTICS_CONSENT_EVENT,sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener(ANALYTICS_CONSENT_EVENT,sync);window.removeEventListener("storage",sync);};},[]);
   useEffect(() => {
+    if(!authenticated||!allowed||!analyticsPage(pathname))return;
     const enteredAt = Date.now();
     const { width, height } = getScreenSize();
     const metadata = {
       sessionId: getSessionId(), path: pathname,
-      referrer: document.referrer, userAgent: navigator.userAgent,
       screenWidth: width, screenHeight: height,
     };
     void fetch("/api/analytics/page-view", {
@@ -33,6 +36,6 @@ export default function AnalyticsTracker() {
       window.removeEventListener("pagehide", finish);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [pathname]);
+  }, [pathname,authenticated,allowed]);
   return null;
 }
