@@ -7,16 +7,23 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
   useEffect(() => {
-    // Default to light mode; only switch to dark if explicitly set via data-theme.
     const stored = document.documentElement.dataset.theme;
-    const sync = () =>
-      setDark(stored === "dark");
+    const sync = () => setDark(stored === "dark");
     sync();
   }, []);
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const toggleTheme = () => {
     const next = !dark;
     document.documentElement.dataset.theme = next ? "dark" : "light";
@@ -27,6 +34,7 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
     }
     setDark(next);
   };
+
   const links = [
     ["/exams", "Exams"],
     ["/planner", "Planner"],
@@ -34,141 +42,92 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
     ["/notebook", "Notebook"],
     ["/calendar", "Calendar"],
   ];
+
   return (
-    <header className="site-head">
+    <header className={`site-head ${scrolled ? "site-head--scrolled" : ""}`} id="site-header">
       <div className="wrap">
-        <Link className="brand" href="/" aria-label="ILoveMocks home">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <g fill="none" strokeWidth="5" transform="rotate(-90 16 16)">
-              <circle
-                cx="16"
-                cy="16"
-                r="11"
-                stroke="var(--sec-ge)"
-                strokeDasharray="9.5 59.6"
-              />
-              <circle
-                cx="16"
-                cy="16"
-                r="11"
-                stroke="var(--sec-lr)"
-                strokeDasharray="21 48.1"
-                strokeDashoffset="-11.5"
-              />
-              <circle
-                cx="16"
-                cy="16"
-                r="11"
-                stroke="var(--sec-qa)"
-                strokeDasharray="21 48.1"
-                strokeDashoffset="-34.6"
-              />
-              <circle
-                cx="16"
-                cy="16"
-                r="11"
-                stroke="var(--sec-em)"
-                strokeDasharray="9.5 59.6"
-                strokeDashoffset="-57.6"
-              />
-            </g>
-          </svg>
-          <span>ILoveMocks</span>
-        </Link>
-        <span className="proto">Mock tests</span>
-        <nav
-          className={"nav" + (open ? " open" : "")}
-          id="site-navigation"
-          aria-label="Main"
-        >
-          {links.map(([href, label]) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={pathname === href ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-          {isAdmin && <Link className="nav-admin-link" href="/admin">Admin</Link>}
-        </nav>
-        <div className="head-actions">
-          <button
-            className="icon-btn"
-            type="button"
-            onClick={toggleTheme}
-            aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-            aria-pressed={dark}
-          >
-            <svg
-              className="theme-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="8" />
-              <path
-                d="M12 4a8 8 0 0 1 0 16z"
-                fill="currentColor"
-                stroke="none"
-              />
-            </svg>
-          </button>
-          {name ? (
-            <>
-              <Link className="who" href="/dashboard">
-                <span className="avatar" aria-hidden="true">
-                  {name
-                    .trim()
-                    .split(/\s+/)
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join("")
-                    .toUpperCase()}
-                </span>
-                <span className="who-name">{name.split(" ")[0]}</span>
+        <div className="head-inner">
+          <Link className="brand" href="/" aria-label="ILoveMocks home">
+            <span className="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 12.5 9.5 18 20 6.5" />
+              </svg>
+            </span>
+            <span className="brand-name">ILove<span className="brand-name--accent">Mocks</span></span>
+          </Link>
+
+          <nav className={"nav" + (open ? " nav--open" : "")} id="site-navigation" aria-label="Main">
+            {links.map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                className={pathname === href ? "nav--active" : undefined}
+                aria-current={pathname === href ? "page" : undefined}
+              >
+                {label}
               </Link>
-              {isAdmin && (
-                <Link className="btn btn-quiet btn-sm" href="/admin">
-                  View admin
+            ))}
+            {isAdmin && <Link className="nav-link nav-link--admin" href="/admin">Admin</Link>}
+          </nav>
+
+          <div className="head-actions">
+            <button
+              className="icon-btn"
+              type="button"
+              onClick={toggleTheme}
+              aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+              aria-pressed={dark}
+            >
+              <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+
+            {name ? (
+              <>
+                <div className="who">
+                  <div className="avatar" aria-hidden="true">
+                    {name.trim().split(/\s+/).map((n) => n[0]).slice(0, 2).join("").toUpperCase()}
+                  </div>
+                  <span className="who-name">{name.split(" ")[0]}</span>
+                </div>
+                {isAdmin && (
+                  <Link className="btn btn-sm btn-quiet" href="/admin">
+                    Admin
+                  </Link>
+                )}
+                <form action="/auth/signout" method="post" style={{ margin: 0 }}>
+                  <button className="btn btn-sm btn-quiet">Sign out</button>
+                </form>
+              </>
+            ) : (
+              <div className="auth-links">
+                <Link className="btn btn-sm btn-pen" href="/login">
+                  Sign in
                 </Link>
-              )}
-              <form action="/auth/signout" method="post">
-                <button className="btn btn-quiet btn-sm">Sign out</button>
-              </form>
-            </>
-          ) : (
-            <div className="auth-links">
-              <Link className="btn btn-pen btn-sm" href="/login">
-                Sign in
-              </Link>
-            </div>
-          )}
-          <button
-            className="icon-btn menu-btn"
-            type="button"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="site-navigation"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
+              </div>
+            )}
+
+            <button
+              className="icon-btn menu-btn"
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="site-navigation"
             >
-              <path
-                d={open ? "M6 6l12 12M6 18L18 6" : "M4 7h16M4 12h16M4 17h16"}
-              />
-            </svg>
-          </button>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={open ? "M6 6l12 12M6 18L18 6" : "M4 7h16M4 12h16M4 17h16"} />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Mobile drawer overlay */}
+      {open && (
+        <div className="nav-overlay" onClick={() => setOpen(false)} aria-hidden="true" />
+      )}
     </header>
   );
 }

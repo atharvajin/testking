@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Archivo, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import "./design-system.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import SiteAnalytics from "@/components/SiteAnalytics";
+import { headers } from "next/headers";
+import {getUser} from "@/lib/supabase/server";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -27,14 +30,17 @@ export const metadata: Metadata = {
     "Prepare for your exams with full-length mocks, sectional tests, previous year papers, daily practice and detailed results.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const nonce=(await headers()).get("x-nonce")||undefined;
+  const {data:{user}}=await getUser();
   return (
     <html
       lang="en-IN"
+      data-theme="light"
       className={archivo.variable + " " + sourceSerif.variable}
       suppressHydrationWarning
     >
@@ -44,6 +50,7 @@ export default function RootLayout({
         <meta httpEquiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
         <meta httpEquiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:
               "try{var t=localStorage.getItem('testking:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
@@ -67,7 +74,7 @@ export default function RootLayout({
         <Header />
         <main id="main-content">{children}</main>
         <Footer />
-        <AnalyticsTracker />
+        <AnalyticsTracker authenticated={Boolean(user)} />
         <SiteAnalytics />
       </body>
     </html>

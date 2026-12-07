@@ -8,440 +8,334 @@ const FEATURES = [
   {
     title: "Exam-focused",
     label: "The right paper for your goal",
-    desc: "Choose full-length mocks, sectional tests, previous year papers or daily practice. Check each paper’s timing, sections and marking rules before you begin.",
+    desc: "Full-length mocks, sectional tests, previous year papers or daily practice. Check timing, sections and marking rules before you begin.",
   },
   {
-    title: "Free",
-    label: "No signup to start",
+    title: "Free to start",
+    label: "No signup required",
     desc: "Try Mock 1 as a guest. Create a free account to see your result and unlock every mock.",
   },
   {
-    title: "Every Question",
-    label: "Explained, with the trap",
-    desc: "Concept, working, the common mistake the question was built to catch, and the fastest method for that topic.",
+    title: "Every answer explained",
+    label: "Concept, trap, fastest method",
+    desc: "See the concept, the working, the mistake the question was built to catch, and the quickest route for that topic.",
   },
   {
-    title: "Zero",
-    label: "Distractions in the runner",
+    title: "Zero distractions",
+    label: "Only the runner",
     desc: "Question, options, timer and palette. No ads and no pop-ups while you attempt, on desktop or phone.",
   },
 ];
 
-
 const WHY = [
   {
-    title: "Rank",
-    label: "Against every other aspirant",
-    desc: "One leaderboard per mock, one entry per person, based on your latest attempt. Equal scores share a rank.",
+    title: "Rank against everyone",
+    label: "One leaderboard per mock",
+    desc: "One entry per person on their latest attempt. Equal scores share a rank.",
   },
   {
-    title: "Analysis",
-    label: "Per mock, per section, per topic",
-    desc: "Accuracy, attempt rate, time sinks, what-if score and marks per minute for every section and topic.",
+    title: "Analysis per section",
+    label: "Mock, section, topic",
+    desc: "Accuracy, attempt rate, time sinks, what-if score and marks per minute.",
   },
   {
-    title: "Notebook",
-    label: "Every mistake, re-attemptable",
-    desc: "Wrong answers collect in one place. Rebuild them into a personalised mock and see what actually stuck.",
+    title: "Mistake notebook",
+    label: "Re-attempt every wrong answer",
+    desc: "Wrong answers collect in one place. Rebuild them into a personalised mock.",
   },
   {
     title: "Planner",
-    label: "Build a steady practice routine",
-    desc: "Choose your next mock, review mistakes and practise weak concepts. Follow exam milestones in your calendar.",
+    label: "A steady practice routine",
+    desc: "Decide your next mock, review mistakes and practise the weak concepts.",
   },
 ];
 
+const STEPS = [
+  {
+    num: "01",
+    title: "Pick your mock",
+    desc: "Full-length, sectional, previous year or daily practice. Choose your paper.",
+  },
+  {
+    num: "02",
+    title: "Attempt under time",
+    desc: "Timer, palette and section navigation, just like exam day.",
+  },
+  {
+    num: "03",
+    title: "Review every answer",
+    desc: "Concept, trap and fastest method explained for each question.",
+  },
+  {
+    num: "04",
+    title: "Fix your weak spots",
+    desc: "Move mistakes to your notebook and retest until they stick.",
+  },
+];
+
+const FAQS = [
+  [
+    "What is included in a mock?",
+    "A timed paper, question palette, section navigation, saved answers, a result sheet and explanations for every question.",
+  ],
+  [
+    "Is it really free?",
+    "Yes. Take full mocks, save progress and review results with a free account.",
+  ],
+  [
+    "Is this an official exam website?",
+    "No. This is an independent practice interface. Check the relevant exam authority's website for official papers, rules and notices.",
+  ],
+  [
+    "What if my internet drops mid-test?",
+    "Saved answers reload when you resume. Pending changes are backed up on your device and retried when you reconnect.",
+  ],
+  [
+    "Will I see a percentile?",
+    "Yes. Your rank uses each student's latest submission on that mock, and equal scores share a rank. The percentile estimate is calculated across everyone on the leaderboard.",
+  ],
+  [
+    "Is ILoveMocks affiliated with exam authorities?",
+    "No. ILoveMocks is independent and is not affiliated with any exam authority, college or government body.",
+  ],
+];
+
 export default async function Home() {
-  const {tests:papers} = await getCatalog();
-  const tests=papers.filter(paper=>paper.status==="live");
-  const startHref="/exams";
-  const STATS=[{value:String(tests.length),label:"available practice papers"},{value:String(tests.reduce((n,paper)=>n+paper.total_questions,0)),label:"questions across these papers"},{value:"4",label:"ways to practise"},{value:"Free",label:"account and practice"}];
+  const { tests: papers } = await getCatalog();
+  const tests = papers.filter((paper) => paper.status === "live");
+  const startHref = "/exams";
+  const stats = [
+    { value: String(tests.length), label: "practice papers", tone: "" },
+    {
+      value: String(tests.reduce((n, p) => n + p.total_questions, 0)),
+      label: "questions inside them",
+      tone: "stat-card--green",
+    },
+    { value: "4", label: "ways to practise", tone: "stat-card--amber" },
+    { value: "Free", label: "account and practice", tone: "stat-card--violet" },
+  ];
 
   return (
     <>
-      {/* Hero Section */}
+      {/* ============ HERO ============ */}
       <section className="tk-hero" aria-labelledby="hero-title">
         <div className="wrap">
           <div className="hero-grid">
             <div className="hero-content">
-              <div className="hero-eyebrow">Free practice mocks</div>
+              <p className="hero-eyebrow">Free practice mocks</p>
               <h1 id="hero-title">
-                Mock tests for your next big goal.
+                Mock tests for your{" "}
+                <span className="hero-accent">next big goal.</span>
               </h1>
               <p className="hero-lede">
-                Choose your exam and practise at your pace. Take full mocks,
-                focus on a section or revisit previous year papers. Review your
-                answers, understand your mistakes and build confidence.
+                Choose your exam and practise at your pace. Take a full mock,
+                focus on one section, or revisit a previous year paper, then read
+                why every answer was right or wrong.
               </p>
+
               <div className="hero-categories">
-                {[["full","Full-length mocks"],["sprint","Sectional tests"],["pyq","Previous year papers"],["daily","Daily practice"]].map(([kind,label])=><Link key={kind} href={"/exams?type="+kind}>{label}</Link>)}
+                {[
+                  ["full", "Full-length"],
+                  ["sprint", "Sectional"],
+                  ["pyq", "Previous year"],
+                  ["daily", "Daily practice"],
+                ].map(([kind, label]) => (
+                  <Link key={kind} href={"/exams?type=" + kind} className="chip">
+                    {label}
+                  </Link>
+                ))}
               </div>
+
               <div className="hero-actions">
                 <Link className="btn btn-pen btn-lg" href={startHref}>
-                  Start a free mock
+                  Start a free mock <span aria-hidden="true">→</span>
                 </Link>
                 <Link className="btn btn-ghost btn-lg" href="/exams">
                   Explore all mocks
                 </Link>
               </div>
-              <p className="hero-footer">
-                Full-length · Sectional · Previous year papers · Daily practice
-              </p>
+
+              <p className="hero-meta">SNAP / CAT / Banking / SSC</p>
             </div>
-            <div className="hero-preview">
-              <div className="question-preview">
+
+            <div className="hero-preview" aria-hidden="true">
+              <div className="qc-stamp">
+                Practice
+                <br />
+                mode
+              </div>
+              <div className="question-card">
                 <div className="qc-header">
-                  <span className="qc-source">ILoveMocks · Practice preview</span>
-                  <span className="qc-timer" id="qc-timer">40:48</span>
+                  <span className="qc-source">Question 14 / 60</span>
+                  <span className="qc-timer">40:48</span>
                 </div>
-                <div className="qc-question">
-                  How much time (in seconds) will a 350 m long train running at a speed of 90 km/h take to cross a pole?
-                </div>
+                <p className="qc-question">
+                  How long will a 350 m train running at 90 km/h take to cross a
+                  pole?
+                </p>
                 <div className="qc-options">
-                  <label className="qc-option">
-                    <input type="radio" name="qc-ans" />
-                    <span>A</span>
-                    <span>12 seconds</span>
-                  </label>
-                  <label className="qc-option">
-                    <input type="radio" name="qc-ans" />
-                    <span>B</span>
-                    <span>10 seconds</span>
-                  </label>
-                  <label className="qc-option">
-                    <input type="radio" name="qc-ans" />
-                    <span>C</span>
-                    <span>3.89</span>
-                  </label>
-                  <label className="qc-option">
-                    <input type="radio" name="qc-ans" />
-                    <span>D</span>
-                    <span>14</span>
-                  </label>
+                  {[
+                    ["A", "12 seconds"],
+                    ["B", "10 seconds"],
+                    ["C", "14 seconds"],
+                    ["D", "16 seconds"],
+                  ].map(([key, text]) => (
+                    <div
+                      key={key}
+                      className={"qc-option" + (key === "C" ? " is-picked" : "")}
+                    >
+                      <span className="qc-option-key">{key}</span>
+                      <span>{text}</span>
+                    </div>
+                  ))}
                 </div>
                 <div className="qc-actions">
-                  <button className="btn btn-quiet btn-sm">AI hints</button>
-                  <button className="btn btn-pen btn-sm">Submit exam</button>
+                  <span className="btn btn-quiet btn-sm">Mark for review</span>
+                  <span className="btn btn-pen btn-sm">Save &amp; next</span>
                 </div>
               </div>
-              <p className="qc-footer">
-                Attempt, mark for review, submit, read the AI explanation.
-              </p>
+              <p className="qc-footer">Attempt / mark / submit / read the explanation</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="tk-stats block">
+      {/* ============ STAT BAND ============ */}
+      <section className="tk-stats" aria-labelledby="stats-title">
         <div className="wrap">
+          <h2 id="stats-title" className="sr-only">
+            At a glance
+          </h2>
           <div className="stats-grid">
-            {STATS.map((s) => (
-              <div key={s.value} className="stat-card">
+            {stats.map((s) => (
+              <div key={s.label} className={"stat-card " + s.tone}>
                 <span className="stat-value">{s.value}</span>
                 <span className="stat-label">{s.label}</span>
               </div>
             ))}
           </div>
           <p className="stats-note">
-            Each paper has its own duration, sections and marking rules.
+            Every paper carries its own duration, sections and marking rules.
           </p>
         </div>
       </section>
 
-      {/* AI Powered Learning Features */}
-      <section className="tk-ai block" aria-labelledby="ai-title">
+      {/* ============ FEATURES ============ */}
+      <section className="tk-features" aria-labelledby="features-title">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="ai-title">A complete practice routine, across exams</h2>
+            <p className="eyebrow">Why it works</p>
+            <h2 id="features-title" className="ruled">
+              A complete practice routine
+            </h2>
             <p className="lead">
-              Find the right paper, practise with a timer and use your results
+              Find the right paper, attempt it under a timer, and use the result
               to decide what to work on next.
             </p>
           </div>
           <div className="feature-grid">
-            {FEATURES.map((f) => (
+            {FEATURES.map((f, i) => (
               <article key={f.title} className="feature-card">
-                <div className="ai-card-top">
-                  <span className="ai-value">{f.title}</span>
-                  <span className="ai-label">{f.label}</span>
-                </div>
-                <p className="ai-desc">{f.desc}</p>
+                <span className="feature-index">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="feature-title">{f.title}</span>
+                <span className="feature-label">{f.label}</span>
+                <p className="feature-desc">{f.desc}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* AI Explanations for Every Question */}
-      <section className="tk-ai-exp block" aria-labelledby="aiexp-title">
+      {/* ============ HOW IT WORKS ============ */}
+      <section className="tk-how" aria-labelledby="how-title">
         <div className="wrap">
-          <div className="section-head">
-            <h2 id="aiexp-title">Every answer explained</h2>
-            <p className="lead">
-              Not just the answer: the concept behind it, the step by step
-              solution, and the common mistake that question was built to catch.
-            </p>
-          </div>
-          <div className="aiexp-grid">
-            <div className="aiexp-content">
-              <div className="ai-checklist">
-                <div className="ai-check">
-                  <span className="check-mark">✓</span>
-                  <span>The concept and formula behind the answer</span>
-                </div>
-                <div className="ai-check">
-                  <span className="check-mark">✓</span>
-                  <span>The working, step by step</span>
-                </div>
-                <div className="ai-check">
-                  <span className="check-mark">✓</span>
-                  <span>The common mistake, and how to avoid it</span>
-                </div>
-              </div>
-              <div className="aiexp-actions">
-                <Link className="btn btn-pen btn-sm" href="/incorrect-questions">
-                  Open your mistake notebook →
-                </Link>
-              </div>
+          <div className="how-grid">
+            <div className="how-aside">
+              <p className="eyebrow">The loop</p>
+              <h2 id="how-title">Four steps from a paper to a plan.</h2>
+              <p>
+                Every attempt feeds the next one. Score, section split and the
+                questions you missed all come back as a study plan.
+              </p>
             </div>
-            <div className="aiexp-preview">
-              <div className="qc-card">
-                <div className="qc-card-header">
-                  <span className="qc-source">ILoveMocks · Practice preview</span>
-                  <span className="qc-timer" id="qc-timer2">40:48</span>
-                </div>
-                <div className="qc-card-question">
-                  An article is marked 40% above cost and sold at a 25% discount. Find the profit percentage.
-                </div>
-                <div className="qc-card-options">
-                  <div className="qc-option selected">
-                    <span className="qc-option-key">1</span>
-                    <span className="qc-option-text">Mark up the cost</span>
-                    <span className="qc-option-meta">₹100 becomes ₹140</span>
+            <div className="steps-list">
+              {STEPS.map((s) => (
+                <article key={s.num} className="step-card">
+                  <div className="step-num">{s.num}</div>
+                  <div className="step-body">
+                    <h3>{s.title}</h3>
+                    <p>{s.desc}</p>
                   </div>
-                  <div className="qc-option">
-                    <span className="qc-option-key">2</span>
-                    <span className="qc-option-text">Discount the marked price</span>
-                    <span className="qc-option-meta">140 × 0.75 = ₹105, so 5% profit</span>
-                  </div>
-                </div>
-                <div className="qc-card-footer">
-                  <span className="qc-card-mistake">
-                    Common mistake: subtracting 25 from 40 to get 15%.
-                  </span>
-                </div>
-              </div>
+                </article>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* AI Performance Analysis */}
-      <section className="tk-ai-perf block" aria-labelledby="aiperf-title">
+      {/* ============ WHY ============ */}
+      <section className="tk-why" aria-labelledby="why-title">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="aiperf-title">Performance Analysis</h2>
-            <p className="lead">
-              Section-wise scores, accuracy and timing tracked across attempts.
-              See exactly where the clock went and which topics to revise first.
-            </p>
-          </div>
-          <div className="ai-perf-grid">
-            <div className="ai-perf-content">
-              <div className="perf-checklist">
-                <div className="perf-check">
-                  <span className="check-mark">✓</span>
-                  <span>Section-wise scores and trends</span>
-                </div>
-                <div className="perf-check">
-                  <span className="check-mark">✓</span>
-                  <span>Where your time goes, and how to speed up</span>
-                </div>
-                <div className="perf-check">
-                  <span className="check-mark">✓</span>
-                  <span>Mistake notebook: every wrong question, re-attemptable</span>
-                </div>
-              </div>
-              <div className="perf-actions">
-                <Link className="btn btn-pen btn-sm" href="/incorrect-questions">
-                  Open your mistake notebook →
-                </Link>
-              </div>
-            </div>
-            <div className="ai-perf-preview">
-              <div className="perf-card">
-                <div className="perf-card-header">
-                  <span className="perf-source">ILoveMocks · Practice preview</span>
-                </div>
-                <div className="perf-bars">
-                  <div className="perf-bar-row">
-                    <span className="perf-bar-label">English</span>
-                    <div className="perf-bar-container">
-                      <div className="perf-bar perf-bar-85" style={{ width: "85%" }}></div>
-                    </div>
-                    <span className="perf-bar-value">85%</span>
-                  </div>
-                  <div className="perf-bar-row">
-                    <span className="perf-bar-label">Reasoning</span>
-                    <div className="perf-bar-container">
-                      <div className="perf-bar perf-bar-72" style={{ width: "72%" }}></div>
-                    </div>
-                    <span className="perf-bar-value">72%</span>
-                  </div>
-                  <div className="perf-bar-row">
-                    <span className="perf-bar-label">Quant</span>
-                    <div className="perf-bar-container">
-                      <div className="perf-bar perf-bar-65" style={{ width: "65%" }}></div>
-                    </div>
-                    <span className="perf-bar-value">65%</span>
-                  </div>
-                </div>
-                <div className="perf-insight">
-                  <span className="perf-insight-badge">AI</span>
-                  <span className="perf-insight-text">
-                    <strong>Quant is the gap.</strong> Arithmetic and modern maths together are half the marks you lose.
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Daily Question */}
-      <section className="tk-daily block" aria-labelledby="daily-title">
-        <div className="wrap">
-          <div className="section-head">
-            <h2 id="daily-title">One question a day, with the trap explained</h2>
-            <p className="lead">
-              Build a daily practice habit, with the full solution, the fastest
-              method and the trap most aspirants fall for.
-            </p>
-          </div>
-          <div className="daily-grid">
-            <div className="daily-content">
-              <div className="daily-checklist">
-                <div className="daily-check">
-                  <span className="check-mark">✓</span>
-                  <span>Rotates across English, Reasoning, Quant and Ethics</span>
-                </div>
-                <div className="daily-check">
-                  <span className="check-mark">✓</span>
-                  <span>Solution, speed method and the trap, on every question</span>
-                </div>
-                <div className="daily-check">
-                  <span className="check-mark">✓</span>
-                  <span>Or practise it properly in a full ILoveMocks mock</span>
-                </div>
-              </div>
-              <div className="daily-actions">
-                <Link className="btn btn-pen btn-sm" href="/exams">
-                  See today&apos;s question →
-                </Link>
-              </div>
-            </div>
-            <div className="daily-preview">
-              <div className="qc-card">
-                <div className="qc-card-header">
-                  <span className="qc-source">ILoveMocks · Daily question</span>
-                  <span className="qc-sub-source">Quant</span>
-                </div>
-                <div className="qc-card-question">
-                  An article is marked 40% above cost and sold at a 25% discount.
-                  What is the profit percentage?
-                </div>
-                <div className="qc-card-options">
-                  <label className="qc-option">
-                    <input type="radio" name="daily-ans" />
-                    <span>5%</span>
-                  </label>
-                  <label className="qc-option">
-                    <input type="radio" name="daily-ans" />
-                    <span>15%</span>
-                  </label>
-                  <label className="qc-option">
-                    <input type="radio" name="daily-ans" />
-                    <span>10%</span>
-                  </label>
-                  <label className="qc-option">
-                    <input type="radio" name="daily-ans" />
-                    <span>20%</span>
-                  </label>
-                </div>
-                <div className="qc-card-footer">
-                  <div className="qc-card-nav">
-                    <button className="btn btn-quiet btn-sm">←</button>
-                    <button className="btn btn-quiet btn-sm">→</button>
-                  </div>
-                  <div className="qc-card-swipe">Swipe for answer →</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose ILoveMocks */}
-      <section className="tk-why block" aria-labelledby="why-title">
-        <div className="wrap">
-          <div className="section-head">
-            <h2 id="why-title">Why aspirants choose ILoveMocks</h2>
+            <p className="eyebrow">Beyond the score</p>
+            <h2 id="why-title" className="ruled">
+              Why aspirants choose ILoveMocks
+            </h2>
           </div>
           <div className="why-grid">
             {WHY.map((f) => (
               <article key={f.title} className="why-card">
-                <div className="why-value">{f.title}</div>
-                <div className="why-label">{f.label}</div>
+                <span className="why-title">{f.title}</span>
+                <span className="why-label">{f.label}</span>
                 <p className="why-desc">{f.desc}</p>
+                <Link className="why-link" href={startHref}>
+                  See how →
+                </Link>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="tk-faq block faq" aria-labelledby="faq-title">
+      {/* ============ FAQ ============ */}
+      <section className="tk-faq" aria-labelledby="faq-title">
         <div className="wrap">
-          <div className="section-head">
-            <h2 id="faq-title">ILoveMocks FAQs</h2>
+          <div className="faq-grid">
+            <div>
+              <p className="eyebrow">FAQs</p>
+              <h2 id="faq-title">Questions, answered.</h2>
+            </div>
+            <div className="faq-list">
+              {FAQS.map(([q, a]) => (
+                <details key={q} className="faq-item">
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
           </div>
-          <div className="faq-list">
-            {[
-              [
-                "What is included in a mock?",
-                "A timed paper, question palette, section navigation, saved answers, a result sheet and explanations for every question.",
-              ],
-              [
-                "Is it really free?",
-                "Yes. Take full mocks, save progress and review results with a free account.",
-              ],
-              [
-                "Is this an official exam website?",
-                "No. This is an independent practice interface. Check the relevant exam authority’s website for official papers, rules and notices.",
-              ],
-              [
-                "What if my internet drops mid-test?",
-                "Saved answers reload when you resume. Pending changes are backed up on your device and retried when you reconnect.",
-              ],
-              [
-                "How is my score calculated?",
-                "Marking rules vary by exam and paper. Read the instructions before starting; your result shows the marks earned and any penalties.",
-              ],
-              [
-                "Will I see a percentile?",
-                "Yes. Your rank uses each student’s latest submission on that mock, and equal scores share a rank. The percentile estimate is calculated across everyone on the leaderboard.",
-              ],
-              [
-                "Is ILoveMocks affiliated with exam authorities?",
-                "No. ILoveMocks is independent and is not affiliated with any exam authority, college or government body.",
-              ],
-            ].map(([q, a]) => (
-              <details key={q} className="faq-item">
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))}
+        </div>
+      </section>
+
+      {/* ============ CTA ============ */}
+      <section className="tk-cta">
+        <div className="wrap">
+          <div className="cta-card">
+            <div>
+              <h2>Your next mock is waiting.</h2>
+              <p>
+                Start in seconds. No signup needed to begin. Pick a paper and the
+                timer does the rest.
+              </p>
+            </div>
+            <div className="cta-actions">
+              <Link className="btn btn-pen btn-lg" href={startHref}>
+                Start free <span aria-hidden="true">→</span>
+              </Link>
+              <span className="cta-note">No signup to begin</span>
+            </div>
           </div>
         </div>
       </section>
