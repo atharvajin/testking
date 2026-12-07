@@ -9,7 +9,7 @@ function load(file,modules={},env={}){
  const exports={};runInNewContext(outputText,{exports,require:name=>{if(!(name in modules))throw Error(name);return modules[name];},URL,process:{env},Buffer});return exports;
 }
 const exam=load('../lib/exam.ts');
-function authFixture({error=null,captcha=true}={}){
+function authFixture({error=null,captcha=true,limit=null}={}){
  const calls=[];
  const auth={};
  for(const method of ['signInWithPassword','signInWithOtp','verifyOtp','signUp','resetPasswordForEmail','updateUser','signOut','signInWithOAuth'])auth[method]=async input=>{calls.push({method,input});return {error,data:{url:'https://auth.example.invalid/authorize',session:{access_token:'must-never-leak'},user:{id:'student'}}};};
@@ -17,6 +17,8 @@ function authFixture({error=null,captcha=true}={}){
  const api=load('../lib/auth-actions.ts',{
   '@/lib/exam':exam,'@/lib/guest-claim':{completeGuestClaim:async()=>null},
   '@/lib/security/site-origin':{siteOrigin:async()=>'https://testking.com'},
+  '@/lib/security/auth-limit':{authLimit:async()=>limit,recordSecurityEvent:async()=>{}},
+  '@/lib/legal':{TERMS_VERSION:'2026-12-07'},
   '@/lib/supabase/server':{createClient:async()=>({auth,from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:false,is_banned:false},error:null})})})})})},
  },{NEXT_PUBLIC_TURNSTILE_SITE_KEY:captcha?'public-site-key':''});
  return {api,calls};
@@ -72,4 +74,19 @@ test('administrator API access requires a verified second factor',async()=>{
   }});
   assert.equal(await api.adminAccess(),level==='aal2'?null:403);
  }
+});
+
+test('signup requires recorded terms consent and per-address limits stop repeated attempts',async()=>{
+ const {api,calls}=authFixture();
+ assert.equal((await api.createAccount('Student','student@example.invalid','password123','captcha',false)).ok,false);
+ assert.equal(calls.length,0);
+ const ok=await api.createAccount('Student','student@example.invalid','password123','captcha',true);
+ assert.equal(ok.ok,true);
+ const signup=calls.find(call=>call.method==='signUp');
+ assert.equal(signup.input.options.data.terms_version,'2026-12-07');
+ const limited=authFixture({limit:'Too many attempts. Please wait a minute and try again.'});
+ const result=await limited.api.passwordSignIn('student@example.invalid','password123','/dashboard','captcha');
+ assert.equal(result.ok,false);
+ assert.match(result.error,/Too many attempts/);
+ assert.equal(limited.calls.length,0);
 });

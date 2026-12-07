@@ -32,4 +32,6 @@ payload=json.dumps(state,ensure_ascii=False).replace('<','\\u003c')
 template,n=re.subn(r'(<script id="state" type="application/json">)[\s\S]*?(</script>)',lambda m:m[1]+payload+m[2],template,count=1)
 assert n==1
 (root / 'security/security-checklist.html').write_text(template,encoding='utf-8')
+# Keep the repository-root copy identical; it is just a convenience mirror.
+(root / 'security-checklist.html').write_text(template,encoding='utf-8')
 print(f"Updated checklist: {len(state['s'])}/84 steps verified; " + str(sum(all(s['status']=='done' for s in c['steps']) for c in record['controls']))+'/20 complete controls.')

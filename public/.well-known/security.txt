@@ -1,4 +1,4 @@
 Contact: mailto:manishlingesan@gmail.com
 Expires: 2027-06-07T00:00:00Z
 Preferred-Languages: en
-Canonical: https://testking.com/.well-known/security.txt
+Canonical: https://testking-one.vercel.app/.well-known/security.txt

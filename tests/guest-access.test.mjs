@@ -13,13 +13,15 @@ function load(file, modules={}) {
 const access=load("../lib/guest-access.ts");
 const exam=load("../lib/exam.ts");
 const attempt="93000000-0000-4000-8000-000000000001";
-const input={email:"student@example.invalid",password:"a-secure-password",name:"Student",mode:"signup",next:`/results/${attempt}`,attemptId:attempt};
+const input={email:"student@example.invalid",password:"a-secure-password",name:"Student",mode:"signup",next:`/results/${attempt}`,attemptId:attempt,termsAccepted:true};
 function setup() {
   const calls=[];
   let user={id:"guest",email:"guest-sample@guest.testking.dev"},session={user:{id:"student",email:input.email}};
   const api=load("../lib/guest-actions.ts",{
     "@/lib/guest-access":access,"@/lib/exam":exam,
     "@/lib/security/site-origin":{siteOrigin:async()=>"https://testking-one.vercel.app"},
+    "@/lib/security/auth-limit":{authLimit:async()=>null,recordSecurityEvent:async()=>{}},
+    "@/lib/legal":{TERMS_VERSION:"2026-12-07"},
     "@/lib/guest-claim":{prepareGuestClaim:async(_,id)=>calls.push(["prepare",id]),completeGuestClaim:async()=>{calls.push(["claim"]);return `/results/${attempt}`;}},
     "@/lib/supabase/server":{
       getUser:async()=>({data:{user}}),createClient:async()=>({

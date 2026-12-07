@@ -5,6 +5,8 @@ import { isGuest } from "@/lib/guest-access";
 import { safeNext, UUID } from "@/lib/exam";
 import { completeGuestClaim, prepareGuestClaim } from "@/lib/guest-claim";
 import { siteOrigin } from "@/lib/security/site-origin";
+import { authLimit, recordSecurityEvent } from "@/lib/security/auth-limit";
+import { TERMS_VERSION } from "@/lib/legal";
 
 export async function finishGuestSignIn() {
   const supabase = await createClient();
@@ -14,7 +16,7 @@ export async function finishGuestSignIn() {
   catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Could not link your result." }; }
 }
 
-export async function registerForMock(input: { email: string; password: string; name: string; mode: "signup" | "signin"; next: string; attemptId?: string; captchaToken?: string }) {
+export async function registerForMock(input: { email: string; password: string; name: string; mode: "signup" | "signin"; next: string; attemptId?: string; captchaToken?: string; termsAccepted?: boolean }) {
   if (!input || typeof input.email !== "string" || typeof input.password !== "string" || typeof input.name !== "string" || typeof input.next !== "string" || !["signup","signin"].includes(input.mode))
     return { ok: false, error: "Please check your details." };
   const email = input.email.trim().toLowerCase();
@@ -24,6 +26,8 @@ export async function registerForMock(input: { email: string; password: string; 
   if (input.password.length < (input.mode === "signup" ? 8 : 1) || input.password.length > 1000 || (input.mode === "signup" && (!input.name.trim() || input.name.length > 120)))
     return { ok: false, error: "Enter your name and a password of at least 8 characters." };
   if (input.attemptId !== undefined && (typeof input.attemptId !== "string" || !UUID.test(input.attemptId))) return { ok: false, error: "Invalid attempt." };
+  if (input.mode === "signup" && input.termsAccepted !== true) return { ok: false, error: "Please accept the Terms and Privacy Policy to create an account." };
+  const limited = await authLimit(input.mode === "signup" ? "signup" : "login"); if (limited) return { ok: false, error: limited };
   const supabase = await createClient();
   const next = safeNext(input.next);
   try {
@@ -33,12 +37,13 @@ export async function registerForMock(input: { email: string; password: string; 
     const { data, error } = input.mode === "signin"
       ? await supabase.auth.signInWithPassword({ email, password: input.password,options:{captchaToken:input.captchaToken} })
       : await supabase.auth.signUp({ email, password: input.password, options: {
-          data: { full_name: input.name.trim() },
+          data: { full_name: input.name.trim(), terms_version: TERMS_VERSION },
           captchaToken:input.captchaToken,
           emailRedirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
         } });
     if (error) return { ok: false, error: "Could not complete sign-in. Check your details and verification, then try again." };
     if (!data.session) return { ok: false, message: "Check your email to confirm your account, then sign in here. Your submitted answers are saved." };
+    await recordSecurityEvent("login_success");
     const { data: profile, error: profileError } = await supabase.from("profiles").select("is_banned").eq("id",data.user!.id).maybeSingle();
     if (profileError) return { ok: false, error: "Could not verify your account. Please sign in again." };
     if (profile?.is_banned) { await supabase.auth.signOut(); return { ok: false, error: "This account is blocked. Contact the administrator." }; }

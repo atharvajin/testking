@@ -14,13 +14,14 @@ export default function RegisterPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [captcha,setCaptcha]=useState(""),[captchaReset,setCaptchaReset]=useState(0);
+  const [terms,setTerms]=useState(false);
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     setMessage(null);
     try {
-      const result=await createAccount(name,email,password,captcha);
+      const result=await createAccount(name,email,password,captcha,terms);
       if(!result.ok){if("error" in result)setError(result.error||null);if("message" in result)setMessage(result.message||null);return;}
       router.push(result.next);router.refresh();
     } catch {
@@ -79,6 +80,10 @@ export default function RegisterPage() {
               {error}
             </p>
           )}
+          <label className="small muted" style={{display:"flex",gap:8,alignItems:"flex-start"}}>
+            <input type="checkbox" checked={terms} onChange={(e)=>setTerms(e.target.checked)} required style={{marginTop:3}} />
+            <span>I agree to the <Link className="inline-link" href="/terms">Terms</Link> and <Link className="inline-link" href="/privacy">Privacy Policy</Link>.</span>
+          </label>
           {message && (
             <p className="notice success" role="status">
               {message}

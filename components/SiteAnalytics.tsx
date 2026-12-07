@@ -18,6 +18,8 @@ export function chooseAnalyticsConsent(value: Exclude<AnalyticsConsent, null>) {
   memoryConsent = value;
   try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* The choice still applies to this page. */ }
   window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: value }));
+  // Keep a durable record for signed-in accounts; anonymous visitors stay local-only.
+  void fetch("/api/consent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ granted: value === "accepted" }), credentials: "same-origin" }).catch(() => {});
 }
 
 export default function SiteAnalytics() {

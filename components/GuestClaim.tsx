@@ -13,6 +13,7 @@ export default function GuestClaim({ attemptId, next }: { attemptId?: string; ne
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState<string>();
   const [captcha,setCaptcha]=useState(""),[captchaReset,setCaptchaReset]=useState(0);
+  const [terms,setTerms]=useState(false);
   useEffect(() => { if (!dialog.current?.open) dialog.current?.showModal(); }, []);
   const title = attemptId ? "Create an account to see your result" : "Create an account to unlock this mock";
   return <div className="wrap page guest-gate">
@@ -27,7 +28,7 @@ export default function GuestClaim({ attemptId, next }: { attemptId?: string; ne
         const form = new FormData(e.currentTarget);
         setBusy(true); setError(undefined); setMessage(undefined);
         try {
-          const result = await registerForMock({ email: String(form.get("email") ?? ""), password: String(form.get("password") ?? ""), name: String(form.get("name") ?? ""), mode, next, attemptId,captchaToken:captcha });
+          const result = await registerForMock({ email: String(form.get("email") ?? ""), password: String(form.get("password") ?? ""), name: String(form.get("name") ?? ""), mode, next, attemptId,captchaToken:captcha,termsAccepted:terms });
           if (!result.ok) { setError(result.error); setMessage(result.message); return; }
           router.replace(result.next ?? next); router.refresh();
         } catch { setError("Could not connect. Please try again. Your submitted answers are saved."); }
@@ -37,6 +38,7 @@ export default function GuestClaim({ attemptId, next }: { attemptId?: string; ne
         <div className="field"><label htmlFor="guest-email">Email address</label><input id="guest-email" name="email" type="email" required autoComplete="email" /></div>
         <div className="field"><label htmlFor="guest-password">{mode === "signup" ? "Choose a password" : "Password"}</label><input id="guest-password" name="password" type="password" required minLength={mode === "signup" ? 8 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} /></div>
         <Captcha key={captchaReset} onToken={setCaptcha}/>
+        {mode === "signup" && <label className="small muted" style={{display:"flex",gap:8,alignItems:"flex-start"}}><input type="checkbox" checked={terms} onChange={(e)=>setTerms(e.target.checked)} required style={{marginTop:3}}/><span>I agree to the <Link className="inline-link" href="/terms">Terms</Link> and <Link className="inline-link" href="/privacy">Privacy Policy</Link>.</span></label>}
         {error && <p className="notice error" role="alert">{error}</p>}
         {message && <p className="notice" role="status">{message}</p>}
         <button className="btn btn-pen" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create free account" : "Sign in"}</button>

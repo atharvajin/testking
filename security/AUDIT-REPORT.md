@@ -8,13 +8,27 @@ Reviewed 7 December 2026 against the production app (`https://testking-one.verce
 
 | | |
 |---|---|
-| Steps verified (`done`) | **36 / 84** |
-| Owner/provider/legal blocked | 31 |
-| Not yet implemented or verified | 12 |
+| Steps verified (`done`) | **48 / 84** |
+| Owner/provider/legal blocked | 25 |
+| Not yet implemented or verified | 6 |
 | Not applicable today | 5 |
-| Controls fully complete | **1 / 20** (control 5, exam integrity) |
+| Controls fully complete | **4 / 20** (7 including controls whose only non-done items are not applicable) |
 
 Machine-readable detail: `security/checklist-status.json`. Rendered checklist: `security/security-checklist.html`.
+
+## Second pass — 8 December 2026
+
+Sixteen steps changed after the fixes below were implemented, tested and, where possible, verified against production. The control-by-control section beneath is the 7 December snapshot; the JSON and rendered checklist are current.
+
+- Per-IP authentication limits now exist in the database (`public.consume_auth_limit`): login 20/min, OTP 5 per 10 minutes, signup 5/hour. Verified live — five OTP calls returned 204, the sixth returned HTTP 400 `P0001`. They fail open on infrastructure errors so a database blip cannot lock everyone out. Wired into password sign-in, OTP request/verify, signup, password recovery, Google sign-in and the guest claim flow.
+- `auth.audit_log_entries` is empty, so the application now writes its own events: `login_success`, `logout_local`, `logout_global`, `password_changed`, `admin_view` (admin dashboard and users list), plus the nine existing database triggers for attempts, submissions, admin mutations and question-bank storage.
+- Terms are versioned in `lib/legal.ts` (`2026-12-07`). Signup requires an explicit checkbox, sends `terms_version` in the user metadata, and `handle_new_user` writes it to `public.consent_records`; the analytics choice posts to `/api/consent` and is recorded for signed-in users. Both tables have RLS and own-row policies.
+- Backup and restore are now proven: a live production dump (61 table-data entries, 1,112,234 bytes) was DPAPI-encrypted, decrypted and restored with `pg_restore` 17.12 into a fresh PostgreSQL 17.12 cluster in **5.3 s**. All row counts matched production exactly, and 40 policies (11 `active_session_required`), the consent/rate-limit/audit functions and the private 3 MB `text/csv` bucket restored. Evidence lives outside the repository (`restore-test.json`, `manifest.json` with `restoreTested: true`).
+- `security/ASVS-L1.md` adopts OWASP ASVS 4.0.3 L1 with a per-chapter gap register. CI gained a dependency-review job, a daily ZAP baseline workflow and CODEOWNERS for security-sensitive paths; `security/OPERATIONS.md` gained offboarding and retention runbooks.
+- Gates: `npm test` 74/74, `npx tsc --noEmit` clean, `npm audit --omit=dev` 0 vulnerabilities.
+
+Still open after this pass: Supabase CAPTCHA and OTP expiry/attempt settings are provider configuration (no admin token on this machine); no administrator has enrolled an authenticator, so the AAL2 database migration stays unapplied; the daily backup workflow needs `SUPABASE_DB_URL` and `BACKUP_PASSPHRASE` repository secrets, so no automatic backup runs yet; WAF/edge rate limits, separate staging and registrar/DNS/legal work remain owner actions.
+
 
 ## Verification performed in this pass
 

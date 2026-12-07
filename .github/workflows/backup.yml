@@ -1,0 +1,42 @@
+name: Encrypted database backup
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Skip until the two repository secrets exist
+        if: ${{ env.SUPABASE_DB_URL == '' || env.BACKUP_PASSPHRASE == '' }}
+        run: |
+          echo "Set SUPABASE_DB_URL (session pooler, sslmode=require) and BACKUP_PASSPHRASE to enable daily backups."
+          exit 0
+      - name: Dump application schemas and encrypt
+        if: ${{ env.SUPABASE_DB_URL != '' && env.BACKUP_PASSPHRASE != '' }}
+        run: |
+          mkdir -p out
+          DUMP_PASSWORD=$(python3 -c 'import os,urllib.parse;print(urllib.parse.urlsplit(os.environ["SUPABASE_DB_URL"]).password or "")')
+          DUMP_URL=$(python3 -c 'import os,urllib.parse as u;p=u.urlsplit(os.environ["SUPABASE_DB_URL"]);print(u.urlunsplit((p.scheme,p.hostname+(":"+str(p.port) if p.port else ""),p.path,p.query,"")))')
+          docker run --rm --network host --user "$(id -u):$(id -g)" --cap-drop ALL \
+            --security-opt no-new-privileges --memory 1g --cpus 2 -e PGPASSWORD="$DUMP_PASSWORD" \
+            --mount "type=bind,src=$PWD,dst=/work" --workdir /work postgres:17 \
+            pg_dump "$DUMP_URL" --no-owner --no-privileges --schema=public --schema=private --format=custom --file=out/database.dump
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase "$BACKUP_PASSPHRASE" -o out/database.dump.gpg out/database.dump
+          sha256sum out/database.dump.gpg > out/database.dump.gpg.sha256
+      - name: Store the encrypted dump
+        if: ${{ env.SUPABASE_DB_URL != '' && env.BACKUP_PASSPHRASE != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-backup-${{ github.run_id }}
+          path: |
+            out/database.dump.gpg
+            out/database.dump.gpg.sha256
+          retention-days: 90

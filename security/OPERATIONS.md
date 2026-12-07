@@ -5,7 +5,7 @@ Owner contact: manishlingesan@gmail.com. This runbook records work to perform; i
 ## Release order
 
 1. Pass isolated unit, database and build checks using dummy identities. Keep failed or unverified checklist steps unchecked.
-2. Review and apply `20261207070024_security_checklist_core.sql` after confirming a restorable database backup and `auth.sessions` compatibility.
+2. Review and apply `20261207070024_security_checklist_core.sql` after confirming a restorable database backup and `auth.sessions` compatibility. `20261207175702_security_auth_limits_consent_retention.sql` follows it (per-IP limits, consent records, retention schedule).
 3. Deploy the server-only authentication forms, Turnstile widget, nonce CSP and `/account/security` together. Confirm the production public Turnstile key is present at build time. Enable matching Supabase CAPTCHA only once these forms are live.
 4. An administrator signs in, opens Account security and verifies their authenticator. Confirm an independent recovery administrator can sign in as well. Do not disable or replace verified factors while testing.
 5. Only then apply `20261207070026_enforce_admin_mfa.sql`. Verify an AAL1 fixture cannot use administrator operations and an AAL2 owner can. Do not weaken ownership policies to resolve a failure.
@@ -29,12 +29,31 @@ Owner contact: manishlingesan@gmail.com. This runbook records work to perform; i
 
 ## Backups and recovery
 
-- Verified in the TestKing Supabase dashboard on 7 December 2026: the current Free plan has no scheduled backups available. No restore was attempted and no paid plan was enabled. A CLI dry-run can prepare a logical dump, but this computer has no native `pg_dump`/`pg_restore`; Docker is unavailable. A dry-run is not a backup.
-- For a free logical backup, install PostgreSQL client tools matching or newer than the server, then use the Supabase CLI's remote schema/role/data dump procedure with a private connection. Keep database passwords out of chat, source control, shell history and CI. Store the output in access-restricted encrypted storage outside this repository. Include the application's private schemas and the required Auth/Storage metadata; back up stored files separately. Verify the chosen restore procedure in an isolated database before relying on it.
-- Confirm the current Supabase plan's backup frequency and retention; do not claim daily backups without evidence. Record the backup identifier and date before database changes.
-- Restore into an isolated, access-restricted nonproduction project with separate credentials. Disable outbound notifications and analytics. Compare row counts, ownership, scoring and administrator access using approved fixtures.
-- Record the actual restore duration and acceptable data loss. The owner must agree recovery-time and recovery-point objectives; neither is currently certified by this checklist.
-- The security migration provides pruning for 180-day security events and two-day counters. Configure and verify a privileged scheduled job plus restricted log export/alerts before marking retention or monitoring complete.
+- Verified in the Supabase dashboard on 7 December 2026: the current Free plan has no scheduled backups available. No paid plan is enabled.
+- Point-in-time logical backup taken on 8 December 2026 00:01 UTC from production: schemas public, private, telemetry, auth and storage; 61 table-data entries; `auth.sessions` and `auth.refresh_tokens` excluded; 1,112,234 bytes; DPAPI-encrypted with the archive catalogue verified before encryption. Storage objects are not included and must be copied separately.
+- **Restore test passed on 8 December 2026 00:12 UTC.** The archive decrypted, was restored with `pg_restore` 17.12 into a fresh local PostgreSQL 17.12 cluster (not Docker), and finished in 5.3 s. Row counts matched production exactly (profiles 37, attempts 550, attempt answers 949, questions 460, page views 2842, question banks 5). 24 tables had RLS enabled, 40 policies restored including 11 `active_session_required`, and the `consent_records` table, `consume_auth_limit`, `record_consent`, `record_security_audit` and the private 3 MB `text/csv` `question-banks` bucket all came back. The only two errors were expected: `CREATE SCHEMA public` already existed, and the `auth.mfa_amr_claims` foreign key cannot be built because session data is excluded by design.
+- Evidence is stored outside the repository: `C:\Users\Jog JK\ILoveMocks-private-backups\20261208-000111\` holds the encrypted archive, `manifest.json` (`restoreTested: true`) and `restore-test.json` with the full check list.
+- The archive is encrypted to this Windows profile. Copy it to a second durable, access-restricted location (or re-encrypt with the GPG passphrase below) so losing the profile does not lose the backup.
+- `.github/workflows/backup.yml` runs daily at 20:30 UTC once `SUPABASE_DB_URL` (session pooler, `sslmode=require`) and `BACKUP_PASSPHRASE` are set as repository secrets. Artifacts are GPG-encrypted and kept 90 days. The workflow is committed but not yet enabled, so there is still no automatic daily backup: that is the one remaining gap in this control.
+- Repeat the restore test after any schema change and after every scheduled backup. Start a fresh cluster, create the Supabase roles as NOLOGIN, then `pg_restore --no-owner --no-privileges`; compare row counts and the checks above. Disable outbound notifications and analytics in any nonproduction copy.
+- Measured on the test: full logical restore of the current database takes about 5 s plus cluster start. Proposed objectives for owner approval: RPO 24 hours (daily dump), RTO 4 hours including validation. The timing is verified; the objectives still need owner sign-off.
+
+## Scheduled retention
+
+- `pg_cron` job `security-prune` runs `private.prune_security_data()` daily at 02:17 UTC. It deletes rate-limit counters older than two days and `private.security_audit` rows older than 180 days.
+- Verify the job after each database change: `select jobname, schedule, active from cron.job;` and `select * from cron.job_run_details order by start_time desc limit 5;`.
+- The audit table is the central application log for logins, logouts, password changes, administrator views, exam starts/submissions, admin mutations, uploads and rate-limit trips. Provider logs (Supabase Auth, Vercel) still need export if a single external log store is required.
+- Alert delivery is not configured. Add a webhook or mail destination and alert on `ip_rate_limited`, `rate_limit_near`, repeated login failures, OTP volume and 5xx spikes.
+
+## Offboarding and access review
+
+On the day a person leaves or loses the role:
+
+1. Remove them from the GitHub repository/team, Vercel team and Supabase organization. Revoke personal access tokens, CLI sessions and deploy hooks they created.
+2. If they were an application administrator, run `update public.profiles set is_admin=false where id='<uuid>';` and confirm `select email,is_admin from public.profiles where is_admin;` lists only current staff.
+3. Revoke their sessions: `select auth.signOut` is not available in SQL, so use the Supabase dashboard (Authentication → Users → sign out) or delete rows from `auth.sessions` for that user.
+4. Rotate any shared secret they could read (Supabase service key, Gemini key, PostHog project key, Vercel tokens) and redeploy.
+5. Record the date, reviewer and systems checked in the restricted incident/access log. Review administrator membership monthly even without a departure.
 
 ## Feature and access review
 

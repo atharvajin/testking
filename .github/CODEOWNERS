@@ -1,0 +1,13 @@
+# Default owners for security-sensitive paths. Enable "Require review from Code Owners"
+# in the branch protection rule for main so these changes cannot merge unreviewed.
+* @atharvajin
+
+/.github/ @atharvajin
+/security/ @atharvajin
+/supabase/migrations/ @atharvajin
+/middleware.ts @atharvajin
+/package.json @atharvajin
+/package-lock.json @atharvajin
+/next.config.ts @atharvajin
+/lib/auth-actions.ts @atharvajin
+/lib/security/ @atharvajin
