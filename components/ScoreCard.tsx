@@ -7,14 +7,24 @@ export type SectionScore = {
   score: number;
 };
 export function ScoreRing({ score, max }: { score: number; max: number }) {
+  const pct = max > 0 ? Math.max(0, Math.min(100, (score / max) * 100)) : 0;
   return (
     <div
       className="score-ring"
       role="img"
       aria-label={"Score " + score + " out of " + max}
     >
-      <svg viewBox="0 0 200 118" aria-hidden="true">
-        <path d="M34 70 C 20 30, 120 6, 176 34 C 204 52, 178 104, 104 110 C 40 114, 8 86, 30 54 C 44 34, 90 22, 122 24" />
+      <svg viewBox="0 0 128 128" aria-hidden="true">
+        <circle className="track" cx="64" cy="64" r="54" />
+        <circle
+          className="value"
+          cx="64"
+          cy="64"
+          r="54"
+          pathLength={100}
+          strokeDasharray="100"
+          strokeDashoffset={100 - pct}
+        />
       </svg>
       <div>
         <span className="big">{score}</span>

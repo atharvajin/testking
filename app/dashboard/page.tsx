@@ -50,6 +50,14 @@ export default async function DashboardPage() {
     <div className="wrap page">
       <div className="page-head">
         <div>
+          <p className="eyebrow">
+            {new Date().toLocaleDateString("en-IN", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              timeZone: "Asia/Kolkata",
+            })}
+          </p>
           <h1>Hi, {name}.</h1>
           <p>
             Your practice desk. Pick up a mock, review your marks and work on

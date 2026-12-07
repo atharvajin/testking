@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getExams } from "@/lib/queries";
 import { getAttemptsForUser } from "@/lib/queries";
 import { getCatalog } from "@/lib/catalog";
+import { MOCK_TYPES } from "@/lib/mock-types";
 import TestTable from "@/components/TestTable";
 
 const sectionColors: Record<string, string> = {
@@ -29,6 +30,16 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{ty
   const [exams,catalog,attempts] = await Promise.all([getExams(),getCatalog(),getAttemptsForUser()]);
   const live = exams.filter((e) => e.status === "live");
   const soon = exams.filter((e) => e.status !== "live");
+  const kindCounts = MOCK_TYPES.map((type) => ({
+    label: type.label,
+    n: catalog.tests.filter((test) => (test.kind ?? "full") === type.kind).length,
+  })).filter((entry) => entry.n > 0);
+  const submitted = new Set(
+    attempts.filter((a) => a.status === "submitted").map((a) => a.test_id),
+  );
+  const nextPaper =
+    catalog.tests.find((t) => t.status === "live" && !submitted.has(t.id)) ??
+    catalog.tests.find((t) => t.status === "live");
 
   return (
     <div className="wrap page">
@@ -40,7 +51,37 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{ty
           </p>
         </div>
       </div>
-      <TestTable key={type} tests={catalog.tests} attempts={attempts} exams={exams} initialKind={type}/>
+      <div className="exams-split">
+        <div className="exams-main">
+          <TestTable key={type} tests={catalog.tests} attempts={attempts} exams={exams} initialKind={type}/>
+        </div>
+        <aside className="exams-rail" aria-label="Your next paper">
+          {nextPaper && (
+            <section className="rail-card">
+              <h3>Your next paper</h3>
+              <p className="rail-paper">{nextPaper.name}</p>
+              <p className="rail-meta">
+                {nextPaper.total_questions} questions · {nextPaper.duration_minutes} min ·{" "}
+                {nextPaper.difficulty ?? "medium"}
+              </p>
+              <Link className="btn btn-pen btn-sm" href={"/tests/" + nextPaper.slug}>
+                Start paper
+              </Link>
+            </section>
+          )}
+          <section className="rail-card">
+            <h3>Papers by type</h3>
+            <ul className="rail-list">
+              {kindCounts.map((c) => (
+                <li key={c.label}>
+                  <span>{c.label}</span>
+                  <b>{c.n}</b>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      </div>
 
       {live.length > 0 && (
         <section className="block" aria-labelledby="live-heading">

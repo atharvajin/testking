@@ -297,8 +297,9 @@ export default async function ResultsPage({
         </div>
         <div className="res-section-cards">
           {sections.map((s) => {
-            const share = s.total ? Math.round((s.correct / s.total) * 100) : 0;
             const perQuestion = s.total ? s.seconds / s.total : 0;
+            const pct = (n: number) =>
+              s.total ? Math.round((n / s.total) * 100) : 0;
             return (
               <article key={s.id} className="res-sec-card">
                 <header>
@@ -306,7 +307,12 @@ export default async function ResultsPage({
                   <span>{s.seconds ? formatDuration(s.seconds) : "—"}</span>
                 </header>
                 <div className="res-sec-bar" aria-hidden="true">
-                  <i style={{ width: share + "%" }} />
+                  <i className="ok" style={{ width: pct(s.correct) + "%" }} />
+                  <i className="bad" style={{ width: pct(s.wrong) + "%" }} />
+                  <i
+                    className="left"
+                    style={{ width: pct(s.total - s.correct - s.wrong) + "%" }}
+                  />
                 </div>
                 <dl>
                   <div><dt>Right</dt><dd>{s.correct}</dd></div>
