@@ -19,6 +19,7 @@ function authFixture({error=null,captcha=true,limit=null}={}){
   '@/lib/security/site-origin':{siteOrigin:async()=>'https://testking.com'},
   '@/lib/security/auth-limit':{authLimit:async()=>limit,recordSecurityEvent:async()=>{}},
   '@/lib/legal':{TERMS_VERSION:'2026-12-07'},
+  '@/lib/captcha':{TURNSTILE_SITE_KEY:captcha?'public-site-key':''},
   '@/lib/supabase/server':{createClient:async()=>({auth,from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:false,is_banned:false},error:null})})})})})},
  },{NEXT_PUBLIC_TURNSTILE_SITE_KEY:captcha?'public-site-key':''});
  return {api,calls};

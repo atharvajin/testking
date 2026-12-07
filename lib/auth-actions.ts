@@ -5,11 +5,12 @@ import { completeGuestClaim } from "@/lib/guest-claim";
 import {siteOrigin} from "@/lib/security/site-origin";
 import {authLimit,recordSecurityEvent} from "@/lib/security/auth-limit";
 import {TERMS_VERSION} from "@/lib/legal";
+import {TURNSTILE_SITE_KEY} from "@/lib/captcha";
 
 const EMAIL=/^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/;
 function emailAddress(value:unknown){return typeof value==="string"&&value.length<=254&&EMAIL.test(value.trim())?value.trim().toLowerCase():null;}
 function captchaOptions(token:unknown){return typeof token==="string"&&token.length<=4096?{captchaToken:token||undefined}:{};}
-function captchaMissing(token:unknown){return Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)&&!(typeof token==="string"&&token.length>0&&token.length<=4096);}
+function captchaMissing(token:unknown){return Boolean(TURNSTILE_SITE_KEY)&&!(typeof token==="string"&&token.length>0&&token.length<=4096);}
 const VERIFY_FAILED="Verification did not pass. Refresh the page and try again.";
 function captchaFailed(error:{message?:string}|null){return Boolean(error&&/captcha/i.test(error.message||""));}
 async function destination(next:string){

@@ -22,6 +22,7 @@ function setup() {
     "@/lib/security/site-origin":{siteOrigin:async()=>"https://testking-one.vercel.app"},
     "@/lib/security/auth-limit":{authLimit:async()=>null,recordSecurityEvent:async()=>{}},
     "@/lib/legal":{TERMS_VERSION:"2026-12-07"},
+    "@/lib/captcha":{TURNSTILE_SITE_KEY:""},
     "@/lib/guest-claim":{prepareGuestClaim:async(_,id)=>calls.push(["prepare",id]),completeGuestClaim:async()=>{calls.push(["claim"]);return `/results/${attempt}`;}},
     "@/lib/supabase/server":{
       getUser:async()=>({data:{user}}),createClient:async()=>({

@@ -7,6 +7,7 @@ import { completeGuestClaim, prepareGuestClaim } from "@/lib/guest-claim";
 import { siteOrigin } from "@/lib/security/site-origin";
 import { authLimit, recordSecurityEvent } from "@/lib/security/auth-limit";
 import { TERMS_VERSION } from "@/lib/legal";
+import { TURNSTILE_SITE_KEY } from "@/lib/captcha";
 
 export async function finishGuestSignIn() {
   const supabase = await createClient();
@@ -21,7 +22,7 @@ export async function registerForMock(input: { email: string; password: string; 
     return { ok: false, error: "Please check your details." };
   const email = input.email.trim().toLowerCase();
   if(input.captchaToken!==undefined&&(typeof input.captchaToken!=="string"||input.captchaToken.length>4096))return {ok:false,error:"Invalid verification."};
-  if(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY&&(!input.captchaToken||input.captchaToken.length>4096))return {ok:false,error:"Complete verification before continuing."};
+  if(TURNSTILE_SITE_KEY&&(!input.captchaToken||input.captchaToken.length>4096))return {ok:false,error:"Complete verification before continuing."};
   if (email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.endsWith("@guest.testking.dev")) return { ok: false, error: "Enter your own email address." };
   if (input.password.length < (input.mode === "signup" ? 8 : 1) || input.password.length > 1000 || (input.mode === "signup" && (!input.name.trim() || input.name.length > 120)))
     return { ok: false, error: "Enter your name and a password of at least 8 characters." };
