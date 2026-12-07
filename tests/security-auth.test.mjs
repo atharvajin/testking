@@ -31,7 +31,7 @@ test('authentication requires verification and keeps session tokens on the serve
  const result=await api.passwordSignIn('student@example.invalid','password','/dashboard','verified-token');
  assert.equal(result.ok,true);assert.equal(result.next,'/dashboard');assert.equal(calls[0].input.options.captchaToken,'verified-token');
  assert.doesNotMatch(JSON.stringify(result),/must-never-leak|access_token|session/);
- assert.equal((await api.verifyEmailCode('student@example.invalid','1234567','/dashboard')).ok,false);
+ assert.equal((await api.verifyEmailCode('student@example.invalid','12345','/dashboard')).ok,false);
 });
 
 test('OTP and recovery replies do not reveal whether an email exists',async()=>{

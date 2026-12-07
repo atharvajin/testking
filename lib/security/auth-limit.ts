@@ -27,7 +27,7 @@ export async function authLimit(kind: AuthLimitKind): Promise<string | null> {
   }
 }
 
-export async function recordSecurityEvent(event: "login_success" | "logout_local" | "logout_global" | "password_changed") {
+export async function recordSecurityEvent(event: "login_success" | "logout_local" | "logout_global" | "password_changed" | "otp_requested") {
   try {
     const supabase = await createClient();
     await supabase.rpc("record_security_audit", { p_event: event });

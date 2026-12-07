@@ -127,7 +127,7 @@ function LoginForm() {
           </div>
           {sent && (
             <div className="field">
-              <label htmlFor="code">Six-digit code</label>
+              <label htmlFor="code">Email code</label>
               <input
                 id="code"
                 inputMode="numeric"
@@ -135,7 +135,8 @@ function LoginForm() {
                 required
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="123456"
+                maxLength={8}
+                placeholder="Enter the code"
               />
             </div>
           )}

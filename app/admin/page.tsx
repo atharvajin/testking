@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAdminDashboard, getAdminUsers, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
+import { getAdminDashboard, getAdminUsers, getSecurityAlerts, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
 import { AdminActionButton } from "@/components/AdminActionButton";
 import { createClient, getUser } from "@/lib/supabase/server";
 
@@ -31,9 +31,10 @@ export default async function AdminPage({
 }) {
   const { page: rawPage } = await searchParams;
   const page = Math.max(1, Math.floor(Number(rawPage)) || 1);
-  const [{ stats, reported, mostGiven }, usersPage] = await Promise.all([
+  const [{ stats, reported, mostGiven }, usersPage, alerts] = await Promise.all([
     getAdminDashboard(),
     getAdminUsers(page),
+    getSecurityAlerts(),
   ]);
   const supabase = await createClient();
   const { data: { user } } = await getUser();
@@ -87,6 +88,26 @@ export default async function AdminPage({
             <span className="admin-live"><i aria-hidden="true" />Live</span>
           </div>
         </header>
+
+        {alerts.length > 0 && (
+          <section className="admin-panel" id="alerts" aria-label="Security alerts">
+            <div className="admin-panel-head">
+              <div>
+                <h2>Security alerts</h2>
+                <p>Unusual activity detected in the last seven days. Investigate before dismissing.</p>
+              </div>
+              <span className="admin-count">{alerts.length}</span>
+            </div>
+            <ul className="space-top">
+              {alerts.map((alert) => (
+                <li key={alert.id}>
+                  <b>{alert.kind.replace(/_/g, " ")}</b> — {alert.detail}{" "}
+                  <span className="muted">{date(alert.occurred_at)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="admin-stats" aria-label="Key numbers">
           {[

@@ -16,13 +16,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Prepare restricted scanner image
-        run: docker pull ghcr.io/zaproxy/zap-stable:2.16.1
+        run: docker pull docker.io/zaproxy/zap-stable:2.17.1
       - name: OWASP ZAP baseline against the public site
         run: |
           docker run --rm --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges \
             --memory 2g --cpus 2 --pids-limit 256 \
             --mount "type=bind,src=$PWD,dst=/zap/wrk:rw" \
-            ghcr.io/zaproxy/zap-stable:2.16.1 \
+            docker.io/zaproxy/zap-stable:2.17.1 \
             zap-baseline.py -t "${{ inputs.target || 'https://testking-one.vercel.app' }}" \
             -m 5 -T 10 -J zap.json -r zap.html -w zap.md -I || true
       - name: Fail on High-risk findings

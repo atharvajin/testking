@@ -43,7 +43,7 @@ test("admin loading sends unauthenticated users to login and rejects non-admins"
   const s=setup();s.setUser(null);
   await assert.rejects(s.api.getAdminDashboard(),/redirect:\/login\?next=\/admin/);
   s.setUser({id:"student"});s.setResponse({data:null,error:{code:"42501",message:"denied"}});
-  await assert.rejects(s.api.getAdminDashboard(),/redirect:\/dashboard/);
+  await assert.rejects(s.api.getAdminDashboard(),/redirect:\/account\/security/);
 });
 test("successful uploads invalidate public catalog while failed imports preserve it",async()=>{
   const s=setup();s.setResponse({data:null,error:{code:"P0001",message:"Invalid question bank."}});

@@ -38,10 +38,11 @@ export async function sendEmailCode(email:unknown,token:unknown){
   const limited=await authLimit("otp");if(limited)return {ok:false as const,error:limited};
   const client=await createClient();const {error}=await client.auth.signInWithOtp({email:address,options:{shouldCreateUser:false,...captchaOptions(token)}});
   if(captchaFailed(error))return {ok:false,error:VERIFY_FAILED};
+  if(!error)await recordSecurityEvent("otp_requested");
   return {ok:true,message:"If this email has an account, a sign-in code is on its way. Otherwise, create a free account."};
 }
 export async function verifyEmailCode(email:unknown,code:unknown,next:string){
-  const address=emailAddress(email);if(!address||typeof code!=="string"||!/^\d{6}$/.test(code.trim()))return {ok:false as const,error:"Enter the six-digit code."};
+  const address=emailAddress(email);if(!address||typeof code!=="string"||!/^\d{6,8}$/.test(code.trim()))return {ok:false as const,error:"Enter the code from the email."};
   const limited=await authLimit("login");if(limited)return {ok:false as const,error:limited};
   const client=await createClient();const {error}=await client.auth.verifyOtp({email:address,token:code.trim(),type:"email"});
   if(error)return {ok:false as const,error:"The code is invalid or expired. Request a new code."};

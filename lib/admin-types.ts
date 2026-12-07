@@ -6,6 +6,7 @@ export type AdminDashboard = {
   mostGiven: { test_id: string; test_name: string; attempt_count: number }[];
 };
 export type AdminUsersPage = { page: number; pageSize: number; total: number; users: AdminUser[] };
+export type SecurityAlert = { id: number; kind: string; actor_id: string | null; detail: string; occurrences: number; occurred_at: string };
 export type AdminActionResult = { ok: boolean; error?: string; message?: string; testId?: string };
 export type QuestionBankFile = {
   id: string;

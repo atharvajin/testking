@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { UUID } from "@/lib/exam";
-import type { AdminDashboard, AdminActionResult, AdminUsersPage } from "@/lib/admin-types";
+import type { AdminDashboard, AdminActionResult, AdminUsersPage, SecurityAlert } from "@/lib/admin-types";
 
 function failure(error: { code?: string; message: string }, fallback: string): AdminActionResult {
   console.error("Admin operation failed", { code: error.code });
@@ -16,13 +16,25 @@ export async function getAdminDashboard(): Promise<AdminDashboard> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_admin_dashboard");
   if (error) {
-    if (error.code === "42501") redirect("/dashboard");
+    if (error.code === "42501") redirect("/account/security");
     console.error("Admin dashboard failed", { code: error.code });
     throw new Error("Could not load the admin console.");
   }
   if (!data) throw new Error("Could not load the admin console.");
   await supabase.rpc("record_security_audit", { p_event: "admin_view" });
   return data as AdminDashboard;
+}
+export async function getSecurityAlerts(): Promise<SecurityAlert[]> {
+  const { data: { user } } = await getUser();
+  if (!user) redirect("/login?next=/admin");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_security_alerts");
+  if (error) {
+    if (error.code === "42501") redirect("/account/security");
+    console.error("Security alerts failed", { code: error.code });
+    throw new Error("Could not load security alerts.");
+  }
+  return (data as SecurityAlert[] | null) ?? [];
 }
 export async function getAdminUsers(page = 1): Promise<AdminUsersPage> {
   const { data: { user } } = await getUser();
@@ -31,7 +43,7 @@ export async function getAdminUsers(page = 1): Promise<AdminUsersPage> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_admin_users", { p_page: safePage });
   if (error) {
-    if (error.code === "42501") redirect("/dashboard");
+    if (error.code === "42501") redirect("/account/security");
     console.error("Admin users failed", { code: error.code });
     throw new Error("Could not load the users list.");
   }
