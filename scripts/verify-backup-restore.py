@@ -28,6 +28,23 @@ def verify_storage(directory):
         if len(payload) != obj['size'] or hashlib.sha256(payload).hexdigest() != obj['sha256']:
             raise ValueError('Storage checksum mismatch.')
 
+def count_copy_rows(lines):
+    expected = {'.'.join(table): 0 for table in TABLES}
+    copying = None
+    for line in lines:
+        if copying is not None:
+            if line.rstrip('\r\n') == '\\.':
+                copying = None
+            else:
+                expected[copying] += 1
+        elif line.startswith('COPY '):
+            copying = line.split()[1].replace('"', '')
+            if copying not in expected:
+                raise ValueError('Unexpected recovery table.')
+    if copying is not None:
+        raise ValueError('Incomplete archive COPY data.')
+    return expected
+
 def rehearse(directory):
     directory = Path(directory).resolve()
     print('Restore rehearsal: checking Storage checksums and archive tables.', flush=True)
@@ -74,21 +91,10 @@ def rehearse(directory):
         restore = ['docker', 'exec', name, 'pg_restore', '-U', 'postgres', '-d', 'postgres', '--exit-on-error', '--no-owner', '--no-privileges']
         print('Restore rehearsal: recovering table definitions.', flush=True)
         run([*restore, '--section=pre-data', '--use-list=/backup/restore-schema.list', '/backup/database.dump'])
-        expected = {'.'.join(table): 0 for table in TABLES}
         print('Restore rehearsal: counting archive rows.', flush=True)
-        command = ['docker', 'exec', name, 'pg_restore', '--data-only', '--use-list=/backup/restore-data.list', '/backup/database.dump']
+        command = ['docker', 'exec', name, 'pg_restore', '--data-only', '--file=-', '--use-list=/backup/restore-data.list', '/backup/database.dump']
         with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as process:
-            copying = None
-            for line in process.stdout:
-                if copying is not None:
-                    if line.rstrip('\n') == '\\.':
-                        copying = None
-                    else:
-                        expected[copying] += 1
-                elif line.startswith('COPY '):
-                    copying = line.split()[1].replace('"', '')
-                    if copying not in expected:
-                        raise ValueError('Unexpected recovery table.')
+            expected = count_copy_rows(process.stdout)
             if process.wait() != 0:
                 raise ValueError('Could not decode archive data.')
         print('Restore rehearsal: recovering rows and verifying counts.', flush=True)

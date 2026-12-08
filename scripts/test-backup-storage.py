@@ -75,4 +75,14 @@ class StorageBackupTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'permission denied') as caught: restore.run(['pg_restore'])
         self.assertNotIn('sensitive-student', str(caught.exception))
 
+    def test_archive_row_counts_handle_copy_boundaries_and_reject_truncation(self):
+        source = ['-- fixture\n', 'COPY auth.users (id) FROM stdin;\n', 'user-one\n', 'user-two\\ncontinued\n', '\\.\n',
+                  'COPY public.attempts (id) FROM stdin;\n', 'attempt-one\n', '\\.\n']
+        counts = restore.count_copy_rows(source)
+        self.assertEqual(counts['auth.users'], 2)
+        self.assertEqual(counts['public.attempts'], 1)
+        self.assertEqual(counts['public.attempt_answers'], 0)
+        with self.assertRaisesRegex(ValueError, 'Incomplete'): restore.count_copy_rows(source[:-1])
+        with self.assertRaisesRegex(ValueError, 'Unexpected'): restore.count_copy_rows(['COPY private.other (id) FROM stdin;\n'])
+
 if __name__ == '__main__': unittest.main()
