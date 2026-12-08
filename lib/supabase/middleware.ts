@@ -11,6 +11,8 @@ const STUDENT_ONLY = ["/dashboard", "/exams", "/planner", "/notebook", "/results
 
 export async function updateSession(request: NextRequest,forwarded:Headers=new Headers(request.headers)) {
   let response = NextResponse.next({ request:{headers:forwarded} });
+  // Public telemetry checks consent and rate limits in its handler; it needs no account lookup.
+  if (request.nextUrl.pathname === "/api/analytics/heatmap" || (request.nextUrl.pathname === "/api/consent" && request.method === "GET")) return response;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

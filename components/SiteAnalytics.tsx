@@ -22,7 +22,14 @@ export function chooseAnalyticsConsent(value: Exclude<AnalyticsConsent, null>) {
 }
 
 async function syncConsent(value: Exclude<AnalyticsConsent, null>) {
-  try { const response = await fetch('/api/consent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ granted: value === 'accepted' }), credentials: 'same-origin', signal: AbortSignal.timeout(8000) }); return response.ok && (await response.json()).granted === true; } catch { return false; }
+  try {
+    if (value === "accepted") {
+      const status = await fetch("/api/consent", { cache: "no-store", credentials: "same-origin", signal: AbortSignal.timeout(8000) });
+      if (status.ok && (await status.json()).granted === true) return true;
+    }
+    const response = await fetch('/api/consent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ granted: value === 'accepted' }), credentials: 'same-origin', signal: AbortSignal.timeout(12000) });
+    return response.ok && (await response.json()).granted === true;
+  } catch { return false; }
 }
 
 export default function SiteAnalytics() {
@@ -46,12 +53,23 @@ export default function SiteAnalytics() {
   useEffect(() => {
     let disposed = false;
     let stop: (() => void) | undefined;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
     const allowed = () => readAnalyticsConsent() === "accepted" && !browserPrivacyOptOut(navigator) && window.self === window.top;
     if (ready && analyticsPage(path) && consent === "accepted" && !optedOut && window.self === window.top) {
-      consentSync ??= syncConsent("accepted");
-      void consentSync.then(ok => { if (!ok) consentSync = null; if (ok && !disposed && allowed()) stop = startHeatmapCollector(path, allowed); });
+      const start = () => {
+        attempts++;
+        consentSync ??= syncConsent("accepted");
+        void consentSync.then(ok => {
+          if (!ok) consentSync = null;
+          if (disposed || !allowed()) return;
+          if (ok) stop = startHeatmapCollector(path, allowed);
+          else if (attempts < 3) retry = setTimeout(start, 3000 * attempts);
+        });
+      };
+      start();
     }
-    return () => { disposed = true; stop?.(); };
+    return () => { disposed = true; clearTimeout(retry); stop?.(); };
   }, [path, consent, ready, optedOut]);
   if (!ready || !analyticsPage(path) || optedOut || consent !== null || window.self !== window.top) return null;
   return <aside className="analytics-consent" aria-label="Optional analytics" data-ph-no-capture>

@@ -72,21 +72,25 @@ function LivePreview({ path, width, points, scroll, view, version }: { path: str
 const timestamp = (value: string | null | undefined) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }) : "No data yet";
 export default function AdminHeatmaps({ initialData, initialError }: { initialData: HeatReport | null; initialError: string }) {
   const first = initialData?.pages.find(p => p.version === HEATMAP_VERSION) || initialData?.pages[0];
-  const [path, setPath] = useState(first?.path || "/"), [version, setVersion] = useState(first?.version || HEATMAP_VERSION), [width, setWidth] = useState(first?.width || 1440);
+  const [path, setPath] = useState(first?.path || "/"), [version, setVersion] = useState(HEATMAP_VERSION), [width, setWidth] = useState(first?.width || 1440);
   const [days, setDays] = useState(7), [view, setView] = useState("click"), [pages, setPages] = useState(initialData?.pages || []), [currentVersion, setCurrentVersion] = useState(HEATMAP_VERSION);
   const [received, setReceived] = useState<{ selection: string; data: HeatReport } | null>(null), [error, setError] = useState(initialError), [loading, setLoading] = useState(true), [refresh, setRefresh] = useState(0), [updated, setUpdated] = useState<string | null>(null);
   const selection = new URLSearchParams({ path, version, width: String(width), days: String(days) }).toString();
   const data = received?.selection === selection ? received.data : null;
   useEffect(() => {
     const controller = new AbortController(); setLoading(true); setError("");
-    void fetch(`/api/admin/heatmaps?${selection}`, { signal: controller.signal, cache: "no-store" }).then(async r => {
+    void fetch(`/api/admin/heatmaps?${selection}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]), cache: "no-store" }).then(async r => {
       const body = await r.json(); if (!r.ok) throw new Error(body.error || "Heatmaps are temporarily unavailable."); return body;
     }).then(body => { if (!controller.signal.aborted) {
       setReceived({ selection, data: body }); setPages(body.pages);
+      if (!pages.length && body.pages.length) {
+        const discovered = body.pages.find((p: HeatReport["pages"][number]) => p.version === body.currentVersion) || body.pages[0];
+        setPath(discovered.path); setWidth(discovered.width);
+      }
       if (body.currentVersion && body.currentVersion !== currentVersion && version === currentVersion) setVersion(body.currentVersion);
       setCurrentVersion(body.currentVersion || HEATMAP_VERSION); setUpdated(body.checkedAt);
     } })
-      .catch(reason => { if (!controller.signal.aborted) setError(reason.message || "Heatmaps are temporarily unavailable."); })
+      .catch(reason => { if (!controller.signal.aborted) setError(reason.name === "TimeoutError" ? "Heatmap refresh timed out. Try again." : reason.message || "Heatmaps are temporarily unavailable."); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [selection, refresh]);

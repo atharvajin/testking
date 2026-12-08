@@ -23,3 +23,8 @@ test('anonymous consent works and a privacy signal prevents enabling collection'
 test('failed consent persistence is visible in diagnostics and cannot enable the collector cookie',async()=>{
  const h=setup({error:{code:'23514'}});assert.equal((await h.api.POST(request())).status,503);assert.equal(h.cookies.length,0);assert.equal(h.calls[1].name,'note_heatmap_failure');assert.equal(h.calls[1].args.p_code,'consent_unavailable');
 });
+test('confirmed consent is reused without account lookups and stale policy cookies need acknowledgement',()=>{
+ const h=setup();
+ const req=(policy=version,privacy=false)=>({cookies:{get:name=>({value:name==='ilovemocks_analytics'?'accepted':policy})},headers:new Headers(privacy?{'sec-gpc':'1'}:{})});
+ assert.equal(h.api.GET(req()).body.granted,true);assert.equal(h.api.GET(req('2026-12-07')).body.granted,false);assert.equal(h.api.GET(req(version,true)).body.granted,false);assert.equal(h.calls.length,0);
+});
