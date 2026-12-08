@@ -5,10 +5,9 @@ import "./design-system.css";
 import "./studio-workspaces.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AnalyticsTracker from "@/components/AnalyticsTracker";
+import HeatmapPreview from "@/components/HeatmapPreview";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import { headers } from "next/headers";
-import {getUser} from "@/lib/supabase/server";
 
 const uiFont = localFont({
   src: "./fonts/plus-jakarta-latin.woff2",
@@ -37,14 +36,16 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const nonce=(await headers()).get("x-nonce")||undefined;
-  const {data:{user}}=await getUser();
+  const incoming = await headers();
+  const nonce=incoming.get("x-nonce")||undefined;
+  const preview = incoming.get("x-heatmap-preview") === "1";
   return (
     <html
       lang="en-IN"
       data-theme="light"
       className={uiFont.variable + " " + headlineFont.variable}
       suppressHydrationWarning
+      data-heatmap-preview={preview || undefined}
     >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -72,8 +73,7 @@ export default async function RootLayout({
         <Header />
         <main id="main-content">{children}</main>
         <Footer />
-        <AnalyticsTracker authenticated={Boolean(user)} />
-        <SiteAnalytics />
+        {preview ? <HeatmapPreview/> : <SiteAnalytics />}
       </body>
     </html>
   );

@@ -26,7 +26,7 @@ test("authenticated clients and user lookups are reused only within a render req
   };
   const api = load("../lib/supabase/server.ts", {
     react: { cache },
-    "next/headers": { cookies: async () => {
+    "next/headers": { headers: async()=>({get:()=>null}), cookies: async () => {
       const id = user;
       return { getAll: () => [{ name: "session", value: id }], set: () => {} };
     } },

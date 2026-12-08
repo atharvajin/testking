@@ -5,11 +5,15 @@ import { PRIVACY_VERSION } from "@/lib/legal";
 export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ ok: false }, { status: 401 });
   if (Number(req.headers.get("content-length")) > 512) return NextResponse.json({ ok: false }, { status: 413 });
   const body = (await req.json().catch(() => null)) as { granted?: unknown } | null;
   if (typeof body?.granted !== "boolean") return NextResponse.json({ ok: false }, { status: 400 });
-  const { error } = await supabase.rpc("record_consent", { p_purpose: "analytics", p_granted: body.granted, p_version: PRIVACY_VERSION });
-  if (error) return NextResponse.json({ ok: false }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  const granted = body.granted && req.headers.get("sec-gpc") !== "1" && req.headers.get("dnt") !== "1";
+  if (user) {
+    const { error } = await supabase.rpc("record_consent", { p_purpose: "analytics", p_granted: granted, p_version: PRIVACY_VERSION });
+    if (error) return NextResponse.json({ ok: false }, { status: 503 });
+  }
+  const response = NextResponse.json({ ok: true, granted });
+  response.cookies.set("ilovemocks_analytics", granted ? "accepted" : "declined", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: 180 * 86400 });
+  return response;
 }

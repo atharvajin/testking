@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
+function load(file,modules,globals={}) {const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});const exports={};runInNewContext(outputText,{exports,require:n=>modules[n],Headers,URL,process:{env:{}},...globals});return exports;}
+const analytics=load('../lib/site-analytics.ts',{});
+function setup({admin=false,level='aal1',signedIn=true}={}) {
+ const jar=()=>({getAll:()=>[],set:()=>{},has:()=>false});
+ const NextResponse={next:opts=>({kind:'next',forwarded:opts.request.headers,cookies:jar()}),json:(_body,opts)=>({status:opts.status}),redirect:url=>({kind:'redirect',url:String(url),cookies:jar()})};
+ return load('../lib/supabase/middleware.ts',{'next/server':{NextResponse},'@/lib/guest-access':{isGuest:()=>false},'@/lib/site-analytics':analytics,'@supabase/ssr':{createServerClient:()=>({auth:{getUser:async()=>({data:{user:signedIn?{id:'admin-id'}:null}}),mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level}})}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:admin,is_banned:false}})})})})})}});
+}
+const request=path=>({nextUrl:new URL('https://testking.com'+path),headers:new Headers(),cookies:{getAll:()=>[]}});
+test('live preview requires a registered admin with MFA and rejects private routes',async()=>{
+ for(const options of [{signedIn:false},{admin:false,level:'aal2'},{admin:true,level:'aal1'}])assert.equal((await setup(options).updateSession(request('/exams?_heatmap_preview=1'))).status,403);
+ const admin=setup({admin:true,level:'aal2'});
+ const response=await admin.updateSession(request('/exams?_heatmap_preview=1'));
+ assert.equal(response.kind,'next');assert.equal(response.forwarded.get('x-heatmap-preview'),'1');
+ assert.equal((await admin.updateSession(request('/results/private?_heatmap_preview=1'))).status,403);
+});
+test('preview database client never forwards signed-in cookies',async()=>{
+ let options;
+ const api=load('../lib/supabase/server.ts',{'react':{cache:fn=>fn},'next/headers':{headers:async()=>({get:()=> '1'}),cookies:async()=>({getAll:()=>[{name:'auth',value:'private'}],set:()=>{}})},'@supabase/ssr':{createServerClient:(_url,_key,config)=>{options=config;return {};}}},{AbortSignal});
+ await api.createClient();assert.equal(options.cookies.getAll().length,0);
+});

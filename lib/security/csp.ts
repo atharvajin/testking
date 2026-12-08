@@ -8,7 +8,7 @@ export function contentSecurityPolicy(nonce:string,path:string,development=false
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https:",
     "connect-src 'self' https://mnsdjtmmljgnhghmawgs.supabase.co https://us.i.posthog.com https://eu.i.posthog.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com https://challenges.cloudflare.com",
-    "frame-src https://challenges.cloudflare.com",
+    "frame-src 'self' https://challenges.cloudflare.com",
     `frame-ancestors ${publicPreview?`'self' ${provider}`:"'none'"}`,
     "object-src 'none'","base-uri 'self'","form-action 'self'",
     ...(!development?["upgrade-insecure-requests"]:[]),

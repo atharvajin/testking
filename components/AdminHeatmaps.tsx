@@ -1,87 +1,137 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { browserPrivacyOptOut } from "@/lib/site-analytics";
-import { scrollReach, type ClickPoint, type HeatmapData, type HeatmapPage } from "@/lib/heatmap-view";
+import { Button } from "@/components/ui/button";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { HEATMAP_VERSION, heatReach, viewportBucket, type HeatReport, type HeatPoint } from "@/lib/first-party-heatmaps";
 
-function ClickOverlay({points,width,height}:{points:ClickPoint[];width:number;height:number}) {
-  const ref=useRef<HTMLCanvasElement>(null);
-  useEffect(()=>{
-    const canvas=ref.current,ctx=canvas?.getContext("2d",{willReadFrequently:true});
-    if(!canvas||!ctx)return;
-    const scale=Math.min(1,1000/width,8000/height);
-    canvas.width=Math.ceil(width*scale);canvas.height=Math.ceil(height*scale);
-    const max=Math.max(1,...points.map(p=>p.count));
-    for(const p of points){
-      const x=p.x*canvas.width,y=p.y*scale,r=Math.max(10,30*scale);
-      if(y>canvas.height)continue;
-      const gradient=ctx.createRadialGradient(x,y,0,x,y,r);
-      gradient.addColorStop(0,`rgba(0,0,0,${.25+.65*Math.sqrt(p.count/max)})`);gradient.addColorStop(1,"rgba(0,0,0,0)");
-      ctx.fillStyle=gradient;ctx.fillRect(x-r,y-r,r*2,r*2);
+type Anchors = Record<string, { x: number; y: number; width: number; height: number }>;
+function HeatCanvas({ points, width, height, anchors }: { points: (HeatPoint & { count: number })[]; width: number; height: number; anchors: Anchors }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const el = canvas.current, ctx = el?.getContext("2d", { willReadFrequently: true });
+    if (!el || !ctx) return;
+    const scale = Math.min(1, 1200 / width, 10000 / height);
+    el.width = Math.ceil(width * scale); el.height = Math.ceil(height * scale);
+    const max = Math.max(1, ...points.map(p => p.count));
+    for (const p of points) {
+      const anchor = anchors[p.selector];
+      const x = (anchor ? anchor.x + anchor.width * p.rx / 10000 : p.x / 10000 * width) * scale;
+      const y = (anchor ? anchor.y + anchor.height * p.ry / 10000 : p.y / 10000 * height) * scale;
+      const r = Math.max(10, 28 * scale), gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
+      gradient.addColorStop(0, `rgba(0,0,0,${.25 + .65 * Math.sqrt(p.count / max)})`); gradient.addColorStop(1, "transparent");
+      ctx.fillStyle = gradient; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
-    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-    for(let i=0;i<pixels.data.length;i+=4){const heat=pixels.data[i+3]/255;pixels.data[i]=Math.round(Math.min(1,heat*2)*255);pixels.data[i+1]=Math.round(Math.max(0,1-Math.abs(heat-.45)*2)*220);pixels.data[i+2]=Math.round(Math.max(0,1-heat*3)*255);pixels.data[i+3]=Math.round(heat*220);}
-    ctx.putImageData(pixels,0,0);
-  },[points,width,height]);
-  return <canvas ref={ref} className="hm-overlay" aria-label="Click density: warm colours indicate more clicks" role="img"/>;
+    const pixels = ctx.getImageData(0, 0, el.width, el.height);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const heat = pixels.data[i + 3] / 255;
+      pixels.data[i] = Math.round(Math.min(1, heat * 2) * 255); pixels.data[i + 1] = Math.round(Math.max(0, 1 - Math.abs(heat - .45) * 2) * 220);
+      pixels.data[i + 2] = Math.round(Math.max(0, 1 - heat * 3) * 255); pixels.data[i + 3] = Math.round(heat * 220);
+    }
+    ctx.putImageData(pixels, 0, 0);
+  }, [points, width, height, anchors]);
+  return <canvas className="hm-overlay" ref={canvas} role="img" aria-label="Click density over the current page. Warm colours show more clicks."/>;
 }
-const messages:Record<string,string>={missing:"Heatmap data is not connected yet.",access:"The heatmap connection needs attention.",unavailable:"Heatmap data is temporarily unavailable. Try refreshing.",invalid:"Choose an available page and screen size."};
-export default function AdminHeatmaps({pages,initialError,collection}:{pages:HeatmapPage[];initialError?:string;collection:string}) {
-  const [pageId,setPageId]=useState(pages[0]?.id||"");
-  const page=pages.find(p=>p.id===pageId);
-  const [width,setWidth]=useState(()=>pages[0]?.widths.reduce((best,n)=>Math.abs(n-1280)<Math.abs(best-1280)?n:best,pages[0]?.widths[0]||1280)||1280);
-  const [days,setDays]=useState(7),[view,setView]=useState<"click"|"scroll">("click");
-  const [received,setData]=useState<(HeatmapData&{checkedAt:string;selection:string})|null>(null);
-  const [error,setError]=useState(initialError||""),[loading,setLoading]=useState(false),[refresh,setRefresh]=useState(0);
-  const [privacy,setPrivacy]=useState<boolean|null>(null);
-  const [image,setImage]=useState<{key:string;width:number;height:number}|null>(null),[imageError,setImageError]=useState("");
-  const selection=new URLSearchParams({page:pageId,width:String(width),days:String(days)}).toString(),imageKey=`${pageId}:${width}`;
-  const data=received?.selection===selection?received:null;
-  useEffect(()=>{setPrivacy(browserPrivacyOptOut(navigator));},[]);
-  useEffect(()=>{
-    if(!pageId||!page?.widths.includes(width))return;
-    const controller=new AbortController();setLoading(true);setError("");
-    void fetch(`/api/admin/heatmaps?${selection}`,{signal:controller.signal,cache:"no-store"}).then(async response=>{if(!response.ok){const body=await response.json();throw new Error(body.error);}return response.json();}).then(body=>{if(!controller.signal.aborted)setData({...body,selection,checkedAt:new Date().toISOString()});}).catch(reason=>{if(!controller.signal.aborted)setError(messages[reason.message]?reason.message:"unavailable");}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
-    return()=>controller.abort();
-  },[pageId,page,width,selection,refresh]);
-  useEffect(()=>{const timer=setInterval(()=>{if(document.visibilityState==="visible")setRefresh(n=>n+1);},60000);return()=>clearInterval(timer);},[]);
-  const currentImage=image?.key===imageKey?image:null;
-  const clickCount=data?.clicks.reduce((sum,p)=>sum+p.count,0),exits=data?.scroll.reduce((sum,p)=>sum+p.count,0);
-  const isEmpty=data&&(view==="click"?!data.clicks.length:!data.scroll.length);
+function LivePreview({ path, width, points, scroll, view, version }: { path: string; width: number; points: HeatReport["clicks"]; scroll: HeatReport["scroll"]; view: string; version: string }) {
+  const frame = useRef<HTMLIFrameElement>(null), container = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState(width), [height, setHeight] = useState(900), [anchors, setAnchors] = useState<Anchors>({}), [loaded, setLoaded] = useState(false), [error, setError] = useState(false);
+  const scale = Math.min(1, available / width);
+  const selectors = [...new Set(points.map(p => p.selector))].slice(0, 500);
+  const selectorsKey = selectors.join("|");
+  const requestAnchors = () => frame.current?.contentWindow?.postMessage({ type: "heatmap-anchors", selectors }, location.origin);
+  useEffect(() => {
+    const observer = new ResizeObserver(entries => setAvailable(entries[0].contentRect.width));
+    if (container.current) observer.observe(container.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const receive = (event: MessageEvent) => {
+      if (event.origin !== location.origin || event.source !== frame.current?.contentWindow || event.data?.type !== "heatmap-preview") return;
+      if (event.data.version !== version) { setError(true); return; }
+      if (typeof event.data.height !== "number" || event.data.height < 1 || event.data.height > 100000) return;
+      clearTimeout(timer);
+      setHeight(event.data.height); setAnchors(event.data.anchors || {}); setLoaded(true); setError(false);
+    };
+    window.addEventListener("message", receive);
+    timer = setTimeout(() => setError(true), 20000);
+    return () => { window.removeEventListener("message", receive); clearTimeout(timer); };
+  }, [version]);
+  useEffect(() => { requestAnchors(); }, [selectorsKey, loaded]); // Refresh anchors when newly arrived clicks add targets.
+  return <div ref={container}>
+    {!loaded && <p role="status">{error ? "Live preview could not load. Refresh this page to try again." : "Loading current page preview…"}</p>}
+    {error && loaded && <p role="status">The website layout changed. Choose the current layout to refresh the preview.</p>}
+    <div className="hm-preview-scroll" aria-label="Live page preview">
+      <div className="hm-live-preview" style={{ width: width * scale, height: height * scale }}>
+        <iframe ref={frame} src={`${path}?_heatmap_preview=1`} title={`Public page preview: ${path}`} style={{ width, height, transform: `scale(${scale})` }} tabIndex={-1} onLoad={requestAnchors}/>
+        {loaded && !error && view === "click" && <HeatCanvas points={points} width={width} height={height} anchors={anchors}/>}
+        {loaded && !error && view === "scroll" && scroll.length > 0 && <div className="hm-scroll-overlay" role="img" aria-label="Scroll reach over the current page">{Array.from({ length: 20 }, (_, i) => <div key={i} style={{ background: `hsla(${240 - heatReach(scroll, i * 5) * 2.4},90%,50%,.36)` }} title={`${heatReach(scroll, i * 5)}% reached ${i * 5}% of the page`}/>)}</div>}
+      </div>
+    </div>
+  </div>;
+}
+const timestamp = (value: string | null | undefined) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }) : "No data yet";
+export default function AdminHeatmaps({ initialData, initialError }: { initialData: HeatReport | null; initialError: string }) {
+  const first = initialData?.pages.find(p => p.version === HEATMAP_VERSION) || initialData?.pages[0];
+  const [path, setPath] = useState(first?.path || "/"), [version, setVersion] = useState(first?.version || HEATMAP_VERSION), [width, setWidth] = useState(first?.width || 1440);
+  const [days, setDays] = useState(7), [view, setView] = useState("click"), [pages, setPages] = useState(initialData?.pages || []), [currentVersion, setCurrentVersion] = useState(HEATMAP_VERSION);
+  const [received, setReceived] = useState<{ selection: string; data: HeatReport } | null>(null), [error, setError] = useState(initialError), [loading, setLoading] = useState(true), [refresh, setRefresh] = useState(0), [updated, setUpdated] = useState<string | null>(null);
+  const selection = new URLSearchParams({ path, version, width: String(width), days: String(days) }).toString();
+  const data = received?.selection === selection ? received.data : null;
+  useEffect(() => {
+    const controller = new AbortController(); setLoading(true); setError("");
+    void fetch(`/api/admin/heatmaps?${selection}`, { signal: controller.signal, cache: "no-store" }).then(async r => {
+      const body = await r.json(); if (!r.ok) throw new Error(body.error || "Heatmaps are temporarily unavailable."); return body;
+    }).then(body => { if (!controller.signal.aborted) {
+      setReceived({ selection, data: body }); setPages(body.pages);
+      if (body.currentVersion && body.currentVersion !== currentVersion && version === currentVersion) setVersion(body.currentVersion);
+      setCurrentVersion(body.currentVersion || HEATMAP_VERSION); setUpdated(body.checkedAt);
+    } })
+      .catch(reason => { if (!controller.signal.aborted) setError(reason.message || "Heatmaps are temporarily unavailable."); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [selection, refresh]);
+  useEffect(() => {
+    const reload = () => { if (document.visibilityState === "visible") setRefresh(n => n + 1); };
+    const timer = setInterval(reload, 30000); document.addEventListener("visibilitychange", reload);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", reload); };
+  }, []);
+  const paths = [...new Set([path, ...pages.map(p => p.path)])];
+  const versions = [...new Set([currentVersion, version, ...pages.filter(p => p.path === path).map(p => p.version)])];
+  const widths = [...new Set([width, ...pages.filter(p => p.path === path && p.version === version).map(p => p.width)])].sort((a, b) => a - b);
+  const changePage = (nextPath: string) => {
+    setPath(nextPath);
+    const next = pages.find(p => p.path === nextPath && p.version === currentVersion) || pages.find(p => p.path === nextPath);
+    setVersion(next?.version || currentVersion); setWidth(next?.width || viewportBucket(innerWidth));
+  };
+  const health = data?.health || initialData?.health;
+  const targets = new Map<string, { label: string; count: number }>(); data?.clicks.forEach(p => targets.set(p.selector, { label: p.label, count: (targets.get(p.selector)?.count || 0) + p.count }));
   return <>
     <div className="hm-stats" aria-label="Heatmap diagnostics">
-      <div className="sheet"><span>Collection</span><strong>{collection==="enabled"?"Enabled":collection==="disabled"?"Paused":"Check connection"}</strong></div>
-      <div className="sheet"><span>Clicks in this view</span><strong>{data?clickCount?.toLocaleString():"—"}</strong></div>
-      <div className="sheet"><span>Tracked page exits</span><strong>{data?exits?.toLocaleString():"—"}</strong></div>
-      <div className="sheet"><span>This browser</span><strong>{privacy===null?"Checking…":privacy?"Privacy opt-out":"Admin view excluded"}</strong></div>
+      <div className="sheet"><span>Page views</span><strong>{data?.totals.views.toLocaleString() || "0"}</strong></div>
+      <div className="sheet"><span>Clicks</span><strong>{data?.totals.clicks.toLocaleString() || "0"}</strong></div>
+      <div className="sheet"><span>Reached halfway</span><strong>{data ? `${heatReach(data.scroll, 50)}%` : "—"}</strong></div>
+      <div className="sheet"><span>Last successful collection</span><strong className="hm-time">{timestamp(health?.last_success)}</strong></div>
     </div>
     <section className="sheet hm-workspace" aria-label="Visitor heatmaps">
-      <div className="hm-filters">
-        <label>Page<select value={pageId} disabled={!pages.length} onChange={e=>{const next=pages.find(p=>p.id===e.target.value)!;setPageId(next.id);setWidth(next.widths.reduce((best,n)=>Math.abs(n-width)<Math.abs(best-width)?n:best,next.widths[0]||1280));setImageError("");}}>{pages.length?pages.map(p=><option key={p.id} value={p.id}>{p.name}</option>):<option>No pages available</option>}</select></label>
-        <label>Screen size<select value={width} disabled={!page?.widths.length} onChange={e=>{setWidth(Number(e.target.value));setImageError("");}}>{page?.widths.map(w=><option key={w} value={w}>{w<768?"Mobile":w<1024?"Tablet":"Desktop"} · {w}px</option>)}</select></label>
-        <label>Period<select value={days} onChange={e=>setDays(Number(e.target.value))}>{[1,7,30,90].map(d=><option key={d} value={d}>Last {d===1?"24 hours":`${d} days`}</option>)}</select></label>
-        <button className="btn btn-ghost" disabled={loading} onClick={()=>{setImageError("");setRefresh(n=>n+1);if(initialError||!pages.length||!page?.widths.length)window.location.reload();}}>{loading?"Updating…":"Refresh"}</button>
-      </div>
-      <div className="hm-viewbar"><div role="group" aria-label="Heatmap type" className="hm-tabs"><button className="btn" aria-pressed={view==="click"} onClick={()=>setView("click")}>Click heatmap</button><button className="btn" aria-pressed={view==="scroll"} onClick={()=>setView("scroll")}>Scroll heatmap</button></div><span className="muted">{data?`Updated ${new Date(data.checkedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`:""}</span></div>
-      <div role="status" aria-live="polite">
-        {loading&&<p className="hm-state">Loading visitor activity…</p>}
-        {error&&<p className="hm-state">{messages[error]||messages.unavailable}</p>}
-        {!error&&!loading&&!pages.length&&<p className="hm-state">No page heatmaps are available yet.</p>}
-        {!error&&page&&!page.widths.length&&<p className="hm-state">The page preview is still being prepared. Refresh in a few minutes.</p>}
-        {isEmpty&&<p className="hm-state">{view==="click"?"No clicks in this period and screen size.":"No scroll data yet for this period and screen size. Scroll maps update after visitors leave the page."}</p>}
-      </div>
-      {data&&<>
-        <div className="hm-key"><span>{view==="click"?"Fewer clicks":"Fewer visitors reached"}</span><i/><span>{view==="click"?"More clicks":"More visitors reached"}</span></div>
-        {view==="scroll"&&currentImage&&data.scroll.length>0&&<div className="hm-depths">{[25,50,75,100].map(percent=><div key={percent}><strong>{scrollReach(data.scroll,currentImage.height*percent/100)}%</strong><span> reached {percent}% of the page</span></div>)}</div>}
-        {data.truncated&&view==="click"&&<p className="muted">Showing the 5,000 busiest click positions. Narrow the period for more detail.</p>}
-        {imageError?<p className="hm-state">The page preview is temporarily unavailable. Refresh to try again.</p>:<div className="hm-preview-scroll"><div className="hm-preview" style={{maxWidth:width}}>
-          {/* An authenticated image keeps snapshots private to admins. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={imageKey} src={`/api/admin/heatmaps/image?page=${pageId}&width=${width}`} alt={`Page preview for ${page?.name}`} onLoad={e=>{const img=e.currentTarget;setImage({key:imageKey,width:img.naturalWidth,height:img.naturalHeight});}} onError={()=>setImageError(imageKey)}/>
-          {currentImage&&view==="click"&&<ClickOverlay points={data.clicks} width={currentImage.width} height={currentImage.height}/>}
-          {currentImage&&view==="scroll"&&data.scroll.length>0&&<div className="hm-scroll-overlay" aria-label="Scroll reach over the page">{Array.from({length:20},(_,i)=>{const reach=scrollReach(data.scroll,currentImage.height*i/20);return <div key={i} style={{background:`hsla(${240-(reach/100)*240},90%,50%,.36)`}} title={`About ${reach}% reached this depth`}/>;})}</div>}
-        </div></div>}
-        <p className="hm-footnote">{view==="click"?"Click positions are approximate across nearby screen sizes. Fixed header clicks appear at their original screen position.":"Scroll reach percentages are approximate."} Updates every minute while this page is open.</p>
-      </>}
+      <FieldGroup className="hm-native-filters">
+        <Field><FieldLabel htmlFor="hm-page">Page</FieldLabel><select id="hm-page" value={path} onChange={e => changePage(e.target.value)}>{paths.map(p => <option key={p} value={p}>{p === "/" ? "Home" : p}</option>)}</select></Field>
+        <Field><FieldLabel htmlFor="hm-layout">Layout</FieldLabel><select id="hm-layout" value={version} onChange={e => setVersion(e.target.value)}>{versions.map(v => <option key={v} value={v}>{v === currentVersion ? "Current design" : `Previous · ${timestamp(pages.find(p => p.path === path && p.version === v)?.last_seen)}`}</option>)}</select></Field>
+        <Field><FieldLabel htmlFor="hm-width">Screen size</FieldLabel><select id="hm-width" value={width} onChange={e => setWidth(Number(e.target.value))}>{widths.map(w => <option key={w} value={w}>{w < 768 ? "Mobile" : w < 1024 ? "Tablet" : "Desktop"} · {w}px</option>)}</select></Field>
+        <Field><FieldLabel htmlFor="hm-period">Period</FieldLabel><select id="hm-period" value={days} onChange={e => setDays(Number(e.target.value))}>{[1, 7, 30].map(d => <option key={d} value={d}>{d === 1 ? "Today" : `Last ${d} days`}</option>)}</select></Field>
+        <Field><FieldLabel htmlFor="hm-view">View</FieldLabel><select id="hm-view" value={view} onChange={e => setView(e.target.value)}><option value="click">Click heatmap</option><option value="scroll">Scroll heatmap</option></select></Field>
+        <Button variant="outline" disabled={loading} onClick={() => setRefresh(n => n + 1)}>{loading ? "Updating…" : "Refresh"}</Button>
+      </FieldGroup>
+      <div className="hm-viewbar"><p className="muted">{paths.length} discovered {paths.length === 1 ? "page" : "pages"} · Updates every 30 seconds</p><span className="muted">Updated {timestamp(updated)}</span></div>
+      {error && <p className="hm-state" role="alert">{error}</p>}
+      {!error && data && data.totals.views === 0 && <p className="hm-state" role="status">No consenting visits match these filters yet. New pages appear automatically after their first accepted visit.</p>}
+      {view === "scroll" && data && <div className="hm-depths">{[25, 50, 75, 100].map(percent => <div key={percent}><strong>{heatReach(data.scroll, percent)}%</strong><span>reached {percent}% of the page</span></div>)}</div>}
+      <div className="hm-key"><span>{view === "click" ? "Fewer clicks" : "Fewer visitors reached"}</span><i/><span>{view === "click" ? "More clicks" : "More visitors reached"}</span></div>
+      {version === currentVersion ? <LivePreview key={`${path}:${width}:${version}`} path={path} width={width} version={version} points={data?.clicks || []} scroll={data?.scroll || []} view={view}/> : <p className="hm-state">This is a previous layout. Its totals and scroll reach are available above. Old click positions are not overlaid on today's design.</p>}
+      <p className="hm-footnote">Public preview · Interactions disabled · Positions are approximate for nearby screen sizes. Visit counts are page visits, not unique students.</p>
     </section>
+    <div className="hm-details-grid">
+      <section className="sheet pad"><h2>Collection health</h2><dl className="hm-health"><div><dt>Accepted batches</dt><dd>{health?.accepted.toLocaleString() || "0"}</dd></div><div><dt>Ingestion failures</dt><dd>{((health?.failures || 0) + (health?.rejected || 0)).toLocaleString()}</dd></div><div><dt>Reported delivery retries</dt><dd>{health?.retries.toLocaleString() || "0"}</dd></div><div><dt>Last failure</dt><dd>{timestamp(health?.last_failure)}</dd></div></dl>{health?.last_error && <p className="muted">{({ invalid_batch: "An invalid event batch was rejected.", invalid_request: "An unreadable event request was rejected.", too_large: "An oversized batch was rejected.", collection_unavailable: "A batch could not be stored." } as Record<string, string>)[health.last_error] || health.last_error}</p>}<p className="muted">Consent and browser privacy opt-outs are respected. Requests blocked before reaching the server cannot appear in these diagnostics. Aggregate data is retained for 30 days.</p></section>
+      <section className="sheet pad"><h2>Clicked controls</h2>{targets.size ? <ul className="hm-targets">{[...targets].sort((a, b) => b[1].count - a[1].count).slice(0, 10).map(([key, target]) => <li key={key}><span>{target.label}</span><strong>{target.count.toLocaleString()}</strong></li>)}</ul> : <p className="muted">Control counts will appear after the first clicks.</p>}</section>
+    </div>
   </>;
 }

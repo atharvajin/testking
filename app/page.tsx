@@ -31,7 +31,7 @@ export default async function Home() {
       <div className="studio-hero-copy">
         <h1 id="hero-title">Mock tests that make revision count</h1>
         <p className="studio-lead">Practise for your exam, review the questions you missed, and try fresh questions on the concepts you need to strengthen.</p>
-        <div className="studio-hero-actions"><Link href="/exams" className="btn btn-pen btn-lg">Find your mock <StudioIcon name="search"/></Link>{guestPaper&&<Link href={"/tests/"+guestPaper.slug} className="btn btn-ghost btn-lg">Try Mock 1</Link>}</div>
+        <div className="studio-hero-actions"><Link data-heatmap-label="Find your mock" href="/exams" className="btn btn-pen btn-lg">Find your mock <StudioIcon name="search"/></Link>{guestPaper&&<Link data-heatmap-label="Try Mock 1" href={"/tests/"+guestPaper.slug} className="btn btn-ghost btn-lg">Try Mock 1</Link>}</div>
         <p className="studio-trial-note">Try Mock 1 as a guest. Create an account to see your result.</p>
         <div className="studio-catalogue-facts" aria-label="Published practice catalogue"><div><strong>{tests.length.toLocaleString("en-IN")}</strong><span>papers ready to attempt</span></div><div><strong>{questionCount.toLocaleString("en-IN")}</strong><span>questions to work through</span></div></div>
       </div>
@@ -64,6 +64,6 @@ export default async function Home() {
 
     <section className="studio-section studio-faq wrap" aria-labelledby="faq-title"><div><h2 id="faq-title">A few things you might be wondering.</h2><p>Less uncertainty. More time to practise.</p></div><div>{faqs.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
 
-    <section className="wrap studio-final"><div><h2>Choose your next mock</h2><p>Find a full paper, a section or a short practice session for your exam.</p></div><Link href="/exams" className="btn btn-lg">Find your next mock</Link></section>
+    <section className="wrap studio-final"><div><h2>Choose your next mock</h2><p>Find a full paper, a section or a short practice session for your exam.</p></div><Link data-heatmap-label="Find your next mock" href="/exams" className="btn btn-lg">Find your next mock</Link></section>
   </div>;
 }

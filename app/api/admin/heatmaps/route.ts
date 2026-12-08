@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAccess } from "@/lib/admin-access";
-import { getHeatmapData, getHeatmapPages, heatmapSelection, HeatmapError } from "@/lib/admin-heatmaps";
+import { readNativeHeatmaps, reportSelection } from "@/lib/native-heatmap-server";
+import { HEATMAP_VERSION } from "@/lib/first-party-heatmaps";
 
 export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
@@ -8,13 +9,11 @@ export async function GET(request: NextRequest) {
   try {
     const denied = await adminAccess();
     if (denied) return NextResponse.json({ error: "Access denied" }, { status: denied, headers });
-    const selected = heatmapSelection(request.nextUrl.searchParams);
-    const page = (await getHeatmapPages()).find(p=>p.id===selected.id);
-    if (!page) return NextResponse.json({ error: "Page unavailable" }, { status:404,headers });
-    const data = await getHeatmapData(page,selected.width,selected.days);
-    return NextResponse.json({ ...data, checkedAt: new Date().toISOString() }, { headers });
+    const selection = reportSelection(request.nextUrl.searchParams);
+    const data = await readNativeHeatmaps(selection);
+    return NextResponse.json({ ...data, currentVersion: HEATMAP_VERSION, checkedAt: new Date().toISOString() }, { headers });
   } catch(error) {
-    const code = error instanceof HeatmapError ? error.code : "unavailable";
-    return NextResponse.json({ error: code }, { status:code==="invalid"?400:503,headers });
+    const invalid = error instanceof Error && error.message === "invalid_filters";
+    return NextResponse.json({ error: invalid ? "Choose a valid page, layout and screen size." : "Heatmaps are temporarily unavailable." }, { status: invalid ? 400 : 503, headers });
   }
 }

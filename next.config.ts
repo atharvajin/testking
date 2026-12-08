@@ -1,6 +1,7 @@
 import path from "node:path";
 
 const nextConfig = {
+  env: { NEXT_PUBLIC_HEATMAP_VERSION: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || "local-dev" },
   reactStrictMode: true,
   outputFileTracingRoot: path.join(process.cwd()),
   images: {

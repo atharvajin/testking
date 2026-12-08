@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { PGlite } from '@electric-sql/pglite';
+const migration = readFileSync(new URL('../supabase/migrations/20261208111956_first_party_heatmaps.sql', import.meta.url), 'utf8');
+const batch = (overrides = {}) => ({visit:'12345678-1234-4234-8234-123456789abc',seq:1,path:'/exams',version:'layout-a',width:1440,height:3000,depth:25,duration:1000,exit:false,failures:0,points:[{x:2000,y:1000,selector:'main>button:nth-of-type(1)',rx:5000,ry:5000,fixed:false,label:'Full length'}],...overrides});
+test('heatmap SQL deduplicates retries, updates scroll reach, isolates layouts, and enforces access', async () => {
+ const db = new PGlite();
+ try {
+  await db.exec(`create role anon;create role authenticated;create schema telemetry;grant usage on schema telemetry to anon,authenticated;create schema private;create schema cron;
+   create function private.require_admin() returns void language plpgsql as $$begin if current_setting('test.admin',true) is distinct from 'true' then raise exception 'Administrator access required' using errcode='42501';end if;end$$;
+   create function cron.schedule(text,text,text) returns integer language sql as $$select 1$$;
+   create table public.exams(slug text);create table public.tests(slug text,owner_id uuid,kind text,status text);`);
+  await db.exec(migration);
+  const ingest = async b => (await db.query('select public.ingest_heatmap($1::jsonb,$2) as result',[JSON.stringify(b),'a'.repeat(64)])).rows[0].result;
+  assert.equal((await ingest(batch())).ok,true);
+  assert.equal((await ingest(batch())).duplicate,true);
+  await ingest(batch({seq:2,depth:80,duration:2000,exit:true,failures:1,points:[]}));
+  await ingest(batch({seq:3,depth:30,duration:1500,exit:true,points:[]}));
+  const totals = (await db.query('select views,clicks,exits,duration from telemetry.hm_pages')).rows[0];
+  assert.equal(Number(totals.views),1);assert.equal(Number(totals.clicks),1);assert.equal(Number(totals.exits),1);assert.equal(Number(totals.duration),2000);
+  const scroll = (await db.query('select depth,views from telemetry.hm_scroll where views>0')).rows;
+  assert.equal(scroll.length,1);assert.equal(scroll[0].depth,80);assert.equal(Number(scroll[0].views),1);
+  await ingest(batch({visit:'22345678-1234-4234-8234-123456789abc',version:'layout-b',points:[]}));
+  assert.equal((await db.query('select count(distinct version)::int n from telemetry.hm_pages')).rows[0].n,2);
+  await assert.rejects(ingest(batch({visit:'32345678-1234-4234-8234-123456789abc',path:'/results/private'})),/Private page/);
+  await assert.rejects(ingest(batch({seq:4,points:[{...batch().points[0],x:99999}]})),/Invalid point/);
+  await db.exec('set role anon');
+  await assert.rejects(db.query('select * from telemetry.hm_clicks'),/permission denied/);
+  await assert.rejects(db.query("select public.heatmap_report('/exams','layout-a',1440,7)"),/permission denied/);
+  await db.exec('reset role;set role authenticated');
+  await assert.rejects(db.query("select public.heatmap_report('/exams','layout-a',1440,7)"),/Administrator access required/);
+  await db.exec("reset role;set test.admin='true';set role authenticated");
+  const report=(await db.query("select public.heatmap_report('/exams','layout-a',1440,7) as report")).rows[0].report;
+  assert.equal(report.pages.length,2);assert.equal(report.clicks.length,1);assert.equal(report.totals.views,1);assert.equal(report.health.retries,1);
+  await db.exec('reset role');
+  await db.exec("update telemetry.hm_limits set requests=121 where network='"+'a'.repeat(64)+"'");
+  assert.equal((await ingest(batch({seq:5}))).error,'rate_limit');
+  assert.equal(Number((await db.query('select rejected from telemetry.hm_health')).rows[0].rejected),1);
+  await db.query("select public.note_heatmap_failure($1,'invalid_batch')",['b'.repeat(64)]);
+  assert.equal(Number((await db.query('select failures from telemetry.hm_health')).rows[0].failures),1);
+ } finally { await db.close(); }
+});

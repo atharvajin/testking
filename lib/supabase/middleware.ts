@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isGuest } from "@/lib/guest-access";
+import { analyticsPage } from "@/lib/site-analytics";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
@@ -36,6 +37,8 @@ export async function updateSession(request: NextRequest,forwarded:Headers=new H
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
+  const preview = request.nextUrl.searchParams.get("_heatmap_preview") === "1";
+  let previewAllowed = false;
   if (user) {
     const { data: profile } = await supabase.from("profiles").select("is_banned, is_admin").eq("id", user.id).maybeSingle();
     if (profile?.is_banned) {
@@ -48,6 +51,10 @@ export async function updateSession(request: NextRequest,forwarded:Headers=new H
       return redirected;
     }
     if (profile?.is_admin) {
+      if (preview && analyticsPage(path)) {
+        const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        previewAllowed = !assurance.error && assurance.data.currentLevel === "aal2";
+      }
       if(path==="/admin"||path.startsWith("/admin/")){
         const assurance=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if(assurance.error||assurance.data.currentLevel!=="aal2"){
@@ -63,6 +70,13 @@ export async function updateSession(request: NextRequest,forwarded:Headers=new H
       response.cookies.getAll().forEach(cookie => redirected.cookies.set(cookie));
       return redirected;
     }
+  }
+  if (preview) {
+    if (!previewAllowed) return NextResponse.json({ error: "Admin preview access required" }, { status: 403 });
+    forwarded.set("x-heatmap-preview", "1");
+    const next = NextResponse.next({ request: { headers: forwarded } });
+    response.cookies.getAll().forEach(cookie => next.cookies.set(cookie));
+    return next;
   }
   if (!user && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
     const url = request.nextUrl.clone();

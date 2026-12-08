@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
@@ -7,6 +7,7 @@ type CookieToSet = { name: string; value: string; options?: CookieOptions };
 // React cache is request-scoped; authenticated clients never cross user requests.
 export const createClient = cache(async () => {
   const cookieStore = await cookies();
+  const preview = (await headers()).get("x-heatmap-preview") === "1";
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -19,7 +20,7 @@ export const createClient = cache(async () => {
       },
       cookies: {
         getAll() {
-          return cookieStore.getAll();
+          return preview ? [] : cookieStore.getAll();
         },
         setAll(cookiesToSet: CookieToSet[]) {
           try {

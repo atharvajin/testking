@@ -82,7 +82,7 @@ test("PostHog can frame only public heatmap pages; sensitive pages retain frame 
 function tracker({choice=null,privacy=false,storageBlocked=false}={}) {
   const hooks=[];let cursor=0,pending=[];let path="/exams";let imports=0;
   const values=new Map(choice?[[api.ANALYTICS_CONSENT_KEY,choice]]:[]),calls=[];
-  const window=new EventTarget();window.location={pathname:path,origin};
+  const window=new EventTarget();window.location={pathname:path,origin};window.self=window;window.top=window;
   const react={
     useState:initial=>{const i=cursor++;if(!hooks[i])hooks[i]={value:initial};return [hooks[i].value,value=>{hooks[i].value=value;}];},
     useEffect:(effect,deps)=>{const i=cursor++,previous=hooks[i];if(!previous||deps.some((value,index)=>value!==previous.deps[index])){hooks[i]={deps,cleanup:previous?.cleanup};pending.push(()=>{hooks[i].cleanup?.();hooks[i].cleanup=effect();});}},
@@ -90,21 +90,21 @@ function tracker({choice=null,privacy=false,storageBlocked=false}={}) {
   let optedOut=false;
   const sdk={init:(_key,options)=>calls.push({type:"init",options}),set_config:options=>calls.push({type:"config",options}),opt_out_capturing:()=>{optedOut=true;calls.push({type:"out"});},opt_in_capturing:()=>{optedOut=false;calls.push({type:"in"});},has_opted_out_capturing:()=>optedOut,capture:event=>calls.push({type:"capture",event})};
   const modules={react,"next/navigation":{usePathname:()=>path},"next/link":{default:()=>null},"react/jsx-runtime":{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},"@/lib/site-analytics":api};
-  Object.defineProperty(modules,"posthog-js",{get:()=>{imports++;return {default:sdk};}});
-  const component=load("../components/SiteAnalytics.tsx",modules,{window,localStorage:{getItem:key=>{if(storageBlocked)throw Error("Blocked");return values.get(key)??null;},setItem:(key,value)=>{if(storageBlocked)throw Error("Blocked");values.set(key,value);}},navigator:{globalPrivacyControl:privacy},Event,CustomEvent,fetch:async()=>({ok:true}),process:{env:{NEXT_PUBLIC_POSTHOG_KEY:"phc_test_project_token",NEXT_PUBLIC_POSTHOG_HOST:"https://us.i.posthog.com"}}});
+  modules["@/lib/heatmap-collector"]={startHeatmapCollector:(path)=>{imports++;calls.push({type:"start",path});return ()=>calls.push({type:"stop"});}};
+  const component=load("../components/SiteAnalytics.tsx",modules,{window,localStorage:{getItem:key=>{if(storageBlocked)throw Error("Blocked");return values.get(key)??null;},setItem:(key,value)=>{if(storageBlocked)throw Error("Blocked");values.set(key,value);}},navigator:{globalPrivacyControl:privacy},Event,CustomEvent,fetch:async()=>({ok:true,json:async()=>({granted:true})}),process:{env:{NEXT_PUBLIC_POSTHOG_KEY:"phc_test_project_token",NEXT_PUBLIC_POSTHOG_HOST:"https://us.i.posthog.com"}}});
   const render=()=>{cursor=0;const ui=component.default();const effects=pending;pending=[];effects.forEach(effect=>effect());return ui;};
   return {render,calls,component,imports:()=>imports,setPath:value=>{path=value;window.location.pathname=value;}};
 }
 const settle=()=>new Promise(setImmediate);
-test("SDK loads only for a consenting visitor, stays off for privacy opt-outs, and pauses on private navigation",async()=>{
+test("First-party collector starts only for a consenting visitor, stays off for privacy opt-outs, and pauses on private navigation",async()=>{
   const declined=tracker({choice:"declined"});declined.render();declined.render();await settle();assert.equal(declined.imports(),0);
   const privateBrowser=tracker({choice:"accepted",privacy:true});privateBrowser.render();privateBrowser.render();await settle();assert.equal(privateBrowser.imports(),0);
-  const accepted=tracker({choice:"accepted"});accepted.render();accepted.render();await settle();assert.equal(accepted.imports(),1);assert.equal(accepted.calls.filter(call=>call.type==="init").length,1);
-  accepted.setPath("/exam/take/private");accepted.render();await settle();assert.equal(accepted.calls.at(-1).options.capture_heatmaps,false);assert.ok(accepted.calls.some(call=>call.type==="out"));
+  const accepted=tracker({choice:"accepted"});accepted.render();accepted.render();await settle();assert.equal(accepted.imports(),1);assert.equal(accepted.calls.filter(call=>call.type==="start").length,1);
+  accepted.setPath("/exam/take/private");accepted.render();await settle();assert.equal(accepted.calls.at(-1).type,"stop");
 });
-test("consent withdrawal during SDK loading prevents initialization and storage failures keep consent in memory",async()=>{
-  const canceled=tracker({choice:"accepted"});canceled.render();canceled.render();canceled.component.chooseAnalyticsConsent("declined");canceled.render();await settle();assert.equal(canceled.calls.filter(call=>call.type==="init").length,0);
-  const blockedStorage=tracker({storageBlocked:true});blockedStorage.render();blockedStorage.render();blockedStorage.component.chooseAnalyticsConsent("accepted");blockedStorage.render();await settle();assert.equal(blockedStorage.calls.filter(call=>call.type==="init").length,1);
+test("consent withdrawal during consent synchronization prevents collection and storage failures keep consent in memory",async()=>{
+  const canceled=tracker({choice:"accepted"});canceled.render();canceled.render();canceled.component.chooseAnalyticsConsent("declined");canceled.render();await settle();assert.equal(canceled.calls.filter(call=>call.type==="start").length,0);
+  const blockedStorage=tracker({storageBlocked:true});blockedStorage.render();blockedStorage.render();blockedStorage.component.chooseAnalyticsConsent("accepted");blockedStorage.render();await settle();assert.equal(blockedStorage.calls.filter(call=>call.type==="start").length,1);
 });
 
 

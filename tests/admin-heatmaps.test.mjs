@@ -58,7 +58,7 @@ test('both data and image endpoints enforce admin access before any provider req
  for(const file of ['../app/api/admin/heatmaps/route.ts','../app/api/admin/heatmaps/image/route.ts']){
   for(const denied of [401,403]){
    let reads=0;
-   const api=load(file,{'next/server':{NextResponse:{json:(data,init)=>Response.json(data,init)}},'@/lib/admin-access':{adminAccess:async()=>denied},'@/lib/admin-heatmaps':{HeatmapError:class extends Error{},getHeatmapPages:()=>{reads++;throw Error('read');}}});
+   const api=load(file,{'next/server':{NextResponse:{json:(data,init)=>Response.json(data,init)}},'@/lib/admin-access':{adminAccess:async()=>denied},'@/lib/native-heatmap-server':{readNativeHeatmaps:()=>{reads++;throw Error('read');}},'@/lib/first-party-heatmaps':{HEATMAP_VERSION:'test-layout'},'@/lib/admin-heatmaps':{HeatmapError:class extends Error{},getHeatmapPages:()=>{reads++;throw Error('read');}}});
    const response=await api.GET({});assert.equal(response.status,denied);assert.equal(reads,0);assert.equal(response.headers.get('cache-control'),'private, no-store');
   }
  }
