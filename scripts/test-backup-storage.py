@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import os
+import subprocess
+from unittest.mock import patch
 
 def module(name):
     spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + '.py'))
@@ -39,5 +42,37 @@ class StorageBackupTests(unittest.TestCase):
     def test_credentials_cannot_be_sent_to_non_https_or_credential_bearing_origins(self):
         for origin in ['http://example.invalid','https://user:password@example.invalid','https://example.invalid/?secret=x']:
             with self.assertRaises(ValueError): backup.export_storage(origin, 'fake', '.', lambda _: self.fail('Network used'))
+
+    def test_restore_container_can_read_private_runner_files_through_its_group(self):
+        listing = '\n'.join(f'{i}; 1259 42 TABLE {schema} {table} postgres\n{i+100}; 0 42 TABLE DATA {schema} {table} postgres'
+                            for i, (schema, table) in enumerate(restore.TABLES, 1))
+        commands = []
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'storage').mkdir()
+            (root / 'storage/manifest.json').write_text('{"objects":[]}')
+            (root / 'database.dump').write_bytes(b'synthetic dump')
+            def command(args, **_kwargs):
+                commands.append(args)
+                if '--list' in args: return listing
+                if '--section=pre-data' in args:
+                    if os.name == 'posix':
+                        self.assertEqual(root.stat().st_mode & 0o777, 0o750)
+                        self.assertEqual((root / 'database.dump').stat().st_mode & 0o777, 0o640)
+                    raise RuntimeError('fixture stop before recovery')
+                return ''
+            with patch.object(restore, 'run', side_effect=command), patch.object(restore.subprocess, 'run'):
+                with self.assertRaisesRegex(RuntimeError, 'fixture stop'): restore.rehearse(root)
+            start = next(args for args in commands if '--group-add' in args)
+            self.assertEqual(start[start.index('--group-add') + 1], str(root.stat().st_gid))
+            self.assertIn('--network', start)
+            readiness = next(args for args in commands if 'pg_isready' in args)
+            self.assertIn('127.0.0.1', readiness)
+
+    def test_restore_failures_never_print_database_row_contents(self):
+        failure = subprocess.CalledProcessError(1, ['pg_restore'], stderr='permission denied: sensitive-student@example.invalid')
+        with patch.object(restore.subprocess, 'run', side_effect=failure):
+            with self.assertRaisesRegex(RuntimeError, 'permission denied') as caught: restore.run(['pg_restore'])
+        self.assertNotIn('sensitive-student', str(caught.exception))
 
 if __name__ == '__main__': unittest.main()

@@ -41,7 +41,9 @@ jobs:
             grep -F "TABLE DATA $table " out/archive-list.txt > /dev/null || { echo "::error::Required backup table missing"; exit 1; }
           done
       - name: Back up current Storage files
-        run: python3 scripts/backup-storage.py
+        run: |
+          umask 077
+          python3 scripts/backup-storage.py
       - name: Rehearse core-data recovery in isolated PostgreSQL
         run: python3 scripts/verify-backup-restore.py
       - name: Encrypt and verify the recovery package
