@@ -11,11 +11,18 @@ function load(file) {
   runInThisContext(`(function(exports) { ${outputText}\n })`, { filename: file })(exports);
   return exports;
 }
-const { safeNext, secondsLeft, validProgress } = load("../lib/exam.ts");
+const { safeNext, secondsLeft, synchronizedDeadline, validProgress } = load("../lib/exam.ts");
 const { ProgressQueue } = load("../lib/progress.ts");
 const { expectedMark, sectionStyle } = load("../lib/presentation.ts");
 const id = "00000000-0000-4000-8000-000000000001";
 const row = (selected_index) => ({ question_id: id, selected_index, marked: false, visited: true });
+
+test("server clock synchronization deducts request time and ignores the local wall clock",()=>{
+ const deadline=synchronizedDeadline('2026-12-09T00:00:00Z','2026-12-09T00:01:00Z',1000,5000);
+ assert.equal(deadline,61000);assert.equal(secondsLeft(deadline,5000),56);
+ assert.equal(synchronizedDeadline('2026-12-09T00:01:00Z','2026-12-09T00:00:00Z',1000,5000),5000);
+ assert.throws(()=>synchronizedDeadline('invalid','invalid',0,1));
+});
 
 test("guessing expectations use both the reward and the penalty", () => {
   assert.equal(expectedMark(4, 1, -0.25), 0.0625);

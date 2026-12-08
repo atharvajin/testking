@@ -65,3 +65,21 @@ test("incomplete rows are skipped instead of crashing", () => {
   ].join("\n");
   assert.throws(() => parseCsvBank(csv), /No complete questions/);
 });
+
+test("CSV correct_index stays zero-based while answer stays one-based or letter-based",()=>{
+  for(const [column,values] of [["correct_index",[0,1,2,3]],["answer",[1,2,3,4]],["answer",["A","B","C","D"]]]){
+    const csv=[`question,option_a,option_b,option_c,option_d,${column}`,...values.map((v,i)=>`Q${i},Alpha,Beta,Gamma,Delta,${v}`)].join('\n');
+    assert.deepEqual(parseCsvBank(csv).sections.map(q=>q.correct_index),[0,1,2,3]);
+  }
+});
+
+test("underscored category headers retain distinct concept tags",()=>{
+  const csv='question,option_a,option_b,option_c,option_d,answer,section_name,main_category,sub_topic\nQ,A,B,C,D,B,English,Grammar,Prepositions';
+  const q=parseCsvBank(csv).sections[0];
+  assert.equal(q.section_name,'English');assert.equal(q.main_category,'Grammar');assert.equal(q.sub_topic,'Prepositions');
+});
+
+test("partly invalid CSVs and unclosed quotes cannot silently publish a partial bank",()=>{
+ assert.throws(()=>parseCsvBank('question,option_a,option_b,option_c,option_d,answer\nGood,A,B,C,D,A\nBad,A,B,,D,B'),/CSV records 3/);
+ assert.throws(()=>parseCsvBank('question,option_a,option_b,option_c,option_d,answer\n"Unclosed,A,B,C,D,A'),/unclosed quoted/);
+});

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveProgress, submitAttempt } from "@/lib/actions";
-import { secondsLeft, validProgress, UUID } from "@/lib/exam";
+import { saveProgress, submitAttempt, getAttemptClock } from "@/lib/actions";
+import { secondsLeft, synchronizedDeadline, validProgress, UUID } from "@/lib/exam";
 import { ProgressQueue } from "@/lib/progress";
 import RacePace from "@/components/RacePace";
 import { formatDuration } from "@/lib/analytics";
@@ -34,6 +34,8 @@ type Props = {
   initialTimeMs: Record<string, number>;
   totalDurationMs: number;
   race: AttemptRace | null;
+  loadRace?: boolean;
+  synchronizeClock?: boolean;
   remainingSeconds: number;
   submitInSeconds: number;
   initialTabSwitches: number;
@@ -69,6 +71,8 @@ export default function TestRunner({
   initialTimeMs,
   totalDurationMs,
   race,
+  loadRace = false,
+  synchronizeClock = false,
   remainingSeconds,
   submitInSeconds,
   initialTabSwitches,
@@ -106,10 +110,40 @@ export default function TestRunner({
   const [tabs, setTabs] = useState(initialTabSwitches);
   const [saveState, setSaveState] = useState("All answers saved");
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
+  const [restored, setReady] = useState(false);
+  const [clockReady,setClockReady]=useState(!synchronizeClock);
+  const [clockError,setClockError]=useState("");
+  const ready=restored&&clockReady;
+  const [raceData,setRaceData]=useState(race);
   const deadline = useRef(0);
   const manualUnlock = useRef(0);
   const lastAutoSubmit = useRef(-Infinity);
+  useEffect(()=>{
+    if(!synchronizeClock)return;
+    let active=true,syncing=false;
+    const sync=async()=>{
+      if(syncing||submitted.current)return;
+      syncing=true;const sent=performance.now();
+      try{
+        const clock=await getAttemptClock(attemptId);
+        if(!active)return;
+        if(!clock)throw new Error("Reconnect to synchronize the exam clock.");
+        deadline.current=synchronizedDeadline(clock.serverNow,clock.deadlineAt,sent,performance.now());
+        setRemaining(secondsLeft(deadline.current,performance.now()));setClockReady(true);setClockError("");
+      }catch{if(active)setClockError("Could not synchronize the exam clock. Reconnect; retrying automatically.");}
+      finally{syncing=false;}
+    };
+    void sync();const timer=setInterval(()=>void sync(),30000);
+    window.addEventListener("online",sync);
+    return()=>{active=false;clearInterval(timer);window.removeEventListener("online",sync);};
+  },[attemptId,synchronizeClock]);
+  useEffect(()=>{
+    if(!loadRace)return;
+    const controller=new AbortController();
+    void fetch(`/api/attempts/${attemptId}/race`,{cache:"no-store",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])})
+      .then(async response=>{if(!response.ok)return;const body=await response.json();if(!controller.signal.aborted)setRaceData(body.race??null);}).catch(()=>{});
+    return()=>controller.abort();
+  },[attemptId,loadRace]);
   const storageKey = `testking:progress:v1:${attemptId}`;
   const queue = useRef<ProgressQueue | null>(null);
   if (!queue.current) {
@@ -315,7 +349,7 @@ export default function TestRunner({
   }, [ready, creditTime]);
 
   useEffect(() => {
-    deadline.current = performance.now() + remainingSeconds * 1000;
+    if(!synchronizeClock)deadline.current = performance.now() + remainingSeconds * 1000;
     manualUnlock.current = performance.now() + submitInSeconds * 1000;
     try {
       const draft = JSON.parse(localStorage.getItem(storageKey) || "null");
@@ -369,6 +403,7 @@ export default function TestRunner({
     initialTabSwitches,
     lastQuestionId,
     initialTimeMs,
+    synchronizeClock,
   ]);
 
   useEffect(() => {
@@ -621,7 +656,7 @@ export default function TestRunner({
             <h2>
               Question {idx + 1} <span className="muted">of {all.length}</span>
             </h2>
-            <RacePace race={race} elapsedMs={Math.max(0,totalDurationMs - remaining * 1000)} answered={stats.answered} />
+            <RacePace key={raceData?"loaded":"waiting"} race={raceData} elapsedMs={Math.max(0,totalDurationMs - remaining * 1000)} answered={stats.answered} />
             <span className="ex-marks">
               Correct <b>+{correctMark}</b> · Wrong <i>{wrongMark}</i>
             </span>
@@ -663,6 +698,8 @@ export default function TestRunner({
             </span>
             {tabs > 0 && <span> · {tabs} tab switches logged</span>}
             {offline && <p className="notice">You’re offline. Responses and selections are backed up on this device. The exam clock keeps running; saved responses synchronize when you reconnect.</p>}
+            {!clockReady&&<p role="status">Synchronizing the exam clock…</p>}
+            {clockError&&<p role="alert">{clockError}</p>}
             {saveError && (
               <div className="notice error" role="alert">
                 {saveError}{" "}

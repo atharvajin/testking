@@ -20,7 +20,7 @@ The existing project is **testking**, reference `mnsdjtmmljgnhghmawgs`. The data
 
 `supabase/schema.sql` records the pre-fix table structure and auth triggers from the existing project. It contains no user records or exam questions. Apply it only to an empty Supabase public schema, then apply the SQL in `supabase/migrations/` in order. Catalog and question content must be provisioned separately for a new project.
 
-For the existing project, apply only the new `harden_exam_attempts` migration, **not** `schema.sql`. The migration and updated application must be released together: the old application writes tables directly and cannot run after these grants are restricted.
+For the existing project, apply only migrations not already recorded in its migration history, **not** `schema.sql`. The migration and updated application must be released together: the old application writes tables directly and cannot run after these grants are restricted.
 
 The migration preserves users, questions, attempt rows, and stored scores. It adds deadlines, snapshotted marking rules and question sets, owner-checked database functions, and database-backed AI quotas. It removes the answer-to-live-question foreign key so changing the question bank cannot delete historical responses; question membership is validated against each attempt's private snapshot instead. Existing attempts are snapshotted from the question bank available at migration time; earlier versions cannot be reconstructed. Existing auth-confirmation behavior is preserved.
 
@@ -107,18 +107,18 @@ Run npm test and node scripts/check-admin-workflows.mjs. Database checks use syn
 
 ## Site heatmaps and sharing
 
-Admin → Heatmaps displays click and scroll overlays on private page screenshots, with page, screen-size and period filters. Counts, collection status and this browser's privacy status are shown beside the maps. The viewer refreshes each minute while visible. Empty scroll data is reported honestly until page-exit data arrives. The legacy Supabase grid and client collector have been retired; historical migrations remain, and the retirement migration revokes the old public ingestion functions.
+Admin heatmaps use the first-party click and scroll collector and authenticated live page previews. Eligible public pages appear automatically; the viewer refreshes every 30 seconds. Consent, browser privacy signals, private-route exclusions and form-value exclusions remain enforced. Event batches are deduplicated and aggregates are retained for 30 days.
 
-Set NEXT_PUBLIC_POSTHOG_KEY to the publishable project token and NEXT_PUBLIC_POSTHOG_HOST to https://us.i.posthog.com or https://eu.i.posthog.com. POSTHOG_PROJECT_ID selects the project for private Admin reads. Never use a personal API key in a NEXT_PUBLIC_ variable. Configure production before deployment; preview environments stay unconfigured by default.
+`NEXT_PUBLIC_HEATMAP_VERSION` is an explicit design version in next.config.ts. Change it only for a public layout change, not on every deployment. The audit migration maps the four known compatible collection releases to studio-2026-12 without rewriting or deleting their recorded events. Different older designs remain separate.
 
-The in-Admin viewer additionally needs POSTHOG_PROJECT_ID and a server-only POSTHOG_PERSONAL_API_KEY restricted to that project with heatmap:read. It lists public screenshot heatmaps saved in PostHog and streams their images through admin-authorized endpoints; it does not publish shared dashboards or expose the key. Click coordinates and scroll buckets are read as aggregates. Matching nearby viewport widths are grouped around each available screenshot; the displayed layout can differ from an older visitor's page. Up to 5,000 hottest positions are rendered, with a notice if more exist.
+The previous PostHog image-read endpoint is retained for historical data only. New collection and the default Admin viewer require no PostHog credentials. Result sharing copies a private result link or a score summary; copying a link does not publish private results.
 
-Enable heatmaps in the PostHog project and save the free plan's three capture URL patterns: the homepage, /exams* and /tests/* for the production domain. The in-app PostHog viewer is available on the free plan; toolbar heatmaps require pay-as-you-go. No payment card or paid plan is needed for this integration. The configured URL rules currently cover testking-one.vercel.app, not the separate custom domain.
+## Audit fixes and recovery
 
-The SDK loads only after optional analytics is accepted on public eligible pages, and browser DNT/GPC opt-outs still prevent capture. Analytics identifiers stay in memory, person profiles and replay are disabled, element text/attributes are masked, and query strings, fragments, referrers and identity properties are removed before sending. Configure the project's IP data capture setting to Discard. No account IDs, names or emails are passed to PostHog. Authentication, admin, notebook, results and active-exam pages are excluded. Footer → Analytics preferences lets visitors change their choice.
+CSV `correct_index` is zero-based (0–3); `answer` accepts A–D or 1–4. Category/header aliases are normalized consistently and distinct main-category/sub-topic tags are retained. Invalid CSV records are reported rather than silently omitted. Each bank supports 1–500 questions; publishing validates the configured paper question count after filtering, without imposing SNAP-sized section minimums.
 
-Only the public heatmap pages allow framing by the selected PostHog UI origin. Sensitive routes retain CSP frame-ancestors none and X-Frame-Options DENY. No reverse proxy is used to evade browser blockers.
+Archiving a bank unpublishes its mock but preserves its file, student attempts, answers, snapshots and results. Routine authenticated DELETE grants for tests and banks are revoked. Archived banks remain visible in Admin. Use a new slug for a replacement paper.
 
-Result sharing opens a dialog with Copy link and Share summary. Result links keep the existing account-access rules; sharing a link does not publish private answers or results.
+The runner synchronizes its deadline with an owner-checked server clock before enabling answers, deducts request travel time conservatively, and resynchronizes on reconnect and every 30 seconds. Race comparisons load after the paper instead of blocking the initial screen. Account/profile reads are cached only within a render request. Students have device sign-out controls; authenticator setup is offered only to administrators, whose MFA requirement remains enforced.
 
-The UI brand is ILoveMocks. Existing session, theme and exam-backup storage keys and guest-auth identifiers remain compatible. Shared pages link to the all-exam catalogue; exam-specific pages retain their actual names and rules.
+See [BACKUPS.md](BACKUPS.md) for encrypted Auth/application/telemetry/Storage backups, required GitHub secrets, an isolated core-data recovery rehearsal and the full replacement-project recovery procedure. No project region changes are required.

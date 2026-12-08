@@ -59,8 +59,7 @@ export default async function TestIntroPage({
     "Choose an option, then use Save & next to confirm it. Red selections are unsaved changes; only saved responses are scored. Your device keeps a recovery copy if your connection drops.",
     "Questions marked for review with an answer chosen are still scored.",
     "The clock keeps running if you close the tab. Come back to resume your saved answers and remaining time.",
-    // TEMP: 20-minute submit lock disabled for testing.
-    "Submission is unlocked for testing. At zero, only answers saved before the deadline count.",
+    "You can submit when you are ready. At zero, only answers saved before the deadline count.",
   ];
   return (
     <div className="wrap page">

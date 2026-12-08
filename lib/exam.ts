@@ -16,6 +16,13 @@ export function secondsLeft(deadline: number, now: number): number {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
+export function synchronizedDeadline(serverNow: string, deadlineAt: string, sent: number, received: number): number {
+  const remaining = Date.parse(deadlineAt) - Date.parse(serverNow);
+  if (!Number.isFinite(remaining) || received < sent) throw new Error("Invalid server clock.");
+  // Deduct the round trip conservatively so the UI cannot grant extra network time.
+  return received + Math.max(0, remaining - (received - sent));
+}
+
 export function validProgress(rows: unknown): rows is AnswerRow[] {
   return Array.isArray(rows) && rows.length <= 500 && rows.every((row) =>
     row && UUID.test(row.question_id) &&

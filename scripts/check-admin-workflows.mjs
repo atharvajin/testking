@@ -43,5 +43,10 @@ try {
   await db.exec(readFileSync("supabase/migrations/20261207070026_enforce_admin_mfa.sql","utf8"));
   const securityResult=await db.exec(readFileSync("supabase/security-workflow-tests.sql","utf8"));
   console.log(securityResult.at(-1).rows[0].result);
+  await db.exec("create schema cron;create function cron.schedule(text,text,text) returns integer language sql as $$select 1$$;");
+  await db.exec(readFileSync("supabase/migrations/20261208111956_first_party_heatmaps.sql","utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261208200200_audit_fixes_archive_and_submission.sql","utf8"));
+  const audit=await db.exec(readFileSync("supabase/audit-fixes-tests.sql","utf8"));
+  console.log(audit.at(-1).rows[0].result);
 } catch(error) { console.error("Admin workflow check failed:",error.message,error.detail??"");process.exitCode=1; }
 finally { await db.close(); }

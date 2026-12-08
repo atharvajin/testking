@@ -18,6 +18,7 @@ export type QuestionBankFile = {
   parse_error: string | null;
   created_at: string;
   imported_test_id: string | null;
+  archived_at?: string | null;
   mock_type: string | null;
   difficulty?: "easy" | "medium" | "hard";
 };

@@ -8,35 +8,59 @@ permissions:
 jobs:
   dump:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      SUPABASE_URL: https://mnsdjtmmljgnhghmawgs.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
-      - name: Skip until the two repository secrets exist
-        if: ${{ env.SUPABASE_DB_URL == '' || env.BACKUP_PASSPHRASE == '' }}
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require backup credentials
         run: |
-          echo "Set SUPABASE_DB_URL (session pooler, sslmode=require) and BACKUP_PASSPHRASE to enable daily backups."
-          exit 0
-      - name: Dump application schemas and encrypt
-        if: ${{ env.SUPABASE_DB_URL != '' && env.BACKUP_PASSPHRASE != '' }}
+          for name in SUPABASE_DB_URL BACKUP_PASSPHRASE SUPABASE_SERVICE_ROLE_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Missing required backup secret: $name"; exit 1; fi
+          done
+      - name: Check backup helpers with synthetic files
+        run: python3 scripts/test-backup-storage.py
+      - name: Dump application, authentication, storage metadata and telemetry
         run: |
-          mkdir -p out
-          DUMP_PASSWORD=$(python3 -c 'import os,urllib.parse;print(urllib.parse.urlsplit(os.environ["SUPABASE_DB_URL"]).password or "")')
-          DUMP_URL=$(python3 -c 'import os,urllib.parse as u;p=u.urlsplit(os.environ["SUPABASE_DB_URL"]);print(u.urlunsplit((p.scheme,p.hostname+(":"+str(p.port) if p.port else ""),p.path,p.query,"")))')
+          set -euo pipefail
+          umask 077
+          mkdir -p out/recovery
+          export PGPASSWORD=$(python3 -c 'import os,urllib.parse as u;print(u.unquote(u.urlsplit(os.environ["SUPABASE_DB_URL"]).password or ""))')
+          DUMP_URL=$(python3 -c 'import os,urllib.parse as u;p=u.urlsplit(os.environ["SUPABASE_DB_URL"]);host=p.hostname;host="["+host+"]" if ":" in host else host;authority=(p.username+"@" if p.username else "")+host+(":"+str(p.port) if p.port else "");print(u.urlunsplit((p.scheme,authority,p.path,p.query,"")))')
           docker run --rm --network host --user "$(id -u):$(id -g)" --cap-drop ALL \
-            --security-opt no-new-privileges --memory 1g --cpus 2 -e PGPASSWORD="$DUMP_PASSWORD" \
-            --mount "type=bind,src=$PWD,dst=/work" --workdir /work postgres:17 \
-            pg_dump "$DUMP_URL" --no-owner --no-privileges --schema=public --schema=private --format=custom --file=out/database.dump
-          gpg --batch --yes --symmetric --cipher-algo AES256 \
-            --passphrase "$BACKUP_PASSPHRASE" -o out/database.dump.gpg out/database.dump
-          sha256sum out/database.dump.gpg > out/database.dump.gpg.sha256
-      - name: Store the encrypted dump
-        if: ${{ env.SUPABASE_DB_URL != '' && env.BACKUP_PASSPHRASE != '' }}
+            --security-opt no-new-privileges --memory 1g --cpus 2 -e PGPASSWORD \
+            --mount "type=bind,src=$PWD/out/recovery,dst=/backup" postgres:17 \
+            pg_dump "$DUMP_URL" --no-owner --schema=public --schema=private --schema=auth --schema=storage --schema=telemetry --schema=supabase_migrations --format=custom --file=/backup/database.dump
+          docker run --rm --network none --mount "type=bind,src=$PWD/out/recovery,dst=/backup,readonly" postgres:17 pg_restore --list /backup/database.dump > out/archive-list.txt
+          for table in 'auth users' 'auth identities' 'public attempts' 'public attempt_answers' 'private attempt_content' 'storage objects' 'telemetry hm_pages'; do
+            grep -F "TABLE DATA $table " out/archive-list.txt > /dev/null || { echo "::error::Required backup table missing"; exit 1; }
+          done
+      - name: Back up current Storage files
+        run: python3 scripts/backup-storage.py
+      - name: Rehearse core-data recovery in isolated PostgreSQL
+        run: python3 scripts/verify-backup-restore.py
+      - name: Encrypt and verify the recovery package
+        run: |
+          set -euo pipefail
+          tar -C out/recovery -cf out/recovery.tar .
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 -o out/recovery.tar.gpg out/recovery.tar
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --decrypt out/recovery.tar.gpg 2>/dev/null | cmp - out/recovery.tar
+          sha256sum out/recovery.tar.gpg > out/recovery.tar.gpg.sha256
+          echo "Encrypted recovery archive verified. This is an integrity check, not a full managed-project restore."
+      - name: Store only the encrypted package
         uses: actions/upload-artifact@v4
         with:
-          name: database-backup-${{ github.run_id }}
+          name: recovery-backup-${{ github.run_id }}
           path: |
-            out/database.dump.gpg
-            out/database.dump.gpg.sha256
+            out/recovery.tar.gpg
+            out/recovery.tar.gpg.sha256
+          if-no-files-found: error
           retention-days: 90
+      - name: Remove plaintext working files
+        if: always()
+        run: rm -rf -- out/recovery out/recovery.tar out/archive-list.txt

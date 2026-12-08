@@ -39,6 +39,8 @@ test("authenticated clients and user lookups are reused only within a render req
     } },
   });
   const [first, repeated] = await Promise.all([api.getUser(), api.getUser()]);
+  const profile=await api.getProfile(first.data.user.id);
+  assert.equal(profile.data.is_banned,false);
   assert.equal(first.data.user.id, "student-a");
   assert.equal(first, repeated);
   assert.equal(lookups, 1);
@@ -81,8 +83,8 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
   assert.equal(options.cookies, undefined);
   assert.equal(cacheOptions.revalidate, 60);
   assert.equal(queries.length, 3);
-  assert.deepEqual(queries.find(q => q.table === "tests").filters, [["is", "owner_id", null], ["neq", "kind", "personalized"]]);
-  assert.deepEqual(queries.find(q => q.table === "sections").filters, [["is", "tests.owner_id", null], ["neq", "tests.kind", "personalized"]]);
+  assert.deepEqual(queries.find(q => q.table === "tests").filters, [["is", "owner_id", null], ["is","archived_at",null], ["neq", "kind", "personalized"]]);
+  assert.deepEqual(queries.find(q => q.table === "sections").filters, [["is", "tests.owner_id", null], ["is","tests.archived_at",null], ["neq", "tests.kind", "personalized"]]);
 });
 
 test("analytics sends one entry and one exit even if hide, pagehide, and cleanup all run", async () => {

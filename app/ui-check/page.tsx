@@ -7,6 +7,7 @@ import TestTable from "@/components/TestTable";
 import type { TestMeta } from "@/lib/types";
 import ShareResult from "@/components/ShareResult";
 import { StatCards } from "@/components/boardui/StatCards";
+import AccountSecurity from "@/components/AccountSecurity";
 
 export default async function UICheck({
   searchParams,
@@ -15,6 +16,7 @@ export default async function UICheck({
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const { view } = await searchParams;
+  if(view==="student-security")return <div className="wrap page"><h1>Student security fixture</h1><AccountSecurity isAdmin={false}/></div>;
   if(view==="workspaces")return <div className="wrap page studio-analysis"><div className="page-head"><div><h1>Analysis layout fixture</h1><p>Synthetic values for checking BoardUI cards, table spacing and responsive styles.</p></div></div><section className="block"><h2>Attempt overview</h2><StatCards stats={[{label:"Score",value:"34.75 / 60"},{label:"Accuracy",value:"74.5%"},{label:"Recorded time",value:"48:30"},{label:"Average per question",value:"48.5s"},{label:"Wrong answers",value:13},{label:"Skipped",value:9}]}/><div className="analysis-outcomes"><div className="analysis-outcome-track" aria-label="38 correct, 13 wrong, 9 unattempted"><span className="outcome-correct" style={{flex:38}}/><span className="outcome-wrong" style={{flex:13}}/><span className="outcome-skipped" style={{flex:9}}/></div><ul><li>38 correct</li><li>13 wrong</li><li>9 unattempted</li></ul></div></section><section className="block"><h2>Topic breakdown</h2><div className="table-wrap"><table className="data stack"><thead><tr><th>Topic</th><th>Questions</th><th>Accuracy</th><th>Average time</th></tr></thead><tbody><tr><td data-label="Topic">Speed, distance and time</td><td data-label="Questions">8</td><td data-label="Accuracy">62.5%</td><td data-label="Average time">54s</td></tr></tbody></table></div></section></div>;
   if(view==="share")return <div className="wrap page"><h1>Synthetic sharing fixture</h1><ShareResult text="Practice fixture: 42/60. Practise with ILoveMocks."/></div>;
   const uid = (n: number) =>

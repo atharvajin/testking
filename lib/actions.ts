@@ -158,6 +158,12 @@ export async function saveProgress(
   return data as { ok: boolean; expired?: boolean; error?: string };
 }
 
+export async function getAttemptClock(attemptId: string) {
+  if(typeof attemptId!=="string"||!UUID.test(attemptId))return null;
+  const {data,error}=await(await createClient()).rpc("get_attempt_clock",{p_attempt_id:attemptId});
+  return error ? null : data as {serverNow:string;deadlineAt:string};
+}
+
 export async function submitAttempt(
   attemptId: string,
   rows: AnswerRow[] = [],

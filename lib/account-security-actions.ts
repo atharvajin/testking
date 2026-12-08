@@ -2,7 +2,12 @@
 import {createClient,getUser} from "@/lib/supabase/server";
 import {isGuest} from "@/lib/guest-access";
 import {UUID} from "@/lib/exam";
-async function ownAccount(){const {data:{user}}=await getUser();if(!user||isGuest(user))throw new Error("Sign in to a registered account first.");return createClient();}
+async function ownAccount(){
+ const {data:{user}}=await getUser();if(!user||isGuest(user))throw new Error("Sign in to a registered account first.");
+ const client=await createClient();const {data,error}=await client.from("profiles").select("is_admin,is_banned").eq("id",user.id).maybeSingle();
+ if(error||!data?.is_admin||data.is_banned)throw new Error("Authenticator setup is available to administrators only.");
+ return client;
+}
 export async function accountSecurityState(){
  const client=await ownAccount();const [factors,level]=await Promise.all([client.auth.mfa.listFactors(),client.auth.mfa.getAuthenticatorAssuranceLevel()]);
  if(factors.error||level.error)return {ok:false as const,error:"Could not check two-factor security. Try again."};

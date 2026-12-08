@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   createMockFromQuestionBank,
-  deleteQuestionBank,
   uploadQuestionBankFile,
 } from "@/lib/question-bank-actions";
 import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
 import { DIFFICULTIES } from "@/lib/mock-types";
+import { ArchiveBankButton } from "@/components/ArchiveBankButton";
 
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
@@ -17,9 +17,9 @@ const size = (bytes: number) =>
   bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
 
 const MOCK_TYPES: { value: string; label: string; min: number }[] = [
-  { value: "full_length", label: "Full-length mock test", min: 60 },
-  { value: "sectional_sprint", label: "Sectional sprint", min: 20 },
-  { value: "daily_practice", label: "Daily practice", min: 10 },
+  { value: "full_length", label: "Full-length mock test", min: 1 },
+  { value: "sectional_sprint", label: "Sectional sprint", min: 1 },
+  { value: "daily_practice", label: "Daily practice", min: 1 },
   { value: "pyq", label: "Previous year papers (PYQs)", min: 1 },
 ];
 
@@ -46,7 +46,6 @@ function Status({ bank }: { bank: QuestionBankFile }) {
 
 function BankRow({ bank }: { bank: QuestionBankFile }) {
   const [open, setOpen] = useState(false);
-  const [deleting, startDelete] = useTransition();
   const router = useRouter();
   const base = slugify(bank.file_name);
   const [state, generate, generating] = useActionState(
@@ -54,11 +53,6 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
     null,
   );
 
-  const remove = () =>
-    startDelete(async () => {
-      const result = await deleteQuestionBank(bank.id);
-      if (result.ok) router.refresh();
-    });
 
   return (
     <li className="qb-row">
@@ -82,15 +76,14 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
             {open ? "Close" : "Create mock"}
           </button>
         )}
-        <button type="button" className="btn btn-ghost btn-sm" onClick={remove} disabled={deleting}>
-          {deleting ? "Deleting…" : "Delete"}
-        </button>
+        <ArchiveBankButton bankId={bank.id}/>
       </div>
 
       {open && (
         <form action={generate} className="qb-form">
           <input type="hidden" name="id" value={bank.id} />
           <div className="qb-form-grid">
+            <label>Questions in this paper<input name="question_count" type="number" min={1} max={500} defaultValue={bank.question_count} required/></label>
             <label>
               Exam name
               <input name="exam_name" placeholder="Exam name" required />
@@ -145,7 +138,7 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
   );
 }
 
-export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
+export function QuestionBankManager({ banks,uploadOnly=false }: { banks: QuestionBankFile[];uploadOnly?:boolean }) {
   const router=useRouter();
   const [state, upload, uploading] = useActionState(
     async (_prev: AdminActionResult | null, formData: FormData) => uploadQuestionBankFile(formData),
@@ -209,7 +202,7 @@ export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
         )}
       </form>
 
-      <div className="qb-list-head">
+      {!uploadOnly&&<><div className="qb-list-head">
         <h3>Question banks</h3>
         <span className="muted small">{banks.length} file{banks.length === 1 ? "" : "s"}</span>
       </div>
@@ -221,7 +214,7 @@ export function QuestionBankManager({ banks }: { banks: QuestionBankFile[] }) {
         </ul>
       ) : (
         <p className="muted small">No question banks yet. Upload one above.</p>
-      )}
+      )}</>}
     </div>
   );
 }

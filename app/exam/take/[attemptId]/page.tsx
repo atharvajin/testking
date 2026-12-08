@@ -4,7 +4,6 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import type { AnswerRow, AttemptContent } from "@/lib/types";
 import { UUID } from "@/lib/exam";
 import { GUEST_MOCK_SLUG, isGuest } from "@/lib/guest-access";
-import { getAttemptRace } from "@/lib/race-data";
 
 export default async function TakePage({
   params,
@@ -51,19 +50,9 @@ export default async function TakePage({
     throw new Error("Could not load the test questions.");
   const content = contentData as AttemptContent;
 
-  const [{ data: answerRows, error: answerError }, race] = await Promise.all([
-    supabase.from("attempt_answers").select("question_id, selected_index, marked, visited, time_ms").eq("attempt_id", attemptId),
-    getAttemptRace(attemptId),
-  ]);
+  const { data: answerRows, error: answerError } = await supabase.from("attempt_answers").select("question_id, selected_index, marked, visited, time_ms").eq("attempt_id", attemptId);
 
   if (answerError) throw new Error("Could not load your saved answers.");
-  if ((answerRows?.length ?? 0) > 0) {
-    await supabase.rpc("log_event", {
-      p_name: "mock_returned",
-      p_attempt_id: attemptId,
-      p_props: {},
-    });
-  }
   const sections = content.sections.map((s) => ({
     id: s.id,
     name: s.name,
@@ -87,8 +76,6 @@ export default async function TakePage({
     0,
     Math.ceil((new Date(attempt.deadline_at).getTime() - now) / 1000),
   );
-  // TEMP: 20-minute submit lock disabled for testing. Restore to the
-  // Math.max(0, Math.ceil((submit_after - now) / 1000)) calculation.
   const submitInSeconds = 0;
 
   return (
@@ -107,7 +94,9 @@ export default async function TakePage({
       initialVisited={initialVisited}
       initialTimeMs={initialTimeMs}
       totalDurationMs={new Date(attempt.deadline_at).getTime() - new Date(attempt.started_at).getTime()}
-      race={race}
+      race={null}
+      loadRace
+      synchronizeClock
       remainingSeconds={remainingSeconds}
       submitInSeconds={submitInSeconds}
       correctMark={Number(attempt.correct_mark)}

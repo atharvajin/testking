@@ -51,6 +51,7 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
         <form action={generate} className="qb-form qb-create-form" style={{ marginTop: 10 }}>
           <input type="hidden" name="id" value={bank.id} />
           <div className="qb-form-grid">
+            <label>Questions in this paper<input name="question_count" type="number" min={1} max={500} defaultValue={bank.question_count} required/><small>Must match the number of questions after filtering.</small></label>
             <label>
               Exam name
               <input name="exam_name" placeholder="Exam name" required />

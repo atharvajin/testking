@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { QuestionBankManager } from "@/components/QuestionBankManager";
-import { DeleteBankButton } from "@/components/DeleteBankButton";
+import { ArchiveBankButton } from "@/components/ArchiveBankButton";
 import { CreateMockFromBank } from "@/components/CreateMockFromBank";
 import type { QuestionBankFile } from "@/lib/admin-types";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default async function QuestionBanksPage() {
   const supabase = await createClient();
   const { data: bankRows, error } = await supabase
     .from("question_banks")
-    .select("id, file_name, mime_type, size_bytes, status, question_count, parse_error, mock_type, difficulty, created_at, imported_test_id")
+    .select("id, file_name, mime_type, size_bytes, status, question_count, parse_error, mock_type, difficulty, created_at, imported_test_id, archived_at")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -82,10 +82,10 @@ export default async function QuestionBanksPage() {
           <div className="admin-panel-head">
             <div>
               <h2>Upload a new question bank</h2>
-              <p>CSV only. Choose the mock type — the file must meet the minimum question count for that type.</p>
+              <p>CSV only. Upload 1–500 questions, then configure the paper’s question count, timing and marking rules.</p>
             </div>
           </div>
-          <QuestionBankManager banks={[]} />
+          <QuestionBankManager banks={[]} uploadOnly />
         </section>
 
         <section className="admin-panel" style={{ marginTop: 20 }}>
@@ -222,14 +222,14 @@ export default async function QuestionBanksPage() {
                       <td data-label="Questions">{bank.question_count}</td>
                       <td data-label="Status">
                         <span className={"status " + (bank.status === "imported" ? "live" : bank.status === "failed" ? "blocked" : "soon")}>
-                          {bank.status === "imported" ? "Mock created" : bank.status === "failed" ? "Parse failed" : "Ready"}
+                          {bank.archived_at ? "Archived" : bank.status === "imported" ? "Mock created" : bank.status === "failed" ? "Parse failed" : "Ready"}
                         </span>
                       </td>
                       <td data-label="Uploaded">{date(bank.created_at)}</td>
                       <td data-label="Action">
-                        {bank.status==="imported" && <Link className="btn btn-quiet btn-sm" href="/exams">View in Exams</Link>}
-                        <DeleteBankButton bankId={bank.id} />
-                        {bank.status === "parsed" && bank.question_count > 0 && (
+                        {bank.status==="imported" && !bank.archived_at && <Link className="btn btn-quiet btn-sm" href="/exams">View in Exams</Link>}
+                        {!bank.archived_at&&<ArchiveBankButton bankId={bank.id} />}
+                        {!bank.archived_at && bank.status === "parsed" && bank.question_count > 0 && (
                           <CreateMockFromBank bank={bank} />
                         )}
                       </td>

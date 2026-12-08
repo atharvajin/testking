@@ -1,6 +1,5 @@
 // Turns a question-bank document into the row shape the admin upload RPC accepts.
-// Parsing is best-effort: anything it cannot read confidently is skipped, and the
-// UI reports how many questions were recovered from how many sections.
+// CSV imports reject incomplete records so a successful upload cannot silently lose questions.
 
 export type ParsedQuestion = {
   section_slug: string;
@@ -33,11 +32,11 @@ const clean = (value: string) => value.replace(/\s+/g, " ").trim();
 
 const ANSWER_LETTER: Record<string, number> = { a: 0, b: 1, c: 2, d: 3 };
 
-function answerIndex(raw: string): number | null {
+function answerIndex(raw: string, zeroBased = false): number | null {
   const value = raw.trim().toLowerCase();
+  if (zeroBased) return /^[0-3]$/.test(value) ? Number(value) : null;
   if (value in ANSWER_LETTER) return ANSWER_LETTER[value];
   if (/^[1-4]$/.test(value)) return Number(value) - 1;
-  if (/^[0-3]$/.test(value)) return Number(value);
   return null;
 }
 
@@ -84,6 +83,7 @@ function csvRows(text: string): string[][] {
     row.push(field);
     rows.push(row);
   }
+  if(quoted)throw new Error("The CSV has an unclosed quoted field.");
   return rows.filter((r) => r.some((c) => c.trim().length));
 }
 
@@ -98,7 +98,8 @@ const norm = (value: string) =>
 const OPTION_HEADERS = /^(?:option\s*)?([abcd]|[1-4])$/;
 
 function findColumn(headers: string[], candidates: string[]): number {
-  return headers.findIndex((h) => candidates.includes(h));
+  const normalized = candidates.map(norm);
+  return headers.findIndex((h) => normalized.includes(h));
 }
 
 export function parseCsvBank(text: string): ParsedBank {
@@ -116,6 +117,8 @@ export function parseCsvBank(text: string): ParsedBank {
     "sub category", "question_topic", "theme",
   ]);
   const answerCol = findColumn(headers, ["answer", "correct answer", "correct option", "correct index", "key", "ans"]);
+  const subTopicCol = findColumn(headers, ["sub_topic", "subtopic", "sub category"]);
+  const mainCategoryCol = findColumn(headers, ["main_category"]);
   const explanationCol = findColumn(headers, ["explanation", "solution", "reason"]);
   const difficultyCol = findColumn(headers, ["difficulty", "level"]);
 
@@ -136,14 +139,15 @@ export function parseCsvBank(text: string): ParsedBank {
 
   const counters = new Map<string, number>();
   const questions: ParsedQuestion[] = [];
+  const invalid: number[] = [];
 
-  for (const row of rows.slice(1)) {
+  for (const [index,row] of rows.slice(1).entries()) {
     const stem = clean(row[stemCol] ?? "");
-    if (!stem) continue;
+    if (!stem) {invalid.push(index+2);continue;}
     const options = optionCols.map((col) => clean(row[col] ?? "")) as [string, string, string, string];
-    if (options.some((option) => !option) || new Set(options).size !== 4) continue;
-    const correct = answerIndex(row[answerCol] ?? "");
-    if (correct === null) continue;
+    if (options.some((option) => !option) || new Set(options).size !== 4) {invalid.push(index+2);continue;}
+    const correct = answerIndex(row[answerCol] ?? "", headers[answerCol] === "correct index");
+    if (correct === null) {invalid.push(index+2);continue;}
     const sectionName = clean(row[sectionCol] ?? "") || "General";
     const topicName = topicCol >= 0 ? clean(row[topicCol] ?? "") : undefined;
     const position = (counters.get(sectionName) ?? 0) + 1;
@@ -157,13 +161,14 @@ export function parseCsvBank(text: string): ParsedBank {
       correct_index: correct,
       difficulty: difficultyOf(row[difficultyCol]),
       topic: topicName || undefined,
-      main_category: topicName || sectionName,
-      sub_topic: topicName || undefined,
+      main_category: clean(row[mainCategoryCol] ?? "") || sectionName,
+      sub_topic: clean(row[subTopicCol] ?? "") || topicName || undefined,
       explanation: explanationCol >= 0 ? clean(row[explanationCol] ?? "") || undefined : undefined,
     });
   }
 
   if (!questions.length) throw new Error("No complete questions found. Each row needs a stem, four options and an answer.");
+  if(invalid.length)throw new Error(`Check CSV records ${invalid.slice(0,10).join(", ")}. Each needs a question, four distinct options and a valid answer. Use A–D or 1–4 for answer; 0–3 for correct_index. No questions were imported.`);
   return { sections: questions, count: questions.length, sectionCount: new Set(questions.map((q) => q.section_slug)).size };
 }
 

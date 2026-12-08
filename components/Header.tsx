@@ -1,4 +1,4 @@
-import { createClient, getUser } from "@/lib/supabase/server";
+import { getProfile, getUser } from "@/lib/supabase/server";
 import SiteHeader from "@/components/SiteHeader";
 
 export default async function Header() {
@@ -7,12 +7,7 @@ export default async function Header() {
   } = await getUser();
   let isAdmin = false;
   if (user) {
-    const supabase = await createClient();
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("is_admin")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile } = await getProfile(user.id);
     isAdmin = profile?.is_admin === true;
   }
   return (

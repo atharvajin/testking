@@ -19,9 +19,9 @@ function friendly(error: { code?: string; message: string }, fallback: string): 
 }
 
 const MIN_QUESTIONS: Record<string, number> = {
-  full_length: 60,
-  sectional_sprint: 20,
-  daily_practice: 10,
+  full_length: 1,
+  sectional_sprint: 1,
+  daily_practice: 1,
   pyq: 1,
 };
 
@@ -67,6 +67,8 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   } catch (error) {
     parseError = error instanceof Error ? error.message : "Could not read this document.";
   }
+  if(parseError){await supabase.storage.from("question-banks").remove([storagePath]);return {ok:false,error:parseError};}
+  if(parsed&&parsed.count>500){await supabase.storage.from("question-banks").remove([storagePath]);return {ok:false,error:"Split this bank into files of at most 500 questions."};}
 
   if (!parsed || parsed.count < MIN_QUESTIONS[mockType]) {
     await supabase.storage.from("question-banks").remove([storagePath]);
@@ -132,8 +134,10 @@ export async function createMockFromQuestionBank(formData: FormData): Promise<Ad
   const mockType=text("mock_type")||bank.mock_type||"full_length";
   const difficulty=text("difficulty")||bank.difficulty||"medium";
   const difficultyFilter=text("difficulty_filter")||"all";
+  const questionCount=text("question_count");
+  if(questionCount&&(!/^[1-9][0-9]{0,2}$/.test(questionCount)||Number(questionCount)>500))return {ok:false,error:"Use a paper question count between 1 and 500."};
   if(!Object.prototype.hasOwnProperty.call(MIN_QUESTIONS,mockType)||!["easy","medium","hard"].includes(difficulty)||!["all","easy","medium","hard"].includes(difficultyFilter))return {ok:false,error:"Choose a valid mock type and difficulty."};
-  const {data,error:rpcError}=await supabase.rpc("admin_publish_question_bank",{p_bank_id:id,p_details:{exam_slug:examSlug,exam_name:examName,test_slug:testSlug,test_name:testName,duration_minutes:duration,correct_mark:correct,wrong_mark:wrong,mock_type:mockType,difficulty,difficulty_filter:difficultyFilter}});
+  const {data,error:rpcError}=await supabase.rpc("admin_publish_question_bank",{p_bank_id:id,p_details:{exam_slug:examSlug,exam_name:examName,test_slug:testSlug,test_name:testName,duration_minutes:duration,correct_mark:correct,wrong_mark:wrong,mock_type:mockType,difficulty,difficulty_filter:difficultyFilter,...(questionCount?{question_count:Number(questionCount)}:{})}});
   if(rpcError)return friendly(rpcError,"Could not publish the mock. No changes were saved.");
   const result=data as {testId?:string;questionCount?:number}|null;
   revalidateTag(CATALOG_TAG);
@@ -144,30 +148,15 @@ export async function createMockFromQuestionBank(formData: FormData): Promise<Ad
   return { ok: true, message: `Published ${result?.questionCount ?? 0} questions. The mock is now available in Exams.`, testId: result?.testId };
 }
 
-export async function deleteQuestionBank(id: string): Promise<AdminActionResult> {
+export async function archiveQuestionBank(id: string): Promise<AdminActionResult> {
   if (!UUID.test(id)) return { ok: false, error: "Invalid question bank." };
   const supabase = await createClient();
-  const { data: bank, error } = await supabase
-    .from("question_banks")
-    .select("storage_path, imported_test_id")
-    .eq("id", id)
-    .maybeSingle();
-  if (error) return friendly(error, "Could not load the question bank.");
-  if (!bank) return { ok: false, error: "Question bank not found." };
-
-  // Delete the mock test too so mocks stay in sync.
-  if (bank.imported_test_id) {
-    const {error:removeError}=await supabase.from("tests").delete().eq("id", bank.imported_test_id);
-    if(removeError)return friendly(removeError,"Could not remove the published mock. The bank was kept.");
-  }
-
-  await supabase.storage.from("question-banks").remove([bank.storage_path]);
-  const { error: deleteError } = await supabase.from("question_banks").delete().eq("id", id);
-  if (deleteError) return friendly(deleteError, "Could not delete the question bank.");
+  const {error}=await supabase.rpc("admin_archive_question_bank",{p_bank_id:id});
+  if(error)return friendly(error,"Could not archive the question bank. No changes were saved.");
 
   revalidatePath("/admin");
   revalidatePath("/admin/question-banks");
   revalidatePath("/exams");
   revalidateTag(CATALOG_TAG);
-  return { ok: true, message: "Question bank deleted and its mock removed." };
+  return { ok: true, message: "Bank archived. Existing attempts, answers and results are kept." };
 }

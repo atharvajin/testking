@@ -78,6 +78,20 @@ test('administrator API access requires a verified second factor',async()=>{
  }
 });
 
+test('student accounts cannot invoke authenticator setup actions',async()=>{
+ let calls=0;
+ const api=load('../lib/account-security-actions.ts',{
+  '@/lib/exam':exam,'@/lib/guest-access':{isGuest:()=>false},
+  '@/lib/supabase/server':{getUser:async()=>({data:{user:{id:'student'}}}),createClient:async()=>({
+   from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:false,is_banned:false}})})})}),
+   auth:{mfa:{enroll:()=>{calls++;},listFactors:()=>{calls++;}}},
+  })},
+ });
+ await assert.rejects(api.enrollAuthenticator(),/administrators only/);
+ await assert.rejects(api.accountSecurityState(),/administrators only/);
+ assert.equal(calls,0);
+});
+
 test('signup requires recorded terms consent and per-address limits stop repeated attempts',async()=>{
  const {api,calls}=authFixture();
  assert.equal((await api.createAccount('Student','student@example.invalid','password123','captcha',false)).ok,false);

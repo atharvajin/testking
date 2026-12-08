@@ -1,7 +1,8 @@
 import path from "node:path";
 
 const nextConfig = {
-  env: { NEXT_PUBLIC_HEATMAP_VERSION: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || "local-dev" },
+  // Bump only when public page layouts change, not for backend-only releases.
+  env: { NEXT_PUBLIC_HEATMAP_VERSION: "studio-2026-12" },
   reactStrictMode: true,
   outputFileTracingRoot: path.join(process.cwd()),
   images: {

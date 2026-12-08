@@ -1,8 +1,8 @@
 export const MOCK_TYPES = [
-  { value: "full_length", kind: "full", label: "Full length", min: 60 },
-  { value: "sectional_sprint", kind: "sprint", label: "Sectional", min: 20 },
+  { value: "full_length", kind: "full", label: "Full length", min: 1 },
+  { value: "sectional_sprint", kind: "sprint", label: "Sectional", min: 1 },
   { value: "pyq", kind: "pyq", label: "Previous year papers (PYQs)", min: 1 },
-  { value: "daily_practice", kind: "daily", label: "Daily practice", min: 10 },
+  { value: "daily_practice", kind: "daily", label: "Daily practice", min: 1 },
 ] as const;
 export const DIFFICULTIES = ["easy","medium","hard"] as const;
 export function mockType(value: string) { return MOCK_TYPES.find(type=>type.value===value); }

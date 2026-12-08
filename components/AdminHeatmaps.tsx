@@ -111,8 +111,8 @@ export default function AdminHeatmaps({ initialData, initialError }: { initialDa
   const targets = new Map<string, { label: string; count: number }>(); data?.clicks.forEach(p => targets.set(p.selector, { label: p.label, count: (targets.get(p.selector)?.count || 0) + p.count }));
   return <>
     <div className="hm-stats" aria-label="Heatmap diagnostics">
-      <div className="sheet"><span>Page views</span><strong>{data?.totals.views.toLocaleString() || "0"}</strong></div>
-      <div className="sheet"><span>Clicks</span><strong>{data?.totals.clicks.toLocaleString() || "0"}</strong></div>
+      <div className="sheet"><span>Page views</span><strong>{data ? data.totals.views.toLocaleString() : "—"}</strong></div>
+      <div className="sheet"><span>Clicks</span><strong>{data ? data.totals.clicks.toLocaleString() : "—"}</strong></div>
       <div className="sheet"><span>Reached halfway</span><strong>{data ? `${heatReach(data.scroll, 50)}%` : "—"}</strong></div>
       <div className="sheet"><span>Last successful collection</span><strong className="hm-time">{timestamp(health?.last_success)}</strong></div>
     </div>

@@ -5,15 +5,15 @@ import {runInNewContext} from 'node:vm';
 import ts from 'typescript';
 function load(file,modules={},globals={}){const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}});const exports={};runInNewContext(outputText,{exports,require:n=>{if(!(n in modules))throw Error(n);return modules[n];},crypto,console,...globals});return exports;}
 const drafts=load('../lib/answer-drafts.ts'),progress=load('../lib/progress.ts'),exam=load('../lib/exam.ts');
-function setup(){
+function setup(overrides={}){
  let cursor=0,effects=[],now=1000;const slots=[],calls=[];const storage=new Map();
  const useState=value=>{const i=cursor++;slots[i]??={value:typeof value==='function'?value():value};return [slots[i].value,v=>{slots[i].value=typeof v==='function'?v(slots[i].value):v;}];};
  const memo=(fn,deps)=>{const i=cursor++;if(!slots[i]||deps.some((d,j)=>d!==slots[i].deps[j]))slots[i]={value:fn(),deps};return slots[i].value;};
  const react={useState,useRef:v=>{const i=cursor++;slots[i]??={current:v};return slots[i];},useMemo:memo,useCallback:(fn,deps)=>memo(()=>fn,deps),useEffect:(fn,deps)=>{const i=cursor++;if(!slots[i]||deps.some((d,j)=>d!==slots[i].deps[j])){const old=slots[i];slots[i]={deps};effects.push(()=>{old?.cleanup?.();slots[i].cleanup=fn();});}}};
- const api=load('../components/TestRunner.tsx',{react,'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},'next/navigation':{useRouter:()=>({replace:()=>{},refresh:()=>{}})},'@/lib/actions':{saveProgress:async(_id,rows)=>{calls.push(rows);return {ok:true};},submitAttempt:async()=>({ok:true})},'@/lib/exam':exam,'@/lib/progress':progress,'@/components/RacePace':{default:()=>null},'@/lib/analytics':{formatDuration:()=>''},'@/lib/answer-drafts':drafts},
+ const api=load('../components/TestRunner.tsx',{react,'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},'next/navigation':{useRouter:()=>({replace:()=>{},refresh:()=>{}})},'@/lib/actions':{getAttemptClock:overrides.clock||(async()=>null),saveProgress:async(_id,rows)=>{calls.push(rows);return {ok:true};},submitAttempt:async()=>({ok:true})},'@/lib/race-data':{getAttemptRace:async()=>null},'@/lib/exam':exam,'@/lib/progress':progress,'@/components/RacePace':{default:()=>null},'@/lib/analytics':{formatDuration:()=>''},'@/lib/answer-drafts':drafts},
  {performance:{now:()=>now},Date,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{onLine:true},window:{addEventListener:()=>{},removeEventListener:()=>{}},document:{body:{style:{},classList:{add:()=>{},remove:()=>{}}},documentElement:{classList:{add:()=>{},remove:()=>{}}},addEventListener:()=>{},removeEventListener:()=>{}},setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>1,clearTimeout:()=>{}});
  const q=id=>({id,position:1,stem:'Fixture question',options:['A','B','C','D'],topic:null,difficulty:'medium'});
- const props={attemptId:'00000000-0000-4000-8000-000000000999',testName:'Fixture',candidate:'Student',sections:[{id:'s',name:'Section',slug:'section',questions:[q('q1'),q('q2')]}],initialAnswers:{},initialMarked:{},initialVisited:{},initialTimeMs:{},totalDurationMs:600000,race:null,remainingSeconds:600,submitInSeconds:0,initialTabSwitches:0,lastQuestionId:null,correctMark:1,wrongMark:-.25};
+ const props={attemptId:'00000000-0000-4000-8000-000000000999',testName:'Fixture',candidate:'Student',sections:[{id:'s',name:'Section',slug:'section',questions:[q('q1'),q('q2')]}],initialAnswers:{},initialMarked:{},initialVisited:{},initialTimeMs:{},totalDurationMs:600000,race:null,remainingSeconds:600,submitInSeconds:0,initialTabSwitches:0,lastQuestionId:null,correctMark:1,wrongMark:-.25,...overrides.props};
  const render=()=>{cursor=0;const tree=api.default(props);const pending=effects;effects=[];pending.forEach(f=>f());return tree;};
  const nodes=(tree)=>{const result=[];const walk=x=>{if(Array.isArray(x))return x.forEach(walk);if(!x||typeof x!=='object')return;result.push(x);walk(x.props?.children);};walk(tree);return result;};
  const text=x=>Array.isArray(x)?x.map(text).join(''):x?.props?text(x.props.children):typeof x==='string'?x:'';
@@ -24,6 +24,16 @@ function setup(){
  return {render,button,palette,option,calls,advance:()=>{now+=1000;},nodes};
 }
 const settle=()=>new Promise(setImmediate);
+
+test('answers stay disabled until a fresh server clock has deducted the synchronization delay',async()=>{
+ let finish;const pending=new Promise(resolve=>{finish=resolve;});
+ const h=setup({props:{synchronizeClock:true},clock:()=>pending});
+ assert.equal(h.button('Save & next').props.disabled,true);
+ h.advance();finish({serverNow:'2026-12-09T00:00:00Z',deadlineAt:'2026-12-09T00:00:10Z'});
+ await settle();h.render();await settle();h.render();
+ assert.equal(h.button('Save & next').props.disabled,false);
+ assert.ok(h.nodes(h.render()).some(node=>node.props.className?.includes('ex-clock')&&node.props.children==='00:09'));
+});
 test('Save & Next immediately turns green; revisiting and clearing removes the committed answer',async()=>{
  const h=setup();await settle();h.option(2).props.onClick();assert.match(h.palette(1).props.className,/st-na/);
  h.advance();h.button('Save & next').props.onClick();assert.match(h.palette(1).props.className,/st-a/);

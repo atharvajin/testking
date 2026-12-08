@@ -20,10 +20,10 @@ export const getCatalog = cache(unstable_cache(async () => {
     supabase.from("exams").select("*").order("sort_order"),
     supabase.from("tests")
       .select("id, exam_id, slug, name, description, status, total_questions, duration_minutes, sort_order, kind, difficulty")
-      .is("owner_id", null).neq("kind", "personalized").order("sort_order"),
+      .is("owner_id", null).is("archived_at",null).neq("kind", "personalized").order("sort_order"),
     supabase.from("sections")
       .select("id, test_id, name, slug, question_count, sort_order, tests!inner(owner_id, kind)")
-      .is("tests.owner_id", null).neq("tests.kind", "personalized").order("sort_order"),
+      .is("tests.owner_id", null).is("tests.archived_at",null).neq("tests.kind", "personalized").order("sort_order"),
   ]);
   for (const result of [exams, tests, sections]) {
     if (result.error) {
@@ -36,4 +36,4 @@ export const getCatalog = cache(unstable_cache(async () => {
     tests: (tests.data ?? []) as TestMeta[],
     sections: (sections.data ?? []).map(({ tests: _test, ...section }) => section) as CatalogSection[],
   };
-}, ["public-exam-catalog-v2", process.env.NEXT_PUBLIC_SUPABASE_URL!], { revalidate: 60, tags: [CATALOG_TAG] }));
+}, ["public-exam-catalog-v3", process.env.NEXT_PUBLIC_SUPABASE_URL!], { revalidate: 60, tags: [CATALOG_TAG] }));
