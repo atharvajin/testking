@@ -47,7 +47,7 @@ export default async function DashboardPage() {
   const rankMap = new Map((ranks as MockRank[] ?? []).map((r) => [r.attempt_id, r]));
 
   return (
-    <div className="wrap page">
+    <div className="wrap page studio-dashboard">
       <div className="page-head">
         <div>
           <p className="eyebrow">
@@ -58,9 +58,9 @@ export default async function DashboardPage() {
               timeZone: "Asia/Kolkata",
             })}
           </p>
-          <h1>Hi, {name}.</h1>
+          <h1>Your practice dashboard</h1>
           <p>
-            Your practice desk. Pick up a mock, review your marks and work on
+            {name}, pick up a mock, review your marks and work on
             what comes next.
           </p>
         </div>

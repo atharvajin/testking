@@ -18,6 +18,17 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
     setOpen(false);
   }, [pathname]);
   useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        document.querySelector<HTMLButtonElement>(".menu-btn")?.focus();
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -49,8 +60,8 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
         <div className="head-inner">
           <Link className="brand" href="/" aria-label="ILoveMocks home">
             <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 12.5 9.5 18 20 6.5" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
               </svg>
             </span>
             <span className="brand-name">ILove<span className="brand-name--accent">Mocks</span></span>
@@ -61,8 +72,8 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
               <Link
                 key={href}
                 href={href}
-                className={pathname === href ? "nav--active" : undefined}
-                aria-current={pathname === href ? "page" : undefined}
+                className={pathname === href || pathname.startsWith(href+"/") ? "nav--active" : undefined}
+                aria-current={pathname === href || pathname.startsWith(href+"/") ? "page" : undefined}
               >
                 {label}
               </Link>
@@ -79,7 +90,7 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
               aria-pressed={dark}
             >
               <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                {dark ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></> : <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />}
               </svg>
             </button>
 

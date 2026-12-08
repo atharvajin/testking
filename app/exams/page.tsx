@@ -4,6 +4,7 @@ import { getAttemptsForUser } from "@/lib/queries";
 import { getCatalog } from "@/lib/catalog";
 import { MOCK_TYPES } from "@/lib/mock-types";
 import TestTable from "@/components/TestTable";
+import StudioIcon from "@/components/StudioIcon";
 
 const sectionColors: Record<string, string> = {
   english: "var(--sec-ge)",
@@ -25,8 +26,10 @@ function sectionPill(slug: string) {
 
 export const metadata = { title: "Exams - ILoveMocks" };
 
-export default async function ExamsPage({searchParams}:{searchParams:Promise<{type?:string}>}) {
-  const {type="all"}=await searchParams;
+export default async function ExamsPage({searchParams}:{searchParams:Promise<{type?:string;q?:string}>}) {
+  const params=await searchParams;
+  const type=typeof params.type==="string"?params.type:"all";
+  const query=typeof params.q==="string"?params.q.slice(0,120):"";
   const [exams,catalog,attempts] = await Promise.all([getExams(),getCatalog(),getAttemptsForUser()]);
   const live = exams.filter((e) => e.status === "live");
   const soon = exams.filter((e) => e.status !== "live");
@@ -40,35 +43,39 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{ty
   const nextPaper =
     catalog.tests.find((t) => t.status === "live" && !submitted.has(t.id)) ??
     catalog.tests.find((t) => t.status === "live");
+  const activeAttempt=attempts.find(attempt=>attempt.status==="in_progress");
+  const activePaper=activeAttempt?catalog.tests.find(test=>test.id===activeAttempt.test_id):null;
 
   return (
-    <div className="wrap page">
+    <div className="wrap page studio-catalogue">
       <div className="page-head">
         <div>
-          <h1>Exams</h1>
+          <h1>Find your next challenge.</h1>
           <p className="lead">
-            Find your next paper by exam, mock type and difficulty. Full-length mocks, sectional practice, PYQs and daily practice stay in separate sections.
+            A full mock, a focused section, or a little daily practice. Make room for your next improvement.
           </p>
         </div>
       </div>
       <div className="exams-split">
         <div className="exams-main">
-          <TestTable key={type} tests={catalog.tests} attempts={attempts} exams={exams} initialKind={type}/>
+          <TestTable key={type+":"+query} tests={catalog.tests} attempts={attempts} exams={exams} initialKind={type} initialSearch={query}/>
         </div>
         <aside className="exams-rail" aria-label="Your next paper">
           {nextPaper && (
-            <section className="rail-card">
-              <h3>Your next paper</h3>
-              <p className="rail-paper">{nextPaper.name}</p>
+            <section className="rail-card studio-next-paper">
+              <span className="studio-rail-icon"><StudioIcon name={activePaper?"history":"paper"}/></span>
+              <h3>{activePaper?"Pick up where you left off.":"A good place to start."}</h3>
+              <p className="rail-paper">{(activePaper??nextPaper).name}</p>
               <p className="rail-meta">
-                {nextPaper.total_questions} questions · {nextPaper.duration_minutes} min ·{" "}
-                {nextPaper.difficulty ?? "medium"}
+                {(activePaper??nextPaper).total_questions} questions · {(activePaper??nextPaper).duration_minutes} min ·{" "}
+                {(activePaper??nextPaper).difficulty ?? "medium"}
               </p>
-              <Link className="btn btn-pen btn-sm" href={"/tests/" + nextPaper.slug}>
-                Start paper
+              <Link className="btn btn-pen btn-sm" href={activePaper&&activeAttempt?"/exam/take/"+activeAttempt.id:"/tests/"+nextPaper.slug}>
+                {activePaper?"Resume attempt":"Start mock"}
               </Link>
             </section>
           )}
+          <section className="rail-card studio-study-tip"><StudioIcon name="notebook"/><h3>Make the review count.</h3><p>Your notebook turns past mistakes into your next practice plan.</p><Link href="/notebook">Open your notebook</Link></section>
           <section className="rail-card">
             <h3>Papers by type</h3>
             <ul className="rail-list">

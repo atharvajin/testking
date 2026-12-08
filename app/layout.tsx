@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./design-system.css";
+import "./studio-workspaces.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
@@ -9,15 +10,15 @@ import SiteAnalytics from "@/components/SiteAnalytics";
 import { headers } from "next/headers";
 import {getUser} from "@/lib/supabase/server";
 
-const archivo = localFont({
-  src: "./fonts/archivo-latin.woff2",
-  weight: "100 900",
+const uiFont = localFont({
+  src: "./fonts/plus-jakarta-latin.woff2",
+  weight: "400 800",
   variable: "--font-archivo",
   display: "swap",
 });
-const sourceSerif = localFont({
-  src: "./fonts/source-serif-latin.woff2",
-  weight: "200 900",
+const headlineFont = localFont({
+  src: "./fonts/outfit-latin.woff2",
+  weight: "400 800",
   variable: "--font-source-serif",
   display: "swap",
 });
@@ -42,15 +43,16 @@ export default async function RootLayout({
     <html
       lang="en-IN"
       data-theme="light"
-      className={archivo.variable + " " + sourceSerif.variable}
+      className={uiFont.variable + " " + headlineFont.variable}
       suppressHydrationWarning
     >
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta httpEquiv="X-Content-Type-Options" content="nosniff" />
         <meta httpEquiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
         <meta httpEquiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
         <script
+          suppressHydrationWarning
           nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:

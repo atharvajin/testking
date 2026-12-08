@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getAdminDashboard, getAdminUsers, getSecurityAlerts, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
 import { AdminActionButton } from "@/components/AdminActionButton";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { StatCards } from "@/components/boardui/StatCards";
+import StudioIcon from "@/components/StudioIcon";
 
 export const metadata = { title: "Admin — ILoveMocks" };
 
@@ -53,12 +55,12 @@ export default async function AdminPage({
           </span>
         </div>
         <nav className="admin-nav" aria-label="Admin sections">
-          <a href="#top" className="admin-nav-link active"><span>◈</span>Overview</a>
-          <a href="#users" className="admin-nav-link"><span>◉</span>Users</a>
-          <a href="/admin/question-banks" className="admin-nav-link"><span>▤</span>Question banks</a>
-          <Link href="/admin/heatmaps" className="admin-nav-link"><span>◫</span>Heatmaps</Link>
-          <a href="#reports" className="admin-nav-link"><span>⚑</span>Reports</a>
-          <a href="#mocks" className="admin-nav-link"><span>▥</span>Most given</a>
+          <a href="#top" className="admin-nav-link active"><StudioIcon name="paper"/>Overview</a>
+          <a href="#users" className="admin-nav-link"><StudioIcon name="users"/>Users</a>
+          <a href="/admin/question-banks" className="admin-nav-link"><StudioIcon name="notebook"/>Question banks</a>
+          <Link href="/admin/heatmaps" className="admin-nav-link"><StudioIcon name="chart"/>Heatmaps</Link>
+          <a href="#reports" className="admin-nav-link"><StudioIcon name="flag"/>Reports</a>
+          <a href="#mocks" className="admin-nav-link"><StudioIcon name="history"/>Most given</a>
         </nav>
         <div className="admin-side-foot">
           <div className="admin-who">
@@ -85,7 +87,6 @@ export default async function AdminPage({
           </div>
           <div className="admin-top-actions">
             <Link className="btn btn-ghost btn-sm" href="/" rel="noopener noreferrer">View site</Link>
-            <span className="admin-live"><i aria-hidden="true" />Live</span>
           </div>
         </header>
 
@@ -109,20 +110,12 @@ export default async function AdminPage({
           </section>
         )}
 
-        <section className="admin-stats" aria-label="Key numbers">
-          {[
-            { value: stats.totalUsers, label: "Total users", icon: "◉", tone: "pen" },
-            { value: stats.activeUsers, label: "Online now", icon: "✓", tone: "green" },
-            { value: stats.guestUsers, label: "Guests", icon: "◌", tone: "amber" },
-            { value: stats.bannedUsers, label: "Blocked", icon: "⊘", tone: "red" },
-          ].map((card) => (
-            <article key={card.label} className={"admin-stat-card tone-" + card.tone}>
-              <span className="admin-stat-icon" aria-hidden="true">{card.icon}</span>
-              <b>{card.value}</b>
-              <span>{card.label}</span>
-            </article>
-          ))}
-        </section>
+        <StatCards label="Account overview" stats={[
+          { value: stats.totalUsers.toLocaleString("en-IN"), label: "Total users" },
+          { value: stats.activeUsers.toLocaleString("en-IN"), label: "Recent sign-ins", description: "Within the last 30 minutes" },
+          { value: stats.guestUsers.toLocaleString("en-IN"), label: "Guests" },
+          { value: stats.bannedUsers.toLocaleString("en-IN"), label: "Blocked" },
+        ]}/>
 
         <div className="admin-split admin-split-2-1">
           <section className="admin-panel" id="users">

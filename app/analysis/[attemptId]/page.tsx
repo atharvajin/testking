@@ -6,6 +6,7 @@ import { UUID } from "@/lib/exam";
 import { isGuest } from "@/lib/guest-access";
 import { sectionStyle, expectedMark, signed } from "@/lib/presentation";
 import { formatDuration, marksPerMinute, targetSeconds, timeSinks, whatIfSkipWrong } from "@/lib/analytics";
+import { StatCards } from "@/components/boardui/StatCards";
 
 export const metadata = { title: "Test Analysis - ILoveMocks" };
 
@@ -165,11 +166,11 @@ export default async function AnalysisPage({
   );
   const totalTimeMs = items.reduce((n, q) => n + q.timeMs, 0);
   return (
-    <div className="wrap page">
+    <div className="wrap page studio-analysis">
       <div className="page-head">
         <div>
           <Link href="/dashboard">Dashboard</Link>
-          <h1 className="space-top">Test Analysis</h1>
+          <h1 className="space-top">Test analysis</h1>
           <p className="muted">
             Deep dive into your {content.test_name} attempt — topic-wise,
             difficulty-wise and time-wise breakdown.
@@ -184,13 +185,21 @@ export default async function AnalysisPage({
         <div className="section-head">
           <h2 id="overview-title">Attempt overview</h2>
         </div>
-        <div className="stats">
-          {[["Score", `${totalScore} / ${totalQuestions}`], ["Accuracy", `${accuracy}%`], ["Time", formatDuration(totalTimeMs / 1000)], ["Avg/question", Math.round((totalTimeMs / 1000) / totalQuestions * 10) / 10 + "s"], ["Wrong answers", String(wrong)], ["Skipped", String(skipped)]].map(([label, value]) => (
-            <div key={label}>
-              <b>{value}</b>
-              <span>{label}</span>
-            </div>
-          ))}
+        <StatCards label="Attempt figures" stats={[
+          { label: "Score", value: `${totalScore} / ${totalQuestions * correctMark}` },
+          { label: "Accuracy", value: `${accuracy}%` },
+          { label: "Recorded time", value: formatDuration(totalTimeMs / 1000) },
+          { label: "Average per question", value: (totalQuestions ? Math.round(totalTimeMs / 1000 / totalQuestions * 10) / 10 : 0) + "s" },
+          { label: "Wrong answers", value: wrong },
+          { label: "Skipped", value: skipped },
+        ]}/>
+        <div className="analysis-outcomes" aria-label={`${correct} correct, ${wrong} wrong, ${skipped} unattempted`}>
+          <div className="analysis-outcome-track" aria-hidden="true">
+            <span className="outcome-correct" style={{flex:correct}}/>
+            <span className="outcome-wrong" style={{flex:wrong}}/>
+            <span className="outcome-skipped" style={{flex:skipped}}/>
+          </div>
+          <ul><li><i className="outcome-correct" aria-hidden="true"/>{correct} correct</li><li><i className="outcome-wrong" aria-hidden="true"/>{wrong} wrong</li><li><i className="outcome-skipped" aria-hidden="true"/>{skipped} unattempted</li></ul>
         </div>
         <div className="cta-row" style={{ marginTop: 20 }}>
           <p className="figure">{signed(whatIf.score)} marks</p>

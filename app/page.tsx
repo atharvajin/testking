@@ -1,344 +1,69 @@
 import Link from "next/link";
-import { getCatalog } from "@/lib/catalog";
+import {getCatalog} from "@/lib/catalog";
+import PracticePreview from "@/components/PracticePreview";
+import StudioIcon from "@/components/StudioIcon";
 
-// The header reads session cookies; the public catalog has its own shared cache.
 export const dynamic = "force-dynamic";
 
-const FEATURES = [
-  {
-    title: "Exam-focused",
-    label: "The right paper for your goal",
-    desc: "Full-length mocks, sectional tests, previous year papers or daily practice. Check timing, sections and marking rules before you begin.",
-  },
-  {
-    title: "Free to start",
-    label: "No signup required",
-    desc: "Try Mock 1 as a guest. Create a free account to see your result and unlock every mock.",
-  },
-  {
-    title: "Every answer explained",
-    label: "Concept, trap, fastest method",
-    desc: "See the concept, the working, the mistake the question was built to catch, and the quickest route for that topic.",
-  },
-  {
-    title: "Zero distractions",
-    label: "Only the runner",
-    desc: "Question, options, timer and palette. No ads and no pop-ups while you attempt, on desktop or phone.",
-  },
-];
+const formats = [
+  {kind:"full",name:"Full-length mocks",icon:"paper",description:"The whole paper. The real time pressure. Build your exam-day confidence.",tone:"violet"},
+  {kind:"sprint",name:"Sectional practice",icon:"section",description:"Give a weak section your full attention. Small sessions, focused progress.",tone:"teal"},
+  {kind:"pyq",name:"Previous year papers",icon:"history",description:"Get familiar with the questions and patterns from earlier exams.",tone:"coral"},
+  {kind:"daily",name:"Daily practice",icon:"daily",description:"Keep your momentum with a little practice that fits into your day.",tone:"amber"},
+] as const;
 
-const WHY = [
-  {
-    title: "Rank against everyone",
-    label: "One leaderboard per mock",
-    desc: "One entry per person on their latest attempt. Equal scores share a rank.",
-  },
-  {
-    title: "Analysis per section",
-    label: "Mock, section, topic",
-    desc: "Accuracy, attempt rate, time sinks, what-if score and marks per minute.",
-  },
-  {
-    title: "Mistake notebook",
-    label: "Re-attempt every wrong answer",
-    desc: "Wrong answers collect in one place. Rebuild them into a personalised mock.",
-  },
-  {
-    title: "Planner",
-    label: "A steady practice routine",
-    desc: "Decide your next mock, review mistakes and practise the weak concepts.",
-  },
-];
-
-const STEPS = [
-  {
-    num: "01",
-    title: "Pick your mock",
-    desc: "Full-length, sectional, previous year or daily practice. Choose your paper.",
-  },
-  {
-    num: "02",
-    title: "Attempt under time",
-    desc: "Timer, palette and section navigation, just like exam day.",
-  },
-  {
-    num: "03",
-    title: "Review every answer",
-    desc: "Concept, trap and fastest method explained for each question.",
-  },
-  {
-    num: "04",
-    title: "Fix your weak spots",
-    desc: "Move mistakes to your notebook and retest until they stick.",
-  },
-];
-
-const FAQS = [
-  [
-    "What is included in a mock?",
-    "A timed paper, question palette, section navigation, saved answers, a result sheet and explanations for every question.",
-  ],
-  [
-    "Is it really free?",
-    "Yes. Take full mocks, save progress and review results with a free account.",
-  ],
-  [
-    "Is this an official exam website?",
-    "No. This is an independent practice interface. Check the relevant exam authority's website for official papers, rules and notices.",
-  ],
-  [
-    "What if my internet drops mid-test?",
-    "Saved answers reload when you resume. Pending changes are backed up on your device and retried when you reconnect.",
-  ],
-  [
-    "Will I see a percentile?",
-    "Yes. Your rank uses each student's latest submission on that mock, and equal scores share a rank. The percentile estimate is calculated across everyone on the leaderboard.",
-  ],
-  [
-    "Is ILoveMocks affiliated with exam authorities?",
-    "No. ILoveMocks is independent and is not affiliated with any exam authority, college or government body.",
-  ],
+const faqs = [
+  ["Can I try a mock before signing up?","Yes. You can attempt Mock 1 as a guest. Create a free account when you submit to see your result, save your progress and unlock the other papers."],
+  ["What happens after I submit?","You get your score, section analysis and answer explanations. Your mistake notebook helps you revisit weak concepts and build personalised practice."],
+  ["What if my connection drops?","Your active attempt keeps a draft on your device and retries pending saves when you reconnect. Return in the same browser to resume within the exam time."],
+  ["Is ILoveMocks an official exam website?","No. ILoveMocks is an independent practice platform. Confirm exam dates, notices and rules with the relevant exam authority."],
 ];
 
 export default async function Home() {
-  const { tests: papers } = await getCatalog();
-  const tests = papers.filter((paper) => paper.status === "live");
-  const startHref = "/exams";
-  const stats = [
-    { value: String(tests.length), label: "practice papers", tone: "" },
-    {
-      value: String(tests.reduce((n, p) => n + p.total_questions, 0)),
-      label: "questions inside them",
-      tone: "stat-card--green",
-    },
-    { value: "4", label: "ways to practise", tone: "stat-card--amber" },
-    { value: "Free", label: "account and practice", tone: "stat-card--violet" },
-  ];
+  const catalog=await getCatalog();
+  const tests=catalog.tests.filter(test=>test.status==="live");
+  const liveExams=catalog.exams.filter(exam=>exam.status==="live");
+  const guestPaper=tests.find(test=>test.slug==="snap-mock-1");
+  const questionCount=tests.reduce((count,test)=>count+test.total_questions,0);
 
-  return (
-    <>
-      {/* ============ HERO ============ */}
-      <section className="tk-hero" aria-labelledby="hero-title">
-        <div className="wrap">
-          <div className="hero-grid">
-            <div className="hero-content">
-              <p className="hero-eyebrow">Free practice mocks</p>
-              <h1 id="hero-title">
-                Mock tests for your{" "}
-                <span className="hero-accent">next big goal.</span>
-              </h1>
-              <p className="hero-lede">
-                Choose your exam and practise at your pace. Take a full mock,
-                focus on one section, or revisit a previous year paper, then read
-                why every answer was right or wrong.
-              </p>
+  return <div className="studio-home">
+    <section className="studio-hero wrap" aria-labelledby="hero-title">
+      <div className="studio-hero-copy">
+        <h1 id="hero-title">Mock tests that make revision count</h1>
+        <p className="studio-lead">Practise for your exam, review the questions you missed, and try fresh questions on the concepts you need to strengthen.</p>
+        <div className="studio-hero-actions"><Link href="/exams" className="btn btn-pen btn-lg">Find your mock <StudioIcon name="search"/></Link>{guestPaper&&<Link href={"/tests/"+guestPaper.slug} className="btn btn-ghost btn-lg">Try Mock 1</Link>}</div>
+        <p className="studio-trial-note">Try Mock 1 as a guest. Create an account to see your result.</p>
+        <div className="studio-catalogue-facts" aria-label="Published practice catalogue"><div><strong>{tests.length.toLocaleString("en-IN")}</strong><span>papers ready to attempt</span></div><div><strong>{questionCount.toLocaleString("en-IN")}</strong><span>questions to work through</span></div></div>
+      </div>
+      <PracticePreview/>
+    </section>
 
-              <div className="hero-categories">
-                {[
-                  ["full", "Full-length"],
-                  ["sprint", "Sectional"],
-                  ["pyq", "Previous year"],
-                  ["daily", "Daily practice"],
-                ].map(([kind, label]) => (
-                  <Link key={kind} href={"/exams?type=" + kind} className="chip">
-                    {label}
-                  </Link>
-                ))}
-              </div>
+    <section className="studio-discover wrap" aria-labelledby="discover-title">
+      <div><h2 id="discover-title">What are you preparing for?</h2><p>Find a paper that fits today’s goal.</p></div>
+      <form action="/exams" method="get" className="studio-search"><label className="sr-only" htmlFor="home-paper-search">Search mocks or PYQs</label><StudioIcon name="search"/><input id="home-paper-search" name="q" type="search" placeholder="Search mocks or PYQs" maxLength={120}/><button className="btn btn-pen" type="submit">Find papers</button></form>
+      {liveExams.length>0&&<div className="studio-exam-links"><span>Explore your exam</span>{liveExams.slice(0,6).map(exam=><Link href={"/exams/"+exam.slug} key={exam.id}>{exam.name}</Link>)}<Link href="/exams">All exams</Link></div>}
+    </section>
 
-              <div className="hero-actions">
-                <Link className="btn btn-pen btn-lg" href={startHref}>
-                  Start a free mock <span aria-hidden="true">→</span>
-                </Link>
-                <Link className="btn btn-ghost btn-lg" href="/exams">
-                  Explore all mocks
-                </Link>
-              </div>
+    <section className="studio-section wrap" aria-labelledby="formats-title">
+      <div className="studio-section-heading"><div><h2 id="formats-title">Your goal. Your kind of practice.</h2><p>Some days need the full challenge. Others need a focused fifteen minutes.</p></div><Link href="/exams" className="studio-text-link">Explore all papers</Link></div>
+      <div className="studio-formats">{formats.map(format=>{
+        const count=tests.filter(test=>(test.kind??"full")===format.kind).length;
+        return <Link href={"/exams?type="+format.kind} className={`studio-format studio-tone-${format.tone}`} key={format.kind}><span className="studio-format-icon"><StudioIcon name={format.icon}/></span><span className="studio-format-count">{count?`${count} available`:"Explore format"}</span><h3>{format.name}</h3><p>{format.description}</p><span className="studio-format-action">Find your paper <span aria-hidden="true">↗</span></span></Link>;
+      })}</div>
+    </section>
 
-              <p className="hero-meta">SNAP / CAT / Banking / SSC</p>
-            </div>
+    <section className="studio-section wrap" aria-labelledby="progress-title">
+      <div className="studio-section-heading"><div><h2 id="progress-title">The real progress happens after submit.</h2><p>Keep the insights. Work on the gaps. Give your next attempt a head start.</p></div></div>
+      <div className="studio-tools">
+        <article className="studio-notebook-feature"><div className="studio-tool-copy"><span className="studio-tool-icon"><StudioIcon name="notebook"/></span><h3>Turn “I got it wrong” into “I’ve got this.”</h3><p>Your incorrect answers collect in your notebook. Revisit the concept, then build a personalised mock with new questions on the same ideas.</p><Link href="/notebook" className="btn btn-pen">Open your notebook</Link></div><div className="studio-notebook-visual" aria-label="How notebook practice works"><div className="notebook-example"><span className="notebook-example-label">A mistake worth revisiting</span><strong>Speed, distance &amp; time</strong><span className="notebook-concept">Convert the units before you calculate.</span></div><span className="notebook-connector" aria-hidden="true">↓</span><div className="notebook-example notebook-example-new"><StudioIcon name="daily"/><div><strong>Same concept. A fresh question.</strong><span>Personalised practice from your notebook</span></div></div></div></article>
+        <div className="studio-tool-stack"><article className="studio-small-tool studio-calendar-feature"><StudioIcon name="calendar"/><h3>Keep exam day in sight.</h3><p>Follow the exams you care about. Notices, admit cards and key dates, together.</p><Link href="/calendar" className="studio-text-link">Explore the calendar</Link></article><article className="studio-small-tool studio-race-feature"><StudioIcon name="race"/><h3>Meet your next personal best.</h3><p>Race a previous run and understand where your pace changed. Improve one question at a time.</p><Link href="/dashboard" className="studio-text-link">See your progress</Link></article></div>
+      </div>
+    </section>
 
-            <div className="hero-preview" aria-hidden="true">
-              <div className="qc-stamp">
-                Practice
-                <br />
-                mode
-              </div>
-              <div className="question-card">
-                <div className="qc-header">
-                  <span className="qc-source">Question 14 / 60</span>
-                  <span className="qc-timer">40:48</span>
-                </div>
-                <p className="qc-question">
-                  How long will a 350 m train running at 90 km/h take to cross a
-                  pole?
-                </p>
-                <div className="qc-options">
-                  {[
-                    ["A", "12 seconds"],
-                    ["B", "10 seconds"],
-                    ["C", "14 seconds"],
-                    ["D", "16 seconds"],
-                  ].map(([key, text]) => (
-                    <div
-                      key={key}
-                      className={"qc-option" + (key === "C" ? " is-picked" : "")}
-                    >
-                      <span className="qc-option-key">{key}</span>
-                      <span>{text}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="qc-actions">
-                  <span className="btn btn-quiet btn-sm">Mark for review</span>
-                  <span className="btn btn-pen btn-sm">Save &amp; next</span>
-                </div>
-              </div>
-              <p className="qc-footer">Attempt / mark / submit / read the explanation</p>
-            </div>
-          </div>
-        </div>
-      </section>
+    <section className="studio-routine" aria-labelledby="routine-title"><div className="wrap"><h2 id="routine-title">A simple rhythm. Better every time.</h2><div className="studio-routine-grid">{[["1","Take the challenge","Choose a paper and give it your best, under real exam timing."],["2","Find your next improvement","Review the answers, concepts and time spent on each question."],["3","Come back stronger","Practise your weak spots, then take the next mock."]].map(([number,title,description])=><article key={number}><span className="studio-step-number">{number}</span><div><h3>{title}</h3><p>{description}</p></div></article>)}</div></div></section>
 
-      {/* ============ STAT BAND ============ */}
-      <section className="tk-stats" aria-labelledby="stats-title">
-        <div className="wrap">
-          <h2 id="stats-title" className="sr-only">
-            At a glance
-          </h2>
-          <div className="stats-grid">
-            {stats.map((s) => (
-              <div key={s.label} className={"stat-card " + s.tone}>
-                <span className="stat-value">{s.value}</span>
-                <span className="stat-label">{s.label}</span>
-              </div>
-            ))}
-          </div>
-          <p className="stats-note">
-            Every paper carries its own duration, sections and marking rules.
-          </p>
-        </div>
-      </section>
+    <section className="studio-section studio-faq wrap" aria-labelledby="faq-title"><div><h2 id="faq-title">A few things you might be wondering.</h2><p>Less uncertainty. More time to practise.</p></div><div>{faqs.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
 
-      {/* ============ FEATURES ============ */}
-      <section className="tk-features" aria-labelledby="features-title">
-        <div className="wrap">
-          <div className="section-head">
-            <p className="eyebrow">Why it works</p>
-            <h2 id="features-title" className="ruled">
-              A complete practice routine
-            </h2>
-            <p className="lead">
-              Find the right paper, attempt it under a timer, and use the result
-              to decide what to work on next.
-            </p>
-          </div>
-          <div className="feature-grid">
-            {FEATURES.map((f, i) => (
-              <article key={f.title} className="feature-card">
-                <span className="feature-index">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="feature-title">{f.title}</span>
-                <span className="feature-label">{f.label}</span>
-                <p className="feature-desc">{f.desc}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ HOW IT WORKS ============ */}
-      <section className="tk-how" aria-labelledby="how-title">
-        <div className="wrap">
-          <div className="how-grid">
-            <div className="how-aside">
-              <p className="eyebrow">The loop</p>
-              <h2 id="how-title">Four steps from a paper to a plan.</h2>
-              <p>
-                Every attempt feeds the next one. Score, section split and the
-                questions you missed all come back as a study plan.
-              </p>
-            </div>
-            <div className="steps-list">
-              {STEPS.map((s) => (
-                <article key={s.num} className="step-card">
-                  <div className="step-num">{s.num}</div>
-                  <div className="step-body">
-                    <h3>{s.title}</h3>
-                    <p>{s.desc}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============ WHY ============ */}
-      <section className="tk-why" aria-labelledby="why-title">
-        <div className="wrap">
-          <div className="section-head">
-            <p className="eyebrow">Beyond the score</p>
-            <h2 id="why-title" className="ruled">
-              Why aspirants choose ILoveMocks
-            </h2>
-          </div>
-          <div className="why-grid">
-            {WHY.map((f) => (
-              <article key={f.title} className="why-card">
-                <span className="why-title">{f.title}</span>
-                <span className="why-label">{f.label}</span>
-                <p className="why-desc">{f.desc}</p>
-                <Link className="why-link" href={startHref}>
-                  See how →
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ FAQ ============ */}
-      <section className="tk-faq" aria-labelledby="faq-title">
-        <div className="wrap">
-          <div className="faq-grid">
-            <div>
-              <p className="eyebrow">FAQs</p>
-              <h2 id="faq-title">Questions, answered.</h2>
-            </div>
-            <div className="faq-list">
-              {FAQS.map(([q, a]) => (
-                <details key={q} className="faq-item">
-                  <summary>{q}</summary>
-                  <p>{a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============ CTA ============ */}
-      <section className="tk-cta">
-        <div className="wrap">
-          <div className="cta-card">
-            <div>
-              <h2>Your next mock is waiting.</h2>
-              <p>
-                Start in seconds. No signup needed to begin. Pick a paper and the
-                timer does the rest.
-              </p>
-            </div>
-            <div className="cta-actions">
-              <Link className="btn btn-pen btn-lg" href={startHref}>
-                Start free <span aria-hidden="true">→</span>
-              </Link>
-              <span className="cta-note">No signup to begin</span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
+    <section className="wrap studio-final"><div><h2>Choose your next mock</h2><p>Find a full paper, a section or a short practice session for your exam.</p></div><Link href="/exams" className="btn btn-lg">Find your next mock</Link></section>
+  </div>;
 }

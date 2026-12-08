@@ -24,7 +24,6 @@ const FOOTER_LINKS = [
     label: "Legal",
     items: [
       ["Privacy", "/privacy"],
-      ["Terms", "/terms"],
     ],
   },
 ];
@@ -37,8 +36,8 @@ export default function Footer() {
           <div className="foot-brand">
             <Link className="brand" href="/" aria-label="ILoveMocks home">
               <span className="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 12.5 9.5 18 20 6.5" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
                 </svg>
               </span>
               <span className="brand-name">ILove<span className="brand-name--accent">Mocks</span></span>

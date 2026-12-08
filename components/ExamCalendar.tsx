@@ -81,9 +81,9 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   };
   return <div className="cal-page wrap">
     <section className="cal-hero" aria-labelledby="calendar-title">
-      <div className="cal-hero-copy"><span className="cal-eyebrow"><CalendarIcon/> YOUR NEXT CHAPTER, ON TIME</span><h1 id="calendar-title">Big plans.<br/><em>Zero missed dates.</em></h1><p>Every exam you’re chasing. Every next step, together.<br className="cal-desktop-break"/> Build a calendar that follows your ambitions.</p><div className="cal-hero-facts"><span><b>{followed.length}</b> exams followed</span><span><b>{soon}</b> dates in the next 30 days</span><span>India time · IST</span></div></div>
+      <div className="cal-hero-copy"><h1 id="calendar-title">Exam calendar</h1><p>Follow your exams and keep application deadlines, admit cards, attempts and results in one place.</p><div className="cal-hero-facts"><span><b>{followed.length}</b> exams followed</span><span><b>{soon}</b> dates in the next 30 days</span><span>India time · IST</span></div></div>
       <div className="cal-next-card">
-          <div className="cal-next-label"><span className="cal-live-dot"/> NEXT ON YOUR RADAR</div>
+          <div className="cal-next-label">Next milestone</div>
           {next ? (
             <>
               <div className="cal-next-content">

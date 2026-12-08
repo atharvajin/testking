@@ -27,7 +27,7 @@ export default async function NotebookPage() {
     slow: false,
   }));
   return (
-    <div className="wrap page">
+    <div className="wrap page studio-notebook">
       <div className="page-head">
         <div>
           <h1>Mistake notebook</h1>
@@ -42,7 +42,8 @@ export default async function NotebookPage() {
       </div>
       {items.length ? (
         <>
-          <div className="cta-row" style={{ marginBottom: 20 }}>
+          <div className="studio-notebook-banner">
+            <div><h2>A fresh question. The same concept.</h2><p>Check what you learned with a timed personalised mock.</p></div>
             <Link className="btn btn-pen" href="/personalized-mock/create">Practice these concepts</Link>
           </div>
           <p className="muted small" style={{ marginBottom: 20 }}>

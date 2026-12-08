@@ -5,6 +5,7 @@ import { DeleteBankButton } from "@/components/DeleteBankButton";
 import { CreateMockFromBank } from "@/components/CreateMockFromBank";
 import type { QuestionBankFile } from "@/lib/admin-types";
 import Link from "next/link";
+import StudioIcon from "@/components/StudioIcon";
 
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", {
@@ -44,12 +45,12 @@ export default async function QuestionBanksPage() {
           </span>
         </div>
         <nav className="admin-nav" aria-label="Admin sections">
-          <a href="/admin#top" className="admin-nav-link"><span>◈</span>Overview</a>
-          <a href="/admin#users" className="admin-nav-link"><span>◉</span>Users</a>
-          <a href="/admin/question-banks" className="admin-nav-link active"><span>▤</span>Question banks</a>
-          <a href="/admin#reports" className="admin-nav-link"><span>⚑</span>Reports</a>
-          <a href="/admin#mocks" className="admin-nav-link"><span>▥</span>Most given</a>
-        <Link href="/admin/heatmaps" className="admin-nav-link"><span>◫</span>Heatmaps</Link>
+          <a href="/admin#top" className="admin-nav-link"><StudioIcon name="paper"/>Overview</a>
+          <a href="/admin#users" className="admin-nav-link"><StudioIcon name="users"/>Users</a>
+          <a href="/admin/question-banks" className="admin-nav-link active"><StudioIcon name="notebook"/>Question banks</a>
+          <a href="/admin#reports" className="admin-nav-link"><StudioIcon name="flag"/>Reports</a>
+          <a href="/admin#mocks" className="admin-nav-link"><StudioIcon name="history"/>Most given</a>
+        <Link href="/admin/heatmaps" className="admin-nav-link"><StudioIcon name="chart"/>Heatmaps</Link>
 </nav>
         <div className="admin-side-foot">
           <div className="admin-who">
