@@ -18,8 +18,8 @@ function emailDeliveryFailed(error:{code?:string;status?:number;message?:string}
 const EMAIL_UNAVAILABLE="Email delivery is unavailable right now. Please try again later or contact manishlingesan@gmail.com.";
 const VERIFY_FAILED="Verification did not pass. Refresh the page and try again.";
 function captchaFailed(error:{message?:string}|null){return Boolean(error&&/captcha/i.test(error.message||""));}
-async function destination(next:string){
-  const client=await createClient();const {data:{user}}=await client.auth.getUser();
+async function destination(next:string, signedInUser?: {id:string}, existingClient?: Awaited<ReturnType<typeof createClient>>){
+  const client=existingClient??await createClient();const user=signedInUser??(await client.auth.getUser()).data.user;
   if(!user)return {ok:false as const,error:"Could not complete sign-in. Please try again."};
   const {data:profile,error}=await client.from("profiles").select("is_admin,is_banned").eq("id",user.id).maybeSingle();
   if(error||!profile)return {ok:false as const,error:"Could not verify your account. Please try again."};
@@ -32,11 +32,11 @@ export async function passwordSignIn(email:unknown,password:unknown,next:string,
   const address=emailAddress(email);
   if(!address||typeof password!=="string"||!password||password.length>1000||captchaMissing(token))return {ok:false as const,error:"Check your details and complete verification."};
   const limited=await authLimit("login");if(limited)return {ok:false as const,error:limited};
-  const client=await createClient();const {error}=await client.auth.signInWithPassword({email:address,password,options:captchaOptions(token)});
+  const client=await createClient();const {data,error}=await client.auth.signInWithPassword({email:address,password,options:captchaOptions(token)});
   if(captchaFailed(error))return {ok:false as const,error:VERIFY_FAILED};
   if(error)return {ok:false as const,error:"The email or password is incorrect, or verification expired."};
-  await recordSecurityEvent("login_success");
-  return destination(next);
+  const [result]=await Promise.all([destination(next,data?.user??undefined,client),recordSecurityEvent("login_success")]);
+  return result;
 }
 export async function createAccount(name:unknown,email:unknown,password:unknown,token:unknown,termsAccepted:unknown){
   const address=emailAddress(email);

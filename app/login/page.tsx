@@ -24,13 +24,15 @@ function LoginForm() {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    let navigating = false;
     setBusy(true); setError("");
     try {
       const result = await passwordSignIn(form.get("email"), form.get("password"), next, captcha);
       if (!result.ok) { setError(result.error); return; }
-      router.push(result.next); router.refresh();
+      navigating = true;
+      router.replace(result.next);
     } catch { setError("Could not connect. Please try again."); }
-    finally { setBusy(false); setCaptcha(""); setCaptchaReset(value => value + 1); }
+    finally { if (!navigating) { setBusy(false); setCaptcha(""); setCaptchaReset(value => value + 1); } }
   }
   return <form onSubmit={onSubmit} aria-busy={busy}>
     <FieldGroup>

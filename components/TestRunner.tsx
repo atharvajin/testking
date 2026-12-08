@@ -9,7 +9,7 @@ import RacePace from "@/components/RacePace";
 import { formatDuration } from "@/lib/analytics";
 import type { AttemptRace } from "@/lib/race";
 import type { AnswerRow } from "@/lib/types";
-import { confirmDraft, draftSelection } from "@/lib/answer-drafts";
+import { commitResponse, draftSelection } from "@/lib/answer-drafts";
 
 type Q = {
   id: string;
@@ -96,7 +96,6 @@ export default function TestRunner({
   );
   const [answers, setAnswers] = useState(initialAnswers);
   const [drafts,setDrafts]=useState<Record<string,number|null>>({});
-  const [pendingCommits,setPendingCommits]=useState<Record<string,boolean>>({});
   const [offline,setOffline]=useState(false);
   const [marked, setMarked] = useState(initialMarked);
   const [visited, setVisited] = useState(initialVisited);
@@ -159,14 +158,13 @@ export default function TestRunner({
     if (submitted.current || busySaving.current || !queue.current!.dirty)
       return;
     busySaving.current = true;
-    setSaveState("Saving answers…");
+    setSaveState("Syncing saved responses…");
     try {
       await queue.current!.flush();
       setSaveState("Saved responses synchronized");
-      setPendingCommits({});
       setSaveError(null);
     } catch (e) {
-      setSaveState("Answers not saved");
+      setSaveState("Saved on this device. Server sync needs retrying.");
       setSaveError(
         e instanceof Error
           ? e.message
@@ -343,7 +341,6 @@ export default function TestRunner({
         for(const [id,value] of Object.entries(draft.drafts??{}))if(known.has(id)&&(value===null||(Number.isInteger(value)&&Number(value)>=0&&Number(value)<4)))recoveredDrafts[id]=value as number|null;
         setDrafts(recoveredDrafts);stateRef.current.drafts=recoveredDrafts;
         if(draft.pending?.batchId && UUID.test(draft.pending.batchId) && validProgress(draft.pending.rows) && draft.pending.rows.every((row:AnswerRow)=>known.has(row.question_id)) && Number.isSafeInteger(draft.pending.tabs) && draft.pending.tabs>=0 && (draft.pending.lastQuestionId===null || known.has(draft.pending.lastQuestionId)))queue.current!.restorePending(draft.pending);
-        setPendingCommits(Object.fromEntries(draft.rows.map((row:AnswerRow)=>[row.question_id,true])));
         const restoredTabs =
           Number.isSafeInteger(draft.tabs) && draft.tabs >= 0
             ? Math.max(initialTabSwitches, draft.tabs)
@@ -505,35 +502,21 @@ export default function TestRunner({
     );
 
   const {pending:hasDraft,value:selected}=draftSelection(answers,drafts,question.id);
-  const isMarked = !!marked[question.id];
 
   const select = (optionIndex: number) => {
     if (submitted.current || performance.now() >= deadline.current) return;
     const next={...stateRef.current.drafts,[question.id]:optionIndex};stateRef.current.drafts=next;setDrafts(next);storeDraft();
   };
 
-  const clear = () => {
-    if (submitted.current || performance.now() >= deadline.current) return;
-    const next={...stateRef.current.drafts,[question.id]:null};stateRef.current.drafts=next;setDrafts(next);storeDraft();
-  };
-
-  const toggleMark = (advance = false) => {
-    if (submitted.current || performance.now() >= deadline.current) return;
-    const next = !isMarked;
-    setMarked((m) => ({ ...m, [question.id]: next }));
-    stateRef.current.marked={...stateRef.current.marked,[question.id]:next};
-    persist(question.id,answers[question.id]??null,next);
-    if (advance) visit(Math.min(all.length - 1, idx + 1));
-  };
-
-  const saveAndNext = () => {
+  const commitCurrent = (action: "save" | "review" | "clear", advance: boolean) => {
     if(submitted.current || performance.now()>=deadline.current)return;
-    const confirmed=confirmDraft(stateRef.current.answers,stateRef.current.drafts,question.id);
+    const st = stateRef.current;
+    const confirmed=commitResponse(st.answers,st.drafts,st.marked,question.id,action);
     stateRef.current.answers=confirmed.saved;setAnswers(confirmed.saved);
     stateRef.current.drafts=confirmed.drafts;setDrafts(confirmed.drafts);
-    setPendingCommits(current=>({...current,[question.id]:true}));
-    persist(question.id, selected ?? null, isMarked);
-    visit(Math.min(all.length - 1, idx + 1));
+    stateRef.current.marked=confirmed.marked;setMarked(confirmed.marked);
+    persist(question.id, confirmed.saved[question.id], confirmed.marked[question.id]);
+    if (advance) visit(Math.min(all.length - 1, idx + 1));
   };
 
   const goTo = (n: number) => {
@@ -547,7 +530,7 @@ export default function TestRunner({
   const paletteButton = (q: Q, i: number) => {
     const answered = answers[q.id] !== null && answers[q.id] !== undefined;
     const mk = !!marked[q.id];
-    const unsaved=Object.prototype.hasOwnProperty.call(drafts,q.id)||pendingCommits[q.id];
+    const unsaved=Object.prototype.hasOwnProperty.call(drafts,q.id);
     const cls = unsaved ? STATUS.seen : answered
       ? mk
         ? STATUS.answeredMarked
@@ -586,6 +569,7 @@ export default function TestRunner({
           <div className="ex-title">{testName}</div>
         </div>
         <div className="ex-header-actions">
+          <button className="btn btn-quiet ex-pal-btn" aria-label="Open question palette" title="Question palette" onClick={() => setPaletteOpen(true)}>{idx + 1} / {all.length}</button>
           <div className="ex-time" role="timer" aria-label="Time left">
             <small>Time left</small>
             <span className={"ex-clock" + (remaining <= 300 ? " is-low" : "")}>
@@ -663,7 +647,7 @@ export default function TestRunner({
             {question.options.map((opt, i) => (
               <button
                 key={i}
-                className={"opt" + (selected === i ? ` is-on${hasDraft||pendingCommits[question.id]?" is-draft":""}` : "")}
+                className={"opt" + (selected === i ? ` is-on${hasDraft?" is-draft":""}` : "")}
                 aria-pressed={selected === i}
                 onClick={() => select(i)}
                 disabled={!ready || submitting || remaining <= 0}
@@ -783,14 +767,14 @@ export default function TestRunner({
       <footer className="ex-actions">
         <button
           className="btn btn-ghost"
-          onClick={() => toggleMark(true)}
+          onClick={() => commitCurrent("review", true)}
           disabled={!ready || submitting || remaining <= 0}
         >
-          {isMarked ? "Unmark & next" : "Mark for review & next"}
+          Mark for review & next
         </button>
         <button
           className="btn btn-ghost"
-          onClick={clear}
+          onClick={() => commitCurrent("clear", false)}
           disabled={
             selected === null ||
             selected === undefined ||
@@ -802,12 +786,6 @@ export default function TestRunner({
         </button>
         <span className="spacer" />
         <button
-          className="btn btn-quiet ex-pal-btn"
-          onClick={() => setPaletteOpen(true)}
-        >
-          Questions
-        </button>
-        <button
           className="btn btn-quiet"
           onClick={() => visit(Math.max(0, idx - 1))}
           disabled={idx === 0 || submitting}
@@ -816,7 +794,7 @@ export default function TestRunner({
         </button>
         <button
           className="btn btn-pen primary-next"
-          onClick={saveAndNext}
+          onClick={() => commitCurrent("save", true)}
           disabled={!ready || submitting || remaining <= 0}
         >
           {idx === all.length - 1 ? "Save response" : "Save & next"}

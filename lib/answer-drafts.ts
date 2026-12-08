@@ -8,3 +8,7 @@ export function confirmDraft(saved:Responses,drafts:Responses,id:string) {
   const remaining={...drafts};delete remaining[id];
   return {saved:{...saved,[id]:value??null},drafts:remaining};
 }
+export function commitResponse(saved: Responses, drafts: Responses, marked: Record<string, boolean>, id: string, action: "save" | "review" | "clear") {
+  const confirmed = confirmDraft(saved, action === "clear" ? { ...drafts, [id]: null } : drafts, id);
+  return { ...confirmed, marked: { ...marked, [id]: action === "review" ? true : action === "save" ? false : !!marked[id] } };
+}

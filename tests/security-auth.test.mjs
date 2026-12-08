@@ -13,7 +13,7 @@ function authFixture({error=null,captcha=true,limit=null}={}){
  const calls=[];
  const auth={};
  for(const method of ['signInWithPassword','signUp','resetPasswordForEmail','updateUser','signOut','signInWithOAuth'])auth[method]=async input=>{calls.push({method,input});return {error,data:{url:'https://auth.example.invalid/authorize',session:{access_token:'must-never-leak'},user:{id:'student'}}};};
- auth.getUser=async()=>({data:{user:{id:'student'}}});
+ auth.getUser=async()=>{calls.push({method:'getUser'});return {data:{user:{id:'student'}}};};
  const api=load('../lib/auth-actions.ts',{
   '@/lib/exam':exam,'@/lib/guest-claim':{completeGuestClaim:async()=>null},
   '@/lib/security/site-origin':{siteOrigin:async()=>'https://testking.com'},
@@ -31,6 +31,7 @@ test('authentication requires verification and keeps session tokens on the serve
  const result=await api.passwordSignIn('student@example.invalid','password','/dashboard','verified-token');
  assert.equal(result.ok,true);assert.equal(result.next,'/dashboard');assert.equal(calls[0].input.options.captchaToken,'verified-token');
  assert.doesNotMatch(JSON.stringify(result),/must-never-leak|access_token|session/);
+ assert.equal(calls.filter(call=>call.method==='getUser').length,0,'password sign-in already returns the verified user');
  assert.equal(api.sendEmailCode,undefined);assert.equal(api.verifyEmailCode,undefined);
 });
 
