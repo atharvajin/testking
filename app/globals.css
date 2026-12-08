@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "./reference.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   --color-ink: var(--paper);
@@ -598,3 +602,139 @@ h1 {
 
 .share-card dialog input{width:100%;min-width:0}.planner-card ul{padding-left:20px;margin:20px 0}.planner-card li{margin:10px 0}
 .analytics-preferences{padding:24px;margin-block:20px}.analytics-preferences li{margin-block:12px}.analytics-consent{position:fixed;inset:auto 16px 16px;z-index:70;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:20px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);color:var(--ink);box-shadow:0 6px 32px #0002}.analytics-consent>div:first-child{flex:1 1 320px}.analytics-consent p{margin:6px 0 0;font-size:.9rem}.analytics-consent .cta-row{flex-shrink:0}@media(max-width:600px){.analytics-preferences{padding:16px}.analytics-consent{inset:auto 8px 8px;padding:16px;gap:12px;max-height:70dvh;overflow:auto}}
+
+@theme inline {
+  --font-heading: var(--font-paper);
+  --font-sans: var(--font-ui);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root, :root[data-theme] {
+  --background: var(--ds-paper);
+  --foreground: var(--ds-ink);
+  --card: var(--ds-sheet);
+  --card-foreground: var(--ds-ink);
+  --popover: var(--ds-sheet);
+  --popover-foreground: var(--ds-ink);
+  --primary: var(--ds-pen);
+  --primary-foreground: var(--ds-on-pen);
+  --secondary: var(--ds-sheet-2);
+  --secondary-foreground: var(--ds-ink);
+  --muted: var(--ds-sheet-2);
+  --muted-foreground: var(--ds-graphite);
+  --accent: var(--ds-pen-soft);
+  --accent-foreground: var(--ds-pen);
+  --destructive: var(--ds-bad);
+  --border: var(--ds-rule);
+  --input: var(--ds-rule-2);
+  --ring: var(--ds-pen);
+  --chart-1: var(--ds-pen);
+  --chart-2: var(--ds-ok);
+  --chart-3: var(--ds-bad);
+  --chart-4: var(--ds-graphite);
+  --chart-5: var(--ds-rule-2);
+  --radius: .75rem;
+  --sidebar: var(--ds-sheet);
+  --sidebar-foreground: var(--ds-ink);
+  --sidebar-primary: var(--ds-pen);
+  --sidebar-primary-foreground: var(--ds-on-pen);
+  --sidebar-accent: var(--ds-pen-soft);
+  --sidebar-accent-foreground: var(--ds-pen);
+  --sidebar-border: var(--ds-rule);
+  --sidebar-ring: var(--ds-pen);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Account forms: shadcn components share the existing ILoveMocks theme. */
+#main-content:has(> .auth-flow) { display:flex; flex-direction:column; justify-content:center; }
+.auth-flow { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,440px); align-items:center; gap:64px; width:min(1040px,100%); margin-inline:auto; padding:40px 24px; }
+.auth-flow-card { width:100%; min-width:0; }
+.auth-flow-intro { min-width:0; }
+.auth-back { display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:var(--graphite); font-size:.8rem; margin-bottom:32px; }
+.auth-back svg { width:16px; height:16px; }
+.auth-flow-intro h2 { max-width:14ch; font-size:clamp(2rem,3.4vw,2.8rem); font-weight:500; line-height:1.15; letter-spacing:-.025em; }
+.auth-flow-intro>p { max-width:40ch; color:var(--graphite); font-size:.95rem; line-height:1.8; margin-top:20px; }
+.auth-benefits { display:grid; gap:24px; padding:0; margin:32px 0 0; list-style:none; }
+.auth-benefits li { display:flex; align-items:flex-start; gap:16px; }
+.auth-benefits svg { width:20px; height:20px; flex:none; color:var(--graphite); margin-top:4px; stroke-width:1.5; }
+.auth-benefits strong { display:block; color:var(--ink); font-size:.875rem; font-weight:500; }
+.auth-benefits span { display:block; color:var(--graphite); font-size:.8rem; line-height:1.7; margin-top:4px; max-width:36ch; }
+.auth-flow [data-slot=card-title] { font-family:var(--font-paper); font-size:1.9rem; font-weight:500; letter-spacing:-.02em; line-height:1.2; }
+.auth-flow [data-slot=card-description] { line-height:1.7; }
+.auth-flow [data-slot=card-footer] { justify-content:center; line-height:1.7; }
+.auth-flow [data-slot=field-label] { flex-wrap:wrap; column-gap:4px; row-gap:0; font-size:.8rem; font-weight:500; }
+.auth-flow [data-slot=field-description] { font-size:.75rem; line-height:1.6; }
+.auth-flow [data-slot=field-group] { gap:16px; }
+.auth-flow [data-slot=input-group] { background:var(--card); }
+.auth-flow [data-slot=input-group-control] { min-height:0; }
+.auth-flow .field { max-width:100%; }
+.auth-flow .field p { font-size:.8rem; line-height:1.6; }
+.auth-text-link { color:var(--pen); text-decoration:underline; text-underline-offset:3px; }
+.auth-text-link:hover { text-decoration-thickness:2px; }
+.auth-recovery-link { justify-self:end; font-size:.8rem; }
+.legal-page { max-width:800px; padding:40px 24px; }
+.legal-page h1 { font-size:2.2rem; font-weight:500; }
+.legal-page h2 { font-size:1.25rem; font-weight:500; margin-top:32px; margin-bottom:12px; }
+.legal-page p { color:var(--graphite); line-height:1.85; margin-top:12px; }
+.legal-page a { color:var(--pen); }
+@media(max-width:800px) {
+  .auth-flow { grid-template-columns:minmax(0,480px); justify-content:center; gap:24px; padding-block:24px; }
+  .auth-flow-intro h2,.auth-flow-intro>p,.auth-benefits { display:none; }
+  .auth-back { margin:0; }
+}
+@media(max-height:760px) {
+  .auth-flow { padding-block:24px; }
+  .auth-flow-card[data-size=auth] { --card-spacing:24px; }
+}
+@media(max-width:380px) {
+  .auth-flow { padding-inline:12px; }
+  .auth-flow-card[data-size=auth] { --card-spacing:20px; }
+}

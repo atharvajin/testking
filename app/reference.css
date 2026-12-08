@@ -61,7 +61,7 @@ body.exam-mode::before{background:var(--bar)}
 img,svg{max-width:100%}
 a{color:var(--pen);text-underline-offset:3px}
 a:hover{color:var(--pen-hover)}
-button{font:inherit;color:inherit}
+button:not([data-slot]){font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
 h1[tabindex="-1"]:focus{outline:none}
 h1,h2,h3{font-stretch:112%;line-height:1.12;margin:0;letter-spacing:-.01em}
@@ -1896,7 +1896,7 @@ h1 {
 
 /* Ensure all interactive elements are touch-friendly (44px min) */
 @media (max-width: 768px) {
-  button, .btn, a[role="button"], input[type="button"], input[type="submit"] {
+  button:not([data-slot]), .btn, a[role="button"], input[type="button"], input[type="submit"] {
     min-height: 44px;
     min-width: 44px;
   }

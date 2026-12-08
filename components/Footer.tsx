@@ -24,6 +24,7 @@ const FOOTER_LINKS = [
     label: "Legal",
     items: [
       ["Privacy", "/privacy"],
+      ["Terms", "/terms"],
     ],
   },
 ];

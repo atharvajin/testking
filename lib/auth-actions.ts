@@ -11,6 +11,11 @@ const EMAIL=/^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/;
 function emailAddress(value:unknown){return typeof value==="string"&&value.length<=254&&EMAIL.test(value.trim())?value.trim().toLowerCase():null;}
 function captchaOptions(token:unknown){return typeof token==="string"&&token.length<=4096?{captchaToken:token||undefined}:{};}
 function captchaMissing(token:unknown){return Boolean(TURNSTILE_SITE_KEY)&&!(typeof token==="string"&&token.length>0&&token.length<=4096);}
+function emailDeliveryFailed(error:{code?:string;status?:number;message?:string}|null){
+  if(!error)return false;
+  return error.status===429 || /^(over_email_send_rate_limit|email_address_not_authorized)$/.test(error.code||"") || /smtp|sending.*email|email.*send|email.*rate.*limit/i.test(error.message||"");
+}
+const EMAIL_UNAVAILABLE="Email delivery is unavailable right now. Please try again later or contact manishlingesan@gmail.com.";
 const VERIFY_FAILED="Verification did not pass. Refresh the page and try again.";
 function captchaFailed(error:{message?:string}|null){return Boolean(error&&/captcha/i.test(error.message||""));}
 async function destination(next:string){
@@ -33,22 +38,6 @@ export async function passwordSignIn(email:unknown,password:unknown,next:string,
   await recordSecurityEvent("login_success");
   return destination(next);
 }
-export async function sendEmailCode(email:unknown,token:unknown){
-  const address=emailAddress(email);if(!address||captchaMissing(token))return {ok:false,error:"Enter a valid email and complete verification."};
-  const limited=await authLimit("otp");if(limited)return {ok:false as const,error:limited};
-  const client=await createClient();const {error}=await client.auth.signInWithOtp({email:address,options:{shouldCreateUser:false,...captchaOptions(token)}});
-  if(captchaFailed(error))return {ok:false,error:VERIFY_FAILED};
-  if(!error)await recordSecurityEvent("otp_requested");
-  return {ok:true,message:"If this email has an account, a sign-in code is on its way. Otherwise, create a free account."};
-}
-export async function verifyEmailCode(email:unknown,code:unknown,next:string){
-  const address=emailAddress(email);if(!address||typeof code!=="string"||!/^\d{6,8}$/.test(code.trim()))return {ok:false as const,error:"Enter the code from the email."};
-  const limited=await authLimit("login");if(limited)return {ok:false as const,error:limited};
-  const client=await createClient();const {error}=await client.auth.verifyOtp({email:address,token:code.trim(),type:"email"});
-  if(error)return {ok:false as const,error:"The code is invalid or expired. Request a new code."};
-  await recordSecurityEvent("login_success");
-  return destination(next);
-}
 export async function createAccount(name:unknown,email:unknown,password:unknown,token:unknown,termsAccepted:unknown){
   const address=emailAddress(email);
   if(!address||typeof name!=="string"||!name.trim()||name.trim().length>120||typeof password!=="string"||password.length<8||password.length>1000||captchaMissing(token))return {ok:false as const,error:"Check your details and complete verification."};
@@ -56,6 +45,7 @@ export async function createAccount(name:unknown,email:unknown,password:unknown,
   const limited=await authLimit("signup");if(limited)return {ok:false as const,error:limited};
   const client=await createClient();const {data,error}=await client.auth.signUp({email:address,password,options:{data:{full_name:name.trim(),terms_version:TERMS_VERSION},emailRedirectTo:(await siteOrigin())+"/auth/callback",...captchaOptions(token)}});
   if(captchaFailed(error))return {ok:false as const,error:VERIFY_FAILED};
+  if(emailDeliveryFailed(error))return {ok:false as const,error:EMAIL_UNAVAILABLE};
   if(error||!data.session)return {ok:false as const,message:"If this email can be registered, check its inbox to confirm your account. You can also try signing in."};
   return destination("/dashboard");
 }
@@ -64,6 +54,7 @@ export async function sendPasswordRecovery(email:unknown,token:unknown){
   const limited=await authLimit("otp");if(limited)return {ok:false as const,error:limited};
   const client=await createClient();const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo:(await siteOrigin())+"/auth/callback?next=/reset-password",...captchaOptions(token)});
   if(captchaFailed(error))return {ok:false,error:VERIFY_FAILED};
+  if(emailDeliveryFailed(error))return {ok:false,error:EMAIL_UNAVAILABLE};
   return {ok:true,message:"If an account exists for this email, a reset link is on its way. Open it in this browser."};
 }
 export async function updateOwnPassword(password:unknown,confirm:unknown){

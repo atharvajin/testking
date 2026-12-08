@@ -12,7 +12,7 @@ const exam=load('../lib/exam.ts');
 function authFixture({error=null,captcha=true,limit=null}={}){
  const calls=[];
  const auth={};
- for(const method of ['signInWithPassword','signInWithOtp','verifyOtp','signUp','resetPasswordForEmail','updateUser','signOut','signInWithOAuth'])auth[method]=async input=>{calls.push({method,input});return {error,data:{url:'https://auth.example.invalid/authorize',session:{access_token:'must-never-leak'},user:{id:'student'}}};};
+ for(const method of ['signInWithPassword','signUp','resetPasswordForEmail','updateUser','signOut','signInWithOAuth'])auth[method]=async input=>{calls.push({method,input});return {error,data:{url:'https://auth.example.invalid/authorize',session:{access_token:'must-never-leak'},user:{id:'student'}}};};
  auth.getUser=async()=>({data:{user:{id:'student'}}});
  const api=load('../lib/auth-actions.ts',{
   '@/lib/exam':exam,'@/lib/guest-claim':{completeGuestClaim:async()=>null},
@@ -31,18 +31,18 @@ test('authentication requires verification and keeps session tokens on the serve
  const result=await api.passwordSignIn('student@example.invalid','password','/dashboard','verified-token');
  assert.equal(result.ok,true);assert.equal(result.next,'/dashboard');assert.equal(calls[0].input.options.captchaToken,'verified-token');
  assert.doesNotMatch(JSON.stringify(result),/must-never-leak|access_token|session/);
- assert.equal((await api.verifyEmailCode('student@example.invalid','12345','/dashboard')).ok,false);
+ assert.equal(api.sendEmailCode,undefined);assert.equal(api.verifyEmailCode,undefined);
 });
 
-test('OTP and recovery replies do not reveal whether an email exists',async()=>{
- for(const method of ['sendEmailCode','sendPasswordRecovery']){
+test('recovery replies do not reveal whether an email exists',async()=>{
+ for(const method of ['sendPasswordRecovery']){
   const existing=authFixture(),missing=authFixture({error:{message:'User not found'}});
   const a=await existing.api[method]('student@example.invalid','captcha');
   const b=await missing.api[method]('student@example.invalid','captcha');
   assert.equal(JSON.stringify(a),JSON.stringify(b));assert.equal(a.ok,true);
  }
  const blocked=authFixture({error:{message:'captcha verification failed'}});
- assert.equal((await blocked.api.sendEmailCode('student@example.invalid','captcha')).ok,false);
+ assert.equal((await blocked.api.sendPasswordRecovery('student@example.invalid','captcha')).ok,false);
 });
 
 test('password changes revoke all sessions and recovery redirects stay on the current trusted domain',async()=>{
@@ -90,4 +90,16 @@ test('signup requires recorded terms consent and per-address limits stop repeate
  assert.equal(result.ok,false);
  assert.match(result.error,/Too many attempts/);
  assert.equal(limited.calls.length,0);
+});
+
+
+test('email delivery outages are not reported as successful recovery or signup',async()=>{
+ for(const error of [{code:'email_address_not_authorized'},{status:429},{code:'unexpected_failure',message:'Error sending recovery email'}]){
+  const {api}=authFixture({error});
+  const recovery=await api.sendPasswordRecovery('student@example.invalid','captcha');
+  assert.equal(recovery.ok,false);assert.match(recovery.error,/Email delivery is unavailable/);
+  const signup=await api.createAccount('Student','student@example.invalid','password123','captcha',true);
+  assert.equal(signup.ok,false);assert.match(signup.error,/Email delivery is unavailable/);
+  assert.doesNotMatch(JSON.stringify(recovery),/student@example|smtp_pass|access_token/);
+ }
 });

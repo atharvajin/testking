@@ -2,105 +2,63 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {createAccount} from "@/lib/auth-actions";
+import { createAccount } from "@/lib/auth-actions";
+import AuthFrame from "@/components/AuthFrame";
 import Captcha from "@/components/Captcha";
+import PasswordField from "@/components/PasswordField";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [captcha,setCaptcha]=useState(""),[captchaReset,setCaptchaReset]=useState(0);
-  const [terms,setTerms]=useState(false);
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    setMessage(null);
+  const [captcha, setCaptcha] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const [terms, setTerms] = useState(false);
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true); setError(""); setMessage("");
     try {
-      const result=await createAccount(name,email,password,captcha,terms);
-      if(!result.ok){if("error" in result)setError(result.error||null);if("message" in result)setMessage(result.message||null);return;}
-      router.push(result.next);router.refresh();
-    } catch {
-      setError("Could not connect. Please try again.");
-    } finally {
-      setBusy(false);setCaptcha("");setCaptchaReset(n=>n+1);
-    }
+      const result = await createAccount(form.get("name"), form.get("email"), form.get("password"), captcha, terms);
+      if (!result.ok) {
+        if ("error" in result) setError(result.error || "");
+        if ("message" in result) setMessage(result.message || "");
+        return;
+      }
+      router.push(result.next); router.refresh();
+    } catch { setError("Could not connect. Please try again."); }
+    finally { setBusy(false); setCaptcha(""); setCaptchaReset(value => value + 1); }
   }
-  return (
-    <div className="auth-page">
-      <section className="sheet auth-card">
-        <span className="chip">Free account · No card</span>
-        <h1>A fresh answer sheet.</h1>
-        <p className="muted">
-          Create your account. Every mock, result and solution is included.
-        </p>
-        <form className="auth-form" onSubmit={onSubmit}>
-          <div className="field">
-            <label htmlFor="name">Your name</label>
-            <input
-              id="name"
-              autoComplete="name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="How should we address you?"
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="email">Email address</label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
-            />
-          </div>
-          {error && (
-            <p className="notice error" role="alert">
-              {error}
-            </p>
-          )}
-          <label className="small muted" style={{display:"flex",gap:8,alignItems:"flex-start"}}>
-            <input type="checkbox" checked={terms} onChange={(e)=>setTerms(e.target.checked)} required style={{marginTop:3}} />
-            <span>I agree to the <Link className="inline-link" href="/terms">Terms</Link> and <Link className="inline-link" href="/privacy">Privacy Policy</Link>.</span>
-          </label>
-          {message && (
-            <p className="notice success" role="status">
-              {message}
-            </p>
-          )}
-          <button className="btn btn-pen" disabled={busy}>
-            {busy ? "Creating account…" : "Create free account"}
-          </button>
-        </form>
+  return <AuthFrame title="Create your account" description="Free practice, saved results and your own mistake notebook." footer={<p>Already have an account? <Link className="auth-text-link" href="/login">Sign in</Link></p>}>
+    <form onSubmit={onSubmit} aria-busy={busy}>
+      <FieldGroup>
+        <Field data-disabled={busy || undefined}>
+          <FieldLabel htmlFor="signup-name">Your name</FieldLabel>
+          <Input id="signup-name" name="name" autoComplete="name" placeholder="Your full name" maxLength={120} required disabled={busy}/>
+        </Field>
+        <Field data-disabled={busy || undefined}>
+          <FieldLabel htmlFor="signup-email">Email address</FieldLabel>
+          <Input id="signup-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required disabled={busy}/>
+        </Field>
+        <PasswordField id="signup-password" name="password" autoComplete="new-password" placeholder="Create a password" description="Use at least 8 characters." minLength={8} maxLength={1000} required disabled={busy}/>
+        <Field orientation="horizontal" data-disabled={busy || undefined}>
+          <Checkbox id="signup-terms" checked={terms} onCheckedChange={value => setTerms(value === true)} required disabled={busy}/>
+          <FieldLabel htmlFor="signup-terms"><span>I agree to the <Link className="auth-text-link" href="/terms">Terms</Link> and <Link className="auth-text-link" href="/privacy">Privacy Policy</Link>.</span></FieldLabel>
+        </Field>
         <Captcha key={captchaReset} onToken={setCaptcha}/>
-        <p className="auth-switch muted small">
-          Already have an account?{" "}
-          <Link className="inline-link" href="/login">
-            Sign in
-          </Link>
-        </p>
-      </section>
-    </div>
-  );
+        {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+        {message && <Alert role="status"><AlertTitle>Check your inbox</AlertTitle><AlertDescription>{message}</AlertDescription></Alert>}
+        <Button size="lg" type="submit" disabled={busy || !captcha || !terms}>
+          {busy && <Spinner data-icon="inline-start"/>}{busy ? "Creating account…" : "Create free account"}
+        </Button>
+      </FieldGroup>
+    </form>
+  </AuthFrame>;
 }
