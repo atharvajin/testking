@@ -53,7 +53,7 @@ jobs:
           sha256sum out/recovery.tar.gpg > out/recovery.tar.gpg.sha256
           echo "Encrypted recovery archive verified. This is an integrity check, not a full managed-project restore."
       - name: Store only the encrypted package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: recovery-backup-${{ github.run_id }}
           path: |
