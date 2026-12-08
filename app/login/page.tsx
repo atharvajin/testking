@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import AuthFrame from "@/components/AuthFrame";
 import Captcha from "@/components/Captcha";
 import PasswordField from "@/components/PasswordField";
@@ -10,14 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Field, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
-import { passwordSignIn, googleSignIn } from "@/lib/auth-actions";
+import { googleSignIn } from "@/lib/auth-actions";
 import { safeNext } from "@/lib/exam";
 
 function LoginForm() {
-  const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [error, setError] = useState("");
   const [captcha, setCaptcha] = useState("");
   const [captchaReset, setCaptchaReset] = useState(0);
@@ -27,10 +27,17 @@ function LoginForm() {
     let navigating = false;
     setBusy(true); setError("");
     try {
-      const result = await passwordSignIn(form.get("email"), form.get("password"), next, captcha);
+      const response = await fetch("/api/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.get("email"), password: form.get("password"), next, captcha }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const result = await response.json();
       if (!result.ok) { setError(result.error); return; }
       navigating = true;
-      router.replace(result.next);
+      setOpening(true);
+      // One fresh authenticated render, without re-rendering the login form first.
+      window.location.replace(safeNext(result.next));
     } catch { setError("Could not connect. Please try again."); }
     finally { if (!navigating) { setBusy(false); setCaptcha(""); setCaptchaReset(value => value + 1); } }
   }
@@ -47,7 +54,7 @@ function LoginForm() {
       <Captcha key={captchaReset} onToken={setCaptcha}/>
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       <Button type="submit" size="lg" disabled={busy || !captcha}>
-        {busy && <Spinner data-icon="inline-start"/>}{busy ? "Signing in…" : "Sign in"}
+        {busy && <Spinner data-icon="inline-start"/>}{opening ? "Opening your account…" : busy ? "Signing in…" : "Sign in"}
       </Button>
       {process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1" && <>
         <FieldSeparator>Or</FieldSeparator>

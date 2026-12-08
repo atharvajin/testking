@@ -11,19 +11,46 @@ function load(file,modules={},env={}){
 const exam=load('../lib/exam.ts');
 function authFixture({error=null,captcha=true,limit=null}={}){
  const calls=[];
+ const deferred=[];
+ let audits=0;
  const auth={};
  for(const method of ['signInWithPassword','signUp','resetPasswordForEmail','updateUser','signOut','signInWithOAuth'])auth[method]=async input=>{calls.push({method,input});return {error,data:{url:'https://auth.example.invalid/authorize',session:{access_token:'must-never-leak'},user:{id:'student'}}};};
  auth.getUser=async()=>{calls.push({method:'getUser'});return {data:{user:{id:'student'}}};};
  const api=load('../lib/auth-actions.ts',{
+  'next/server':{after:callback=>deferred.push(callback)},
   '@/lib/exam':exam,'@/lib/guest-claim':{completeGuestClaim:async()=>null},
   '@/lib/security/site-origin':{siteOrigin:async()=>'https://testking.com'},
-  '@/lib/security/auth-limit':{authLimit:async()=>limit,recordSecurityEvent:async()=>{}},
+  '@/lib/security/auth-limit':{authLimit:async()=>limit,recordSecurityEvent:async()=>{audits++;}},
   '@/lib/legal':{TERMS_VERSION:'2026-12-07'},
   '@/lib/captcha':{TURNSTILE_SITE_KEY:captcha?'public-site-key':''},
   '@/lib/supabase/server':{createClient:async()=>({auth,from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:false,is_banned:false},error:null})})})})})},
  },{NEXT_PUBLIC_TURNSTILE_SITE_KEY:captcha?'public-site-key':''});
- return {api,calls};
+ return {api,calls,deferred,audits:()=>audits};
 }
+
+test('successful login records its audit after the response instead of blocking navigation',async()=>{
+ const fixture=authFixture();
+ assert.equal((await fixture.api.passwordSignIn('student@example.invalid','password','/dashboard','captcha')).ok,true);
+ assert.equal(fixture.audits(),0);
+ assert.equal(fixture.deferred.length,1);
+ await fixture.deferred[0]();
+ assert.equal(fixture.audits(),1);
+});
+
+test('login endpoint rejects foreign requests and returns only the safe destination',async()=>{
+ let calls=0;
+ const {POST}=load('../app/api/auth/login/route.ts',{
+  'next/server':{NextResponse:{json:(body,options)=>({body,...options})}},
+  '@/lib/security/csp':load('../lib/security/csp.ts'),
+  '@/lib/auth-actions':{passwordSignIn:async()=>{calls++;return {ok:true,next:'/dashboard'};}},
+ });
+ const request=origin=>({url:'https://testking.com/api/auth/login',headers:new Headers({'origin':origin,'sec-fetch-site':'same-origin'}),json:async()=>({email:'student@example.invalid',password:'password',captcha:'verified',next:'/dashboard'})});
+ assert.equal((await POST(request('https://foreign.invalid'))).status,403);
+ assert.equal(calls,0);
+ const success=await POST(request('https://testking.com'));
+ assert.equal(success.status,200); assert.equal(success.body.next,'/dashboard');
+ assert.equal(success.headers['Cache-Control'],'private, no-store');
+});
 
 test('authentication requires verification and keeps session tokens on the server',async()=>{
  const {api,calls}=authFixture();

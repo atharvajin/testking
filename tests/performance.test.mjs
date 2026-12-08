@@ -20,6 +20,9 @@ test("authenticated clients and user lookups are reused only within a render req
   let user = "student-a";
   let lookups = 0;
   let blocked = false;
+  let missing = false;
+  let invalid = false;
+  let profiles = 0;
   const cache = fn => (...args) => {
     if (!request.has(fn)) request.set(fn, fn(...args));
     return request.get(fn);
@@ -31,10 +34,10 @@ test("authenticated clients and user lookups are reused only within a render req
       return { getAll: () => [{ name: "session", value: id }], set: () => {} };
     } },
     "@supabase/ssr": { createServerClient: (_url, _key, options) => {
-      const builder = { select: () => builder, eq: () => builder, maybeSingle: async () => ({ data: { is_banned: blocked }, error: null }) };
-      return { from: () => builder, auth: { getUser: async () => {
+      const builder = { select: () => builder, eq: () => builder, maybeSingle: async () => { profiles++; return { data: missing ? null : { is_banned: blocked }, error: null }; } };
+      return { from: () => builder, auth: { getClaims: async () => {
         lookups++;
-        return { data: { user: { id: options.cookies.getAll()[0].value } } };
+        return { data: invalid ? null : { claims: { sub: options.cookies.getAll()[0].value } }, error: invalid ? { message: "Invalid JWT" } : null };
       } } };
     } },
   });
@@ -44,6 +47,7 @@ test("authenticated clients and user lookups are reused only within a render req
   assert.equal(first.data.user.id, "student-a");
   assert.equal(first, repeated);
   assert.equal(lookups, 1);
+  assert.equal(profiles, 1, "header and page share the live account check");
   request = new Map();
   user = "student-b";
   assert.equal((await api.getUser()).data.user.id, "student-b");
@@ -51,6 +55,12 @@ test("authenticated clients and user lookups are reused only within a render req
   request = new Map();
   blocked = true;
   assert.equal((await api.getUser()).data.user, null);
+  request = new Map(); blocked = false; missing = true;
+  assert.equal((await api.getUser()).data.user, null, "revoked sessions cannot read their profile through RLS");
+  request = new Map(); invalid = true;
+  const previous = profiles;
+  assert.equal((await api.getUser()).data.user, null);
+  assert.equal(profiles, previous, "invalid JWTs stop before private queries");
 });
 
 test("the shared catalog cache uses anonymous credentials and excludes private tests and sections", async () => {

@@ -7,12 +7,10 @@ type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
 const PROTECTED = ["/account", "/dashboard", "/planner", "/exam", "/results", "/notebook", "/admin", "/analysis", "/leaderboard", "/personalized-mock"];
 
-const STUDENT_ONLY = ["/dashboard", "/exams", "/planner", "/notebook", "/results", "/analysis", "/leaderboard", "/exam", "/tests", "/personalized-mock", "/incorrect-questions"];
-
 export async function updateSession(request: NextRequest,forwarded:Headers=new Headers(request.headers)) {
   let response = NextResponse.next({ request:{headers:forwarded} });
   // Public telemetry checks consent and rate limits in its handler; it needs no account lookup.
-  if (request.nextUrl.pathname === "/api/analytics/heatmap" || (request.nextUrl.pathname === "/api/consent" && request.method === "GET")) return response;
+  if (request.nextUrl.pathname === "/api/analytics/heatmap" || request.nextUrl.pathname === "/api/auth/login" || (request.nextUrl.pathname === "/api/consent" && request.method === "GET")) return response;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -34,14 +32,15 @@ export async function updateSession(request: NextRequest,forwarded:Headers=new H
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub, email: data.claims.email, is_anonymous: data.claims.is_anonymous === true } : null;
 
   const path = request.nextUrl.pathname;
   const preview = request.nextUrl.searchParams.get("_heatmap_preview") === "1";
   let previewAllowed = false;
-  if (user) {
+  // Normal pages verify account status in getUser and private APIs enforce RLS.
+  // Only admin/preview routing needs the profile here as well.
+  if (user && (preview || path === "/admin" || path.startsWith("/admin/"))) {
     const { data: profile } = await supabase.from("profiles").select("is_banned, is_admin").eq("id", user.id).maybeSingle();
     if (profile?.is_banned) {
       await supabase.auth.signOut();

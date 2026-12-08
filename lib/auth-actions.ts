@@ -6,6 +6,7 @@ import {siteOrigin} from "@/lib/security/site-origin";
 import {authLimit,recordSecurityEvent} from "@/lib/security/auth-limit";
 import {TERMS_VERSION} from "@/lib/legal";
 import {TURNSTILE_SITE_KEY} from "@/lib/captcha";
+import { after } from "next/server";
 
 const EMAIL=/^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/;
 function emailAddress(value:unknown){return typeof value==="string"&&value.length<=254&&EMAIL.test(value.trim())?value.trim().toLowerCase():null;}
@@ -35,7 +36,8 @@ export async function passwordSignIn(email:unknown,password:unknown,next:string,
   const client=await createClient();const {data,error}=await client.auth.signInWithPassword({email:address,password,options:captchaOptions(token)});
   if(captchaFailed(error))return {ok:false as const,error:VERIFY_FAILED};
   if(error)return {ok:false as const,error:"The email or password is incorrect, or verification expired."};
-  const [result]=await Promise.all([destination(next,data?.user??undefined,client),recordSecurityEvent("login_success")]);
+  const result=await destination(next,data?.user??undefined,client);
+  after(() => recordSecurityEvent("login_success", client));
   return result;
 }
 export async function createAccount(name:unknown,email:unknown,password:unknown,token:unknown,termsAccepted:unknown){

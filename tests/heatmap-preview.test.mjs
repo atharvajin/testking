@@ -8,7 +8,7 @@ const analytics=load('../lib/site-analytics.ts',{});
 function setup({admin=false,level='aal1',signedIn=true}={}) {
  const jar=()=>({getAll:()=>[],set:()=>{},has:()=>false});
  const NextResponse={next:opts=>({kind:'next',forwarded:opts.request.headers,cookies:jar()}),json:(_body,opts)=>({status:opts.status}),redirect:url=>({kind:'redirect',url:String(url),cookies:jar()})};
- return load('../lib/supabase/middleware.ts',{'next/server':{NextResponse},'@/lib/guest-access':{isGuest:()=>false},'@/lib/site-analytics':analytics,'@supabase/ssr':{createServerClient:()=>({auth:{getUser:async()=>({data:{user:signedIn?{id:'admin-id'}:null}}),mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level}})}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:admin,is_banned:false}})})})})})}});
+ return load('../lib/supabase/middleware.ts',{'next/server':{NextResponse},'@/lib/guest-access':{isGuest:()=>false},'@/lib/site-analytics':analytics,'@supabase/ssr':{createServerClient:()=>({auth:{getClaims:async()=>({data:{claims:signedIn?{sub:'admin-id'}:null}}),mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level}})}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:admin,is_banned:false}})})})})})}});
 }
 const request=path=>({nextUrl:new URL('https://testking.com'+path),headers:new Headers(),cookies:{getAll:()=>[]}});
 test('live preview requires a registered admin with MFA and rejects private routes',async()=>{
@@ -22,4 +22,18 @@ test('preview database client never forwards signed-in cookies',async()=>{
  let options;
  const api=load('../lib/supabase/server.ts',{'react':{cache:fn=>fn},'next/headers':{headers:async()=>({get:()=> '1'}),cookies:async()=>({getAll:()=>[{name:'auth',value:'private'}],set:()=>{}})},'@supabase/ssr':{createServerClient:(_url,_key,config)=>{options=config;return {};}}},{AbortSignal});
  await api.createClient();assert.equal(options.cookies.getAll().length,0);
+});
+
+test('ordinary navigation does not repeat the page account lookup and login authenticates only in its handler',async()=>{
+ let profiles=0,claims=0;
+ const jar={getAll:()=>[],has:()=>false,set:()=>{}};
+ const api=load('../lib/supabase/middleware.ts',{
+  'next/server':{NextResponse:{next:()=>({kind:'next',cookies:jar})}},
+  '@/lib/guest-access':{isGuest:()=>false},'@/lib/site-analytics':analytics,
+  '@supabase/ssr':{createServerClient:()=>({auth:{getClaims:async()=>{claims++;return {data:{claims:{sub:'student'}}};}},from:()=>{profiles++;throw Error('Unexpected duplicate profile read');}})},
+ });
+ assert.equal((await api.updateSession(request('/dashboard'))).kind,'next');
+ assert.equal(claims,1);assert.equal(profiles,0);
+ assert.equal((await api.updateSession(request('/api/auth/login'))).kind,'next');
+ assert.equal(claims,1,'login must not validate the old session before signing in');
 });
