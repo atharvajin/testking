@@ -22,7 +22,7 @@ export function chooseAnalyticsConsent(value: Exclude<AnalyticsConsent, null>) {
 }
 
 async function syncConsent(value: Exclude<AnalyticsConsent, null>) {
-  try { const response = await fetch('/api/consent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ granted: value === 'accepted' }), credentials: 'same-origin' }); return response.ok && (await response.json()).granted === true; } catch { return false; }
+  try { const response = await fetch('/api/consent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ granted: value === 'accepted' }), credentials: 'same-origin', signal: AbortSignal.timeout(8000) }); return response.ok && (await response.json()).granted === true; } catch { return false; }
 }
 
 export default function SiteAnalytics() {
@@ -49,7 +49,7 @@ export default function SiteAnalytics() {
     const allowed = () => readAnalyticsConsent() === "accepted" && !browserPrivacyOptOut(navigator) && window.self === window.top;
     if (ready && analyticsPage(path) && consent === "accepted" && !optedOut && window.self === window.top) {
       consentSync ??= syncConsent("accepted");
-      void consentSync.then(ok => { if (ok && !disposed && allowed()) stop = startHeatmapCollector(path, allowed); });
+      void consentSync.then(ok => { if (!ok) consentSync = null; if (ok && !disposed && allowed()) stop = startHeatmapCollector(path, allowed); });
     }
     return () => { disposed = true; stop?.(); };
   }, [path, consent, ready, optedOut]);

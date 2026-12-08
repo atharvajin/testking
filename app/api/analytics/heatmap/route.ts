@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHmac, randomBytes } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { validateHeatBatch } from "@/lib/first-party-heatmaps";
-const rateSalt = process.env.SECURITY_IP_SALT || randomBytes(32).toString("hex");
+import { heatmapNetwork } from "@/lib/heatmap-network";
 
 export async function POST(req: NextRequest) {
   const respond = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
   if (req.cookies.get("ilovemocks_analytics")?.value !== "accepted" || req.headers.get("sec-gpc") === "1" || req.headers.get("dnt") === "1") return respond({ error: "consent_required" }, 403);
-  const address = (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown").split(",")[0].trim();
-  const network = createHmac("sha256", rateSalt).update(`${new Date().toISOString().slice(0, 10)}:${address}`).digest("hex");
+  const network = heatmapNetwork(req.headers);
   const fail = async (code: string, status: number) => {
     try { const client = await createClient(); await client.rpc("note_heatmap_failure", { p_network: network, p_code: code }); } catch { console.error("Heatmap diagnostics unavailable"); }
     return respond({ error: code }, status);

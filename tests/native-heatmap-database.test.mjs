@@ -39,5 +39,18 @@ test('heatmap SQL deduplicates retries, updates scroll reach, isolates layouts, 
   assert.equal(Number((await db.query('select rejected from telemetry.hm_health')).rows[0].rejected),1);
   await db.query("select public.note_heatmap_failure($1,'invalid_batch')",['b'.repeat(64)]);
   assert.equal(Number((await db.query('select failures from telemetry.hm_health')).rows[0].failures),1);
+  await db.exec(`create schema auth;create function auth.uid() returns uuid language sql as $$select '11111111-1111-4111-8111-111111111111'::uuid$$;
+   create function private.ensure_active_user() returns void language plpgsql as $$begin if current_setting('test.active',true) is distinct from 'true' then raise exception 'Please sign in again';end if;end$$;
+   create table public.consent_records(user_id uuid,purpose text,granted boolean,policy_version text,constraint consent_records_policy_version_check check(policy_version ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));`);
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261208120240_support_consent_policy_revisions.sql',import.meta.url),'utf8'));
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261208121423_scope_heatmap_health_updates.sql',import.meta.url),'utf8'));
+  const privacyVersion=readFileSync(new URL('../lib/legal.ts',import.meta.url),'utf8').match(/PRIVACY_VERSION = "([^"]+)"/)[1];
+  await db.exec("set test.active='true'");
+  await db.query("select public.record_consent('analytics',true,$1)",[privacyVersion]);
+  await db.query("select public.record_consent('terms',true,'2026-12-08')");
+  assert.equal((await db.query('select count(*)::int n from public.consent_records')).rows[0].n,2);
+  await assert.rejects(db.query("select public.record_consent('analytics',true,'anything')"),/Invalid consent/);
+  await db.query("select public.note_heatmap_failure($1,'consent_unavailable')",['c'.repeat(64)]);
+  assert.equal((await db.query('select last_error from telemetry.hm_health')).rows[0].last_error,'consent_unavailable');
  } finally { await db.close(); }
 });
