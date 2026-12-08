@@ -68,8 +68,8 @@ export default function SiteAnalytics() {
 
   if (!ready || !key || !analyticsPage(path) || optedOut || consent !== null) return null;
   return <aside className="analytics-consent" aria-label="Optional analytics" data-ph-no-capture>
-    <div><b>Help improve ILoveMocks?</b><p>Allow optional click and scroll analytics on public pages. No exam answers, form values or session recordings are collected. <Link href="/analytics-preferences">Your choices</Link></p></div>
-    <div className="cta-row"><button className="btn btn-pen btn-sm" onClick={() => chooseAnalyticsConsent("accepted")}>Allow analytics</button><button className="btn btn-ghost btn-sm" onClick={() => chooseAnalyticsConsent("declined")}>No thanks</button></div>
+    <div><b>Optional analytics</b><p>Click and scroll heatmaps help us improve practice pages. We exclude answers, form values and session recordings. <Link href="/analytics-preferences">Privacy choices</Link></p></div>
+    <div className="analytics-consent-actions"><button onClick={() => chooseAnalyticsConsent("declined")}>No thanks</button><button onClick={() => chooseAnalyticsConsent("accepted")}>Allow analytics</button></div>
   </aside>;
 }
 

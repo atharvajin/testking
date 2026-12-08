@@ -601,7 +601,14 @@ h1 {
 .nav .nav-admin-link{display:none}@media(max-width:860px){.nav .nav-admin-link{display:block}.head-actions>a[href="/admin"]{display:none}}
 
 .share-card dialog input{width:100%;min-width:0}.planner-card ul{padding-left:20px;margin:20px 0}.planner-card li{margin:10px 0}
-.analytics-preferences{padding:24px;margin-block:20px}.analytics-preferences li{margin-block:12px}.analytics-consent{position:fixed;inset:auto 16px 16px;z-index:70;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:20px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);color:var(--ink);box-shadow:0 6px 32px #0002}.analytics-consent>div:first-child{flex:1 1 320px}.analytics-consent p{margin:6px 0 0;font-size:.9rem}.analytics-consent .cta-row{flex-shrink:0}@media(max-width:600px){.analytics-preferences{padding:16px}.analytics-consent{inset:auto 8px 8px;padding:16px;gap:12px;max-height:70dvh;overflow:auto}}
+.analytics-preferences{padding:24px;margin-block:20px}.analytics-preferences li{margin-block:12px}
+.analytics-consent{position:fixed;right:16px;bottom:16px;z-index:70;width:min(400px,calc(100% - 32px));padding:16px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);color:var(--ink);box-shadow:0 4px 18px #0000000d;max-height:calc(100dvh - 32px);overflow:auto}
+.analytics-consent b{font-size:.85rem;font-weight:600}.analytics-consent p{margin:6px 0 12px;font-size:.8rem;line-height:1.65;color:var(--graphite)}
+.analytics-consent p a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.analytics-consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.analytics-consent-actions button{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);font-size:.8rem;font-weight:500}
+.analytics-consent-actions button:hover{background:var(--sheet-2)}.analytics-consent-actions button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media(max-width:600px){.analytics-preferences{padding:16px}.analytics-consent{right:12px;bottom:12px;width:calc(100% - 24px);max-width:400px;max-height:calc(100dvh - 24px)}}
 
 @theme inline {
   --font-heading: var(--font-paper);
