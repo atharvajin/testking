@@ -6,14 +6,15 @@ import ts from 'typescript';
 
 function load(file,modules={},env={}){
  const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
- const exports={};runInNewContext(outputText,{exports,require:name=>{if(!(name in modules))throw Error(name);return modules[name];},URL,process:{env},Buffer});return exports;
+ const exports={};runInNewContext(outputText,{exports,require:name=>{if(!(name in modules))throw Error(name);return modules[name];},URL,process:{env},Buffer,performance,console});return exports;
 }
 const exam=load('../lib/exam.ts');
-function authFixture({error=null,captcha=true,limit=null}={}){
+function authFixture({error=null,captcha=true,limit=null,admin=false,level='aal1'}={}){
  const calls=[];
  const deferred=[];
  let audits=0;
  const auth={};
+ auth.mfa={getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level},error:null})};
  for(const method of ['signInWithPassword','signUp','resetPasswordForEmail','updateUser','signOut','signInWithOAuth'])auth[method]=async input=>{calls.push({method,input});return {error,data:{url:'https://auth.example.invalid/authorize',session:{access_token:'must-never-leak'},user:{id:'student'}}};};
  auth.getUser=async()=>{calls.push({method:'getUser'});return {data:{user:{id:'student'}}};};
  const api=load('../lib/auth-actions.ts',{
@@ -23,7 +24,7 @@ function authFixture({error=null,captcha=true,limit=null}={}){
   '@/lib/security/auth-limit':{authLimit:async()=>limit,recordSecurityEvent:async()=>{audits++;}},
   '@/lib/legal':{TERMS_VERSION:'2026-12-07'},
   '@/lib/captcha':{TURNSTILE_SITE_KEY:captcha?'public-site-key':''},
-  '@/lib/supabase/server':{createClient:async()=>({auth,from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:false,is_banned:false},error:null})})})})})},
+  '@/lib/supabase/server':{createClient:async()=>({auth,from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:admin,is_banned:false},error:null})})})})})},
  },{NEXT_PUBLIC_TURNSTILE_SITE_KEY:captcha?'public-site-key':''});
  return {api,calls,deferred,audits:()=>audits};
 }
@@ -35,6 +36,15 @@ test('successful login records its audit after the response instead of blocking 
  assert.equal(fixture.deferred.length,1);
  await fixture.deferred[0]();
  assert.equal(fixture.audits(),1);
+});
+
+test('admin sign-in goes straight to MFA when required and keeps verified admin destinations',async()=>{
+ for(const next of ['/dashboard','/admin','/admin/heatmaps']){
+  const pending=authFixture({admin:true});
+  assert.equal((await pending.api.passwordSignIn('admin@example.invalid','password',next,'captcha')).next,'/account/security');
+  const verified=authFixture({admin:true,level:'aal2'});
+  assert.equal((await verified.api.passwordSignIn('admin@example.invalid','password',next,'captcha')).next,next==='/dashboard'?'/admin':next);
+ }
 });
 
 test('login endpoint rejects foreign requests and returns only the safe destination',async()=>{
@@ -112,7 +122,7 @@ test('student accounts cannot invoke authenticator setup actions',async()=>{
   '@/lib/supabase/server':{getUser:async()=>({data:{user:{id:'student'}}}),createClient:async()=>({
    from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:false,is_banned:false}})})})}),
    auth:{mfa:{enroll:()=>{calls++;},listFactors:()=>{calls++;}}},
-  })},
+  }),getProfile:async()=>({data:{is_admin:false,is_banned:false}})},
  });
  await assert.rejects(api.enrollAuthenticator(),/administrators only/);
  await assert.rejects(api.accountSecurityState(),/administrators only/);

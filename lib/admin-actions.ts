@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -21,7 +22,7 @@ export async function getAdminDashboard(): Promise<AdminDashboard> {
     throw new Error("Could not load the admin console.");
   }
   if (!data) throw new Error("Could not load the admin console.");
-  await supabase.rpc("record_security_audit", { p_event: "admin_view" });
+  after(async () => { const {error}=await supabase.rpc("record_security_audit", { p_event: "admin_view" }); if(error)console.error("Admin audit failed",{code:error.code}); });
   return data as AdminDashboard;
 }
 export async function getSecurityAlerts(): Promise<SecurityAlert[]> {
@@ -48,7 +49,7 @@ export async function getAdminUsers(page = 1): Promise<AdminUsersPage> {
     throw new Error("Could not load the users list.");
   }
   if (!data) throw new Error("Could not load the users list.");
-  await supabase.rpc("record_security_audit", { p_event: "admin_view" });
+  after(async () => { const {error}=await supabase.rpc("record_security_audit", { p_event: "admin_view" }); if(error)console.error("Admin audit failed",{code:error.code}); });
   return data as AdminUsersPage;
 }
 export async function toggleBlockUser(userId: string, block: boolean): Promise<AdminActionResult> {

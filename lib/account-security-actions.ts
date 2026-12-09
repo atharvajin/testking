@@ -1,10 +1,10 @@
 "use server";
-import {createClient,getUser} from "@/lib/supabase/server";
+import {createClient,getUser,getProfile} from "@/lib/supabase/server";
 import {isGuest} from "@/lib/guest-access";
 import {UUID} from "@/lib/exam";
 async function ownAccount(){
  const {data:{user}}=await getUser();if(!user||isGuest(user))throw new Error("Sign in to a registered account first.");
- const client=await createClient();const {data,error}=await client.from("profiles").select("is_admin,is_banned").eq("id",user.id).maybeSingle();
+ const client=await createClient();const {data,error}=await getProfile(user.id);
  if(error||!data?.is_admin||data.is_banned)throw new Error("Authenticator setup is available to administrators only.");
  return client;
 }

@@ -15,6 +15,7 @@ function setup() {
   let response={data:null,error:null};
   let user={id:"91000000-0000-4000-8000-000000000001"};
   const api=load("../lib/admin-actions.ts",{
+    "next/server":{after:()=>{}},
     "next/navigation":{redirect:path=>{throw new Error("redirect:"+path);}},
     "next/cache":{revalidatePath:path=>invalidations.push(path),revalidateTag:tag=>invalidations.push(tag)},
     "@/lib/catalog":{CATALOG_TAG:"catalog"},

@@ -2,20 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getExam, getSections, getTestsForExam, getAttemptsForUser } from "@/lib/queries";
 
-// Cache exam series page for 1 hour (ISR)
+// Public catalog data is cached; attempts stay private and live.
 export const dynamic = "force-dynamic";
 import { ExamPattern } from "@/components/ExamPattern";
 import TestTable from "@/components/TestTable";
 export default async function ExamSeries({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ type?: string; q?: string }>;
 }) {
   const { slug } = await params;
-  const exam = await getExam(slug);
+  const [exam, filters, attempts] = await Promise.all([getExam(slug), searchParams, getAttemptsForUser()]);
   if (!exam) notFound();
+  const kind = typeof filters.type === "string" ? filters.type : "all";
+  const search = typeof filters.q === "string" ? filters.q.slice(0,120) : "";
   const tests = await getTestsForExam(exam.id);
-  const attempts=await getAttemptsForUser();
   const first = tests.find((t) => t.status === "live");
   const sections = first ? await getSections(first.id) : [];
   return (
@@ -35,7 +37,7 @@ export default async function ExamSeries({
         </span>
       </div>
       {exam.status === "live" ? (
-        <TestTable tests={tests} attempts={attempts} />
+        <TestTable key={kind+":"+search} tests={tests} attempts={attempts.filter(attempt=>tests.some(test=>test.id===attempt.test_id))} initialKind={kind} initialSearch={search}/>
       ) : (
         <div className="empty">
           <h3>This series is on its way.</h3>

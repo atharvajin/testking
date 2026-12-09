@@ -27,17 +27,26 @@ async function destination(next:string, signedInUser?: {id:string}, existingClie
   if(profile.is_banned){await client.auth.signOut({scope:"local"});return {ok:false as const,error:"This account is unavailable. Contact support."};}
   let claimed:string|null=null;try{claimed=await completeGuestClaim(client);}catch{/* Ownership proof remains required for a later retry. */}
   const target=safeNext(typeof next==="string"?next:null);
-  return {ok:true as const,next:claimed||(target==="/dashboard"&&profile.is_admin?"/admin":target)};
+  let landing=target==="/dashboard"&&profile.is_admin?"/admin":target;
+  if(profile.is_admin&&(landing==="/admin"||landing.startsWith("/admin/"))){
+    const {data:assurance,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(error||assurance.currentLevel!=="aal2")landing="/account/security";
+  }
+  return {ok:true as const,next:claimed||landing};
 }
 export async function passwordSignIn(email:unknown,password:unknown,next:string,token:unknown){
+  const started=performance.now();
   const address=emailAddress(email);
   if(!address||typeof password!=="string"||!password||password.length>1000||captchaMissing(token))return {ok:false as const,error:"Check your details and complete verification."};
   const limited=await authLimit("login");if(limited)return {ok:false as const,error:limited};
+  const limitedAt=performance.now();
   const client=await createClient();const {data,error}=await client.auth.signInWithPassword({email:address,password,options:captchaOptions(token)});
   if(captchaFailed(error))return {ok:false as const,error:VERIFY_FAILED};
   if(error)return {ok:false as const,error:"The email or password is incorrect, or verification expired."};
+  const authenticatedAt=performance.now();
   const result=await destination(next,data?.user??undefined,client);
   after(() => recordSecurityEvent("login_success", client));
+  console.info("Sign-in timing",{limitMs:Math.round(limitedAt-started),authMs:Math.round(authenticatedAt-limitedAt),accountMs:Math.round(performance.now()-authenticatedAt)});
   return result;
 }
 export async function createAccount(name:unknown,email:unknown,password:unknown,token:unknown,termsAccepted:unknown){
