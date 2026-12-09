@@ -3,7 +3,7 @@ import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { getExams } from "@/lib/queries";
 
-export const metadata = { ...publicMetadata("/exams"), title: "Exams - ILoveMocks" };
+export const metadata = publicMetadata("/exams", "Explore mock exams", "Choose your Indian competitive exam, then find full-length mocks, sectional practice, PYQs and daily questions.");
 
 export default async function ExamsPage() {
   const exams = await getExams();

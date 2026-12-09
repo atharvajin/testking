@@ -4,6 +4,8 @@ import Link from "next/link";
 import {getCatalog} from "@/lib/catalog";
 import PracticePreview from "@/components/PracticePreview";
 import StudioIcon from "@/components/StudioIcon";
+import StructuredData from "@/components/StructuredData";
+import { homeStructuredData } from "@/lib/structured-data";
 
 export const metadata = publicMetadata("/");
 
@@ -31,6 +33,7 @@ export default async function Home() {
   const questionCount=tests.reduce((count,test)=>count+test.total_questions,0);
 
   return <div className="studio-home">
+    <StructuredData data={homeStructuredData}/>
     <section className="studio-hero wrap" aria-labelledby="hero-title">
       <div className="studio-hero-copy">
         <h1 id="hero-title">Mock tests that make revision count</h1>

@@ -36,3 +36,22 @@ test('private paths receive indexing protection without treating public exam lan
   for(const path of ['/login','/tests/snap-mock-1','/exam/take/id','/results/id','/dashboard','/challenge/id','/admin','/account/security'])assert.equal(routes.isPrivatePath(path),true);
   for(const path of ['/','/exams','/guides','/snap-mock-test','/snap-syllabus'])assert.equal(routes.isPrivatePath(path),false);
 });
+
+const structured=load('../lib/structured-data.ts',{'@/lib/public-routes':routes});
+test('structured data contains accurate site identity and ordered guide breadcrumbs without invented authors',()=>{
+  const home=structured.homeStructuredData['@graph'];
+  assert.equal(home[0]['@type'],'Organization');assert.equal(home[0].email,'support@ilovemocks.in');assert.equal(home[1]['@type'],'WebSite');
+  const graph=structured.guideStructuredData('/snap-syllabus','SNAP syllabus 2026','Preparation checklist')['@graph'];
+  const crumbs=graph.find(item=>item['@type']==='BreadcrumbList').itemListElement;
+  assert.equal(crumbs.map(item=>item.position).join(','),'1,2,3');assert.equal(crumbs[2].item,'https://ilovemocks.in/snap-syllabus');
+  const article=graph.find(item=>item['@type']==='Article');assert.equal(article.author,undefined);assert.equal(article.datePublished,undefined);assert.equal(article.mainEntityOfPage,crumbs[2].item);
+});
+test('JSON-LD escapes closing script tags while retaining the original data',()=>{
+  const data={headline:'</script><script>alert(1)</script>'};const json=structured.serializeStructuredData(data);
+  assert.ok(!json.includes('<'));assert.deepEqual(JSON.parse(json),data);
+});
+test('sharing metadata uses the clean canonical URL and a 1200 by 630 image',()=>{
+  const meta=load('../lib/seo.ts',{'@/lib/public-routes':routes}).publicMetadata('/snap-syllabus?utm_source=share','SNAP syllabus','Preparation checklist');
+  assert.equal(meta.openGraph.url,'https://ilovemocks.in/snap-syllabus');assert.equal(meta.openGraph.title,'SNAP syllabus');
+  assert.equal(meta.openGraph.images[0].width,1200);assert.equal(meta.openGraph.images[0].height,630);assert.equal(meta.twitter.card,'summary_large_image');
+});

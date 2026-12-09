@@ -61,7 +61,7 @@ export default function SiteHeader({ name, isAdmin = false, loading = false }: {
       <div className="wrap">
         <div className="head-inner">
           <Link className="brand" href="/" aria-label="ILoveMocks home">
-            <BrandLogo/>
+            <BrandLogo priority/>
           </Link>
 
           <nav className={"nav" + (open ? " nav--open" : "")} id="site-navigation" aria-label="Main">

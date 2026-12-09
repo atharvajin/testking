@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { startHeatmapCollector } from "@/lib/heatmap-collector";
 import { ANALYTICS_CONSENT_KEY, ANALYTICS_CONSENT_EVENT, analyticsPage, browserPrivacyOptOut, type AnalyticsConsent } from "@/lib/site-analytics";
 
 let consentSync: Promise<boolean> | null = null;
@@ -60,11 +59,16 @@ export default function SiteAnalytics() {
       const start = () => {
         attempts++;
         consentSync ??= syncConsent("accepted");
-        void consentSync.then(ok => {
+        void consentSync.then(async ok => {
           if (!ok) consentSync = null;
           if (disposed || !allowed()) return;
-          if (ok) stop = startHeatmapCollector(path, allowed);
+          if (ok) {
+            const { startHeatmapCollector } = await import("@/lib/heatmap-collector");
+            if (!disposed && allowed()) stop = startHeatmapCollector(path, allowed);
+          }
           else if (attempts < 3) retry = setTimeout(start, 3000 * attempts);
+        }).catch(() => {
+          if (!disposed && allowed() && attempts < 3) retry = setTimeout(start, 3000 * attempts);
         });
       };
       start();

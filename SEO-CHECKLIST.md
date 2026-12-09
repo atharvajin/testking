@@ -12,7 +12,7 @@ Implemented on `dev`; production release requires QA confirmation.
 
 ## Validation
 
-- 107 regression tests passed, including crawler environment isolation, canonical normalization, sitemap filtering and heatmap URL compatibility.
+- 110 regression tests passed, including crawler environment isolation, canonical normalization, sitemap filtering and heatmap URL compatibility.
 - Production build and existing admin/exam/security workflow checks passed.
 - `node scripts/check-seo.mjs http://127.0.0.1:3307` passed against the built app using production indexing rules.
 - Browser navigation and mock filters checked; guide layout checked at widths 1366, 1024, 390 and 320 without horizontal overflow.
@@ -20,3 +20,29 @@ Implemented on `dev`; production release requires QA confirmation.
 - After the approved production release: `node scripts/check-seo.mjs https://ilovemocks.in`.
 
 The deployed-SEO workflow checks production and dev after deployment-success events. GitHub will activate this new workflow after it reaches the default branch in the approved release. Until then, run the preview check explicitly. No production indexing, database, or hosting configuration has been changed by this work.
+
+## Structured data, trust and performance — 10 December 2026
+
+- [x] Home Organization and WebSite JSON-LD; guide Article and BreadcrumbList JSON-LD. Serialization escapes HTML closing tags and scripts carry the CSP nonce.
+- [x] Schema.org Validator code-snippet checks: Home identity data and guide data each report zero errors and zero warnings. This validates vocabulary, not eligibility for a particular Google presentation.
+- [x] About and Contact pages, footer links and sitemap entries. Public support contact is support@ilovemocks.in. Privacy/Terms contacts updated. Guide byline identifies the actual publisher; personal authors, credentials and unverified publication dates remain unpublished as requested.
+- [x] Guides link to related preparation material and mocks, with visible breadcrumbs and the Symbiosis/SNAP non-affiliation disclaimer.
+- [x] Public Open Graph/Twitter metadata with clean URLs and a generated 1200 × 630 PNG. The source logo stays intact; Next Image supplies negotiated AVIF/WebP variants and reserves image dimensions. Header logo loads with priority; footer remains lazy.
+- [x] Analytics collection code loads only after eligible-page consent checks; withdrawal is checked again after the import, and failed loads retry within the existing limit.
+- [x] Local production build: HTTP 404 for unknown root, mock-shaped and nested URLs; 17 public link destinations without broken links; metadata and 1200 × 630 image checks passed. Repeat on the final preview.
+- [ ] Validate the final deployed structured-data URL and repeat mobile layout checks on the preview.
+- [ ] Search Console URL inspection: the connected Google account shows its welcome/setup screen; no verified site property is currently available.
+- [ ] Physical-phone interaction testing and field INP: not available from a desktop emulation. PageSpeed currently reports no CrUX user data.
+- [ ] WhatsApp and Telegram actual share-card checks after approved production release. Production canonical image URLs point to the production asset, which will not exist there until release. No messages have been sent to other people.
+
+### Mobile baseline before this update
+
+PageSpeed Insights website, mobile Moto G Power simulation, Lighthouse 13.7.0, Slow 4G. These are individual lab runs of the previous dev deployment, not field measurements or a guarantee for every visit.
+
+| Page | Performance | LCP | CLS | Total blocking time |
+| --- | --- | --- | --- | --- |
+| Home | 100 | 1.1 s | 0.031 | 0 ms |
+| SNAP mocks | 98 | 2.4 s | 0 | 40 ms |
+| SNAP pattern guide | 100 | 1.1 s | 0 | 0 ms |
+
+Reports: [Home](https://pagespeed.web.dev/analysis/https-dev-ilovemocks-in/h11yr9ej3o1wqs0cr88ef6?form_factor=mobile), [SNAP mocks](https://pagespeed.web.dev/analysis/https-dev-ilovemocks-in-snap-mock-test/7duu3vfg0mxfi2y4exu747?form_factor=mobile). The preview SEO score is intentionally reduced by staging noindex; do not remove that protection to improve a lab score. The API returned quota exceeded, so the public PageSpeed website was used instead.
