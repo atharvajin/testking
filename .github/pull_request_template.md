@@ -1,5 +1,14 @@
 Describe the problem and resulting behavior.
 
+Release to `main` (complete for a `dev` → `main` PR):
+
+- [ ] Changes were reviewed on `dev`.
+- [ ] Automated checks and affected flow testing passed for this commit.
+- [ ] QA explicitly approved this tested version (record reviewer/confirmation and commit below).
+- [ ] The user authorized the production release.
+
+Tested commit and QA confirmation:
+
 Validation:
 
 - [ ] Relevant checks passed with dummy identities and no production secrets.
