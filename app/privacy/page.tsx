@@ -1,6 +1,7 @@
+import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata = { title: "Privacy" };
+export const metadata = { ...publicMetadata("/privacy"), title: "Privacy" };
 
 export default function PrivacyPage() {
   return <article className="wrap legal-page">

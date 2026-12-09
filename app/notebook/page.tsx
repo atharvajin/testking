@@ -54,7 +54,7 @@ export default async function NotebookPage() {
         </>
       ) : (
         <div className="empty">
-          <h3>Your notebook is empty.</h3>
+          <h2>Your notebook is empty.</h2>
           <p>
             Complete a mock and your incorrect answers will appear here
             automatically.

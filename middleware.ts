@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isPrivatePath } from "@/lib/public-routes";
 import { updateSession } from "@/lib/supabase/middleware";
 import { contentSecurityPolicy,mutationIsSameOrigin } from "@/lib/security/csp";
 
@@ -13,6 +14,7 @@ export async function middleware(request: NextRequest) {
   const response=await updateSession(request,forwarded);
   response.headers.set("Content-Security-Policy",csp);
   response.headers.set("Cache-Control","private, no-store");
+  if (process.env.VERCEL_ENV === "preview" || isPrivatePath(request.nextUrl.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 

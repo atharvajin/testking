@@ -1,7 +1,9 @@
+import { examMockPath } from "@/lib/public-routes";
+import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { getExams } from "@/lib/queries";
 
-export const metadata = { title: "Exams - ILoveMocks" };
+export const metadata = { ...publicMetadata("/exams"), title: "Exams - ILoveMocks" };
 
 export default async function ExamsPage() {
   const exams = await getExams();
@@ -27,7 +29,7 @@ export default async function ExamsPage() {
                 key={e.id}
                 className="exam-card live"
                 prefetch={true}
-                href={"/exams/" + e.slug}
+                href={examMockPath(e.slug)}
                 aria-label={`Open ${e.name} test series`}
               >
                 <div className="exam-card-body">
@@ -66,7 +68,7 @@ export default async function ExamsPage() {
               <Link
                 key={e.id}
                 className="exam-card soon"
-                href={"/exams/" + e.slug}
+                href={examMockPath(e.slug)}
                 aria-label={`Open ${e.name} test series`}
               >
                 <div className="exam-card-body">

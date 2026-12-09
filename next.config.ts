@@ -23,6 +23,13 @@ const nextConfig = {
     serverActions:{bodySizeLimit:"4mb"},
     optimizePackageImports: ["@supabase/ssr", "@supabase/supabase-js"],
   },
+  async redirects() {
+    return [
+      { source: "/exams/:slug", destination: "/:slug-mock-test", statusCode: 301 },
+      { source: "/guides/pattern", destination: "/snap-exam-pattern", statusCode: 301 },
+      { source: "/guides/syllabus", destination: "/snap-syllabus", statusCode: 301 },
+    ];
+  },
   // Security headers
   async headers() {
     return [

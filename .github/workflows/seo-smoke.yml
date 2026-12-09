@@ -1,0 +1,19 @@
+name: Deployed SEO checks
+on:
+  deployment_status:
+permissions:
+  contents: read
+jobs:
+  seo:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Check deployed HTML and crawler configuration
+        run: |
+          node scripts/check-seo.mjs https://ilovemocks.in
+          node scripts/check-seo.mjs https://dev.ilovemocks.in --preview

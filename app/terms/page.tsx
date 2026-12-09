@@ -1,6 +1,7 @@
+import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata = { title: "Terms of use" };
+export const metadata = { ...publicMetadata("/terms"), title: "Terms of use" };
 
 export default function TermsPage() {
   return <article className="wrap legal-page">

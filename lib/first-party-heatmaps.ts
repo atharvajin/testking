@@ -1,6 +1,11 @@
 import { analyticsPage } from "@/lib/site-analytics";
 
 export const HEATMAP_VERSION = process.env.NEXT_PUBLIC_HEATMAP_VERSION || "local-dev";
+// Keep the existing exam heatmap history and database page validation intact.
+export function heatmapStoragePath(path: string) {
+  const exam = /^\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-mock-test$/.exec(path);
+  return exam ? `/exams/${exam[1]}` : path;
+}
 export const WIDTHS = [360, 400, 768, 1024, 1280, 1440, 1920, 2560];
 export const viewportBucket = (width: number) => WIDTHS.reduce((best, next) => Math.abs(next - width) < Math.abs(best - width) ? next : best);
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;

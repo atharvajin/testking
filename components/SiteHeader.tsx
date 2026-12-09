@@ -49,6 +49,7 @@ export default function SiteHeader({ name, isAdmin = false, loading = false }: {
 
   const links = [
     ["/exams", "Exams"],
+    ["/guides", "Guides"],
     ["/planner", "Planner"],
     ["/dashboard", "Dashboard"],
     ["/notebook", "Notebook"],

@@ -6,6 +6,7 @@ const FOOTER_LINKS = [
     label: "Practise",
     items: [
       ["Mocks", "/exams"],
+      ["Guides", "/guides"],
       ["Dashboard", "/dashboard"],
       ["Notebook", "/notebook"],
       ["Calendar", "/calendar"],

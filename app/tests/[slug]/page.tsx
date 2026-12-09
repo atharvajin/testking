@@ -1,3 +1,4 @@
+import { examMockPath } from "@/lib/public-routes";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -63,7 +64,7 @@ export default async function TestIntroPage({
   ];
   return (
     <div className="wrap page">
-      <Link className="small" href={"/exams/" + exam.slug}>
+      <Link className="small" href={examMockPath(exam.slug)}>
         {exam.name} mocks
       </Link>
       <div className="page-head space-top">

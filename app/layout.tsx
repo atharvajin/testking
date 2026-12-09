@@ -25,6 +25,7 @@ const headlineFont = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ilovemocks.in"),
   title: {
     default: "iLoveMocks: All Indian Mock Exams",
     template: "%s | ILoveMocks",

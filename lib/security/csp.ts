@@ -1,5 +1,5 @@
 export function contentSecurityPolicy(nonce:string,path:string,development=false,eu=false):string {
-  const publicPreview=path==="/"||path==="/exams"||/^\/(exams|tests)\/[a-z0-9-]{1,80}$/.test(path);
+  const publicPreview=/^\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*-mock-test$/.test(path)||path==="/"||path==="/exams"||/^\/(exams|tests)\/[a-z0-9-]{1,80}$/.test(path);
   const provider=eu?"https://eu.posthog.com":"https://us.posthog.com";
   return [
     "default-src 'self'",

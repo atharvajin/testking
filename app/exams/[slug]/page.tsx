@@ -29,7 +29,7 @@ export default async function ExamSeries({
           <Link className="small" href="/exams">
             All exams
           </Link>
-          <h1 className="space-top">{exam.name}</h1>
+          <h1 className="space-top">{exam.name} mock tests</h1>
           <p>{exam.tagline}</p>
         </div>
         <span
@@ -38,11 +38,12 @@ export default async function ExamSeries({
           {exam.status === "live" ? "Live · free" : "Coming soon"}
         </span>
       </div>
+      {exam.slug === "snap" && <nav className="cta-row" aria-label="SNAP preparation guides"><Link href="/snap-exam-pattern">Exam pattern</Link><Link href="/snap-syllabus">Syllabus</Link></nav>}
       {exam.status === "live" ? (
         <TestTable key={kind+":"+search} tests={tests} progress={progress} initialKind={kind} initialSearch={search}/>
       ) : (
         <div className="empty">
-          <h3>This series is on its way.</h3>
+          <h2>This series is on its way.</h2>
           <p>
             We’re preparing the papers. Explore the available mocks while you
             wait.

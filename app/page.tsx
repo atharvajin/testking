@@ -1,7 +1,11 @@
+import { examMockPath } from "@/lib/public-routes";
+import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {getCatalog} from "@/lib/catalog";
 import PracticePreview from "@/components/PracticePreview";
 import StudioIcon from "@/components/StudioIcon";
+
+export const metadata = publicMetadata("/");
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +45,7 @@ export default async function Home() {
     <section className="studio-discover wrap" aria-labelledby="discover-title">
       <div><h2 id="discover-title">What are you preparing for?</h2><p>Find a paper that fits today’s goal.</p></div>
       <form action="/exams" method="get" className="studio-search"><label className="sr-only" htmlFor="home-paper-search">Search mocks or PYQs</label><StudioIcon name="search"/><input id="home-paper-search" name="q" type="search" placeholder="Search mocks or PYQs" maxLength={120}/><button className="btn btn-pen" type="submit">Find papers</button></form>
-      {liveExams.length>0&&<div className="studio-exam-links"><span>Explore your exam</span>{liveExams.slice(0,6).map(exam=><Link href={"/exams/"+exam.slug} key={exam.id}>{exam.name}</Link>)}<Link href="/exams">All exams</Link></div>}
+      {liveExams.length>0&&<div className="studio-exam-links"><span>Explore your exam</span>{liveExams.slice(0,6).map(exam=><Link href={examMockPath(exam.slug)} key={exam.id}>{exam.name}</Link>)}<Link href="/exams">All exams</Link></div>}
     </section>
 
     <section className="studio-section wrap" aria-labelledby="formats-title">
