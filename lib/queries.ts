@@ -29,18 +29,21 @@ export async function getSections(testId: string): Promise<SectionMeta[]> {
 
 export type AttemptSummary = Attempt & { tests: { name: string; slug: string } | null };
 
-export async function getAttemptsForUser(): Promise<AttemptSummary[]> {
+export async function getAttemptsForUser(testIds?: string[]): Promise<AttemptSummary[]> {
+  if (testIds && !testIds.length) return [];
   const supabase = await createClient();
   const {
     data: { user },
   } = await getUser();
   if (!user) return [];
-  const { data, error } = await supabase
+  let query = supabase
     .from("attempts")
     .select("*, tests(name, slug)")
     .or("session_id.is.null,session_id.not.like.dummy-session-%")
     .eq("user_id", user.id)
     .order("started_at", { ascending: false });
+  if (testIds) query = query.in("test_id", testIds);
+  const { data, error } = await query;
   if (error) {
     console.error("Attempts query failed", { code: error.code, message: error.message });
     throw new Error("Could not load your attempts.");

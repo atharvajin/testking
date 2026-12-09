@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useState} from "react";
+import {Suspense,use,useState} from "react";
 import {DIFFICULTIES,filterMocks,MOCK_TYPES} from "@/lib/mock-types";
 import type {TestMeta,Exam} from "@/lib/types";
 import type {AttemptSummary} from "@/lib/queries";
@@ -24,7 +24,12 @@ function PaperTable({tests,attempts}:{tests:TestMeta[];attempts:AttemptSummary[]
   })}</div>;
 }
 
-export default function TestTable({tests,attempts=[],exams=[],initialKind="all",initialSearch=""}:{tests:TestMeta[];attempts?:AttemptSummary[];exams?:Pick<Exam,"id"|"name">[];initialKind?:string;initialSearch?:string}) {
+function ProgressPapers({tests,progress}:{tests:TestMeta[];progress:Promise<AttemptSummary[]|null>}) {
+  const attempts=use(progress);
+  return <>{attempts===null&&<p className="muted">Saved progress is unavailable. Open a paper to check your attempt.</p>}<PaperTable tests={tests} attempts={attempts??[]}/></>;
+}
+
+export default function TestTable({tests,attempts=[],progress,exams=[],initialKind="all",initialSearch=""}:{tests:TestMeta[];attempts?:AttemptSummary[];progress?:Promise<AttemptSummary[]|null>;exams?:Pick<Exam,"id"|"name">[];initialKind?:string;initialSearch?:string}) {
   const [kind,setKind]=useState(MOCK_TYPES.some(type=>type.kind===initialKind)?initialKind:"all");
   const [difficulty,setDifficulty]=useState("all");
   const [search,setSearch]=useState(initialSearch.slice(0,120));
@@ -42,6 +47,6 @@ export default function TestTable({tests,attempts=[],exams=[],initialKind="all",
       <div className="mock-filter-summary"><span role="status">{filtered.length} matching paper{filtered.length===1?"":"s"}</span>{hasFilters&&<button type="button" onClick={reset}>Reset filters</button>}</div>
     </section>
     {!groups.length&&<div className="empty studio-empty"><StudioIcon name="search"/><h3>No papers match just yet.</h3><p>Try a different exam, practice format or difficulty.</p><button type="button" className="btn btn-quiet" onClick={reset}>Reset filters</button></div>}
-    {groups.map(group=><section className="studio-paper-group" key={group.kind} aria-label={group.label}><header><h2><StudioIcon name={typeIcons[group.kind]}/>{group.label}</h2><span>{group.items.length} paper{group.items.length===1?"":"s"}</span></header><PaperTable tests={group.items} attempts={attempts}/></section>)}
+    {groups.map(group=><section className="studio-paper-group" key={group.kind} aria-label={group.label}><header><h2><StudioIcon name={typeIcons[group.kind]}/>{group.label}</h2><span>{group.items.length} paper{group.items.length===1?"":"s"}</span></header>{progress?<Suspense fallback={<><p className="muted" role="status">Checking saved progress…</p><PaperTable tests={group.items} attempts={[]}/></>}><ProgressPapers tests={group.items} progress={progress}/></Suspense>:<PaperTable tests={group.items} attempts={attempts}/>}</section>)}
   </>;
 }

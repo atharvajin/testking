@@ -4,6 +4,8 @@ import "./globals.css";
 import "./design-system.css";
 import "./studio-workspaces.css";
 import Header from "@/components/Header";
+import { Suspense } from "react";
+import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import HeatmapPreview from "@/components/HeatmapPreview";
 import SiteAnalytics from "@/components/SiteAnalytics";
@@ -70,7 +72,7 @@ export default async function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <Header />
+        <Suspense fallback={<SiteHeader name={null} loading/>}><Header /></Suspense>
         <main id="main-content">{children}</main>
         <Footer />
         {preview ? <HeatmapPreview/> : <SiteAnalytics />}

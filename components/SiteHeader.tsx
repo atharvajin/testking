@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function SiteHeader({ name, isAdmin = false }: { name: string | null; isAdmin?: boolean }) {
+export default function SiteHeader({ name, isAdmin = false, loading = false }: { name: string | null; isAdmin?: boolean; loading?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
@@ -94,7 +94,7 @@ export default function SiteHeader({ name, isAdmin = false }: { name: string | n
               </svg>
             </button>
 
-            {name ? (
+            {loading ? <span className="muted" role="status">Checking account…</span> : name ? (
               <>
                 <div className="who">
                   <div className="avatar" aria-hidden="true">

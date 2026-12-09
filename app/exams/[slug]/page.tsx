@@ -13,11 +13,13 @@ export default async function ExamSeries({
   searchParams: Promise<{ type?: string; q?: string }>;
 }) {
   const { slug } = await params;
-  const [exam, filters, attempts] = await Promise.all([getExam(slug), searchParams, getAttemptsForUser()]);
+  const [exam, filters] = await Promise.all([getExam(slug), searchParams]);
   if (!exam) notFound();
   const kind = typeof filters.type === "string" ? filters.type : "all";
   const search = typeof filters.q === "string" ? filters.q.slice(0,120) : "";
   const tests = await getTestsForExam(exam.id);
+  // Private progress must never hold up the public paper list or enter its cache.
+  const progress = exam.status === "live" ? getAttemptsForUser(tests.map(test=>test.id)).catch(() => null) : undefined;
   const first = tests.find((t) => t.status === "live");
   const sections = first ? await getSections(first.id) : [];
   return (
@@ -37,7 +39,7 @@ export default async function ExamSeries({
         </span>
       </div>
       {exam.status === "live" ? (
-        <TestTable key={kind+":"+search} tests={tests} attempts={attempts.filter(attempt=>tests.some(test=>test.id===attempt.test_id))} initialKind={kind} initialSearch={search}/>
+        <TestTable key={kind+":"+search} tests={tests} progress={progress} initialKind={kind} initialSearch={search}/>
       ) : (
         <div className="empty">
           <h3>This series is on its way.</h3>

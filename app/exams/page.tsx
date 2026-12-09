@@ -26,6 +26,7 @@ export default async function ExamsPage() {
               <Link
                 key={e.id}
                 className="exam-card live"
+                prefetch={true}
                 href={"/exams/" + e.slug}
                 aria-label={`Open ${e.name} test series`}
               >
