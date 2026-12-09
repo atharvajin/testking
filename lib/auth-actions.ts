@@ -16,7 +16,7 @@ function emailDeliveryFailed(error:{code?:string;status?:number;message?:string}
   if(!error)return false;
   return error.status===429 || /^(over_email_send_rate_limit|email_address_not_authorized)$/.test(error.code||"") || /smtp|sending.*email|email.*send|email.*rate.*limit/i.test(error.message||"");
 }
-const EMAIL_UNAVAILABLE="Email delivery is unavailable right now. Please try again later or contact manishlingesan@gmail.com.";
+const EMAIL_UNAVAILABLE="Email delivery is unavailable right now. Please try again later or contact support@ilovemocks.in.";
 const VERIFY_FAILED="Verification did not pass. Refresh the page and try again.";
 function captchaFailed(error:{message?:string}|null){return Boolean(error&&/captcha/i.test(error.message||""));}
 async function destination(next:string, signedInUser?: {id:string}, existingClient?: Awaited<ReturnType<typeof createClient>>){

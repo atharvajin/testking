@@ -1,4 +1,4 @@
-Contact: mailto:manishlingesan@gmail.com
+Contact: mailto:support@ilovemocks.in
 Expires: 2027-06-07T00:00:00Z
 Preferred-Languages: en
-Canonical: https://testking-one.vercel.app/.well-known/security.txt
+Canonical: https://ilovemocks.in/.well-known/security.txt
