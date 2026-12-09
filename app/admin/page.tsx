@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 import { getAdminDashboard, getAdminUsers, getSecurityAlerts, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
 import { AdminActionButton } from "@/components/AdminActionButton";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -48,9 +49,8 @@ export default async function AdminPage({
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <span className="admin-brand-mark" aria-hidden="true">IM</span>
+          <BrandLogo/>
           <span>
-            <b>ILoveMocks</b>
             <small>Admin console</small>
           </span>
         </div>

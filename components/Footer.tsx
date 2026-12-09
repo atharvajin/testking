@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/BrandLogo";
 import Link from "next/link";
 
 const FOOTER_LINKS = [
@@ -36,12 +37,7 @@ export default function Footer() {
         <div className="foot-grid">
           <div className="foot-brand">
             <Link className="brand" href="/" aria-label="ILoveMocks home">
-              <span className="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
-                </svg>
-              </span>
-              <span className="brand-name">ILove<span className="brand-name--accent">Mocks</span></span>
+            <BrandLogo/>
             </Link>
             <p className="foot-tagline">
               Independent practice for Indian competitive exams. Read the paper,

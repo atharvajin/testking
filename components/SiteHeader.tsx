@@ -1,4 +1,5 @@
 "use client";
+import BrandLogo from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -59,12 +60,7 @@ export default function SiteHeader({ name, isAdmin = false, loading = false }: {
       <div className="wrap">
         <div className="head-inner">
           <Link className="brand" href="/" aria-label="ILoveMocks home">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
-              </svg>
-            </span>
-            <span className="brand-name">ILove<span className="brand-name--accent">Mocks</span></span>
+            <BrandLogo/>
           </Link>
 
           <nav className={"nav" + (open ? " nav--open" : "")} id="site-navigation" aria-label="Main">
