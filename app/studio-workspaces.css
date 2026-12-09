@@ -110,3 +110,26 @@ body.exam-mode .pq.st-am::after { background:var(--ds-ok); }
   .board-stat-grid { grid-template-columns:1fr; }
   .admin-shell .board-stat-grid { grid-template-columns:1fr; }
 }
+
+/* Keep the first-screen actions visible on shorter laptop/tablet viewports.
+   Content remains in normal flow so zoom and very short screens can scroll. */
+@media (min-width:821px) and (max-height:820px) {
+  .studio-home .studio-hero { gap:clamp(24px,4vw,56px); padding-block:clamp(16px,3svh,28px); }
+  .studio-home .studio-hero h1 { font-size:clamp(2.25rem,min(4.6vw,8svh),3.75rem); margin:0 0 18px; }
+  .studio-home .studio-lead { font-size:1rem; line-height:1.65; }
+  .studio-home .studio-hero-actions { margin-top:20px; }
+  .studio-home .studio-trial-note { margin-top:12px; }
+  .studio-home .studio-catalogue-facts { margin-top:20px; gap:20px; }
+  .studio-home .studio-catalogue-facts>div+div { padding-left:20px; }
+  .studio-home .preview-workspace { padding:clamp(14px,2.5svh,22px); }
+  .studio-home .preview-meta { margin-bottom:16px; }
+  .studio-home .preview-question legend { font-size:1.12rem; line-height:1.45; margin-bottom:16px; }
+  .studio-home .preview-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .studio-home .preview-option { min-height:48px; padding:9px; gap:8px; }
+  .studio-home .preview-bottom { margin-top:14px; }
+  .studio-home .preview-insight { margin-top:14px; padding-top:12px; }
+}
+@media (max-width:820px) {
+  .studio-home .studio-hero { padding-block:clamp(24px,5svh,48px); }
+  .studio-home .studio-hero h1 { font-size:clamp(2rem,7.5vw,3.5rem); }
+}
