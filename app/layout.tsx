@@ -26,7 +26,7 @@ const headlineFont = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "ILoveMocks — Free Mock Tests & Exam Practice",
+    default: "iLoveMocks: All Indian Mock Exams",
     template: "%s | ILoveMocks",
   },
   description:
