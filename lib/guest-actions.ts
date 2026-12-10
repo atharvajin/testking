@@ -43,7 +43,9 @@ export async function registerForMock(input: { email: string; password: string; 
           emailRedirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
         } });
     if (error) return { ok: false, error: "Could not complete sign-in. Check your details and verification, then try again." };
-    if (!data.session) return { ok: false, message: "Check your email to confirm your account, then sign in here. Your submitted answers are saved." };
+    if (!data.session) return { ok: false, message: input.attemptId
+      ? "Open the confirmation link in the browser you used for this mock to see your saved result."
+      : "Check your email to confirm your account." };
     await recordSecurityEvent("login_success");
     const { data: profile, error: profileError } = await supabase.from("profiles").select("is_banned").eq("id",data.user!.id).maybeSingle();
     if (profileError) return { ok: false, error: "Could not verify your account. Please sign in again." };
