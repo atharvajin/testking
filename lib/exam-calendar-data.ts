@@ -47,7 +47,7 @@ export const CALENDAR_EVENTS: CalendarEvent[] = [
   ...["2026-12-13","2026-12-19","2026-12-26"].map((date,i)=>event("snap-2026",`attempt-${i+1}`,"exam",date,`Attempt ${i+1}`,SNAP,{note:"Use the reporting time and slot printed on your admit card."})),
   event("snap-2026","result","result","2027-01-12","Result announcement",SNAP),
   event("xat-2027","registration-opens","registration","2026-07-15","Registration opens",XAT),
-  event("xat-2027","apply-by","registration","2026-12-06","Registration closes",XAT),
+  event("xat-2027","apply-by","registration","2026-12-11","Registration closes","https://xatonline.in/registration"),
   event("xat-2027","admit","admit-card","2026-12-20","Admit card download",XAT,{tentative:true,note:"The official website labels this date tentative."}),
   event("xat-2027","exam","exam","2027-01-03","XAT examination",XAT,{note:"Scheduled 2 PM–5 PM IST; confirm your individual reporting instructions."}),
   event("cat-2026","exam","exam","2026-11-29","CAT examination","https://iimidr.ac.in/wp-content/uploads/2026/11/Admissions-Procedure-PGP-2027-29-Batch.pdf",{sourceLabel:"IIM Indore admission procedure"}),
