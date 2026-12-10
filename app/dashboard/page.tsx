@@ -20,9 +20,9 @@ export default async function DashboardPage() {
     data: { user },
   } = await getUser();
   if (!user) redirect("/login");
-  const [attempts, { data: ranks, error: rankError }] = await Promise.all([
+  const [attempts, rankings] = await Promise.all([
     getAttemptsForUser(),
-    supabase.rpc("get_user_mock_ranks"),
+    Promise.resolve(supabase.rpc("get_user_mock_ranks")).catch(() => null),
   ]);
   const completed = attempts.filter((a) => a.status === "submitted");
   const active = attempts.find((a) => a.status === "in_progress");
@@ -43,8 +43,8 @@ export default async function DashboardPage() {
     "Student"
   ).split(" ")[0];
 
-  if (rankError) throw new Error("Could not load your mock rankings.");
-  const rankMap = new Map((ranks as MockRank[] ?? []).map((r) => [r.attempt_id, r]));
+  const ranks = !rankings || rankings.error ? [] : (rankings.data as MockRank[] ?? []);
+  const rankMap = new Map(ranks.map((r) => [r.attempt_id, r]));
 
   return (
     <div className="wrap page studio-dashboard">

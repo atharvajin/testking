@@ -55,7 +55,7 @@ export default async function Home() {
       <div className="studio-section-heading"><div><h2 id="formats-title">Your goal. Your kind of practice.</h2><p>Some days need the full challenge. Others need a focused fifteen minutes.</p></div><Link href="/exams" className="studio-text-link">Explore all papers</Link></div>
       <div className="studio-formats">{formats.map(format=>{
         const count=tests.filter(test=>(test.kind??"full")===format.kind).length;
-        return <Link href={"/exams?type="+format.kind} className={`studio-format studio-tone-${format.tone}`} key={format.kind}><span className="studio-format-icon"><StudioIcon name={format.icon}/></span><span className="studio-format-count">{count?`${count} available`:"Explore format"}</span><h3>{format.name}</h3><p>{format.description}</p><span className="studio-format-action">Find your paper <span aria-hidden="true">↗</span></span></Link>;
+        return <Link href={"/exams?type="+format.kind} className={`studio-format studio-tone-${format.tone}`} key={format.kind}><span className="studio-format-icon"><StudioIcon name={format.icon}/></span><span className="studio-format-count">{count?`${count} available`:"No papers yet"}</span><h3>{format.name}</h3><p>{format.description}</p><span className="studio-format-action">Find your paper <span aria-hidden="true">↗</span></span></Link>;
       })}</div>
     </section>
 
