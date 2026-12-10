@@ -296,6 +296,8 @@ dialog.modal {
 .mock-type-tabs button[aria-pressed="true"] { color: var(--pen); border-color: var(--pen); background: var(--pen-soft); }
 .mock-type-tabs b { margin-left: 8px; opacity: .7; }
 .mock-filter-row { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-top: 18px; }
+.mock-filter-row label.mock-format-mobile { display: none; }
+@media(max-width:600px){.mock-browser .mock-type-tabs{display:none}.mock-filter-row label.mock-format-mobile{display:grid}.mock-browser .mock-filter-row{margin-top:0;gap:10px}.mock-filter-row input,.mock-filter-row select{min-height:44px}}
 .mock-filter-row label { display: grid; gap: 6px; flex: 1; min-width: 180px; font-size: .8rem; }
 .mock-filter-row input,.mock-filter-row select { width: 100%; padding: 10px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; font: inherit; }
 .mock-filter-row > span { font-size: .75rem; color: var(--graphite); padding-bottom: 10px; }
@@ -615,13 +617,13 @@ h1 {
 @media(max-width:1050px){.hm-native-filters[data-slot=field-group]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.hm-native-filters[data-slot=field-group]{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-details-grid{grid-template-columns:1fr}}
 @media(max-width:380px){.hm-native-filters[data-slot=field-group]{grid-template-columns:1fr}}
-.analytics-consent{position:fixed;right:16px;bottom:16px;z-index:70;width:min(400px,calc(100% - 32px));padding:16px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);color:var(--ink);box-shadow:0 4px 18px #0000000d;max-height:calc(100dvh - 32px);overflow:auto}
+.analytics-consent{width:min(540px,calc(100% - 32px));margin:24px auto;padding:16px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);color:var(--ink);box-shadow:0 4px 18px #0000000d}
 .analytics-consent b{font-size:.85rem;font-weight:600}.analytics-consent p{margin:6px 0 12px;font-size:.8rem;line-height:1.65;color:var(--graphite)}
 .analytics-consent p a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .analytics-consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .analytics-consent-actions button{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);font-size:.8rem;font-weight:500}
 .analytics-consent-actions button:hover{background:var(--sheet-2)}.analytics-consent-actions button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
-@media(max-width:600px){.analytics-preferences{padding:16px}.analytics-consent{right:12px;bottom:12px;width:calc(100% - 24px);max-width:400px;max-height:calc(100dvh - 24px)}}
+@media(max-width:600px){.analytics-preferences{padding:16px}.analytics-consent{width:calc(100% - 24px);margin:16px auto}}
 
 @theme inline {
   --font-heading: var(--font-paper);

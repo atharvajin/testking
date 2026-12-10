@@ -48,13 +48,16 @@ export async function startAttempt(
   }
   if (!user) {
     if(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY&&(!captchaToken||captchaToken.length>4096))throw new Error("Complete verification before starting your trial.");
-    // A guest gets a throwaway account so the attempt can be saved and claimed later.
-    const { data, error } = await supabase.auth.signUp({
-      email: `guest-${crypto.randomUUID()}@guest.testking.dev`,
-      password: crypto.randomUUID() + crypto.randomUUID(),
-      options: { data: { full_name: "Guest" },captchaToken:captchaToken||undefined },
-    });
-    if (error || !data.user)
+    const options = { data: { full_name: "Guest" }, captchaToken: captchaToken || undefined };
+    // The staged rollout keeps existing deployments working until anonymous Auth is enabled.
+    const { data, error } = process.env.GUEST_ANONYMOUS_AUTH === "true"
+      ? await supabase.auth.signInAnonymously({ options })
+      : await supabase.auth.signUp({
+          email: `guest-${crypto.randomUUID()}@guest.testking.dev`,
+          password: crypto.randomUUID() + crypto.randomUUID(),
+          options,
+        });
+    if (error || !data.user || !data.session)
       throw new Error(/captcha/i.test(error?.message ?? "")
         ? "Verification did not pass. Refresh the page and try again."
         : "Could not start the test. Please try again.");

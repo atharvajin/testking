@@ -75,8 +75,8 @@ export default async function RootLayout({
         </a>
         <Suspense fallback={<SiteHeader name={null} loading/>}><Header /></Suspense>
         <main id="main-content">{children}</main>
-        <Footer />
         {preview ? <HeatmapPreview/> : <SiteAnalytics />}
+        <Footer />
       </body>
     </html>
   );
