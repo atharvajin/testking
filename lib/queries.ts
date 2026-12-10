@@ -16,7 +16,7 @@ export async function getTestBySlug(slug: string): Promise<TestMeta | null> {
   if (test) return test;
   // Personalized mocks remain owner-checked, live reads rather than shared cache entries.
   const supabase = await createClient();
-  const { data, error } = await supabase.from("tests").select("*").eq("slug", slug).is("archived_at",null).maybeSingle();
+  const { data, error } = await supabase.from("tests").select("*").eq("slug", slug).eq("kind", "personalized").is("archived_at",null).maybeSingle();
   if (error) {
     console.error("Test query failed", { code: error.code, message: error.message });
     throw new Error("Could not load the test.");

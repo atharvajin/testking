@@ -32,8 +32,9 @@ export async function startAttempt(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const {data:test,error:testError}=await supabase.from("tests").select("slug,difficulty").eq("id",testId).maybeSingle();
+  const {data:test,error:testError}=await supabase.from("tests").select("slug,difficulty,kind").eq("id",testId).maybeSingle();
   if(testError||!test)throw new Error("Could not load this mock.");
+  if (test.slug !== GUEST_MOCK_SLUG && test.kind !== "personalized") throw new Error("This mock is no longer available. Please choose Mock 1.");
   const difficulty=test.difficulty??"medium";
   if (isGuest(user)) {
     if (test?.slug !== GUEST_MOCK_SLUG) redirect("/guest-signup");

@@ -68,6 +68,7 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
   let options;
   let cacheOptions;
   const api = load("../lib/catalog.ts", {
+    "@/lib/guest-access": { GUEST_MOCK_SLUG: "snap-mock-1" },
     react: { cache: fn => fn },
     "next/cache": { unstable_cache: (fn, _keys, config) => { cacheOptions = config; return fn; } },
     "@supabase/supabase-js": { createClient: (_url, key, config) => {
@@ -80,6 +81,7 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
           select: fields => { query.fields = fields; return builder; },
           is: (...args) => { query.filters.push(["is", ...args]); return builder; },
           neq: (...args) => { query.filters.push(["neq", ...args]); return builder; },
+          eq: (...args) => { query.filters.push(["eq", ...args]); return builder; },
           order: () => builder,
           then: resolve => resolve({ data: [], error: null }),
         };
@@ -93,8 +95,8 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
   assert.equal(options.cookies, undefined);
   assert.equal(cacheOptions.revalidate, 60);
   assert.equal(queries.length, 3);
-  assert.deepEqual(queries.find(q => q.table === "tests").filters, [["is", "owner_id", null], ["is","archived_at",null], ["neq", "kind", "personalized"]]);
-  assert.deepEqual(queries.find(q => q.table === "sections").filters, [["is", "tests.owner_id", null], ["is","tests.archived_at",null], ["neq", "tests.kind", "personalized"]]);
+  assert.deepEqual(queries.find(q => q.table === "tests").filters, [["is", "owner_id", null], ["is","archived_at",null], ["neq", "kind", "personalized"], ["eq", "slug", "snap-mock-1"]]);
+  assert.deepEqual(queries.find(q => q.table === "sections").filters, [["is", "tests.owner_id", null], ["is","tests.archived_at",null], ["neq", "tests.kind", "personalized"], ["eq", "tests.slug", "snap-mock-1"]]);
 });
 
 test("analytics sends one entry and one exit even if hide, pagehide, and cleanup all run", async () => {
@@ -133,4 +135,27 @@ test("blocked browser storage does not crash session identification", () => {
     crypto: { randomUUID: () => "temporary-session" },
   });
   assert.equal(api.getSessionId(), "temporary-session");
+});
+
+test("a removed public mock cannot return through the personalized lookup fallback", async () => {
+  const filters=[];
+  const builder={select:()=>builder,eq:(...args)=>{filters.push(args);return builder;},is:()=>builder,maybeSingle:async()=>({data:null,error:null})};
+  const api=load("../lib/queries.ts", {
+    "@/lib/catalog":{getCatalog:async()=>({tests:[{slug:"snap-mock-1"}]})},
+    "@/lib/supabase/server":{createClient:async()=>({from:()=>builder})},
+  });
+  assert.equal((await api.getTestBySlug("snap-mock-1")).slug,"snap-mock-1");
+  assert.equal(await api.getTestBySlug("snap-mock-2"),null);
+  assert.ok(filters.some(([field,value])=>field==="kind"&&value==="personalized"));
+});
+test("a previously published mock cannot start a new attempt after catalogue removal", async () => {
+  let started=false;
+  const builder={select:()=>builder,eq:()=>builder,maybeSingle:async()=>({data:{slug:"snap-mock-2",kind:"full",difficulty:"medium"},error:null})};
+  const api=load("../lib/actions.ts", {
+    "next/navigation":{},"next/cache":{},"@/lib/exam":{UUID:/^[a-f0-9-]{36}$/},
+    "@/lib/guest-access":{GUEST_MOCK_SLUG:"snap-mock-1",isGuest:()=>false},"@/lib/site-analytics":{},
+    "@/lib/supabase/server":{createClient:async()=>({from:()=>builder,auth:{getUser:async()=>({data:{user:{id:"student"}}})},rpc:async()=>{started=true;}})},
+  });
+  await assert.rejects(api.startAttempt("11111111-1111-4111-8111-111111111111"),/no longer available/);
+  assert.equal(started,false);
 });
