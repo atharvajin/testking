@@ -37,7 +37,7 @@ function fixture({ rollout = true, slug = access.GUEST_MOCK_SLUG, user = null, s
       signUp: authenticate("email"),
     },
     from: (table) => table === "tests"
-      ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { slug } }) }) }) }
+      ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { slug, exams: { slug: slug.startsWith("xat-") ? "xat" : "snap" } } }) }) }) }
       : { update: () => ({ eq: async () => ({ error: null }) }) },
     rpc: async (name) => {
       calls.push([name]);
@@ -80,9 +80,12 @@ test("the rollout switch leaves legacy deployments working until anonymous Auth 
 });
 
 test("non-trial mocks and missing CAPTCHA create no guest identity", async () => {
-  const s = fixture({ slug: "snap-mock-2" });
+  const s = fixture({ slug: "xat-mock-1" });
   await assert.rejects(s.startAttempt(testId, null, "fixture-token"), /Redirect \/guest-signup/);
   assert.equal(s.calls.length, 0);
+  const retired = fixture({ slug: "snap-mock-2" });
+  await assert.rejects(retired.startAttempt(testId, null, "fixture-token"), /no longer available/);
+  assert.equal(retired.calls.length, 0);
   const missingCaptcha = fixture();
   await assert.rejects(missingCaptcha.startAttempt(testId), /Complete verification/);
   assert.equal(missingCaptcha.calls.length, 0);

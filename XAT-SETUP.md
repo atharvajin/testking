@@ -10,7 +10,7 @@ Implemented on dev. Hosted database migration is staged, not applied.
 - [x] Result/analysis/dashboard score denominators and section labels support the separate GK score; what-if calculations include the additional unanswered penalty.
 - [x] XAT landing information, pattern/syllabus guides, internal links, structured metadata and a four-row CSV example (not a complete exam).
 - [x] Migration validated in isolated PGlite: admin gate, full-bank publication, five-option shuffling, timed-part access, GK scoring, penalty, old score retention and frozen year rules.
-- [x] Production build, 116 regression tests and existing workflow checks passed. Public HTML/metadata checks cover both XAT guides; 19 public destinations have no broken links. SNAP listing contains only Mock 1; retired direct URLs return 404.
+- [x] Production build, 127 regression tests and existing workflow checks passed. Public HTML/metadata checks cover both XAT guides; 19 public destinations have no broken links. SNAP listing contains only Mock 1; retired direct URLs return 404.
 - [x] Browser fixture checks: exam dropdown, 95-question/180-minute defaults and edition selector. Main/GK locks, fifth option and zero GK wrong marks checked at narrow widths, using a local server with no real backend. Runner grid/header corrected to fit 320 px.
 - [ ] Final deployed dev smoke check after the push.
 - [ ] QA approval and the approved release/database migration. Production is unchanged.
