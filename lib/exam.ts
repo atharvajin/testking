@@ -26,7 +26,7 @@ export function synchronizedDeadline(serverNow: string, deadlineAt: string, sent
 export function validProgress(rows: unknown): rows is AnswerRow[] {
   return Array.isArray(rows) && rows.length <= 500 && rows.every((row) =>
     row && UUID.test(row.question_id) &&
-    (row.selected_index === null || (Number.isInteger(row.selected_index) && row.selected_index >= 0 && row.selected_index < 4)) &&
+    (row.selected_index === null || (Number.isInteger(row.selected_index) && row.selected_index >= 0 && row.selected_index < 5)) &&
     typeof row.marked === "boolean" && typeof row.visited === "boolean" &&
     (row.time_ms === undefined || (Number.isInteger(row.time_ms) && row.time_ms >= 0 && row.time_ms <= 600000))
   );

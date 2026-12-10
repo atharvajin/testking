@@ -1,3 +1,6 @@
+import { XAT_SECTIONS } from "@/lib/exam-profiles";
+import { CreateMockFromBank } from "@/components/CreateMockFromBank";
+import { QuestionBankManager } from "@/components/QuestionBankManager";
 import { notFound } from "next/navigation";
 import TestRunner from "@/components/TestRunner";
 import ScoreCard from "@/components/ScoreCard";
@@ -21,6 +24,8 @@ export default async function UICheck({
   if(view==="share")return <div className="wrap page"><h1>Synthetic sharing fixture</h1><ShareResult text="Practice fixture: 42/60. Practise with ILoveMocks."/></div>;
   const uid = (n: number) =>
     "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+  if(view==="xat-admin")return <div className="wrap page"><h1>XAT admin form fixture</h1><QuestionBankManager banks={[]} uploadOnly/><CreateMockFromBank bank={{id:uid(900),exam_slug:"xat",file_name:"xat-mock-1.csv",mime_type:"text/csv",size_bytes:100,status:"parsed",question_count:95,parse_error:null,created_at:"2026-12-11T00:00:00Z",imported_test_id:null,mock_type:"full_length",difficulty:"medium"}}/></div>;
+  if(view==="xat" || view==="xat-gk")return <TestRunner attemptId={uid(998)} testName="Synthetic XAT layout fixture" candidate="Test Student" sections={XAT_SECTIONS.map((s,i)=>({id:uid(100+i),slug:s.slug,name:s.name,questions:Array.from({length:s.count},(_,j)=>({id:uid(1+100*i+j),position:j+1,stem:"Synthetic five-option layout question. Which option would you choose?",options:["First option","Second option","Third option","Fourth option","Fifth option"],topic:"Layout check",difficulty:"medium"}))}))} examRules={{exam_slug:"xat",year:2027,part1_seconds:10200,gk_seconds:600,free_skips:12,skip_penalty:.1}} initialAnswers={{}} initialMarked={{}} initialVisited={{}} initialTimeMs={{}} totalDurationMs={10800000} race={null} remainingSeconds={view==="xat-gk"?590:10800} submitInSeconds={0} initialTabSwitches={0} lastQuestionId={null} correctMark={1} wrongMark={-.25}/>;
   if(view==="catalogue")return <div className="wrap page"><h1>Practice catalogue fixture</h1><TestTable tests={[
     {id:uid(201),exam_id:uid(301),name:"Full mock fixture",kind:"full",difficulty:"easy"},
     {id:uid(202),exam_id:uid(301),name:"English sectional fixture",kind:"sprint",difficulty:"medium"},

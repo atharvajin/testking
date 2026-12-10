@@ -3,6 +3,9 @@ export function sectionStyle(slug: string): {
   short: string;
   note: string;
 } {
+  if (slug === "verbal-ability-logical-reasoning") return {color:"ge",short:"VALR",note:"Reading comprehension, verbal ability and logical reasoning."};
+  if (slug === "decision-making") return {color:"lr",short:"Decision Making",note:"Evaluate decisions in business and everyday scenarios."};
+  if (slug === "general-knowledge") return {color:"em",short:"General Knowledge",note:"Static knowledge and current affairs. No negative marking in XAT."};
   if (/english|verbal|^ge$/.test(slug))
     return {
       color: "ge",

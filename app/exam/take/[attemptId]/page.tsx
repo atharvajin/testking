@@ -89,6 +89,7 @@ export default async function TakePage({
         "Candidate"
       }
       sections={sections}
+      examRules={content.exam_rules}
       initialAnswers={initialAnswers}
       initialMarked={initialMarked}
       initialVisited={initialVisited}

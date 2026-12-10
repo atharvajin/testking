@@ -32,9 +32,10 @@ export async function startAttempt(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const {data:test,error:testError}=await supabase.from("tests").select("slug,difficulty,kind").eq("id",testId).maybeSingle();
+  const {data:test,error:testError}=await supabase.from("tests").select("slug,difficulty,kind,exams(slug)").eq("id",testId).maybeSingle();
   if(testError||!test)throw new Error("Could not load this mock.");
-  if (test.slug !== GUEST_MOCK_SLUG && test.kind !== "personalized") throw new Error("This mock is no longer available. Please choose Mock 1.");
+  const exam = Array.isArray(test.exams) ? test.exams[0] : test.exams;
+  if (test.slug !== GUEST_MOCK_SLUG && test.kind !== "personalized" && exam?.slug !== "xat") throw new Error("This mock is no longer available. Please choose Mock 1.");
   const difficulty=test.difficulty??"medium";
   if (isGuest(user)) {
     if (test?.slug !== GUEST_MOCK_SLUG) redirect("/guest-signup");
@@ -156,7 +157,7 @@ export async function saveProgress(
         "Saving is temporarily unavailable. Please retry before time runs out.",
       ),
     };
-  return data as { ok: boolean; expired?: boolean; error?: string };
+  return data as { ok: boolean; expired?: boolean; error?: string; ignored_question_ids?: string[] };
 }
 
 export async function getAttemptClock(attemptId: string) {

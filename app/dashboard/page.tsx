@@ -1,3 +1,4 @@
+import { mockScoreMaximum } from "@/lib/analytics";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -160,7 +161,7 @@ export default async function DashboardPage() {
                 {attempts.map((a) => {
                   const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
                   const max =
-                    (a.total_questions ?? 60) * Number(a.correct_mark ?? 1);
+                    mockScoreMaximum(a);
                   const acc =
                     a.status === "submitted" && count
                       ? Math.round(((a.correct_count ?? 0) / count) * 100)

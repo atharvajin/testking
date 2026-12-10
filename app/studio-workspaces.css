@@ -145,3 +145,14 @@ body.exam-mode .pq.st-am::after { background:var(--ds-ok); }
 
 .guide-breadcrumbs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;font-size:.875rem;margin:0 0 24px}
 .guide-breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--muted)}
+
+body.exam-mode .xat-part-note{font-size:.8rem;line-height:1.4;padding:10px 12px;margin-bottom:12px}
+@media(max-width:600px){
+  body.exam-mode .ex-bar{padding:8px 12px;gap:8px}
+  body.exam-mode .ex-bar>div:first-child{flex:1;min-width:0}
+  body.exam-mode .ex-header-actions{gap:6px;flex-shrink:0}
+  body.exam-mode .ex-pal-btn,body.exam-mode .ex-end{white-space:nowrap;padding-inline:10px}
+  body.exam-mode .ex-clock{font-size:1.2rem}
+}
+
+body.exam-mode .ex-brand{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

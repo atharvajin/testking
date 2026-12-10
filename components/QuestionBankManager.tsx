@@ -3,11 +3,11 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  createMockFromQuestionBank,
   uploadQuestionBankFile,
 } from "@/lib/question-bank-actions";
 import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
 import { DIFFICULTIES } from "@/lib/mock-types";
+import { CreateMockFromBank } from "@/components/CreateMockFromBank";
 import { ArchiveBankButton } from "@/components/ArchiveBankButton";
 
 const date = (value: string) =>
@@ -23,21 +23,6 @@ const MOCK_TYPES: { value: string; label: string; min: number }[] = [
   { value: "pyq", label: "Previous year papers (PYQs)", min: 1 },
 ];
 
-const slugify = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/\.[a-z0-9]+$/, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40) || "mock";
-
-const titleCase = (value: string) =>
-  value
-    .replace(/\.[a-z0-9]+$/, "")
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .slice(0, 80);
-
 function Status({ bank }: { bank: QuestionBankFile }) {
   if (bank.status === "imported") return <span className="status live">Mock created</span>;
   if (bank.status === "failed") return <span className="status soon">Needs a clean file</span>;
@@ -45,97 +30,7 @@ function Status({ bank }: { bank: QuestionBankFile }) {
 }
 
 function BankRow({ bank }: { bank: QuestionBankFile }) {
-  const [open, setOpen] = useState(false);
-  const router = useRouter();
-  const base = slugify(bank.file_name);
-  const [state, generate, generating] = useActionState(
-    async (_prev: AdminActionResult | null, formData: FormData) => createMockFromQuestionBank(formData),
-    null,
-  );
-
-
-  return (
-    <li className="qb-row">
-      <div className="qb-main">
-        <span className="qb-icon" aria-hidden="true">
-          {bank.mime_type.includes("pdf") ? "📕" : bank.mime_type.includes("word") ? "📘" : "🧾"}
-        </span>
-        <div className="qb-meta">
-          <b className="qb-name">{bank.file_name}</b>
-          <span className="qb-sub">
-            {size(bank.size_bytes)} · uploaded {date(bank.created_at)}
-          </span>
-          {bank.parse_error && <span className="qb-error">{bank.parse_error}</span>}
-        </div>
-        <Status bank={bank} />
-      </div>
-
-      <div className="qb-actions">
-        {bank.question_count > 0 && (
-          <button type="button" className="btn btn-pen btn-sm" onClick={() => setOpen((v) => !v)}>
-            {open ? "Close" : "Create mock"}
-          </button>
-        )}
-        <ArchiveBankButton bankId={bank.id}/>
-      </div>
-
-      {open && (
-        <form action={generate} className="qb-form">
-          <input type="hidden" name="id" value={bank.id} />
-          <div className="qb-form-grid">
-            <label>Questions in this paper<input name="question_count" type="number" min={1} max={500} defaultValue={bank.question_count} required/></label>
-            <label>
-              Exam name
-              <input name="exam_name" placeholder="Exam name" required />
-            </label>
-            <label>
-              Exam slug
-              <input name="exam_slug" placeholder="exam-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" />
-            </label>
-            <label>
-              Mock name
-              <input name="test_name" defaultValue={titleCase(bank.file_name)} required />
-            </label>
-            <label>
-              Mock slug
-              <input name="test_slug" defaultValue={base} required pattern="[a-z0-9]+(-[a-z0-9]+)*" />
-            </label>
-            <label>
-              Duration (minutes)
-              <input name="duration_minutes" type="number" min={1} max={1440} defaultValue={60} required />
-            </label>
-            <label>
-              Correct mark
-              <input name="correct_mark" type="number" step="0.25" defaultValue={1} required />
-            </label>
-            <label>
-              Wrong mark
-              <input name="wrong_mark" type="number" step="0.25" defaultValue={-0.25} required />
-            </label>
-            <label>
-              Question difficulty filter
-              <select name="difficulty_filter" defaultValue="all">
-                <option value="all">All difficulties</option>
-                <option value="easy">Easy only</option>
-                <option value="medium">Medium only</option>
-                <option value="hard">Hard only</option>
-              </select>
-            </label>
-            <label>Mock type<select name="mock_type" defaultValue={bank.mock_type??"full_length"}>{MOCK_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
-            <label>Paper difficulty<select name="difficulty" defaultValue={bank.difficulty??"medium"}>{DIFFICULTIES.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-          </div>
-          <button className="btn btn-pen" disabled={generating}>
-            {generating ? "Building the mock…" : "Generate mock from these questions"}
-          </button>
-          {state && (
-            <p className={"notice" + (state.ok ? "" : " error")} role="status">
-              {state.ok ? state.message : state.error}
-            </p>
-          )}
-        </form>
-      )}
-    </li>
-  );
+  return <li className="qb-row"><div className="qb-main"><b>{bank.file_name}</b><Status bank={bank}/><span>{(bank.exam_slug??"snap").toUpperCase()}</span></div><CreateMockFromBank bank={bank}/><ArchiveBankButton bankId={bank.id}/></li>;
 }
 
 export function QuestionBankManager({ banks,uploadOnly=false }: { banks: QuestionBankFile[];uploadOnly?:boolean }) {
@@ -159,6 +54,7 @@ export function QuestionBankManager({ banks,uploadOnly=false }: { banks: Questio
           <p className="muted small">
             CSV only. We read the questions and keep the file, then you can build a mock from it.
           </p>
+          <label className="field"><span>Exam</span><select name="exam_slug" defaultValue="snap"><option value="snap">SNAP · four options</option><option value="xat">XAT · five options</option></select></label>
           <label className="field">
             <span>Mock type</span>
             <select name="mock_type" defaultValue="full_length" required>

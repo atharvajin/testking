@@ -83,20 +83,22 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
           neq: (...args) => { query.filters.push(["neq", ...args]); return builder; },
           eq: (...args) => { query.filters.push(["eq", ...args]); return builder; },
           order: () => builder,
-          then: resolve => resolve({ data: [], error: null }),
+          then: resolve => resolve({ data: table === "exams" ? [{id:"snap",slug:"snap"},{id:"xat",slug:"xat"}] : table === "tests" ? [{id:"mock1",slug:"snap-mock-1",exam_id:"snap"},{id:"mock2",slug:"snap-mock-2",exam_id:"snap"},{id:"xat1",slug:"new-xat-paper",exam_id:"xat"}] : [{test_id:"mock1"},{test_id:"mock2"},{test_id:"xat1"}], error: null }),
         };
         return builder;
       } };
     } },
   });
-  await api.getCatalog();
+  const catalog = await api.getCatalog();
+  assert.equal(catalog.tests.map(test=>test.slug).join(","),"snap-mock-1,new-xat-paper");
+  assert.equal(catalog.sections.map(section=>section.test_id).join(","),"mock1,xat1");
   assert.equal(options.auth.persistSession, false);
   assert.equal(options.auth.autoRefreshToken, false);
   assert.equal(options.cookies, undefined);
   assert.equal(cacheOptions.revalidate, 60);
   assert.equal(queries.length, 3);
-  assert.deepEqual(queries.find(q => q.table === "tests").filters, [["is", "owner_id", null], ["is","archived_at",null], ["neq", "kind", "personalized"], ["eq", "slug", "snap-mock-1"]]);
-  assert.deepEqual(queries.find(q => q.table === "sections").filters, [["is", "tests.owner_id", null], ["is","tests.archived_at",null], ["neq", "tests.kind", "personalized"], ["eq", "tests.slug", "snap-mock-1"]]);
+  assert.deepEqual(queries.find(q => q.table === "tests").filters, [["is", "owner_id", null], ["is","archived_at",null], ["neq", "kind", "personalized"]]);
+  assert.deepEqual(queries.find(q => q.table === "sections").filters, [["is", "tests.owner_id", null], ["is","tests.archived_at",null], ["neq", "tests.kind", "personalized"]]);
 });
 
 test("analytics sends one entry and one exit even if hide, pagehide, and cleanup all run", async () => {

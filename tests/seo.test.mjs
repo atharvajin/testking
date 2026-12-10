@@ -29,7 +29,7 @@ test('sitemap contains live canonical public pages but no private, query or comi
   const modules={'@/lib/public-routes':routes,'@/lib/queries':{getExams:async()=>[{slug:'snap',status:'live'},{slug:'xat',status:'coming_soon'}]}};
   const entries=await load('../app/sitemap.ts',modules,{VERCEL_ENV:'production'}).default();const urls=entries.map(entry=>entry.url);
   assert.ok(urls.includes('https://ilovemocks.in/snap-mock-test'));assert.ok(urls.includes('https://ilovemocks.in/snap-exam-pattern'));
-  assert.ok(!urls.some(url=>/xat|login|dashboard|results|\?|#/.test(url)));
+  assert.ok(!urls.some(url=>/xat-mock-test|login|dashboard|results|\?|#/.test(url)));
   assert.equal((await load('../app/sitemap.ts',modules,{VERCEL_ENV:'preview'}).default()).length,0);
 });
 test('private paths receive indexing protection without treating public exam landings as tests',()=>{

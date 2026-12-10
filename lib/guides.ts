@@ -1,6 +1,7 @@
 export type GuideBlock = { h: string; items: string[] };
 export type Guide = {
   slug: string;
+  examSlug?: "snap" | "xat";
   title: string;
   description: string;
   intro: string;
@@ -237,6 +238,25 @@ export const guides: Guide[] = [
           "Keep a first, second and safe option before the result, so the counselling window is not a scramble.",
         ],
       },
+    ],
+  },
+  {
+    slug:"xat-pattern",examSlug:"xat",title:"XAT 2027 exam pattern",description:"Understand XAT's two timed parts, five-option questions and separate GK score.",
+    intro:"Prepare for the XAT 2027 pattern using the current official overview. Always check the exam authority's latest notices before test day.",
+    blocks:[
+      {h:"Two timed parts",items:["Part 1 lasts 170 minutes and includes Verbal Ability & Logical Reasoning, Decision Making, and Quantitative Aptitude & Data Interpretation.","Part 2 is 10 minutes of General Knowledge. You cannot return to Part 1 once it closes.","The published blueprint has 95 questions: 26 VALR, 21 DM, 28 QADI and 20 GK. Each question has five answer options."]},
+      {h:"Marks and unanswered questions",items:["A correct answer earns 1 mark. A wrong Part 1 answer costs 0.25 marks.","The latest 2027 notice allows 12 unanswered Part 1 questions without penalty; each additional unanswered question costs 0.10 marks. Older 2026 papers use an allowance of 8.","GK has no negative marking and does not contribute to the main XAT percentile score. Our full mock reports it separately."]},
+      {h:"Choose focused practice",items:["Use full-length mocks to practise both timed parts. Use sectional papers to work on a single skill, or daily practice for a shorter session.","For a previous year paper, select its original pattern year. Do not apply the 2027 unanswered allowance to a 2026 paper."]},
+    ],
+  },
+  {
+    slug:"xat-syllabus",examSlug:"xat",title:"XAT 2027 syllabus and preparation checklist",description:"Plan XAT preparation across verbal reasoning, decision making, quant and general knowledge.",
+    intro:"Use this topic checklist to organise practice. It is a preparation aid, not an exhaustive official syllabus.",
+    blocks:[
+      {h:"Verbal Ability & Logical Reasoning",items:["Reading comprehension, critical reasoning, vocabulary, grammar and paragraph ordering.","Read a range of passages and explain why each rejected option is weaker than the selected answer."]},
+      {h:"Decision Making",items:["Practise business and everyday scenarios involving competing interests, ethical choices and limited information.","Identify the stakeholders, relevant facts and likely consequences before comparing options."]},
+      {h:"Quantitative Aptitude & Data Interpretation",items:["Review arithmetic, algebra, geometry, mensuration and modern mathematics.","Practise interpreting tables, graphs and data sets; check units and assumptions."]},
+      {h:"General Knowledge",items:["Build a regular routine for static knowledge and current affairs.","Practise GK separately, remembering that it has no negative marking and a separate time window in the full paper."]},
     ],
   },
 ];

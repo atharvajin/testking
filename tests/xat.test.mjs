@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
+import {PGlite} from '@electric-sql/pglite';
+function load(file){const exports={};runInNewContext(ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports});return exports;}
+const parser=load('../lib/question-bank-parse.ts'),profiles=load('../lib/exam-profiles.ts'),analytics=load('../lib/analytics.ts');
+const source=name=>readFileSync(new URL('../supabase/migrations/'+name,import.meta.url),'utf8');
+function fn(file,name){const sql=source(file),start=sql.search(new RegExp('create (?:or replace )?function '+name.replaceAll('.','\\.')+'\\('));assert.ok(start>=0,name);return sql.slice(start,sql.indexOf('$$;',start)+3);}
+const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const bankRows=()=>profiles.XAT_SECTIONS.flatMap(section=>Array.from({length:section.count},(_,i)=>({section_slug:section.slug,section_name:section.name,position:i+1,stem:`${section.slug} ${i+1}`,options:['A','B','C','D','E'],correct_index:4,difficulty:'medium'})));
+test('XAT CSV preserves option E and rejects answer indices beyond the actual option count',()=>{
+ const row=parser.parseCsvBank('section,question,option_a,option_b,option_c,option_d,option_e,answer\nGK,Question?,A,B,C,D,E,E').sections[0];
+ assert.equal(row.options.length,5);assert.equal(row.correct_index,4);
+ assert.throws(()=>parser.parseCsvBank('question,option_a,option_b,option_c,option_d,answer\nQuestion?,A,B,C,D,E'),/No complete questions|valid answer/);
+ const normalized=profiles.normalizeBankSections([row],'xat');assert.equal(normalized[0].section_slug,'general-knowledge');
+ assert.throws(()=>profiles.normalizeBankSections([row],'snap'),/four options/);
+});
+test('full XAT validation, timing boundaries and skip scenarios follow the selected edition',()=>{
+ const rows=bankRows();assert.equal(profiles.validateXatPaper(rows,'full_length',2027,180).length,95);
+ assert.throws(()=>profiles.validateXatPaper(rows.slice(1),'full_length',2027,180),/26/);
+ assert.throws(()=>profiles.validateXatPaper(rows,'full_length',2027,60),/180/);
+ const rules={exam_slug:'xat',year:2027,part1_seconds:10200,gk_seconds:600,free_skips:12,skip_penalty:.1};
+ assert.equal(profiles.xatQuestionAllowed(rules,'general-knowledge',601),false);assert.equal(profiles.xatQuestionAllowed(rules,'general-knowledge',600),true);
+ assert.equal(profiles.xatQuestionAllowed(rules,'decision-making',600),false);assert.equal(profiles.xatQuestionAllowed(rules,'decision-making',601),true);
+ assert.equal(profiles.xatQuestionAllowed(rules,'general-knowledge',0),false);
+ assert.equal(analytics.xatSkipWrongScenario(20,10,12,12,.1).delta,1.5);
+ assert.equal(analytics.mockScoreMaximum({total_questions:95,correct_mark:1,score_breakdown:{maximum:75}}),75);
+});
+test('XAT database migration publishes five-option banks, isolates parts, scores GK separately and preserves old results',async()=>{
+ const db=new PGlite();const exec=db.exec.bind(db);db.exec=async sql=>{try{return await exec(sql);}catch(error){error.message+=` [SQL starts: ${sql.slice(0,100)}; position: ${error.position}; where: ${error.where}; internal: ${error.internalQuery}; tail: ${sql.slice(-100)}]`;throw error;}};try{
+ await db.exec(`create schema auth;create schema private;create role anon;create role authenticated;
+ create function auth.uid() returns uuid language sql as $$select '${id(1)}'::uuid$$;
+ create function private.require_admin() returns uuid language plpgsql as $$begin if current_setting('test.admin',true) is distinct from 'yes' then raise exception 'Admin verification required';end if;return auth.uid();end$$;
+ create table public.exams(id uuid primary key default gen_random_uuid(),slug text unique,name text,tagline text,status text,total_questions integer,duration_minutes integer,correct_mark numeric,wrong_mark numeric,sort_order integer default 0);
+ create table public.tests(id uuid primary key default gen_random_uuid(),exam_id uuid,slug text unique,name text,description text,status text,total_questions integer,duration_minutes integer,sort_order integer default 0,kind text default 'full',archived_at timestamptz,owner_id uuid,difficulty text default 'medium');
+ create table public.sections(id uuid primary key default gen_random_uuid(),test_id uuid,name text,slug text,question_count integer,sort_order integer,unique(test_id,slug));
+ create table public.questions(id uuid primary key default gen_random_uuid(),section_id uuid,position integer,stem text,options jsonb,correct_index integer,explanation text,topic text,difficulty text,is_reported boolean default false,reported_at timestamptz,question_type text,main_category text,sub_topic text,trap_details text,fastest_method text,exam_name text,unique(section_id,position),constraint questions_correct_index_check check(correct_index between 0 and 3));
+ create table public.attempts(id uuid primary key default gen_random_uuid(),user_id uuid,test_id uuid,status text default 'in_progress',started_at timestamptz default now(),deadline_at timestamptz default now()+interval '180 minutes',submit_after timestamptz default now(),score numeric,correct_count integer,wrong_count integer,unattempted_count integer,total_questions integer,tab_switches integer default 0,last_question_id uuid);
+ create table public.attempt_answers(attempt_id uuid,question_id uuid,selected_index integer,marked boolean,visited boolean,time_ms integer default 0,primary key(attempt_id,question_id),constraint selected_index_range check(selected_index between 0 and 3));
+ create table private.attempt_content(attempt_id uuid primary key,test_name text,test_slug text,exam_name text,sections jsonb);
+ create table public.question_banks(id uuid primary key,status text,mock_type text,parsed_sections jsonb,imported_test_id uuid,difficulty text,archived_at timestamptz);
+ insert into public.exams(id,slug,name,status,total_questions,duration_minutes,correct_mark,wrong_mark) values('${id(97)}','snap','SNAP','live',60,60,1,-0.25);
+ insert into public.tests(id,exam_id,slug,name,status) values('${id(95)}','${id(97)}','snap-mock-1','Retained SNAP mock','live');
+ insert into public.tests(id,exam_id,slug,name,status) values('${id(98)}','${id(97)}','snap-mock-2','Old SNAP mock','live');
+ insert into public.question_banks(id,status,mock_type,parsed_sections,imported_test_id) values('${id(96)}','imported','full_length','[]','${id(98)}');
+ insert into public.attempts(id,user_id,test_id,status,score) values('${id(99)}','${id(1)}','${id(98)}','submitted',42);
+ insert into private.attempt_content(attempt_id,sections) values('${id(99)}','[]');`);
+ await db.exec(fn('20261202062839_harden_exam_attempts.sql','public.seed_mock'));
+ await db.exec(fn('20261204103846_repair_admin_workflows.sql','private.admin_upload_question_bank'));
+ const complete=source('20261205231542_complete_exam_workflows.sql');const patchStart=complete.indexOf('do $$');await db.exec(complete.slice(patchStart,complete.indexOf('end $$;',patchStart)+7));
+ await db.exec(fn('20261205231542_complete_exam_workflows.sql','private.admin_publish_question_bank'));
+ await db.exec(fn('20261207070024_security_checklist_core.sql','private.shuffle_attempt_options'));
+ await db.exec(`create trigger shuffle_attempt_options before insert on private.attempt_content for each row execute function private.shuffle_attempt_options()`);
+ await db.exec(fn('20261202090000_analytics_and_timing.sql','private.save_exam_progress'));
+ await db.exec('begin;'+source('20261211010000_xat_exam_support.sql')+'commit;');
+ const kept=(await db.query('select status,archived_at from public.tests where id=$1',[id(95)])).rows[0];assert.equal(kept.status,'live');assert.equal(kept.archived_at,null);
+ const archived=(await db.query('select status,archived_at from public.tests where id=$1',[id(98)])).rows[0];assert.equal(archived.status,'coming_soon');assert.ok(archived.archived_at);
+ assert.ok((await db.query('select archived_at from public.question_banks where id=$1',[id(96)])).rows[0].archived_at);
+ const rows=bankRows();await db.query("insert into public.question_banks(id,status,mock_type,parsed_sections,exam_slug) values($1,'parsed','full_length',$2,'xat')",[id(2),JSON.stringify(rows)]);
+ const details={exam_slug:'xat',exam_name:'XAT',test_slug:'xat-fixture',test_name:'XAT fixture',exam_year:2027,duration_minutes:180,correct_mark:1,wrong_mark:-.25,mock_type:'full_length',difficulty:'medium',difficulty_filter:'all'};
+ await assert.rejects(db.query('select private.admin_publish_question_bank($1,$2)',[id(2),details]),/Admin verification/);
+ await db.exec("select set_config('test.admin','yes',false)");
+ const published=(await db.query('select private.admin_publish_question_bank($1,$2) result',[id(2),details])).rows[0].result;assert.equal(published.questionCount,95);
+ const testId=published.testId;
+ await db.query("insert into public.question_banks(id,status,mock_type,parsed_sections,exam_slug) values($1,'parsed','full_length',$2,'xat')",[id(4),JSON.stringify(rows.slice(1))]);
+ await assert.rejects(db.query('select private.admin_publish_question_bank($1,$2)',[id(4),{...details,test_slug:'xat-incomplete'}]),/requires 26/);
+
+ await db.query('insert into public.attempts(id,user_id,test_id,total_questions) values($1,$2,$3,95)',[id(3),id(1),testId]);
+ const sections=(await db.query(`select jsonb_agg(jsonb_build_object('id',s.id,'slug',s.slug,'questions',(select jsonb_agg(to_jsonb(q)) from public.questions q where q.section_id=s.id))) sections from public.sections s where s.test_id=$1`,[testId])).rows[0].sections;
+ await db.query('insert into private.attempt_content(attempt_id,sections) values($1,$2)',[id(3),JSON.stringify(sections)]);
+ const content=(await db.query('select * from private.attempt_content where attempt_id=$1',[id(3)])).rows[0];assert.equal(content.exam_rules.free_skips,12);
+ const main=content.sections.filter(s=>s.slug!=='general-knowledge').flatMap(s=>s.questions),gk=content.sections.find(s=>s.slug==='general-knowledge').questions;
+ assert.ok(main.concat(gk).every(q=>q.options.length===5&&q.options[q.correct_index]==='E'));
+ assert.equal((await db.query('select private.xat_question_open($1,$2) open',[id(3),gk[0].id])).rows[0].open,false);
+ const invalidSave=(await db.query('select private.save_exam_progress($1,$2,0,null) result',[id(3),JSON.stringify([{question_id:gk[0].id,selected_index:gk[0].correct_index,marked:false,visited:true}])])).rows[0].result;
+ assert.deepEqual(invalidSave.ignored_question_ids,[gk[0].id]);assert.equal((await db.query('select count(*) n from public.attempt_answers')).rows[0].n,0);
+ await db.query("update public.attempts set started_at=clock_timestamp()-interval '171 minutes' where id=$1",[id(3)]);
+ assert.equal((await db.query('select private.xat_question_open($1,$2) open',[id(3),gk[0].id])).rows[0].open,true);assert.equal((await db.query('select private.xat_question_open($1,$2) open',[id(3),main[0].id])).rows[0].open,false);
+ for(const [i,q] of main.entries())if(i<60)await db.query('insert into public.attempt_answers(attempt_id,question_id,selected_index) values($1,$2,$3)',[id(3),q.id,i<50?q.correct_index:(q.correct_index+1)%5]);
+ for(const [i,q] of gk.entries())await db.query('insert into public.attempt_answers(attempt_id,question_id,selected_index) values($1,$2,$3)',[id(3),q.id,i<10?q.correct_index:(q.correct_index+1)%5]);
+ await db.query("update public.attempts set status='submitted',score=0 where id=$1",[id(3)]);
+ const result=(await db.query('select score,score_breakdown from public.attempts where id=$1',[id(3)])).rows[0];assert.equal(Number(result.score),47.2);assert.equal(result.score_breakdown.gk_score,10);assert.equal(result.score_breakdown.maximum,75);assert.equal(result.score_breakdown.skip_penalty,.3);
+ await db.query('update public.tests set exam_year=2026 where id=$1',[testId]);
+ await db.query('insert into public.attempts(id,user_id,test_id,total_questions) values($1,$2,$3,95)',[id(5),id(1),testId]);
+ await db.query('insert into private.attempt_content(attempt_id,sections) values($1,$2)',[id(5),JSON.stringify(sections)]);
+ assert.equal((await db.query('select exam_rules from private.attempt_content where attempt_id=$1',[id(5)])).rows[0].exam_rules.free_skips,8);
+ assert.equal((await db.query('select exam_rules from private.attempt_content where attempt_id=$1',[id(3)])).rows[0].exam_rules.free_skips,12);
+ assert.equal(Number((await db.query('select score from public.attempts where id=$1',[id(99)])).rows[0].score),42);
+ }finally{await db.close();}
+});
