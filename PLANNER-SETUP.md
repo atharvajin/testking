@@ -11,11 +11,12 @@
 - [x] Full initial regression suite: 133 passed. Final planner/Calendar/server-page rerun: 15 passed, including completion/rescheduling/failure callbacks and database ownership/session isolation.
 - [x] Rendered desktop fixture reviewed with synthetic data and no real backend credentials.
 - [ ] Browser input/resize verification: browser connection timed out; interaction logic is covered by the callback tests. Real mobile/manual QA remains required.
-- [ ] Final production build and deployed dev smoke check.
-- [ ] Shared database table activation, pending explicit user authorization under AGENTS.md.
+- [x] Final production build passed.
+- [ ] Deployed dev smoke check.
+- [x] Shared database table activated on 11 December 2026 after explicit user approval. Hosted rollback-only checks verified owner save/read, revision conflicts, cross-account isolation, blocked/revoked access and validation; no synthetic data remained.
 
 The only new database object is `public.study_plans`: one owner-scoped row containing preferences, at most 84 tasks, a revision and a timestamp. RLS requires ownership, an active session and an unblocked profile. Deleting an account removes its plan. No existing exam rows, answers, attempts, scores or authentication settings are modified.
 
-The generated migration is `supabase/migrations/20261211074519_study_planner.sql`. Preview shares the hosted database, so table activation needs explicit authorization. Keep the main application branch unpromoted until user QA and release approval.
+The generated migration is `supabase/migrations/20261211074519_study_planner.sql`. Preview shares the hosted database; table activation was explicitly authorized by the user. Keep the main application branch unpromoted until user QA and release approval.
 
 Sections are taken from available papers; SNAP/XAT have fallback section labels. Other exams use generic revision prompts when no paper is available. This is an editable study plan, not an official syllabus or a guarantee that mock content exists for every tracked exam. Suggestions use up to 200 recent attempts and 300 notebook entries. Planner dates use IST; students can replace suggested official/tentative calendar dates with their own target date.
