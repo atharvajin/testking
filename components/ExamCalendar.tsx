@@ -22,7 +22,7 @@ function EventCard({ event, exam, today, compact = false }: { event: CalendarEve
   </article>;
 }
 
-export default function ExamCalendar({ exams, events, reviewedOn, defaults, initialToday }: { exams: CalendarExam[]; events: CalendarEvent[]; reviewedOn: string; defaults: string[]; initialToday: string }) {
+export default function ExamCalendar({ exams, events, reviewedOn, defaults, initialToday, selectionOverride = false }: { exams: CalendarExam[]; events: CalendarEvent[]; reviewedOn: string; defaults: string[]; initialToday: string; selectionOverride?: boolean }) {
   const [selected,setSelected]=useState(defaults);
   const [loaded,setLoaded]=useState(false);
   const [today,setToday]=useState(initialToday);
@@ -39,10 +39,10 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   useEffect(()=>{
     try {
       const saved=localStorage.getItem(SELECTION_KEY);
-      if (saved!==null) { const selection=normalizeExamSelection(JSON.parse(saved),exams); if (selection) setSelected(selection); }
+      if (!selectionOverride && saved!==null) { const selection=normalizeExamSelection(JSON.parse(saved),exams); if (selection) setSelected(selection); }
     } catch { /* The calendar still works when browser storage is unavailable. */ }
     setLoaded(true);
-  },[exams]);
+  },[exams,selectionOverride]);
   useEffect(()=>{ if (loaded) { try { localStorage.setItem(SELECTION_KEY,JSON.stringify(selected)); } catch { /* Device preferences are optional. */ } } },[selected,loaded]);
   useEffect(()=>{ const tick=()=>setToday(indiaToday()); tick(); const interval=setInterval(tick,60000); return ()=>clearInterval(interval); },[]);
   useEffect(()=>{

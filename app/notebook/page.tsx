@@ -4,9 +4,10 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import { getUserIncorrectQuestions } from "@/lib/actions";
 import NotebookQuiz from "@/components/NotebookQuiz";
 import type { ReviewItem } from "@/components/ResultReview";
+import { getCatalog } from "@/lib/catalog";
 
 export const metadata = { title: "Mistake notebook" };
-export default async function NotebookPage() {
+export default async function NotebookPage({ searchParams }: { searchParams?: Promise<{ exam?: string }> }) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -14,7 +15,20 @@ export default async function NotebookPage() {
   if (!user) redirect("/login?next=/notebook");
   const result = await getUserIncorrectQuestions();
   if (!result.ok) throw new Error(result.error || "Could not load your mistake notebook.");
-  const items: ReviewItem[] = result.questions.map((item, index) => ({
+  const params = await searchParams;
+  let filtered = result.questions;
+  let examName: string | null = null;
+  if (typeof params?.exam === "string") {
+    const exam = (await getCatalog()).exams.find(exam => exam.slug === params.exam);
+    if (exam) {
+      const { data, error } = await supabase.from("tests").select("id").eq("exam_id",exam.id);
+      if (error) throw new Error("Could not filter your notebook by exam. Please try again.");
+      const ids = new Set((data ?? []).map(test => test.id));
+      filtered = result.questions.filter(item => ids.has(item.testId));
+      examName = exam.name;
+    }
+  }
+  const items: ReviewItem[] = filtered.map((item, index) => ({
     ...item.question,
     correct_index: item.correctIndex,
     number: index + 1,
@@ -30,7 +44,7 @@ export default async function NotebookPage() {
     <div className="wrap page studio-notebook">
       <div className="page-head">
         <div>
-          <h1>Mistake notebook</h1>
+          <h1>{examName ? examName + " mistake notebook" : "Mistake notebook"}</h1>
           <p>
             The questions you missed in your completed mocks.
             Retry them here or test the same concepts with new questions in a timed personalized mock.
