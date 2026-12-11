@@ -47,7 +47,7 @@ export async function startAttempt(
     }
   }
   if (!user) {
-    if(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY&&(!captchaToken||captchaToken.length>4096))throw new Error("Complete verification before starting your trial.");
+    if (!captchaToken) return { error: "Complete verification before starting your trial." };
     const options = { data: { full_name: "Guest" }, captchaToken: captchaToken || undefined };
     // The staged rollout keeps existing deployments working until anonymous Auth is enabled.
     const { data, error } = process.env.GUEST_ANONYMOUS_AUTH === "true"
@@ -58,9 +58,9 @@ export async function startAttempt(
           options,
         });
     if (error || !data.user || !data.session)
-      throw new Error(/captcha/i.test(error?.message ?? "")
+      return { error: error?.code === "captcha_failed" || /captcha/i.test(error?.message ?? "")
         ? "Verification did not pass. Refresh the page and try again."
-        : "Could not start the test. Please try again.");
+        : "Could not start the test. Please try again." };
   }
   const { data, error } = await supabase.rpc("start_exam_attempt", {
     p_test_id: testId,

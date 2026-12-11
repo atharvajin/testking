@@ -64,11 +64,11 @@ test("email-free Mock 1 gets a session with CAPTCHA and does not request a signu
 test("starts no attempt and creates no fallback identity when guest Auth fails or has no session", async () => {
   for (const options of [{ session: false }, { error: { message: "Anonymous Auth disabled" } }]) {
     const s = fixture(options);
-    await assert.rejects(s.startAttempt(testId, null, "fixture-token"), /Could not start/);
+    assert.match((await s.startAttempt(testId, null, "fixture-token")).error, /Could not start/);
     assert.deepEqual(s.calls.map(([name]) => name), ["anonymous"]);
   }
   const old = fixture({ rollout: false, session: false });
-  await assert.rejects(old.startAttempt(testId, null, "fixture-token"), /Could not start/);
+  assert.match((await old.startAttempt(testId, null, "fixture-token")).error, /Could not start/);
   assert.deepEqual(old.calls.map(([name]) => name), ["email"]);
 });
 
@@ -87,7 +87,7 @@ test("non-trial mocks and missing CAPTCHA create no guest identity", async () =>
   await assert.rejects(retired.startAttempt(testId, null, "fixture-token"), /no longer available/);
   assert.equal(retired.calls.length, 0);
   const missingCaptcha = fixture();
-  await assert.rejects(missingCaptcha.startAttempt(testId), /Complete verification/);
+  assert.match((await missingCaptcha.startAttempt(testId)).error, /Complete verification/);
   assert.equal(missingCaptcha.calls.length, 0);
 });
 
