@@ -6,7 +6,7 @@ export type ParsedQuestion = {
   section_name: string;
   position: number;
   stem: string;
-  options: [string, string, string, string];
+  options: string[];
   correct_index: number;
   difficulty: "easy" | "medium" | "hard";
   topic?: string;
@@ -30,13 +30,13 @@ const slug = (value: string) =>
 
 const clean = (value: string) => value.replace(/\s+/g, " ").trim();
 
-const ANSWER_LETTER: Record<string, number> = { a: 0, b: 1, c: 2, d: 3 };
+const ANSWER_LETTER: Record<string, number> = { a: 0, b: 1, c: 2, d: 3, e: 4 };
 
 function answerIndex(raw: string, zeroBased = false): number | null {
   const value = raw.trim().toLowerCase();
-  if (zeroBased) return /^[0-3]$/.test(value) ? Number(value) : null;
+  if (zeroBased) return /^[0-4]$/.test(value) ? Number(value) : null;
   if (value in ANSWER_LETTER) return ANSWER_LETTER[value];
-  if (/^[1-4]$/.test(value)) return Number(value) - 1;
+  if (/^[1-5]$/.test(value)) return Number(value) - 1;
   return null;
 }
 
@@ -95,7 +95,7 @@ const norm = (value: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
-const OPTION_HEADERS = /^(?:option\s*)?([abcd]|[1-4])$/;
+const OPTION_HEADERS = /^(?:option\s*)?([abcde]|[1-5])$/;
 
 function findColumn(headers: string[], candidates: string[]): number {
   const normalized = candidates.map(norm);
@@ -122,21 +122,22 @@ export function parseCsvBank(text: string): ParsedBank {
   const explanationCol = findColumn(headers, ["explanation", "solution", "reason"]);
   const difficultyCol = findColumn(headers, ["difficulty", "level"]);
 
-  const optionCols: number[] = [-1, -1, -1, -1];
+  const optionCols: number[] = [-1, -1, -1, -1, -1];
   headers.forEach((header, index) => {
     const match = header.match(OPTION_HEADERS);
     if (!match) return;
     const key = match[1];
     const slot = key in ANSWER_LETTER ? ANSWER_LETTER[key] : Number(key) - 1;
-    if (slot >= 0 && slot < 4 && optionCols[slot] === -1) optionCols[slot] = index;
+    if (slot >= 0 && slot < 5 && optionCols[slot] === -1) optionCols[slot] = index;
   });
 
   if (stemCol === -1) throw new Error("Add a 'question' or 'stem' column to the CSV header.");
   if (answerCol === -1) throw new Error("Add an 'answer' column to the CSV header.");
-  if (optionCols.some((c) => c === -1)) {
+  if (optionCols.slice(0,4).some((c) => c === -1)) {
     throw new Error("Add four option columns (option_a, option_b, option_c, option_d).");
   }
 
+  if (optionCols[4] === -1) optionCols.pop();
   const counters = new Map<string, number>();
   const questions: ParsedQuestion[] = [];
   const invalid: number[] = [];
@@ -144,10 +145,10 @@ export function parseCsvBank(text: string): ParsedBank {
   for (const [index,row] of rows.slice(1).entries()) {
     const stem = clean(row[stemCol] ?? "");
     if (!stem) {invalid.push(index+2);continue;}
-    const options = optionCols.map((col) => clean(row[col] ?? "")) as [string, string, string, string];
-    if (options.some((option) => !option) || new Set(options).size !== 4) {invalid.push(index+2);continue;}
+    const options = optionCols.map((col) => clean(row[col] ?? ""));
+    if (options.some((option) => !option) || new Set(options).size !== options.length) {invalid.push(index+2);continue;}
     const correct = answerIndex(row[answerCol] ?? "", headers[answerCol] === "correct index");
-    if (correct === null) {invalid.push(index+2);continue;}
+    if (correct === null || correct >= options.length) {invalid.push(index+2);continue;}
     const sectionName = clean(row[sectionCol] ?? "") || "General";
     const topicName = topicCol >= 0 ? clean(row[topicCol] ?? "") : undefined;
     const position = (counters.get(sectionName) ?? 0) + 1;
@@ -167,8 +168,8 @@ export function parseCsvBank(text: string): ParsedBank {
     });
   }
 
-  if (!questions.length) throw new Error("No complete questions found. Each row needs a stem, four options and an answer.");
-  if(invalid.length)throw new Error(`Check CSV records ${invalid.slice(0,10).join(", ")}. Each needs a question, four distinct options and a valid answer. Use A–D or 1–4 for answer; 0–3 for correct_index. No questions were imported.`);
+  if (!questions.length) throw new Error("No complete questions found. Each row needs a stem, four or five options and an answer.");
+  if(invalid.length)throw new Error(`Check CSV records ${invalid.slice(0,10).join(", ")}. Each needs a question, four or five distinct options and a valid answer. Use A–E or 1–5 for answer; 0–4 for correct_index. No questions were imported.`);
   return { sections: questions, count: questions.length, sectionCount: new Set(questions.map((q) => q.section_slug)).size };
 }
 
@@ -252,7 +253,7 @@ export function parseTextBank(text: string): ParsedBank {
     }
 
     if (!stemParts.length || options.length !== 4 || answer === null) continue;
-    if (new Set(options).size !== 4) continue;
+    if (new Set(options).size !== options.length) continue;
 
     const position = (counters.get(sectionName) ?? 0) + 1;
     counters.set(sectionName, position);
@@ -261,7 +262,7 @@ export function parseTextBank(text: string): ParsedBank {
       section_name: sectionName,
       position,
       stem: clean(stemParts.join(" ")),
-      options: options.slice(0, 4) as [string, string, string, string],
+      options: options.slice(0, 4),
       correct_index: answer,
       difficulty: "medium",
       explanation,

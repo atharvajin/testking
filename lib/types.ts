@@ -60,6 +60,7 @@ export type ReviewQuestion = RunnerQuestion & {
 };
 
 export type Attempt = {
+  score_breakdown?: {maximum:number;gk_score:number;gk_total:number;skip_penalty:number;main_wrong:number;main_skipped:number} | null;
   id: string;
   user_id: string;
   test_id: string;
@@ -82,6 +83,7 @@ export type Attempt = {
 };
 
 export type AttemptContent = {
+  exam_rules?: import("@/lib/exam-profiles").XatRules;
   test_name: string;
   test_slug: string;
   exam_name: string;

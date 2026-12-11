@@ -41,6 +41,7 @@ export default function ScoreCard({
   sections,
   correctMark = 1,
   sample = false,
+  maxScore,
 }: {
   score: number;
   correct: number;
@@ -49,6 +50,7 @@ export default function ScoreCard({
   sections: SectionScore[];
   correctMark?: number;
   sample?: boolean;
+  maxScore?: number;
 }) {
   const total = correct + wrong + skipped;
   const accuracy =
@@ -59,7 +61,7 @@ export default function ScoreCard({
       aria-label={sample ? "Sample score" : "Your score"}
     >
       <div className="score-top">
-        <ScoreRing score={score} max={total * correctMark} />
+        <ScoreRing score={score} max={maxScore ?? total * correctMark} />
         {sample ? (
           <div>
             <span className="chip">Sample result</span>
@@ -117,7 +119,7 @@ export default function ScoreCard({
           <tfoot>
             <tr>
               <td>Total</td>
-              <td>{total * correctMark}</td>
+              <td>{maxScore ?? total * correctMark}</td>
               <td>{correct}</td>
               <td>{wrong}</td>
               <td>{skipped}</td>

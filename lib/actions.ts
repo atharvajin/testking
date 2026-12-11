@@ -32,8 +32,10 @@ export async function startAttempt(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const {data:test,error:testError}=await supabase.from("tests").select("slug,difficulty").eq("id",testId).maybeSingle();
+  const {data:test,error:testError}=await supabase.from("tests").select("slug,difficulty,kind,exams(slug)").eq("id",testId).maybeSingle();
   if(testError||!test)throw new Error("Could not load this mock.");
+  const exam = Array.isArray(test.exams) ? test.exams[0] : test.exams;
+  if (test.slug !== GUEST_MOCK_SLUG && test.kind !== "personalized" && exam?.slug !== "xat") throw new Error("This mock is no longer available. Please choose Mock 1.");
   const difficulty=test.difficulty??"medium";
   if (isGuest(user)) {
     if (test?.slug !== GUEST_MOCK_SLUG) redirect("/guest-signup");
@@ -46,13 +48,16 @@ export async function startAttempt(
   }
   if (!user) {
     if(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY&&(!captchaToken||captchaToken.length>4096))throw new Error("Complete verification before starting your trial.");
-    // A guest gets a throwaway account so the attempt can be saved and claimed later.
-    const { data, error } = await supabase.auth.signUp({
-      email: `guest-${crypto.randomUUID()}@guest.testking.dev`,
-      password: crypto.randomUUID() + crypto.randomUUID(),
-      options: { data: { full_name: "Guest" },captchaToken:captchaToken||undefined },
-    });
-    if (error || !data.user)
+    const options = { data: { full_name: "Guest" }, captchaToken: captchaToken || undefined };
+    // The staged rollout keeps existing deployments working until anonymous Auth is enabled.
+    const { data, error } = process.env.GUEST_ANONYMOUS_AUTH === "true"
+      ? await supabase.auth.signInAnonymously({ options })
+      : await supabase.auth.signUp({
+          email: `guest-${crypto.randomUUID()}@guest.testking.dev`,
+          password: crypto.randomUUID() + crypto.randomUUID(),
+          options,
+        });
+    if (error || !data.user || !data.session)
       throw new Error(/captcha/i.test(error?.message ?? "")
         ? "Verification did not pass. Refresh the page and try again."
         : "Could not start the test. Please try again.");
@@ -155,7 +160,7 @@ export async function saveProgress(
         "Saving is temporarily unavailable. Please retry before time runs out.",
       ),
     };
-  return data as { ok: boolean; expired?: boolean; error?: string };
+  return data as { ok: boolean; expired?: boolean; error?: string; ignored_question_ids?: string[] };
 }
 
 export async function getAttemptClock(attemptId: string) {

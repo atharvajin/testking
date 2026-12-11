@@ -68,6 +68,7 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
   let options;
   let cacheOptions;
   const api = load("../lib/catalog.ts", {
+    "@/lib/guest-access": { GUEST_MOCK_SLUG: "snap-mock-1" },
     react: { cache: fn => fn },
     "next/cache": { unstable_cache: (fn, _keys, config) => { cacheOptions = config; return fn; } },
     "@supabase/supabase-js": { createClient: (_url, key, config) => {
@@ -80,14 +81,17 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
           select: fields => { query.fields = fields; return builder; },
           is: (...args) => { query.filters.push(["is", ...args]); return builder; },
           neq: (...args) => { query.filters.push(["neq", ...args]); return builder; },
+          eq: (...args) => { query.filters.push(["eq", ...args]); return builder; },
           order: () => builder,
-          then: resolve => resolve({ data: [], error: null }),
+          then: resolve => resolve({ data: table === "exams" ? [{id:"snap",slug:"snap"},{id:"xat",slug:"xat"}] : table === "tests" ? [{id:"mock1",slug:"snap-mock-1",exam_id:"snap"},{id:"mock2",slug:"snap-mock-2",exam_id:"snap"},{id:"xat1",slug:"new-xat-paper",exam_id:"xat"}] : [{test_id:"mock1"},{test_id:"mock2"},{test_id:"xat1"}], error: null }),
         };
         return builder;
       } };
     } },
   });
-  await api.getCatalog();
+  const catalog = await api.getCatalog();
+  assert.equal(catalog.tests.map(test=>test.slug).join(","),"snap-mock-1,new-xat-paper");
+  assert.equal(catalog.sections.map(section=>section.test_id).join(","),"mock1,xat1");
   assert.equal(options.auth.persistSession, false);
   assert.equal(options.auth.autoRefreshToken, false);
   assert.equal(options.cookies, undefined);
@@ -133,4 +137,27 @@ test("blocked browser storage does not crash session identification", () => {
     crypto: { randomUUID: () => "temporary-session" },
   });
   assert.equal(api.getSessionId(), "temporary-session");
+});
+
+test("a removed public mock cannot return through the personalized lookup fallback", async () => {
+  const filters=[];
+  const builder={select:()=>builder,eq:(...args)=>{filters.push(args);return builder;},is:()=>builder,maybeSingle:async()=>({data:null,error:null})};
+  const api=load("../lib/queries.ts", {
+    "@/lib/catalog":{getCatalog:async()=>({tests:[{slug:"snap-mock-1"}]})},
+    "@/lib/supabase/server":{createClient:async()=>({from:()=>builder})},
+  });
+  assert.equal((await api.getTestBySlug("snap-mock-1")).slug,"snap-mock-1");
+  assert.equal(await api.getTestBySlug("snap-mock-2"),null);
+  assert.ok(filters.some(([field,value])=>field==="kind"&&value==="personalized"));
+});
+test("a previously published mock cannot start a new attempt after catalogue removal", async () => {
+  let started=false;
+  const builder={select:()=>builder,eq:()=>builder,maybeSingle:async()=>({data:{slug:"snap-mock-2",kind:"full",difficulty:"medium"},error:null})};
+  const api=load("../lib/actions.ts", {
+    "next/navigation":{},"next/cache":{},"@/lib/exam":{UUID:/^[a-f0-9-]{36}$/},
+    "@/lib/guest-access":{GUEST_MOCK_SLUG:"snap-mock-1",isGuest:()=>false},"@/lib/site-analytics":{},
+    "@/lib/supabase/server":{createClient:async()=>({from:()=>builder,auth:{getUser:async()=>({data:{user:{id:"student"}}})},rpc:async()=>{started=true;}})},
+  });
+  await assert.rejects(api.startAttempt("11111111-1111-4111-8111-111111111111"),/no longer available/);
+  assert.equal(started,false);
 });

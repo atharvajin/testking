@@ -48,8 +48,8 @@ test("timer calculates elapsed time after a long pause and clamps expiry", () =>
   assert.equal(secondsLeft(60000, 61000), 0);
 });
 test("progress rejects invalid option indexes, identifiers and boolean fields", () => {
-  assert.equal(validProgress([row(null), row(3)]), true);
-  for (const invalid of [[row(-1)], [row(4)], [row(1.2)], [{ ...row(1), question_id: "bad" }], [{ ...row(1), marked: "false" }], Array(501).fill(row(0)), null])
+  assert.equal(validProgress([row(null), row(3), row(4)]), true);
+  for (const invalid of [[row(-1)], [row(5)], [row(1.2)], [{ ...row(1), question_id: "bad" }], [{ ...row(1), marked: "false" }], Array(501).fill(row(0)), null])
     assert.equal(validProgress(invalid), false);
 });
 test("rapid edits are serialized and the last answer wins", async () => {

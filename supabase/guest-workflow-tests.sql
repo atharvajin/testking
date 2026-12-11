@@ -1,8 +1,11 @@
 begin;
-insert into auth.users(id,email,raw_user_meta_data) values
- ('92000000-0000-4000-8000-000000000001','guest-workflow@guest.testking.dev','{"full_name":"Guest","is_admin":true}'),
- ('92000000-0000-4000-8000-000000000002','guest-owner@example.invalid','{"full_name":"Registered student"}'),
- ('92000000-0000-4000-8000-000000000003','guest-attacker@example.invalid','{}');
+-- Run standalone with the legacy fixture; the workflow runner repeats with anonymous Auth.
+insert into auth.users(id,email,raw_user_meta_data,is_anonymous) values
+ ('92000000-0000-4000-8000-000000000001',
+  case when current_setting('testking.fixture_anonymous_guest',true) = 'on' then null else 'guest-workflow@guest.testking.dev' end,
+  '{"full_name":"Guest","is_admin":true}', coalesce(current_setting('testking.fixture_anonymous_guest',true) = 'on',false)),
+ ('92000000-0000-4000-8000-000000000002','guest-owner@example.invalid','{"full_name":"Registered student"}',false),
+ ('92000000-0000-4000-8000-000000000003','guest-non-owner@example.invalid','{}',false);
 -- Only local empty databases need fixture papers. Live tests reuse catalog papers and roll back all attempts.
 do $$ begin
   if not exists(select 1 from public.tests where slug='snap-mock-1') then
@@ -51,7 +54,7 @@ select set_config('request.jwt.claims','{"sub":"92000000-0000-4000-8000-00000000
 set local role authenticated;
 select public.claim_guest_attempt(current_setting('guest.attempt')::uuid,current_setting('guest.secret')::uuid);
 do $$ declare content jsonb; begin
-  if not exists(select 1 from public.attempts where id=current_setting('guest.attempt')::uuid and user_id=auth.uid() and status='submitted') then raise exception 'FAIL: ownership or submitted result lost'; end if;
+  if not exists(select 1 from public.attempts where id=current_setting('guest.attempt')::uuid and user_id=auth.uid() and status='submitted' and score=0) then raise exception 'FAIL: ownership, score, or submitted result lost'; end if;
   content:=public.get_exam_content(current_setting('guest.attempt')::uuid);
   if not(content->'sections'->0->'questions'->0 ? 'correct_index') then raise exception 'FAIL: registered owner cannot see solution'; end if;
   if not public.claim_guest_attempt(current_setting('guest.attempt')::uuid,current_setting('guest.secret')::uuid) then raise exception 'FAIL: claim retry'; end if;

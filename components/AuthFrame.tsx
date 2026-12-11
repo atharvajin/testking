@@ -9,7 +9,7 @@ export default function AuthFrame({ title, description, children, footer, recove
   return <div className="auth-flow">
     <aside className="auth-flow-intro" aria-label="Your practice account">
       <Link href="/exams" className="auth-back"><ArrowLeftIcon aria-hidden="true"/>Back to mocks</Link>
-      <h2>{recovery ? "Get back to your practice" : "Keep your practice together"}</h2>
+      <p className="auth-flow-heading">{recovery ? "Get back to your practice" : "Keep your practice together"}</p>
       <p>{recovery ? "Restore access to your account. Your saved answers and previous results stay with you." : "One account for your mocks, results and the concepts you want to revisit."}</p>
       <ul className="auth-benefits">
         <li><BookOpenIcon aria-hidden="true"/><div><strong>Continue your mocks</strong><span>Return to saved answers within the exam time.</span></div></li>

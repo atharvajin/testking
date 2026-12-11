@@ -1,3 +1,4 @@
+import { mockScoreMaximum, xatSkipWrongScenario } from "@/lib/analytics";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -128,7 +129,7 @@ export default async function AnalysisPage({
     const wrong = rows.filter((q) => q.selectedIndex !== null && q.selectedIndex !== q.correct_index).length;
     const skipped = rows.filter((q) => q.selectedIndex === null).length;
     const timeMs = rows.reduce((n, q) => n + q.timeMs, 0);
-    const score = correct * correctMark + wrong * wrongMark;
+    const score = correct * correctMark + wrong * (content.exam_rules && s.slug === "general-knowledge" ? 0 : wrongMark);
     return {
       id: s.id,
       name: sectionStyle(s.slug).short,
@@ -151,7 +152,7 @@ export default async function AnalysisPage({
   const totalScore = Number(attempt.score ?? 0);
   const totalQuestions = Number(attempt.total_questions ?? 60);
   const accuracy = correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : 0;
-  const whatIf = whatIfSkipWrong(totalScore, wrong, wrongMark);
+  const whatIf = content.exam_rules && attempt.score_breakdown ? xatSkipWrongScenario(totalScore,attempt.score_breakdown.main_wrong,attempt.score_breakdown.main_skipped,content.exam_rules.free_skips,content.exam_rules.skip_penalty) : whatIfSkipWrong(totalScore, wrong, wrongMark);
   const sinks = timeSinks(
     items.map((q) => ({
       number: q.number,
@@ -186,7 +187,7 @@ export default async function AnalysisPage({
           <h2 id="overview-title">Attempt overview</h2>
         </div>
         <StatCards label="Attempt figures" stats={[
-          { label: "Score", value: `${totalScore} / ${totalQuestions * correctMark}` },
+          { label: "Score", value: `${totalScore} / ${mockScoreMaximum(attempt)}` },
           { label: "Accuracy", value: `${accuracy}%` },
           { label: "Recorded time", value: formatDuration(totalTimeMs / 1000) },
           { label: "Average per question", value: (totalQuestions ? Math.round(totalTimeMs / 1000 / totalQuestions * 10) / 10 : 0) + "s" },

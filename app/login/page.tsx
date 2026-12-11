@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import AuthFrame from "@/components/AuthFrame";
@@ -12,10 +12,18 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
 import { googleSignIn } from "@/lib/auth-actions";
 import { safeNext } from "@/lib/exam";
+import { loginDestinationLabel } from "@/lib/login-destination";
 
 function LoginForm() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
+  const destination = params.get("next") ? loginDestinationLabel(next) ?? "your requested page" : null;
+  const destinationRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!destination) return;
+    destinationRef.current?.focus({ preventScroll: true });
+    destinationRef.current?.scrollIntoView({ block: "nearest" });
+  }, [next, destination]);
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState("");
@@ -43,6 +51,7 @@ function LoginForm() {
   }
   return <form onSubmit={onSubmit} aria-busy={busy}>
     <FieldGroup>
+      {destination && <Alert ref={destinationRef} role="status" tabIndex={-1}><AlertDescription>Sign in to open {destination}. You’ll continue there after signing in.</AlertDescription></Alert>}
       {params.get("blocked") === "1" && <Alert variant="destructive"><AlertDescription>This account is blocked. Contact the administrator.</AlertDescription></Alert>}
       {params.get("confirmation") === "failed" && <Alert variant="destructive"><AlertDescription>The confirmation link has expired or could not be completed. Sign in or request a fresh confirmation email.</AlertDescription></Alert>}
       <Field data-disabled={busy || undefined}>

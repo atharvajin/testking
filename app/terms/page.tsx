@@ -1,12 +1,13 @@
+import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata = { title: "Terms of use" };
+export const metadata = publicMetadata("/terms", "Terms of use", "Terms for using iLoveMocks exam practice, accounts, question material and results.");
 
 export default function TermsPage() {
   return <article className="wrap legal-page">
     <Link href="/register">Back to create an account</Link>
     <h1>Terms of use</h1>
-    <p>Last updated: 8 December 2026. These terms describe how you may use ILoveMocks, an independent exam-practice website. Contact <a href="mailto:manishlingesan@gmail.com">manishlingesan@gmail.com</a> with questions.</p>
+    <p>Last updated: 10 December 2026. These terms describe how you may use ILoveMocks, an independent exam-practice website. Contact <a href="mailto:support@ilovemocks.in">support@ilovemocks.in</a> with questions.</p>
     <h2>Practice, not an official exam</h2>
     <p>Mocks, explanations, rankings and calendar entries are preparation tools. ILoveMocks is not an exam authority and does not guarantee exam scores, admission, employment or selection. Confirm application deadlines, eligibility, notices and results with the relevant official authority.</p>
     <h2>Your account</h2>
@@ -22,6 +23,6 @@ export default function TermsPage() {
     <h2>Privacy and account requests</h2>
     <p>Our <Link href="/privacy">Privacy Policy</Link> explains account data, results, optional analytics and service providers. You can request access, correction or deletion by contacting support from your account email; ownership must be verified before we act.</p>
     <h2>Changes and contact</h2>
-    <p>We will update this page's date when these terms change. Review the current terms before creating an account or continuing to use changed features. For account help, content concerns, security reports or privacy requests, email <a href="mailto:manishlingesan@gmail.com">manishlingesan@gmail.com</a>.</p>
+    <p>We will update this page's date when these terms change. Review the current terms before creating an account or continuing to use changed features. For account help, content concerns, security reports or privacy requests, email <a href="mailto:support@ilovemocks.in">support@ilovemocks.in</a>.</p>
   </article>;
 }

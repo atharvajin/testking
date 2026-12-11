@@ -1,3 +1,4 @@
+import { mockScoreMaximum } from "@/lib/analytics";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -20,9 +21,9 @@ export default async function DashboardPage() {
     data: { user },
   } = await getUser();
   if (!user) redirect("/login");
-  const [attempts, { data: ranks, error: rankError }] = await Promise.all([
+  const [attempts, rankings] = await Promise.all([
     getAttemptsForUser(),
-    supabase.rpc("get_user_mock_ranks"),
+    Promise.resolve(supabase.rpc("get_user_mock_ranks")).catch(() => null),
   ]);
   const completed = attempts.filter((a) => a.status === "submitted");
   const active = attempts.find((a) => a.status === "in_progress");
@@ -43,8 +44,8 @@ export default async function DashboardPage() {
     "Student"
   ).split(" ")[0];
 
-  if (rankError) throw new Error("Could not load your mock rankings.");
-  const rankMap = new Map((ranks as MockRank[] ?? []).map((r) => [r.attempt_id, r]));
+  const ranks = !rankings || rankings.error ? [] : (rankings.data as MockRank[] ?? []);
+  const rankMap = new Map(ranks.map((r) => [r.attempt_id, r]));
 
   return (
     <div className="wrap page studio-dashboard">
@@ -160,7 +161,7 @@ export default async function DashboardPage() {
                 {attempts.map((a) => {
                   const count = (a.correct_count ?? 0) + (a.wrong_count ?? 0);
                   const max =
-                    (a.total_questions ?? 60) * Number(a.correct_mark ?? 1);
+                    mockScoreMaximum(a);
                   const acc =
                     a.status === "submitted" && count
                       ? Math.round(((a.correct_count ?? 0) / count) * 100)

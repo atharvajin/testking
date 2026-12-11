@@ -4,6 +4,8 @@ const nextConfig = {
   // Bump only when public page layouts change, not for backend-only releases.
   env: { NEXT_PUBLIC_HEATMAP_VERSION: "studio-2026-12" },
   reactStrictMode: true,
+  // Resolve route metadata before streaming so missing public slugs return HTTP 404.
+  htmlLimitedBots: /.*/,
   outputFileTracingRoot: path.join(process.cwd()),
   images: {
     formats: ["image/avif", "image/webp"],
@@ -22,6 +24,13 @@ const nextConfig = {
   experimental: {
     serverActions:{bodySizeLimit:"4mb"},
     optimizePackageImports: ["@supabase/ssr", "@supabase/supabase-js"],
+  },
+  async redirects() {
+    return [
+      { source: "/exams/:slug", destination: "/:slug-mock-test", statusCode: 301 },
+      { source: "/guides/pattern", destination: "/snap-exam-pattern", statusCode: 301 },
+      { source: "/guides/syllabus", destination: "/snap-syllabus", statusCode: 301 },
+    ];
   },
   // Security headers
   async headers() {

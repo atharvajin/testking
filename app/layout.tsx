@@ -25,8 +25,9 @@ const headlineFont = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ilovemocks.in"),
   title: {
-    default: "ILoveMocks — Free Mock Tests & Exam Practice",
+    default: "iLoveMocks: All Indian Mock Exams",
     template: "%s | ILoveMocks",
   },
   description:
@@ -65,8 +66,8 @@ export default async function RootLayout({
         {/* Fonts are served locally; builds do not contact Google. */}
         <link rel="preconnect" href="https://mnsdjtmmljgnhghmawgs.supabase.co" />
         {/* Favicon / website logo in browser tab */}
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+        <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg?v=2" />
       </head>
       <body className="site-shell">
         <a className="skip-link" href="#main-content">
@@ -74,8 +75,8 @@ export default async function RootLayout({
         </a>
         <Suspense fallback={<SiteHeader name={null} loading/>}><Header /></Suspense>
         <main id="main-content">{children}</main>
-        <Footer />
         {preview ? <HeatmapPreview/> : <SiteAnalytics />}
+        <Footer />
       </body>
     </html>
   );

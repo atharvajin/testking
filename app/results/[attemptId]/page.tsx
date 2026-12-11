@@ -1,3 +1,4 @@
+import { mockScoreMaximum, xatSkipWrongScenario } from "@/lib/analytics";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -119,12 +120,12 @@ export default async function ResultsPage({
     ).length;
     return {
       id: s.id,
-      name: sectionStyle(s.slug).short,
+      name: content.exam_rules && s.slug === "general-knowledge" ? "GK (separate)" : sectionStyle(s.slug).short,
       total: rows.length,
       correct,
       wrong,
       seconds: rows.reduce((n, q) => n + q.timeMs / 1000, 0),
-      score: correct * correctMark + wrong * wrongMark,
+      score: correct * correctMark + wrong * (content.exam_rules && s.slug === "general-knowledge" ? 0 : wrongMark),
     };
   });
   const correct = Number(attempt.correct_count ?? 0);
@@ -136,7 +137,7 @@ export default async function ResultsPage({
   const wrongest = sections.length ? [...sections].sort((a, b) => b.wrong - a.wrong)[0] : null;
 
   const score = attempt.score ?? null;
-  const whatIf = whatIfSkipWrong(Number(attempt.score ?? 0), wrong, wrongMark);
+  const whatIf = content.exam_rules && attempt.score_breakdown ? xatSkipWrongScenario(Number(attempt.score??0),attempt.score_breakdown.main_wrong,attempt.score_breakdown.main_skipped,content.exam_rules.free_skips,content.exam_rules.skip_penalty) : whatIfSkipWrong(Number(attempt.score ?? 0), wrong, wrongMark);
   const sinks = timeSinks(
     items.map((q) => ({
       number: q.number,
@@ -161,8 +162,8 @@ export default async function ResultsPage({
     ? Math.min(100, Math.round((timeUsedSeconds / durationSeconds) * 100))
     : 0;
   const shareText = wrong
-    ? `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions}. Skipping my slow wrong answers was worth +${Number(whatIf.delta.toFixed(2))} marks. Practise with ILoveMocks.`
-    : `${content.test_name}: ${Number(attempt.score ?? 0)}/${attempt.total_questions} at ${accuracyPct}% accuracy. Practise with ILoveMocks.`;
+    ? `${content.test_name}: ${Number(attempt.score ?? 0)}/${mockScoreMaximum(attempt)}. Skipping my slow wrong answers was worth +${Number(whatIf.delta.toFixed(2))} marks. Practise with ILoveMocks.`
+    : `${content.test_name}: ${Number(attempt.score ?? 0)}/${mockScoreMaximum(attempt)} at ${accuracyPct}% accuracy. Practise with ILoveMocks.`;
   return (
     <div className="wrap page res-page">
       {unsaved === "1" && (
@@ -200,9 +201,11 @@ export default async function ResultsPage({
         </div>
       </header>
 
+      {content.exam_rules && attempt.score_breakdown && <p className="notice">XAT {content.exam_rules.year}: Part 1 score {attempt.score} / {mockScoreMaximum(attempt)}. GK: {attempt.score_breakdown.gk_score} / {attempt.score_breakdown.gk_total}, reported separately. Unanswered-question penalty: {attempt.score_breakdown.skip_penalty} marks.</p>}
       <div className="res-summary">
         <ScoreCard
           score={Number(attempt.score ?? 0)}
+          maxScore={mockScoreMaximum(attempt)}
           correct={correct}
           wrong={wrong}
           skipped={skipped}
@@ -261,6 +264,7 @@ export default async function ResultsPage({
             <p>Read the reasoning for each incorrect answer, then retry them in your mistake notebook.</p>
             <Link className="inline-link" href="/notebook">Open notebook</Link>
           </article>
+          {content.exam_rules ? <article className="res-insight"><span className="res-insight-tag">XAT marking</span><p className="figure">{content.exam_rules.free_skips < 500 ? `${content.exam_rules.free_skips} free skips` : "Focused practice"}</p><p>Wrong GK answers have no penalty. Full-paper unanswered penalties apply only to Part 1, using this paper's pattern year.</p></article> : <>
           <article className="res-insight">
             <span className="res-insight-tag">Guessing</span>
             <p className="figure">
@@ -271,7 +275,8 @@ export default async function ResultsPage({
                 ? `You left ${skipped} questions. If you could rule out one of four options on each, their expected value would be ${signed(skipped * expectedMark(3, correctMark, wrongMark))} marks. That is an average, not a guarantee.`
                 : "You answered every question. Review the incorrect ones for a concept or reading error before attempting more."}
             </p>
-          </article>
+          </article></>}
+
           <article className="res-insight">
             <span className="res-insight-tag">What if</span>
             <p className="figure">{signed(whatIf.delta)} marks</p>

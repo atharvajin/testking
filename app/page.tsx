@@ -1,7 +1,13 @@
+import { examMockPath } from "@/lib/public-routes";
+import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {getCatalog} from "@/lib/catalog";
 import PracticePreview from "@/components/PracticePreview";
 import StudioIcon from "@/components/StudioIcon";
+import StructuredData from "@/components/StructuredData";
+import { homeStructuredData } from "@/lib/structured-data";
+
+export const metadata = publicMetadata("/");
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +33,7 @@ export default async function Home() {
   const questionCount=tests.reduce((count,test)=>count+test.total_questions,0);
 
   return <div className="studio-home">
+    <StructuredData data={homeStructuredData}/>
     <section className="studio-hero wrap" aria-labelledby="hero-title">
       <div className="studio-hero-copy">
         <h1 id="hero-title">Mock tests that make revision count</h1>
@@ -41,14 +48,14 @@ export default async function Home() {
     <section className="studio-discover wrap" aria-labelledby="discover-title">
       <div><h2 id="discover-title">What are you preparing for?</h2><p>Find a paper that fits today’s goal.</p></div>
       <form action="/exams" method="get" className="studio-search"><label className="sr-only" htmlFor="home-paper-search">Search mocks or PYQs</label><StudioIcon name="search"/><input id="home-paper-search" name="q" type="search" placeholder="Search mocks or PYQs" maxLength={120}/><button className="btn btn-pen" type="submit">Find papers</button></form>
-      {liveExams.length>0&&<div className="studio-exam-links"><span>Explore your exam</span>{liveExams.slice(0,6).map(exam=><Link href={"/exams/"+exam.slug} key={exam.id}>{exam.name}</Link>)}<Link href="/exams">All exams</Link></div>}
+      {liveExams.length>0&&<div className="studio-exam-links"><span>Explore your exam</span>{liveExams.slice(0,6).map(exam=><Link href={examMockPath(exam.slug)} key={exam.id}>{exam.name}</Link>)}<Link href="/exams">All exams</Link></div>}
     </section>
 
     <section className="studio-section wrap" aria-labelledby="formats-title">
       <div className="studio-section-heading"><div><h2 id="formats-title">Your goal. Your kind of practice.</h2><p>Some days need the full challenge. Others need a focused fifteen minutes.</p></div><Link href="/exams" className="studio-text-link">Explore all papers</Link></div>
       <div className="studio-formats">{formats.map(format=>{
         const count=tests.filter(test=>(test.kind??"full")===format.kind).length;
-        return <Link href={"/exams?type="+format.kind} className={`studio-format studio-tone-${format.tone}`} key={format.kind}><span className="studio-format-icon"><StudioIcon name={format.icon}/></span><span className="studio-format-count">{count?`${count} available`:"Explore format"}</span><h3>{format.name}</h3><p>{format.description}</p><span className="studio-format-action">Find your paper <span aria-hidden="true">↗</span></span></Link>;
+        return <Link href={"/exams?type="+format.kind} className={`studio-format studio-tone-${format.tone}`} key={format.kind}><span className="studio-format-icon"><StudioIcon name={format.icon}/></span><span className="studio-format-count">{count?`${count} available`:"No papers yet"}</span><h3>{format.name}</h3><p>{format.description}</p><span className="studio-format-action">Find your paper <span aria-hidden="true">↗</span></span></Link>;
       })}</div>
     </section>
 

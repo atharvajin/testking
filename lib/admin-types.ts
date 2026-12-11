@@ -9,6 +9,7 @@ export type AdminUsersPage = { page: number; pageSize: number; total: number; us
 export type SecurityAlert = { id: number; kind: string; actor_id: string | null; detail: string; occurrences: number; occurred_at: string };
 export type AdminActionResult = { ok: boolean; error?: string; message?: string; testId?: string };
 export type QuestionBankFile = {
+  exam_slug?: string;
   id: string;
   file_name: string;
   mime_type: string;

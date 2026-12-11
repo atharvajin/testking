@@ -1,10 +1,19 @@
+import { examMockPath } from "@/lib/public-routes";
+import { MOCK_TYPES } from "@/lib/mock-types";
+import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { getExams } from "@/lib/queries";
 
-export const metadata = { title: "Exams - ILoveMocks" };
+export const metadata = publicMetadata("/exams", "Explore mock exams", "Choose your Indian competitive exam, then find full-length mocks, sectional practice, PYQs and daily questions.");
 
-export default async function ExamsPage() {
-  const exams = await getExams();
+export default async function ExamsPage({ searchParams }: {
+  searchParams: Promise<{ type?: string | string[]; q?: string | string[] }>;
+}) {
+  const [exams, filters] = await Promise.all([getExams(), searchParams]);
+  const query = new URLSearchParams();
+  if (typeof filters.type === "string" && MOCK_TYPES.some(type => type.kind === filters.type)) query.set("type", filters.type);
+  if (typeof filters.q === "string" && filters.q.trim()) query.set("q", filters.q.trim().slice(0, 120));
+  const suffix = query.size ? `?${query.toString()}` : "";
   const live = exams.filter(exam => exam.status === "live");
   const soon = exams.filter(exam => exam.status !== "live");
 
@@ -27,7 +36,7 @@ export default async function ExamsPage() {
                 key={e.id}
                 className="exam-card live"
                 prefetch={true}
-                href={"/exams/" + e.slug}
+                href={examMockPath(e.slug) + suffix}
                 aria-label={`Open ${e.name} test series`}
               >
                 <div className="exam-card-body">
@@ -66,7 +75,7 @@ export default async function ExamsPage() {
               <Link
                 key={e.id}
                 className="exam-card soon"
-                href={"/exams/" + e.slug}
+                href={examMockPath(e.slug) + suffix}
                 aria-label={`Open ${e.name} test series`}
               >
                 <div className="exam-card-body">

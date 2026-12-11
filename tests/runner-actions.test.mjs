@@ -10,7 +10,8 @@ function setup(overrides={}){
  const useState=value=>{const i=cursor++;slots[i]??={value:typeof value==='function'?value():value};return [slots[i].value,v=>{slots[i].value=typeof v==='function'?v(slots[i].value):v;}];};
  const memo=(fn,deps)=>{const i=cursor++;if(!slots[i]||deps.some((d,j)=>d!==slots[i].deps[j]))slots[i]={value:fn(),deps};return slots[i].value;};
  const react={useState,useRef:v=>{const i=cursor++;slots[i]??={current:v};return slots[i];},useMemo:memo,useCallback:(fn,deps)=>memo(()=>fn,deps),useEffect:(fn,deps)=>{const i=cursor++;if(!slots[i]||deps.some((d,j)=>d!==slots[i].deps[j])){const old=slots[i];slots[i]={deps};effects.push(()=>{old?.cleanup?.();slots[i].cleanup=fn();});}}};
- const api=load('../components/TestRunner.tsx',{react,'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},'next/navigation':{useRouter:()=>({replace:()=>{},refresh:()=>{}})},'@/lib/actions':{getAttemptClock:overrides.clock||(async()=>null),saveProgress:async(_id,rows)=>{calls.push(rows);return {ok:true};},submitAttempt:async()=>({ok:true})},'@/lib/race-data':{getAttemptRace:async()=>null},'@/lib/exam':exam,'@/lib/progress':progress,'@/components/RacePace':{default:()=>null},'@/lib/analytics':{formatDuration:()=>''},'@/lib/answer-drafts':drafts},
+ const api=load('../components/TestRunner.tsx',{
+  "@/lib/exam-profiles":load("../lib/exam-profiles.ts"),react,'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},'next/navigation':{useRouter:()=>({replace:()=>{},refresh:()=>{}})},'@/lib/actions':{getAttemptClock:overrides.clock||(async()=>null),saveProgress:async(_id,rows)=>{calls.push(rows);return {ok:true};},submitAttempt:async()=>({ok:true})},'@/lib/race-data':{getAttemptRace:async()=>null},'@/lib/exam':exam,'@/lib/progress':progress,'@/components/RacePace':{default:()=>null},'@/lib/analytics':{formatDuration:()=>''},'@/lib/answer-drafts':drafts},
  {performance:{now:()=>now},Date,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{onLine:true},window:{addEventListener:()=>{},removeEventListener:()=>{}},document:{body:{style:{},classList:{add:()=>{},remove:()=>{}}},documentElement:{classList:{add:()=>{},remove:()=>{}}},addEventListener:()=>{},removeEventListener:()=>{}},setInterval:()=>1,clearInterval:()=>{},setTimeout:()=>1,clearTimeout:()=>{}});
  const q=id=>({id,position:1,stem:'Fixture question',options:['A','B','C','D'],topic:null,difficulty:'medium'});
  const props={attemptId:'00000000-0000-4000-8000-000000000999',testName:'Fixture',candidate:'Student',sections:[{id:'s',name:'Section',slug:'section',questions:[q('q1'),q('q2')]}],initialAnswers:{},initialMarked:{},initialVisited:{},initialTimeMs:{},totalDurationMs:600000,race:null,remainingSeconds:600,submitInSeconds:0,initialTabSwitches:0,lastQuestionId:null,correctMark:1,wrongMark:-.25,...overrides.props};
@@ -46,4 +47,14 @@ test('Mark for review saves the current selection and advances; Save removes its
  assert.match(h.palette(1).props.className,/st-am/);assert.equal(h.palette(2).props['aria-current'],'step');
  await settle();await settle();assert.equal(h.calls.flat().filter(r=>r.question_id==='q1').at(-1).selected_index,1);
  h.palette(1).props.onClick();h.button('Save & next').props.onClick();assert.doesNotMatch(h.palette(1).props.className,/st-am/);
+});
+
+test('XAT locks future and expired parts while allowing the fifth option in GK',async()=>{
+ const sections=[{id:'main',slug:'decision-making',name:'Decision Making',questions:[{id:'q1',stem:'Main question',options:['A','B','C','D','E'],position:1}]},{id:'gk',slug:'general-knowledge',name:'General Knowledge',questions:[{id:'q2',stem:'GK question',options:['A','B','C','D','E'],position:1}]}];
+ const rules={exam_slug:'xat',year:2027,part1_seconds:10200,gk_seconds:600,free_skips:12,skip_penalty:.1};
+ const main=setup({props:{sections,examRules:rules,remainingSeconds:10800,totalDurationMs:10800000}});await settle();
+ assert.equal(main.palette(1).props.disabled,false);assert.equal(main.palette(2).props.disabled,true);main.palette(2).props.onClick();assert.equal(main.palette(1).props['aria-current'],'step');assert.equal(main.button('End test').props.disabled,true);
+ const gk=setup({props:{sections,examRules:rules,remainingSeconds:590,totalDurationMs:10800000}});await settle();gk.render();
+ assert.equal(gk.palette(1).props.disabled,true);assert.equal(gk.palette(2).props.disabled,false);assert.equal(gk.palette(2).props['aria-current'],'step');
+ gk.option(4).props.onClick();gk.button('Save response').props.onClick();await settle();await settle();assert.equal(gk.calls.flat().filter(row=>row.question_id==='q2').at(-1).selected_index,4);
 });

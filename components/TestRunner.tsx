@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { xatQuestionAllowed, type XatRules } from "@/lib/exam-profiles";
 import { useRouter } from "next/navigation";
 import { saveProgress, submitAttempt, getAttemptClock } from "@/lib/actions";
 import { secondsLeft, synchronizedDeadline, validProgress, UUID } from "@/lib/exam";
@@ -23,6 +24,7 @@ type Q = {
 type Section = { id: string; name: string; slug: string; questions: Q[] };
 
 type Props = {
+  examRules?: XatRules;
   guest?: boolean;
   attemptId: string;
   testName: string;
@@ -60,6 +62,7 @@ const STATUS = {
 };
 
 export default function TestRunner({
+  examRules,
   guest = false,
   attemptId,
   testName,
@@ -82,6 +85,7 @@ export default function TestRunner({
 }: Props) {
   const router = useRouter();
   const all = useMemo(() => sections.flatMap((s) => s.questions), [sections]);
+  const sectionByQuestion = useMemo(() => new Map(sections.flatMap(section => section.questions.map(question => [question.id,section.slug] as const))), [sections]);
   const sectionStart = useMemo(() => {
     const map = new Map<string, number>();
     let n = 0;
@@ -92,6 +96,7 @@ export default function TestRunner({
     return map;
   }, [sections]);
 
+  const tabButtons=useRef(new Map<string,HTMLButtonElement>());
   const [idx, setIdx] = useState(() =>
     Math.max(
       0,
@@ -117,6 +122,16 @@ export default function TestRunner({
   const [raceData,setRaceData]=useState(race);
   const deadline = useRef(0);
   const manualUnlock = useRef(0);
+  const lastSyncedAnswers = useRef({...initialAnswers});
+  const questionOpen = useCallback((id: string) => xatQuestionAllowed(examRules, sectionByQuestion.get(id) ?? "", secondsLeft(deadline.current, performance.now())), [examRules,sectionByQuestion]);
+  const splitParts = Boolean(examRules?.part1_seconds && examRules?.gk_seconds);
+  const gkPhase = splitParts && remaining <= (examRules?.gk_seconds ?? 0);
+  useEffect(() => {
+    if(!ready || !splitParts)return;
+    const allowed = (id: string) => xatQuestionAllowed(examRules,sectionByQuestion.get(id) ?? "",remaining);
+    if(!allowed(all[idx]?.id ?? ""))setIdx(Math.max(0,all.findIndex(question=>allowed(question.id))));
+    setDrafts(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>allowed(id))));
+  }, [ready,splitParts,gkPhase,all,examRules,sectionByQuestion]);
   const lastAutoSubmit = useRef(-Infinity);
   useEffect(()=>{
     if(!synchronizeClock)return;
@@ -160,6 +175,13 @@ export default function TestRunner({
         );
         if (!result.ok)
           throw new Error(result.error || "Could not save your answers.");
+        const ignored = new Set(result.ignored_question_ids ?? []);
+        for(const row of progress.rows)if(!ignored.has(row.question_id))lastSyncedAnswers.current[row.question_id]=row.selected_index;
+        if(ignored.size){
+          const restore = (previous: Record<string,number|null>) => ({...previous,...Object.fromEntries([...ignored].map(id=>[id,lastSyncedAnswers.current[id]??null]))});
+          stateRef.current.answers=restore(stateRef.current.answers);setAnswers(restore);
+          setWarning("Some changes arrived after that XAT part closed. Only responses saved during its time window count.");
+        }
       },
       initialTabSwitches,
       lastQuestionId,
@@ -212,7 +234,7 @@ export default function TestRunner({
 
   const creditTime = useCallback(() => {
     const active = timeRef.current;
-    if (!active.id || submitted.current) return;
+    if (!active.id || submitted.current || !questionOpen(active.id)) return;
     const now = performance.now();
     const ms = Math.round(Math.min(Math.max(now - active.at, 0), 600000));
     if (ms < 500) return;
@@ -230,13 +252,15 @@ export default function TestRunner({
     setSaveState("Unsaved changes");
     storeDraft();
     void flush();
-  }, [flush, storeDraft]);
+  }, [flush, storeDraft, questionOpen]);
 
   const question = all[idx];
   const currentSection = useMemo(
     () => sections.find((s) => s.questions.some((q) => q.id === question?.id)),
     [sections, question?.id],
   );
+
+  useEffect(()=>{if(ready)tabButtons.current.get(currentSection?.id??"")?.scrollIntoView?.({block:"nearest",inline:"nearest"});},[ready,currentSection?.id]);
 
   const stats = useMemo(() => {
     let answered = 0;
@@ -266,7 +290,7 @@ export default function TestRunner({
 
   const persist = useCallback(
     (qid: string, sel: number | null, mk: boolean) => {
-      if (submitted.current || performance.now() >= deadline.current) return;
+      if (submitted.current || performance.now() >= deadline.current || !questionOpen(qid)) return;
       queue.current!.put({
         question_id: qid,
         selected_index: sel,
@@ -278,21 +302,21 @@ export default function TestRunner({
       storeDraft();
       void flush();
     },
-    [flush, storeDraft],
+    [flush, storeDraft, questionOpen],
   );
 
   const visit = useCallback(
     (i: number) => {
       if (submitted.current) return;
       const q = all[i];
-      if (!q) return;
+      if (!q || !questionOpen(q.id)) return;
       creditTime();
       setIdx(i);
       queue.current!.metadata(queue.current!.tabs, q.id);
       storeDraft();
       setPaletteOpen(false);
     },
-    [all, creditTime, storeDraft],
+    [all, creditTime, storeDraft, questionOpen],
   );
 
   const submit = useCallback(async () => {
@@ -539,12 +563,12 @@ export default function TestRunner({
   const {pending:hasDraft,value:selected}=draftSelection(answers,drafts,question.id);
 
   const select = (optionIndex: number) => {
-    if (submitted.current || performance.now() >= deadline.current) return;
+    if (submitted.current || performance.now() >= deadline.current || !questionOpen(question.id)) return;
     const next={...stateRef.current.drafts,[question.id]:optionIndex};stateRef.current.drafts=next;setDrafts(next);storeDraft();
   };
 
   const commitCurrent = (action: "save" | "review" | "clear", advance: boolean) => {
-    if(submitted.current || performance.now()>=deadline.current)return;
+    if(submitted.current || performance.now()>=deadline.current || !questionOpen(question.id))return;
     const st = stateRef.current;
     const confirmed=commitResponse(st.answers,st.drafts,st.marked,question.id,action);
     stateRef.current.answers=confirmed.saved;setAnswers(confirmed.saved);
@@ -560,7 +584,7 @@ export default function TestRunner({
     setGotoValue("");
   };
 
-  const canEnd = ready && performance.now() >= manualUnlock.current;
+  const canEnd = ready && performance.now() >= manualUnlock.current && (!splitParts || gkPhase);
 
   const paletteButton = (q: Q, i: number) => {
     const answered = answers[q.id] !== null && answers[q.id] !== undefined;
@@ -578,6 +602,7 @@ export default function TestRunner({
     return (
       <button
         key={q.id}
+        disabled={!xatQuestionAllowed(examRules,sectionByQuestion.get(q.id)??"",remaining)}
         onClick={() => visit(i)}
         className={"pq " + cls + (i === idx ? " is-cur" : "")}
         aria-label={
@@ -598,6 +623,7 @@ export default function TestRunner({
   };
   return (
     <div className="exam ex-shell">
+      <h1 className="sr-only">{testName}</h1>
       <header className="ex-bar">
         <div style={{ minWidth: 0 }}>
           <div className="ex-brand">ILoveMocks</div>
@@ -608,7 +634,7 @@ export default function TestRunner({
           <div className="ex-time" role="timer" aria-label="Time left">
             <small>Time left</small>
             <span className={"ex-clock" + (remaining <= 300 ? " is-low" : "")}>
-              {fmt(remaining)}
+              {fmt(splitParts && !gkPhase ? Math.max(0,remaining-(examRules?.gk_seconds??0)) : remaining)}
             </span>
           </div>
           <div className="ex-cand">
@@ -624,18 +650,21 @@ export default function TestRunner({
             title={
               canEnd
                 ? "Submit the test"
-                : "Submission unlocks in the last 20 minutes"
+                : "Submission unlocks when the GK part begins"
             }
           >
             End test
           </button>
         </div>
       </header>
+
       <nav className="ex-tabs" role="tablist" aria-label="Exam sections">
         {sections.map((s) => (
           <button
             key={s.id}
             className="ex-tab"
+            ref={node=>{if(node)tabButtons.current.set(s.id,node);else tabButtons.current.delete(s.id);}}
+            disabled={!xatQuestionAllowed(examRules,s.slug,remaining)}
             onClick={() => visit(sectionStart.get(s.id) ?? 0)}
             aria-selected={currentSection?.id === s.id}
             role="tab"
@@ -652,18 +681,19 @@ export default function TestRunner({
           id="exam-question"
           aria-label="Current question"
         >
+          {examRules && <p className="notice xat-part-note" role="status">{splitParts ? gkPhase ? "Part 2 · General Knowledge. Part 1 is closed." : "Part 1 · GK opens when this part ends. You cannot return to Part 1." : "XAT sectional practice"} {examRules.year} pattern.</p>}
           <div className="ex-qhead">
             <h2>
               Question {idx + 1} <span className="muted">of {all.length}</span>
             </h2>
             <RacePace key={raceData?"loaded":"waiting"} race={raceData} elapsedMs={Math.max(0,totalDurationMs - remaining * 1000)} answered={stats.answered} />
             <span className="ex-marks">
-              Correct <b>+{correctMark}</b> · Wrong <i>{wrongMark}</i>
+              Correct <b>+{correctMark}</b> · Wrong <i>{examRules && currentSection?.slug === "general-knowledge" ? 0 : wrongMark}</i>
             </span>
           </div>
           <div className="question-timing" aria-label="Question timing comparison">
             <span>Your time: <b>{formatDuration(((questionTimes[question.id] ?? 0) + (ready && timeRef.current.id === question.id && !submitting ? Math.max(0,performance.now() - timeRef.current.at) : 0)) / 1000)}</b></span>
-            {(() => { const timing = race?.questionTimes.find(t => t.questionId === question.id); return timing?.averageMs != null
+            {(() => { const timing = raceData?.questionTimes.find(t => t.questionId === question.id); return timing?.averageMs != null
               ? <span title="Other students’ latest correct attempts with recorded time">Average correct solve: <b>{formatDuration(timing.averageMs / 1000)}</b> ({timing.samples} {timing.samples === 1 ? "student" : "students"})</span>
               : <span className="muted">Average correct solve: no recorded data yet</span>; })()}
           </div>
@@ -791,7 +821,7 @@ export default function TestRunner({
             >
               Submit test
             </button>
-            {!canEnd && <small>Submission opens in the last 20 minutes.</small>}
+            {!canEnd && <small>Submission opens when the GK part begins.</small>}
             <small>Answered questions marked for review still count.</small>
           </div>
         </aside>
@@ -856,7 +886,7 @@ export default function TestRunner({
         {Object.keys(drafts).length>0 && <p className="notice error">{Object.keys(drafts).length} question(s) have unsaved changes. These changes will not be applied; only your last saved responses will be scored.</p>}
         {guest && <p className="notice">Your answers will be saved. Create a free account or sign in next to view your result.</p>}
         <p className="muted">
-          You have {fmt(remaining)} left. Once you submit, your answers can’t be
+          You have {fmt(splitParts && !gkPhase ? Math.max(0,remaining-(examRules?.gk_seconds??0)) : remaining)} left. Once you submit, your answers can’t be
           changed.
         </p>
         <div className="stats">

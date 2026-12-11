@@ -47,7 +47,7 @@ test("guest signup secures ownership before changing Auth accounts and restores 
 test("email confirmation keeps the attempt pending without claiming it prematurely",async()=>{
   const s=setup();s.setSession(null);
   const result=await s.api.registerForMock(input);
-  assert.equal(result.ok,false);assert.match(result.message,/confirm/);
+  assert.equal(result.ok,false);assert.match(result.message,/confirmation link in the browser you used for this mock/);
   assert.deepEqual(s.calls.map(c=>c[0]),["prepare","signup"]);
 });
 test("existing accounts can sign in through the same gate and keep the guest attempt",async()=>{

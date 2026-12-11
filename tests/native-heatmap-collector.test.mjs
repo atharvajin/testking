@@ -6,6 +6,13 @@ import ts from 'typescript';
 function load(file,modules={},globals={}) {const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});const exports={};runInNewContext(outputText,{exports,require:n=>modules[n],process:{env:{}},console,...globals});return exports;}
 const analytics=load('../lib/site-analytics.ts');
 const shared=load('../lib/first-party-heatmaps.ts',{'@/lib/site-analytics':analytics});
+test('clean exam URLs retain their existing heatmap key without opening private routes',()=>{
+ assert.equal(shared.heatmapStoragePath('/snap-mock-test'),'/exams/snap');
+ assert.equal(shared.heatmapStoragePath('/mah-cet-mock-test'),'/exams/mah-cet');
+ assert.equal(shared.heatmapStoragePath('/admin'),'/admin');
+ assert.equal(analytics.analyticsPage('/snap-mock-test'),true);
+ assert.equal(analytics.analyticsPage('/admin'),false);
+});
 const point={x:100,y:200,rx:5000,ry:5000,selector:'main>button:nth-of-type(1)',fixed:false,label:'Full length'};
 const batch={visit:'12345678-1234-4234-8234-123456789abc',seq:1,path:'/exams',version:'layout-1',width:1440,height:2000,depth:50,duration:1000,exit:false,failures:0,points:[point]};
 test('ingest validation rejects private routes, form data, hostile selectors, oversized points and identifiers',()=>{

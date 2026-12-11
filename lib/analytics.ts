@@ -31,3 +31,12 @@ export function timeSinks(items: TimedItem[], limit = 3): TimedItem[] {
     .sort((a, b) => b.seconds - a.seconds)
     .slice(0, limit);
 }
+
+export function mockScoreMaximum(attempt: {total_questions?: number|null;correct_mark?:number|string|null;score_breakdown?:{maximum?:number}|null}) {
+  return Number(attempt.score_breakdown?.maximum ?? (attempt.total_questions??0)*Number(attempt.correct_mark??1));
+}
+export function xatSkipWrongScenario(score:number,mainWrong:number,mainSkipped:number,freeSkips:number,penalty:number) {
+  const extraPenalty=(Math.max(0,mainSkipped+mainWrong-freeSkips)-Math.max(0,mainSkipped-freeSkips))*penalty;
+  const delta=mainWrong*0.25-extraPenalty;
+  return {score:score+delta,delta};
+}

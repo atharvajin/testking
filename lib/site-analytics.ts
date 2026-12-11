@@ -6,7 +6,7 @@ export type AnalyticsConsent = "accepted" | "declined" | null;
 
 // The free project uses three URL rules: home, exam catalogue, and mock instructions.
 export function analyticsPage(path: string): boolean {
-  return path === "/" || path === "/exams" || /^\/(exams|tests)\/[a-z0-9-]{1,80}$/.test(path);
+  return /^\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*-mock-test$/.test(path) || path === "/" || path === "/exams" || /^\/(exams|tests)\/[a-z0-9-]{1,80}$/.test(path);
 }
 
 export function browserPrivacyOptOut(browser: { doNotTrack?: string | null; globalPrivacyControl?: boolean }): boolean {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { validateHeatBatch } from "@/lib/first-party-heatmaps";
+import { validateHeatBatch, heatmapStoragePath } from "@/lib/first-party-heatmaps";
 import { heatmapNetwork } from "@/lib/heatmap-network";
 
 export async function POST(req: NextRequest) {
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     const batch: unknown = JSON.parse(raw);
     if (!validateHeatBatch(batch)) return fail("invalid_batch", 400);
     const supabase = await createClient();
-    const { data, error } = await supabase.rpc("ingest_heatmap", { p_batch: batch, p_network: network });
+    const { data, error } = await supabase.rpc("ingest_heatmap", { p_batch: {...batch,path:heatmapStoragePath(batch.path)}, p_network: network });
     if (error) { console.error("Heatmap batch rejected", { code: error.code }); return fail("collection_unavailable", 503); }
     if (!data?.ok) return respond({ error: data?.error || "collection_unavailable" }, 429);
     return respond({ ok: true });

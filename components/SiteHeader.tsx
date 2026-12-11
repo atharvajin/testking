@@ -1,9 +1,11 @@
 "use client";
+import BrandLogo from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { loginDestinationLabel, loginNavigationHref } from "@/lib/login-destination";
 
-export default function SiteHeader({ name, isAdmin = false, loading = false }: { name: string | null; isAdmin?: boolean; loading?: boolean }) {
+export default function SiteHeader({ name, isAdmin = false, loading = false, guest = false }: { name: string | null; isAdmin?: boolean; loading?: boolean; guest?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
@@ -48,37 +50,41 @@ export default function SiteHeader({ name, isAdmin = false, loading = false }: {
 
   const links = [
     ["/exams", "Exams"],
+    ["/guides", "Guides"],
     ["/planner", "Planner"],
     ["/dashboard", "Dashboard"],
     ["/notebook", "Notebook"],
     ["/calendar", "Calendar"],
   ];
+  const needsSignIn = !loading && (!name || guest);
+  const handleNavigation = (href: string) => {
+    setOpen(false);
+    if (pathname === "/login" && needsSignIn && loginDestinationLabel(href)) {
+      document.getElementById("auth-title")?.scrollIntoView({ block: "start" });
+    }
+  };
 
   return (
     <header className={`site-head ${scrolled ? "site-head--scrolled" : ""}`} id="site-header">
       <div className="wrap">
         <div className="head-inner">
           <Link className="brand" href="/" aria-label="ILoveMocks home">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
-              </svg>
-            </span>
-            <span className="brand-name">ILove<span className="brand-name--accent">Mocks</span></span>
+            <BrandLogo priority/>
           </Link>
 
           <nav className={"nav" + (open ? " nav--open" : "")} id="site-navigation" aria-label="Main">
             {links.map(([href, label]) => (
               <Link
                 key={href}
-                href={href}
+                href={loginNavigationHref(pathname, href, needsSignIn)}
+                onClick={() => handleNavigation(href)}
                 className={pathname === href || pathname.startsWith(href+"/") ? "nav--active" : undefined}
                 aria-current={pathname === href || pathname.startsWith(href+"/") ? "page" : undefined}
               >
                 {label}
               </Link>
             ))}
-            {isAdmin && <Link className="nav-link nav-link--admin" href="/admin">Admin</Link>}
+            {isAdmin && <Link className="nav-link nav-link--admin" href="/admin" onClick={() => setOpen(false)}>Admin</Link>}
           </nav>
 
           <div className="head-actions">

@@ -26,7 +26,7 @@ export default async function QuestionBanksPage() {
   const supabase = await createClient();
   const { data: bankRows, error } = await supabase
     .from("question_banks")
-    .select("id, file_name, mime_type, size_bytes, status, question_count, parse_error, mock_type, difficulty, created_at, imported_test_id, archived_at")
+    .select("*")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -92,6 +92,7 @@ export default async function QuestionBanksPage() {
           <div className="admin-panel-head">
             <div>
               <h2>CSV template &amp; column guide</h2>
+              <p><a href="/templates/xat-question-bank-template.csv" download>Download XAT CSV example</a> · Four example rows, not a full-length mock. Use VALR, DM, QADI and GK sections. XAT requires option_e; answer may be A–E or 1–5.</p>
               <p>Download the template, fill in your questions, then upload it.</p>
             </div>
           </div>

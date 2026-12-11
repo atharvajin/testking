@@ -29,7 +29,7 @@ export default async function ExamSeries({
           <Link className="small" href="/exams">
             All exams
           </Link>
-          <h1 className="space-top">{exam.name}</h1>
+          <h1 className="space-top">{exam.name} mock tests</h1>
           <p>{exam.tagline}</p>
         </div>
         <span
@@ -38,11 +38,13 @@ export default async function ExamSeries({
           {exam.status === "live" ? "Live · free" : "Coming soon"}
         </span>
       </div>
+      {exam.slug === "snap" && <nav className="cta-row" aria-label="SNAP preparation guides"><Link href="/snap-exam-pattern">Exam pattern</Link><Link href="/snap-syllabus">Syllabus</Link></nav>}
+      {exam.slug === "xat" && <section className="block"><nav className="cta-row" aria-label="XAT preparation guides"><Link href="/xat-exam-pattern">XAT exam pattern</Link><Link href="/xat-syllabus">XAT syllabus</Link></nav><h2>Prepare for both XAT parts</h2><p>95 questions with five options each. Part 1: 170 minutes for VALR (26), Decision Making (21) and Quant/DI (28). Part 2: 10 minutes for GK (20).</p><p>The 2027 pattern permits 12 unanswered Part 1 questions before a 0.10 penalty per additional unanswered question. GK has no negative marking and is reported separately.</p></section>}
       {exam.status === "live" ? (
         <TestTable key={kind+":"+search} tests={tests} progress={progress} initialKind={kind} initialSearch={search}/>
       ) : (
         <div className="empty">
-          <h3>This series is on its way.</h3>
+          <h2>This series is on its way.</h2>
           <p>
             We’re preparing the papers. Explore the available mocks while you
             wait.
