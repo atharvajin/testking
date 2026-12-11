@@ -12,6 +12,9 @@ try {
     try { await db.exec(readFileSync(`supabase/migrations/${file}`,"utf8")); }
     catch(error) { throw new Error(file+": "+error.message); }
   }
+  await db.exec(readFileSync("supabase/migrations/20261210105748_require_real_email_confirmation.sql","utf8"));
+  const confirmationResult = await db.exec(readFileSync("supabase/email-confirmation-tests.sql","utf8"));
+  console.log(confirmationResult.at(-1).rows[0].result);
   await db.exec(readFileSync("supabase/migrations/20261204130000_question_bank_files.sql","utf8").split("-- Private bucket")[0]);
   await db.exec("alter table public.question_banks add column mock_type text; grant select,insert,update,delete on public.question_banks to authenticated;");
   await db.exec(`create table private.mock_demo_entries(id uuid primary key default gen_random_uuid(),test_id uuid,demo_key text,display_name text,score numeric);
@@ -22,8 +25,14 @@ try {
   if(names.rows.length!==2 || names.rows.some(row=>row.n!==100))throw new Error("Sample names must be varied and unique within each mock");
   const result=await db.exec(readFileSync("supabase/admin-workflow-tests.sql","utf8"));
   console.log(result.at(-1).rows[0].result);
-  const guestResult=await db.exec(readFileSync("supabase/guest-workflow-tests.sql","utf8"));
-  console.log(guestResult.at(-1).rows[0].result);
+  const guestSql = readFileSync("supabase/guest-workflow-tests.sql", "utf8");
+  for (const guest of ["legacy email", "anonymous Auth"]) {
+    await db.query("select set_config('testking.fixture_anonymous_guest',$1,false)", [
+      guest === "anonymous Auth" ? "on" : "off",
+    ]);
+    const guestResult = await db.exec(guestSql);
+    console.log(guest + ": " + guestResult.at(-1).rows[0].result);
+  }
   const raceResult=await db.exec(readFileSync("supabase/race-workflow-tests.sql","utf8"));
   console.log(raceResult.at(-1).rows[0].result);
   const flowResult=await db.exec(readFileSync("supabase/complete-exam-workflow-tests.sql","utf8"));

@@ -1,10 +1,25 @@
 import { headers } from "next/headers";
+const SITE_URL = "https://ilovemocks.in";
+
+const PREVIEW_ORIGIN = "https://dev.ilovemocks.in";
+const PRODUCTION_ALIAS = "https://testking-one.vercel.app";
+const LOCAL_ORIGINS = ["http://localhost:3000", "http://localhost:3100"];
 
 export async function siteOrigin() {
-  const origin = (await headers()).get("origin");
-  const allowed = ["https://testking.com", "https://testking-one.vercel.app"];
-  if (process.env.NODE_ENV !== "production") allowed.push("http://localhost:3000", "http://localhost:3100");
-  if (origin && allowed.includes(origin)) return origin;
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  return configured && allowed.includes(configured) ? configured : "https://testking-one.vercel.app";
+  const request = await headers();
+  const preview = process.env.VERCEL_ENV === "preview";
+  const local = process.env.NODE_ENV !== "production";
+  const fallback = preview ? PREVIEW_ORIGIN : SITE_URL;
+  const allowed = preview
+    ? [PREVIEW_ORIGIN]
+    : [SITE_URL, PRODUCTION_ALIAS, ...(local ? LOCAL_ORIGINS : [])];
+
+  for (const candidate of [
+    request.get("origin"),
+    request.get("host") && `https://${request.get("host")}`,
+    process.env.NEXT_PUBLIC_SITE_URL,
+  ]) {
+    if (candidate && allowed.includes(candidate)) return candidate;
+  }
+  return fallback;
 }
