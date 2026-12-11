@@ -1,5 +1,6 @@
 import { getProfile, getUser } from "@/lib/supabase/server";
 import SiteHeader from "@/components/SiteHeader";
+import { isGuest } from "@/lib/guest-access";
 
 export default async function Header() {
   const {
@@ -20,6 +21,7 @@ export default async function Header() {
           : null
       }
       isAdmin={isAdmin}
+      guest={isGuest(user)}
     />
   );
 }

@@ -3,8 +3,9 @@ import BrandLogo from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { loginDestinationLabel, loginNavigationHref } from "@/lib/login-destination";
 
-export default function SiteHeader({ name, isAdmin = false, loading = false }: { name: string | null; isAdmin?: boolean; loading?: boolean }) {
+export default function SiteHeader({ name, isAdmin = false, loading = false, guest = false }: { name: string | null; isAdmin?: boolean; loading?: boolean; guest?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
@@ -55,6 +56,13 @@ export default function SiteHeader({ name, isAdmin = false, loading = false }: {
     ["/notebook", "Notebook"],
     ["/calendar", "Calendar"],
   ];
+  const needsSignIn = !loading && (!name || guest);
+  const handleNavigation = (href: string) => {
+    setOpen(false);
+    if (pathname === "/login" && needsSignIn && loginDestinationLabel(href)) {
+      document.getElementById("auth-title")?.scrollIntoView({ block: "start" });
+    }
+  };
 
   return (
     <header className={`site-head ${scrolled ? "site-head--scrolled" : ""}`} id="site-header">
@@ -68,14 +76,15 @@ export default function SiteHeader({ name, isAdmin = false, loading = false }: {
             {links.map(([href, label]) => (
               <Link
                 key={href}
-                href={href}
+                href={loginNavigationHref(pathname, href, needsSignIn)}
+                onClick={() => handleNavigation(href)}
                 className={pathname === href || pathname.startsWith(href+"/") ? "nav--active" : undefined}
                 aria-current={pathname === href || pathname.startsWith(href+"/") ? "page" : undefined}
               >
                 {label}
               </Link>
             ))}
-            {isAdmin && <Link className="nav-link nav-link--admin" href="/admin">Admin</Link>}
+            {isAdmin && <Link className="nav-link nav-link--admin" href="/admin" onClick={() => setOpen(false)}>Admin</Link>}
           </nav>
 
           <div className="head-actions">
