@@ -10,13 +10,44 @@ import { publicMetadata, PRIVATE_METADATA } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{publicSlug:string}>; searchParams: Promise<{type?:string;q?:string}> };
+const searchCopy: Partial<Record<string, { title: string; description: string }>> = {
+  "/snap-mock-test": {
+    title: "Free SNAP 2026 Mock Test: Full-Length Practice",
+    description: "Try a free SNAP 2026 mock with 60 questions in 60 minutes, including Ethics, Morality and Values. Create a free account to review your score and answers.",
+  },
+  "/snap-exam-pattern": {
+    title: "SNAP 2026 Exam Pattern: Sections and Marking",
+    description: "See the four SNAP 2026 sections, including Ethics, Morality and Values. Check question counts, the 60-minute time limit and the marking scheme.",
+  },
+  "/snap-syllabus": {
+    title: "SNAP 2026 Syllabus: Section-by-Section Checklist",
+    description: "Plan your SNAP 2026 practice with a topic checklist for English, Reasoning, Quantitative Ability, Data Interpretation and Sufficiency, and Ethics.",
+  },
+  "/xat-mock-test": {
+    title: "XAT 2027 Mock Tests and Exam Format",
+    description: "Check available XAT practice papers and review the 2027 format, including Decision Making, the two timed parts and separate General Knowledge scoring.",
+  },
+  "/xat-exam-pattern": {
+    title: "XAT 2027 Exam Pattern: Timing and Marking",
+    description: "See how XAT 2027 splits time across two parts, how the unanswered-question penalty works and how General Knowledge is scored.",
+  },
+  "/xat-syllabus": {
+    title: "XAT 2027 Syllabus: Section-by-Section Checklist",
+    description: "Plan XAT 2027 preparation with a topic checklist for Verbal Ability and Logical Reasoning, Decision Making, Quant and Data Interpretation, and General Knowledge.",
+  },
+};
+
 function guideFor(path:string) { const entry=Object.entries(GUIDE_PATHS).find(([,url])=>url===path);return entry?getGuide(entry[0]):null; }
 export async function generateMetadata({params}:Props) {
   const {publicSlug}=await params;const path=`/${publicSlug}`,guide=guideFor(path);
-  if(guide)return publicMetadata(path,/\b20\d{2}\b/.test(guide.title)?guide.title:`${guide.title} 2026`,guide.description);
+  const copy = searchCopy[path];
+  if (guide) return publicMetadata(path, copy?.title ?? guide.title, copy?.description ?? guide.description);
   const exam=(await getExams()).find(exam=>examMockPath(exam.slug)===path);
   if(!exam)notFound();
-  return {...publicMetadata(path,`${exam.name} mock tests`,exam.tagline??`Practise ${exam.name} full-length mocks, sectional tests and daily questions.`),...(exam.status!=="live"?PRIVATE_METADATA:{})};
+  return {
+    ...publicMetadata(path, copy?.title ?? `${exam.name} mock tests`, copy?.description ?? exam.tagline ?? `Explore the ${exam.name} mock test series.`),
+    ...(exam.status !== "live" ? PRIVATE_METADATA : {}),
+  };
 }
 export default async function PublicPage({params,searchParams}:Props) {
   const {publicSlug}=await params;const path=`/${publicSlug}`,guide=guideFor(path);

@@ -4,7 +4,7 @@ import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { getExams } from "@/lib/queries";
 
-export const metadata = publicMetadata("/exams", "Explore mock exams", "Choose your Indian competitive exam, then find full-length mocks, sectional practice, PYQs and daily questions.");
+export const metadata = publicMetadata("/exams", "Indian Exam Mock Test Catalogue", "Browse the iLoveMocks exam catalogue for SNAP, XAT and other Indian competitive exams. See which exam series are live and find available practice papers.");
 
 export default async function ExamsPage({ searchParams }: {
   searchParams: Promise<{ type?: string | string[]; q?: string | string[] }>;
