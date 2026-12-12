@@ -20,7 +20,7 @@ function ResultIcon({result}:{result:SearchResult}) {
 
 export default function SearchDialog({open,onOpenChange,opener}:{open:boolean;onOpenChange:(open:boolean)=>void;opener:RefObject<HTMLElement|null>}) {
   const router=useRouter();const input=useRef<HTMLInputElement>(null);const navigating=useRef(false);
-  const [query,setQuery]=useState("");const [entries,setEntries]=useState<SearchResult[]>(SEARCH_SHORTCUTS);const [loading,setLoading]=useState(true);const [failed,setFailed]=useState(false);const [retry,setRetry]=useState(0);const [viewport,setViewport]=useState<number|null>(null);
+  const [selected,setSelected]=useState("");const [query,setQuery]=useState("");const [entries,setEntries]=useState<SearchResult[]>(SEARCH_SHORTCUTS);const [loading,setLoading]=useState(true);const [failed,setFailed]=useState(false);const [retry,setRetry]=useState(0);const [viewport,setViewport]=useState<number|null>(null);
   useEffect(()=>{if(open){setQuery("");navigating.current=false;}},[open]);
   useEffect(()=>{
     if(!open)return;
@@ -35,6 +35,7 @@ export default function SearchDialog({open,onOpenChange,opener}:{open:boolean;on
   },[open]);
   const searching=query.trim().length>0;
   const results=useMemo(()=>searching?filterSearchResults(query,entries,30):[...entries.filter(e=>e.kind==="Exam").slice(0,4),...SEARCH_SHORTCUTS],[query,entries,searching]);
+  useEffect(()=>{setSelected(GROUPS.flatMap(([kind])=>results.filter(e=>e.kind===kind))[0]?.href??"");},[query,entries]);
   const select=(href:string)=>{navigating.current=true;onOpenChange(false);router.push(href);};
   const returnFocus=()=>navigating.current?false:opener.current?.getClientRects().length?opener.current:document.querySelector<HTMLElement>(".menu-btn");
   return <Dialog open={open} onOpenChange={onOpenChange}>
@@ -43,7 +44,7 @@ export default function SearchDialog({open,onOpenChange,opener}:{open:boolean;on
         <div><DialogTitle>Search iLoveMocks</DialogTitle><DialogDescription>Find a mock, an exam guide or your next step.</DialogDescription></div>
         <DialogClose render={<Button variant="ghost" size="icon" aria-label="Close search"/>}><X aria-hidden="true"/></DialogClose>
       </DialogHeader>
-      <Command shouldFilter={false} loop label="Website search" className="site-search-command">
+      <Command shouldFilter={false} value={selected} onValueChange={setSelected} loop label="Website search" className="site-search-command">
         <CommandInput ref={input} aria-label="Search exams, mocks and guides" placeholder="Try SNAP, XAT or syllabus…" value={query} onValueChange={setQuery} maxLength={120}/>
         <div className="site-search-status" role="status" aria-live="polite">{loading?<><Spinner/>Loading available mocks…</>:searching?`${results.length} result${results.length===1?"":"s"}`:"Jump back into your preparation"}</div>
         {failed&&<Alert className="site-search-error"><AlertDescription>Mocks couldn’t load. You can still open the pages below. <Button variant="link" onClick={()=>setRetry(n=>n+1)}>Try again</Button></AlertDescription></Alert>}

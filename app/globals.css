@@ -775,7 +775,7 @@ h1 {
 .site-search-dialog-header button { flex:none; min-height:44px; min-width:44px; }
 .site-search-command[data-slot=command] { padding:0 12px; flex:1; min-height:0; border-radius:0!important; }
 .site-search-command [data-slot=command-input-wrapper] { padding:0 8px; }
-.site-search-command [cmdk-input] { font-size:1rem; line-height:1.5; background:transparent; border:0; border-radius:0; box-shadow:none; }
+.site-search-command [cmdk-input] { outline:none!important; font-size:1rem; line-height:1.5; background:transparent; border:0; border-radius:0; box-shadow:none; }
 .site-search-status { display:flex; align-items:center; gap:8px; min-height:38px; padding:8px 12px 4px; color:var(--muted-foreground); font-size:.75rem; }
 .site-search-status svg { width:14px; height:14px; }
 .site-search-dialog-results[data-slot=command-list] { flex:1; min-height:0; max-height:440px; overflow-y:auto; overscroll-behavior:contain; padding-bottom:12px; scroll-padding-block:12px; scrollbar-width:thin; }
