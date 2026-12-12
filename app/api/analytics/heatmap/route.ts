@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { validateHeatBatch, heatmapStoragePath } from "@/lib/first-party-heatmaps";
+import { PRIVACY_VERSION } from "@/lib/legal";
 import { heatmapNetwork } from "@/lib/heatmap-network";
 
 export async function POST(req: NextRequest) {
   const respond = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
-  if (req.cookies.get("ilovemocks_analytics")?.value !== "accepted" || req.headers.get("sec-gpc") === "1" || req.headers.get("dnt") === "1") return respond({ error: "consent_required" }, 403);
+  if (req.cookies.get("ilovemocks_analytics")?.value !== "accepted" || req.cookies.get("ilovemocks_analytics_policy")?.value !== PRIVACY_VERSION || req.headers.get("sec-gpc") === "1" || req.headers.get("dnt") === "1") return respond({ error: "consent_required" }, 403);
   const network = heatmapNetwork(req.headers);
   const fail = async (code: string, status: number) => {
     try { const client = await createClient(); await client.rpc("note_heatmap_failure", { p_network: network, p_code: code }); } catch { console.error("Heatmap diagnostics unavailable"); }

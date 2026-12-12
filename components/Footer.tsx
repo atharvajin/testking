@@ -16,6 +16,7 @@ const FOOTER_LINKS = [
   {
     label: "Platform",
     items: [
+      ["Search website", "/search"],
       ["About iLoveMocks", "/about"],
       ["Contact support", "/contact"],
       ["All exams", "/exams"],

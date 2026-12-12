@@ -9,7 +9,7 @@ function load(file,modules={},env={}){
  const exports={};runInNewContext(outputText,{exports,require:name=>{if(!(name in modules))throw Error(name);return modules[name];},URL,process:{env},Buffer,performance,console});return exports;
 }
 const exam=load('../lib/exam.ts');
-function authFixture({error=null,captcha=true,limit=null,admin=false,level='aal1'}={}){
+function authFixture({error=null,captcha=true,limit=null,admin=false,level='aal1',passwordError=null}={}){
  const calls=[];
  const deferred=[];
  let audits=0;
@@ -18,6 +18,7 @@ function authFixture({error=null,captcha=true,limit=null,admin=false,level='aal1
  for(const method of ['signInWithPassword','signUp','resetPasswordForEmail','updateUser','signOut','signInWithOAuth'])auth[method]=async input=>{calls.push({method,input});return {error,data:{url:'https://auth.example.invalid/authorize',session:{access_token:'must-never-leak'},user:{id:'student'}}};};
  auth.getUser=async()=>{calls.push({method:'getUser'});return {data:{user:{id:'student'}}};};
  const api=load('../lib/auth-actions.ts',{
+  '@/lib/security/password-screening':{screenPassword:async()=>passwordError},
   'next/server':{after:callback=>deferred.push(callback)},
   '@/lib/exam':exam,'@/lib/guest-claim':{completeGuestClaim:async()=>null},
   '@/lib/security/site-origin':{siteOrigin:async()=>'https://testking.com'},
@@ -154,4 +155,14 @@ test('email delivery outages are not reported as successful recovery or signup',
   assert.equal(signup.ok,false);assert.match(signup.error,/Email delivery is unavailable/);
   assert.doesNotMatch(JSON.stringify(recovery),/student@example|smtp_pass|access_token/);
  }
+});
+
+
+test('breached-password screening blocks signup and password reset without changing normal login',async()=>{
+ const blocked=authFixture({passwordError:'Choose a unique password.'});
+ assert.equal((await blocked.api.createAccount('Student','student@example.invalid','password123','captcha',true)).ok,false);
+ assert.ok(!blocked.calls.some(call=>call.method==='signUp'));
+ assert.equal((await blocked.api.updateOwnPassword('password123','password123')).ok,false);
+ assert.ok(!blocked.calls.some(call=>call.method==='updateUser'));
+ assert.equal((await blocked.api.passwordSignIn('student@example.invalid','password123','/dashboard','captcha')).ok,true);
 });

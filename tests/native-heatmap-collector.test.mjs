@@ -4,8 +4,9 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import ts from 'typescript';
 function load(file,modules={},globals={}) {const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});const exports={};runInNewContext(outputText,{exports,require:n=>modules[n],process:{env:{}},console,...globals});return exports;}
+const campaigns=load('../lib/campaigns.ts',{}, {URLSearchParams});
 const analytics=load('../lib/site-analytics.ts');
-const shared=load('../lib/first-party-heatmaps.ts',{'@/lib/site-analytics':analytics});
+const shared=load('../lib/first-party-heatmaps.ts',{'@/lib/site-analytics':analytics,'@/lib/campaigns':campaigns});
 test('clean exam URLs retain their existing heatmap key without opening private routes',()=>{
  assert.equal(shared.heatmapStoragePath('/snap-mock-test'),'/exams/snap');
  assert.equal(shared.heatmapStoragePath('/mah-cet-mock-test'),'/exams/mah-cet');
@@ -28,7 +29,7 @@ function harness({fail=false}={}){
  const target=new Element();body.children=[target];
  const document={body,documentElement:{scrollHeight:2000},visibilityState:'visible',addEventListener:add,removeEventListener:remove};
  const window={addEventListener:add,removeEventListener:remove};window.self=window;window.top=window;
- const api=load('../lib/heatmap-collector.ts',{'@/lib/site-analytics':analytics,'@/lib/first-party-heatmaps':shared},{Element,document,window,innerWidth:1440,innerHeight:900,scrollY:0,navigator:{},localStorage:{getItem:()=>allowed?'accepted':'declined'},crypto:{randomUUID:()=>batch.visit},getComputedStyle:()=>({position:'static'}),AbortSignal,Date,setInterval:fn=>{intervals.push(fn);return 1;},clearInterval:()=>{},setTimeout:fn=>{timeouts.push(fn);return 1;},clearTimeout:()=>{},fetch:async(_url,init)=>{calls.push(JSON.parse(init.body));if(fail){fail=false;throw Error('ack lost');}return {ok:true};}});
+ const api=load('../lib/heatmap-collector.ts',{'@/lib/site-analytics':analytics,'@/lib/first-party-heatmaps':shared,'@/lib/campaigns':campaigns},{Element,document,window,innerWidth:1440,innerHeight:900,scrollY:0,navigator:{},localStorage:{getItem:()=>allowed?'accepted':'declined'},crypto:{randomUUID:()=>batch.visit},getComputedStyle:()=>({position:'static'}),AbortSignal,Date,setInterval:fn=>{intervals.push(fn);return 1;},clearInterval:()=>{},setTimeout:fn=>{timeouts.push(fn);return 1;},clearTimeout:()=>{},fetch:async(_url,init)=>{calls.push(JSON.parse(init.body));if(fail){fail=false;throw Error('ack lost');}return {ok:true};}});
  return {api,calls,timeouts,intervals,events,target,privateTarget:new Element(true),setAllowed:value=>{allowed=value;}};
 }
 const settle=()=>new Promise(setImmediate);
