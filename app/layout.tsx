@@ -1,4 +1,5 @@
 import BackToTop from "@/components/BackToTop";
+import SiteSearch from "@/components/SiteSearch";
 import "./checklist.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
@@ -80,6 +81,7 @@ export default async function RootLayout({
         {preview ? <HeatmapPreview/> : <SiteAnalytics />}
         <Footer />
         <BackToTop/>
+        <SiteSearch/>
       </body>
     </html>
   );

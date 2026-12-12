@@ -67,3 +67,7 @@ Home and Exams have dedicated Stitch concepts and implemented compositions. The 
 Verification on 8 December 2026: 74 existing tests passed; TypeScript and production compilation passed. Browser checks covered correct and incorrect preview answers, search, format and difficulty filters, empty/reset state, 320px mobile width, dark mode, Escape/focus behaviour, Calendar and the short-height login layout. Signed-in Dashboard and real exam submission were not exercised in this local design preview.
 
 Stitch now contains separate visible concepts for Home, Exams, Dashboard, Notebook, Planner, Calendar, Mock Runner, Results, Analysis and Admin. Earlier duplicates are retained but hidden on the canvas. Analysis and Admin use an adapted free BoardUI stat-card composition in code. See `DESIGN-REVIEW.md` for the unslop pass, source attribution and verification limits.
+
+## Quick search refinement — December 2026
+
+Header, mobile-menu and footer search open a shadcn Command dialog in place. Search uses the existing semantic violet/navy palette and Lucide icons. Public exams, mocks, guides and workspace destinations are grouped; typed queries filter a short-lived client index without being sent as analytics. Keyboard navigation, Escape, explicit close, focus return, reduced motion, loading/retry/empty states and a visual-viewport-sized mobile panel are required. The direct `/search` route remains a noindex fallback. See `docs/search-dialog-design.md` for the surface contract and finish review.

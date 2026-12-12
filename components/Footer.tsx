@@ -1,5 +1,6 @@
 import BrandLogo from "@/components/BrandLogo";
 import Link from "next/link";
+import SearchTrigger from "@/components/SearchTrigger";
 
 const FOOTER_LINKS = [
   {
@@ -58,7 +59,7 @@ export default function Footer() {
               <ul className="foot-list">
                 {group.items.map(([label, href]) => (
                   <li key={label}>
-                    <Link href={href}>{label}</Link>
+                    {href==="/search"?<SearchTrigger className="footer-search-trigger">{label}</SearchTrigger>:<Link href={href}>{label}</Link>}
                   </li>
                 ))}
               </ul>

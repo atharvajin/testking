@@ -3,8 +3,8 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import ts from 'typescript';
-const exports={};
-const modules={'@/lib/guides':{guides:[{slug:'xat-syllabus',title:'XAT syllabus',description:'Exam topics',blocks:[{h:'Verbal ability',items:['Reading comprehension']}]}]},'@/lib/public-routes':{GUIDE_PATHS:{'xat-syllabus':'/xat-syllabus'},examMockPath:slug=>'/'+slug+'-mock-test'}};
+const exports={};const filtering={};runInNewContext(ts.transpileModule(readFileSync(new URL('../lib/search-results.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:filtering});
+const modules={'@/lib/search-results':filtering,'@/lib/guides':{guides:[{slug:'xat-syllabus',title:'XAT syllabus',description:'Exam topics',blocks:[{h:'Verbal ability',items:['Reading comprehension']}]}]},'@/lib/public-routes':{GUIDE_PATHS:{'xat-syllabus':'/xat-syllabus'},examMockPath:slug=>'/'+slug+'-mock-test'}};
 runInNewContext(ts.transpileModule(readFileSync(new URL('../lib/site-search.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:n=>modules[n]});
 test('site search finds public guides and workspace destinations without including unpublished papers',()=>{
  const exams=[{slug:'xat',name:'XAT',status:'live'},{slug:'hidden',name:'Hidden',status:'draft'}];

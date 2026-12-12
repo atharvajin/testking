@@ -1,5 +1,6 @@
 "use client";
 import { Search } from "lucide-react";
+import SearchTrigger from "@/components/SearchTrigger";
 import BrandLogo from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -85,12 +86,12 @@ export default function SiteHeader({ name, isAdmin = false, loading = false, gue
                 {label}
               </Link>
             ))}
-            <Link className="nav-search-mobile" href="/search" onClick={()=>setOpen(false)}>Search website</Link>
+            <SearchTrigger className="nav-search-mobile" onOpen={()=>setOpen(false)}>Search website</SearchTrigger>
             {isAdmin && <Link className="nav-link nav-link--admin" href="/admin" onClick={() => setOpen(false)}>Admin</Link>}
           </nav>
 
           <div className="head-actions">
-            <Link className="icon-btn site-search-link" href="/search" aria-label="Search website" onClick={()=>setOpen(false)}><Search aria-hidden="true"/></Link>
+            <SearchTrigger className="icon-btn site-search-link" onOpen={()=>setOpen(false)}><Search aria-hidden="true"/></SearchTrigger>
             <button
               className="icon-btn"
               type="button"
