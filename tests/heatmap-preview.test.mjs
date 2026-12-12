@@ -10,7 +10,7 @@ function setup({admin=false,level='aal1',signedIn=true}={}) {
  const NextResponse={next:opts=>({kind:'next',forwarded:opts.request.headers,cookies:jar()}),json:(_body,opts)=>({status:opts.status}),redirect:url=>({kind:'redirect',url:String(url),cookies:jar()})};
  return load('../lib/supabase/middleware.ts',{'next/server':{NextResponse},'@/lib/guest-access':{isGuest:()=>false},'@/lib/site-analytics':analytics,'@supabase/ssr':{createServerClient:()=>({auth:{getClaims:async()=>({data:{claims:signedIn?{sub:'admin-id'}:null}}),mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level}})}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:admin,is_banned:false}})})})})})}});
 }
-const request=path=>({nextUrl:new URL('https://testking.com'+path),headers:new Headers(),cookies:{getAll:()=>[]}});
+const request=path=>({method:'GET',nextUrl:new URL('https://testking.com'+path),headers:new Headers(),cookies:{getAll:()=>[]}});
 test('live preview requires a registered admin with MFA and rejects private routes',async()=>{
  for(const options of [{signedIn:false},{admin:false,level:'aal2'},{admin:true,level:'aal1'}])assert.equal((await setup(options).updateSession(request('/exams?_heatmap_preview=1'))).status,403);
  const admin=setup({admin:true,level:'aal2'});
@@ -36,4 +36,8 @@ test('ordinary navigation does not repeat the page account lookup and login auth
  assert.equal(claims,1);assert.equal(profiles,0);
  assert.equal((await api.updateSession(request('/api/auth/login'))).kind,'next');
  assert.equal(claims,1,'login must not validate the old session before signing in');
+ assert.equal((await api.updateSession(request('/api/search'))).kind,'next');
+ assert.equal(claims,1,'the public search index must not wait for authentication');
+ await api.updateSession(request('/api/admin/heatmaps'));
+ assert.equal(claims,2,'private report requests still validate the session');
 });
