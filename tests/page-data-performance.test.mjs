@@ -46,6 +46,31 @@ test('attempt lists project summary fields while preserving owner, catalogue and
   calls.length=0;assert.equal((await api.getAttemptsForUser([])).length,0);assert.equal(calls.length,0);
 });
 
+test('saved results start independent ranking and review reads together, after verifying ownership',async()=>{
+  const started=[],filters=[];
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  let status='submitted',exists=true;
+  const builder={select:()=>builder,eq:(...args)=>{filters.push(args);return builder;},maybeSingle:async()=>({data:exists?{id:'attempt',status}:null,error:null})};
+  const client={from:table=>table==='attempts'?builder:{select:()=>({eq:async()=>{started.push('answers');await gate;return {data:[],error:null};}})},rpc:async name=>{started.push(name);await gate;return {data:null,error:name==='get_exam_content'?{}:null};}};
+  const api=load('../app/results/[attemptId]/page.tsx',{
+    'react/jsx-runtime':{},'next/link':{},'next/navigation':{notFound:()=>{throw Error('not-found');},redirect:()=>{throw Error('redirect');}},
+    '@/lib/analytics':{},'@/lib/exam':{UUID:/.+/},'@/lib/presentation':{},'@/lib/colleges':{},
+    '@/components/ScoreCard':{},'@/components/ResultReview':{},'@/components/ShareResult':{},'@/components/CollegeCompare':{},'@/components/GuestClaim':{},'@/components/RaceReplay':{},
+    '@/lib/guest-access':{isGuest:()=>false},'@/lib/supabase/server':{createClient:async()=>client,getUser:async()=>({data:{user:{id:'owner'}}})},
+    '@/lib/race-data':{getAttemptRace:async()=>{started.push('race');await gate;return null;}},
+  });
+  const props={params:Promise.resolve({attemptId:'attempt'}),searchParams:Promise.resolve({})};
+  const result=api.default(props);
+  const checked=assert.rejects(result,/question review/);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual([...started].sort(),['answers','attempt_standing','get_exam_content','race']);
+  assert.ok(filters.some(([field,value])=>field==='user_id'&&value==='owner'));
+  release();await checked;
+  started.length=0;exists=false;await assert.rejects(api.default(props),/not-found/);assert.equal(started.length,0);
+  exists=true;status='in_progress';await assert.rejects(api.default(props),/redirect/);assert.equal(started.length,0);
+});
+
 function heatmapFixture(initialData) {
   const states=[],effects=[],requests=[],intervals=[];
   let cursor=0;

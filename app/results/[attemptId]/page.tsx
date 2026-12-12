@@ -49,13 +49,14 @@ export default async function ResultsPage({
   if (error) throw new Error("Could not load your result.");
   if (!attempt) notFound();
   if (attempt.status !== "submitted") redirect("/exam/take/" + attemptId);
-  const [contentResult, answerResult, race] = await Promise.all([
+  const [contentResult, answerResult, race, standingResult] = await Promise.all([
     supabase.rpc("get_exam_content", { p_attempt_id: attemptId }),
     supabase
       .from("attempt_answers")
       .select("question_id,selected_index,marked,visited,time_ms")
       .eq("attempt_id", attemptId),
     getAttemptRace(attemptId),
+    supabase.rpc("attempt_standing", { p_attempt_id: attemptId }),
   ]);
   if (contentResult.error || answerResult.error || !contentResult.data)
     throw new Error("Could not load your question review.");
@@ -151,9 +152,6 @@ export default async function ResultsPage({
     })),
     3,
   );
-  const standingResult = await supabase.rpc("attempt_standing", {
-    p_attempt_id: attemptId,
-  });
   const standing = (standingResult.data as Standing | null) ?? null;
   const accuracyPct =
     correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : 0;
