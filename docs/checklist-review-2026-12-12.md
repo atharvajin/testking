@@ -58,9 +58,10 @@ These are threat classes, not 20 vulnerabilities proven on this site. Do not tic
 - [ ] Supabase's provider-level leaked-password guard remains disabled/plan-dependent. App screening does not enforce direct calls to the provider Auth API; do not report that provider warning as resolved.
 - [ ] Apply `20261212040000_restrict_submitted_attempt_visibility.sql` only in the approved production release. This is the important outstanding raw-attempt privacy fix.
 - [ ] Apply `20261212041000_consented_campaign_summaries.sql` in that release, then verify consenting collection, Admin reports and pruning.
-- [ ] Complete visual mobile/desktop and print-preview QA for the updated navigation/search/report pages.
+- [x] Browser preview checks: XAT public search results, empty-state reset, mobile menu open/Escape, one H1/noindex and no horizontal overflow at 390 px. Back-to-top appears after scrolling.
+- [ ] Print-preview and signed-in Admin campaign-table QA remain outstanding; campaign storage migration is not live.
 - [ ] Explicit QA confirmation for the tested commit, followed by a dev-to-main release PR and production verification.
 
 ## Verification
 
-Baseline full offline regression suite: 143 passed, one fixture SQL syntax error. The corrected ownership fixture plus new search and renewed-consent tests: 12 passed. Offline TypeScript check passed. Final CI/production-build results and tested commit are recorded in the development PR; these working-copy results are not release approval.
+Baseline full offline regression suite: 143 passed, one fixture SQL syntax error. The corrected ownership fixture plus new search and renewed-consent tests: 12 passed. Offline TypeScript check passed. CI for 9930d9a passed the full test suite, TypeScript, Admin workflow check, seed dry-run and production build, plus secret/static/dependency scans. Vercel preview built successfully. A subsequent mobile icon-specificity adjustment must pass CI again. Final tested commit and results are recorded in the development PR; these results are not release approval.

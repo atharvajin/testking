@@ -35,5 +35,5 @@ body:has(dialog[open]) .back-to-top,body.exam-mode .back-to-top { display:none; 
 }
 
 .nav-search-mobile { display:none!important; }
-@media(max-width:600px) { .site-search-link { display:none; } .nav--open .nav-search-mobile { display:block!important; } }
+@media(max-width:600px) { .head-actions .site-search-link { display:none!important; } .nav--open .nav-search-mobile { display:block!important; } }
 @media print { .data.stack thead { display:table-header-group!important; } }
