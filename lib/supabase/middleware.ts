@@ -9,8 +9,9 @@ const PROTECTED = ["/account", "/dashboard", "/planner", "/exam", "/results", "/
 
 export async function updateSession(request: NextRequest,forwarded:Headers=new Headers(request.headers)) {
   let response = NextResponse.next({ request:{headers:forwarded} });
-  // Public telemetry checks consent and rate limits in its handler; it needs no account lookup.
-  if (request.nextUrl.pathname === "/api/analytics/heatmap" || request.nextUrl.pathname === "/api/auth/login" || (request.nextUrl.pathname === "/api/consent" && request.method === "GET")) return response;
+  // Public telemetry checks consent in its handler. The search index contains
+  // only public catalogue entries, so it also needs no account lookup.
+  if (request.nextUrl.pathname === "/api/analytics/heatmap" || request.nextUrl.pathname === "/api/auth/login" || (["/api/consent", "/api/search"].includes(request.nextUrl.pathname) && request.method === "GET")) return response;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

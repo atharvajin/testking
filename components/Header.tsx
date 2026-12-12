@@ -1,16 +1,11 @@
-import { getProfile, getUser } from "@/lib/supabase/server";
+import { getUser } from "@/lib/supabase/server";
 import SiteHeader from "@/components/SiteHeader";
 import { isGuest } from "@/lib/guest-access";
 
 export default async function Header() {
   const {
-    data: { user },
+    data: { user, profile },
   } = await getUser();
-  let isAdmin = false;
-  if (user) {
-    const { data: profile } = await getProfile(user.id);
-    isAdmin = profile?.is_admin === true;
-  }
   return (
     <SiteHeader
       name={
@@ -20,7 +15,7 @@ export default async function Header() {
             "Student"
           : null
       }
-      isAdmin={isAdmin}
+      isAdmin={profile?.is_admin === true}
       guest={isGuest(user)}
     />
   );

@@ -45,9 +45,9 @@ export const getUser = cache(async () => {
   const { data, error: authError } = await supabase.auth.getClaims();
   const claims = data?.claims;
   const user = claims?.sub ? { id: claims.sub, email: claims.email, is_anonymous: claims.is_anonymous === true, user_metadata: claims.user_metadata ?? {} } : null;
-  if (!user) return { data: { user: null }, error: authError };
+  if (!user) return { data: { user: null, profile: null }, error: authError };
   const { data: profile, error } = await getProfile(user.id);
   if (error) throw new Error("Could not verify account status.");
-  if (!profile || profile.is_banned) return { data: { user: null }, error: null };
-  return { data: { user }, error: null };
+  if (!profile || profile.is_banned) return { data: { user: null, profile: null }, error: null };
+  return { data: { user, profile }, error: null };
 });
