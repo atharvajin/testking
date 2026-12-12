@@ -2,7 +2,7 @@ import path from "node:path";
 
 const nextConfig = {
   // Bump only when public page layouts change, not for backend-only releases.
-  env: { NEXT_PUBLIC_HEATMAP_VERSION: "studio-2026-12" },
+  env: { NEXT_PUBLIC_HEATMAP_VERSION: "studio-2026-12-checklist" },
   reactStrictMode: true,
   // Resolve route metadata before streaming so missing public slugs return HTTP 404.
   htmlLimitedBots: /.*/,
