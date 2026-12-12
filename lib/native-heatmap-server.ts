@@ -11,7 +11,10 @@ export function reportSelection(params: URLSearchParams) {
 }
 export async function readNativeHeatmaps(selection: ReturnType<typeof reportSelection>) {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("heatmap_report", { p_path: selection.path, p_version: selection.version, p_width: selection.width, p_days: selection.days });
+  const [{data,error},campaignResult]=await Promise.all([
+    supabase.rpc("heatmap_report",{p_path:selection.path,p_version:selection.version,p_width:selection.width,p_days:selection.days}),
+    Promise.resolve(supabase.rpc("campaign_summary",{p_days:selection.days})).catch(()=>({data:null,error:true})),
+  ]);
   if (error || !data) throw new Error("Heatmaps are temporarily unavailable.");
-  return data as HeatReport;
+  return {...data,campaigns:Array.isArray(campaignResult.data)?campaignResult.data:[],campaignsAvailable:!campaignResult.error} as HeatReport;
 }

@@ -1,4 +1,5 @@
 "use server";
+import { screenPassword } from "@/lib/security/password-screening";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/exam";
 import { completeGuestClaim } from "@/lib/guest-claim";
@@ -54,6 +55,7 @@ export async function createAccount(name:unknown,email:unknown,password:unknown,
   if(!address||typeof name!=="string"||!name.trim()||name.trim().length>120||typeof password!=="string"||password.length<8||password.length>1000||captchaMissing(token))return {ok:false as const,error:"Check your details and complete verification."};
   if(termsAccepted!==true)return {ok:false as const,error:"Please accept the Terms and Privacy Policy to create an account."};
   const limited=await authLimit("signup");if(limited)return {ok:false as const,error:limited};
+  const passwordError=await screenPassword(password);if(passwordError)return {ok:false as const,error:passwordError};
   const client=await createClient();const {data,error}=await client.auth.signUp({email:address,password,options:{data:{full_name:name.trim(),terms_version:TERMS_VERSION},emailRedirectTo:(await siteOrigin())+"/auth/callback",...captchaOptions(token)}});
   if(captchaFailed(error))return {ok:false as const,error:VERIFY_FAILED};
   if(emailDeliveryFailed(error))return {ok:false as const,error:EMAIL_UNAVAILABLE};
@@ -71,6 +73,7 @@ export async function sendPasswordRecovery(email:unknown,token:unknown){
 export async function updateOwnPassword(password:unknown,confirm:unknown){
   if(typeof password!=="string"||password.length<8||password.length>1000||password!==confirm)return {ok:false,error:"Use matching passwords of at least 8 characters."};
   const client=await createClient();const {data:{user}}=await client.auth.getUser();if(!user)return {ok:false,error:"This link has expired. Request a fresh reset link."};
+  const passwordError=await screenPassword(password);if(passwordError)return {ok:false,error:passwordError};
   const {error}=await client.auth.updateUser({password});if(error)return {ok:false,error:"Could not update your password. Request a fresh reset link and try again."};
   await recordSecurityEvent("password_changed");
   await client.auth.signOut({scope:"global"});return {ok:true};

@@ -1,3 +1,4 @@
+import { campaignFromSearch } from "@/lib/campaigns";
 import { ANALYTICS_CONSENT_KEY, browserPrivacyOptOut } from "@/lib/site-analytics";
 import { HEATMAP_VERSION, viewportBucket, safeSelector, type HeatBatch, type HeatPoint } from "@/lib/first-party-heatmaps";
 
@@ -34,6 +35,7 @@ export function startHeatmapCollector(path: string, allowed = analyticsAllowed) 
   let stopped = false, ended = false, sending = false, failures = 0;
   const queue: HeatBatch[] = [];
   const width = viewportBucket(innerWidth);
+  const campaign=campaignFromSearch(window.location?.search??"");
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   const measure = () => {
     maxHeight = Math.max(maxHeight, document.documentElement.scrollHeight);
@@ -61,7 +63,7 @@ export function startHeatmapCollector(path: string, allowed = analyticsAllowed) 
     measure();
     if (queue.length < 4 && seq < 200) {
       queue.push({ visit, seq: ++seq, path, version: HEATMAP_VERSION, width, height: Math.min(100000, maxHeight), depth,
-        duration: Math.min(7200000, Date.now() - started), exit, failures: 0, points: points.splice(0, 25) });
+        duration: Math.min(7200000, Date.now() - started), exit, failures: 0, points: points.splice(0, 25), ...(campaign ? {campaign} : {}) });
       void deliver();
     }
     if (exit) ended = true;

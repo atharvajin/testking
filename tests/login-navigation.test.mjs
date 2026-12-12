@@ -27,7 +27,7 @@ test('login destination labels match route boundaries and keep return URLs safe'
 
 test('private tab taps on login close the mobile menu even with the same pathname and target',()=>{
   const h=hooks();let scrolled=0;
-  const {default:Header}=load('../components/SiteHeader.tsx',{'react':h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'next/link':{default:'Link'},'next/navigation':{usePathname:()=>'/login'},'@/components/BrandLogo':{default:'BrandLogo'},'@/lib/login-destination':navigation},{document:{getElementById:id=>id==='auth-title'?{scrollIntoView:()=>{scrolled++;}}:null}});
+  const {default:Header}=load('../components/SiteHeader.tsx',{'@/components/SearchTrigger':{default:'SearchTrigger'},'lucide-react':{Search:'Search'},'react':h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'next/link':{default:'Link'},'next/navigation':{usePathname:()=>'/login'},'@/components/BrandLogo':{default:'BrandLogo'},'@/lib/login-destination':navigation},{document:{getElementById:id=>id==='auth-title'?{scrollIntoView:()=>{scrolled++;}}:null}});
   const render=props=>{h.reset();return Header(props);};
   for(const props of [{name:null},{name:'Guest',guest:true}]){
     for(const label of ['Planner','Dashboard','Notebook','Dashboard']){

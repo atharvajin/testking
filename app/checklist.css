@@ -1,0 +1,39 @@
+.site-search-link { display:inline-grid; place-items:center; }
+.site-search-link svg,.back-to-top svg { width:20px; height:20px; }
+.site-search-page { max-width:900px; }
+.site-search-form { display:flex; gap:16px; align-items:flex-end; margin-top:28px; }
+.site-search-form>div { flex:1; min-width:0; }
+.site-search-results { list-style:none; margin:24px 0 0; padding:0; }
+.site-search-results li { padding:24px 0; border-bottom:1px solid var(--ds-rule); }
+.site-search-results h2 { font-size:1.3rem; margin:8px 0; }
+.site-search-results p { color:var(--ds-graphite); max-width:70ch; }
+.back-to-top { position:fixed; right:max(18px,env(safe-area-inset-right)); bottom:calc(20px + env(safe-area-inset-bottom)); background:var(--ds-sheet); color:var(--ds-ink); border:1px solid var(--ds-rule-2); box-shadow:0 4px 12px #00000012; z-index:30; }
+body:has(dialog[open]) .back-to-top,body.exam-mode .back-to-top { display:none; }
+.page-loading { display:flex; align-items:center; gap:12px; min-height:180px; }
+.page-loading svg { width:22px; height:22px; flex:none; }
+@media(max-width:600px) { .site-search-form { flex-direction:column; align-items:stretch; } }
+@media(prefers-reduced-motion:reduce) { .page-loading svg { animation:none; } }
+@page { size:auto; margin:16mm; }
+@media print {
+ :root,:root[data-theme="dark"] { --ds-paper:#fff; --ds-sheet:#fff; --ds-sheet-2:#fff; --ds-ink:#111; --ds-ink-soft:#222; --ds-graphite:#333; --ds-faint:#444; --ds-rule:#aaa; color-scheme:light; }
+ html,body { height:auto!important; overflow:visible!important; background:#fff!important; color:#111!important; font-size:11pt; }
+ .site-head,.site-foot,.skip-link,.back-to-top,.analytics-consent,.res-head-actions,.share-card,.rev-actions,.review-filters,.review-controls,.race-controls,.race-scrubber,.race-replay button,.site-search-form,.admin-sidebar,dialog,.ex-actions { display:none!important; }
+ .wrap { max-width:none!important; width:100%!important; margin:0!important; padding:0!important; }
+ .page,.legal-page { padding-block:0!important; }
+ h1 { font-size:24pt!important; } h2 { font-size:16pt!important; break-after:avoid; } h3 { break-after:avoid; }
+ p,li { orphans:3; widows:3; }
+ a { color:#111!important; text-decoration:underline; }
+ .sheet,.res-sec-card,.res-insight,.res-topic,.board-stat-card { box-shadow:none!important; border-color:#aaa!important; background:#fff!important; color:#111!important; }
+ .scorecard,.res-sec-card,.rev-card,.nb-card,tr,figure { break-inside:avoid; }
+ .res-summary,.dash-grid,.res-section-cards,.instructions-grid { display:block!important; }
+ .res-summary>* { margin-bottom:20pt; }
+ .table-wrap { overflow:visible!important; } table { width:100%!important; font-size:9pt; } thead { display:table-header-group; }
+ .data.stack td::before { display:none!important; } .data.stack :is(tbody,tr,td) { display:revert!important; }
+ .admin-main { margin:0!important; }
+ body.exam-mode .ex-shell { display:none!important; }
+ body.exam-mode::after { content:"Active exams cannot be printed. Submit your test to review and print your result."; display:block; padding:24pt; }
+}
+
+.nav-search-mobile { display:none!important; }
+@media(max-width:600px) { .head-actions .site-search-link { display:none!important; } .nav--open .nav-search-mobile { display:block!important; } }
+@media print { .data.stack thead { display:table-header-group!important; } }

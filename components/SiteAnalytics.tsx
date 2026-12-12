@@ -9,7 +9,12 @@ let consentSync: Promise<boolean> | null = null;
 let memoryConsent: AnalyticsConsent = null;
 
 export function readAnalyticsConsent(): AnalyticsConsent {
-  try { const value = localStorage.getItem(ANALYTICS_CONSENT_KEY); return value === "accepted" || value === "declined" ? value : null; }
+  try {
+    const value = localStorage.getItem(ANALYTICS_CONSENT_KEY);
+    if (value === "accepted" || value === "declined") return value;
+    // Keep previous refusals; expanded collection requires fresh acceptance.
+    return localStorage.getItem("ilovemocks:analytics-consent:v1") === "declined" ? "declined" : null;
+  }
   catch { return memoryConsent; }
 }
 
@@ -77,7 +82,7 @@ export default function SiteAnalytics() {
   }, [path, consent, ready, optedOut]);
   if (!ready || !analyticsPage(path) || optedOut || consent !== null || window.self !== window.top) return null;
   return <aside className="analytics-consent" aria-label="Optional analytics" data-ph-no-capture>
-    <div><b>Optional analytics</b><p>Click and scroll heatmaps help us improve practice pages. We exclude answers, form values and session recordings. <Link href="/analytics-preferences">Privacy choices</Link></p></div>
+    <div><b>Optional analytics</b><p>Click, scroll and campaign summaries help us improve practice pages. We exclude answers, form values and session recordings. <Link href="/analytics-preferences">Privacy choices</Link></p></div>
     <div className="analytics-consent-actions"><button onClick={() => chooseAnalyticsConsent("declined")}>No thanks</button><button onClick={() => chooseAnalyticsConsent("accepted")}>Allow analytics</button></div>
   </aside>;
 }
