@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+const migration=readFileSync(new URL('../supabase/migrations/20261212040000_restrict_submitted_attempt_visibility.sql',import.meta.url),'utf8');
+test('attempt ownership survives permissive drift while guest, session, MFA and leaderboard access remain scoped',async()=>{
+ const db=new PGlite();
+ try {
+  await db.exec(`create role anon;create role authenticated;create schema auth;create schema private;
+   create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('audit.principal',true),'')::uuid$$;
+   create function private.session_is_active() returns boolean language sql stable as $$select coalesce(current_setting('audit.active',true),'false')='true'$$;
+   create function private.is_guest_user() returns boolean language sql stable as $$select coalesce(current_setting('audit.guest',true),'false')='true'$$;
+   create table public.profiles(id uuid,is_admin boolean);
+   create function private.is_admin() returns boolean language sql stable security definer set search_path='' as $$select private.session_is_active() and current_setting('audit.aal',true)='aal2' and exists(select 1 from public.profiles where id=auth.uid() and is_admin)$$;
+   grant usage on schema auth,private to authenticated;
+   create table public.attempts(id integer,user_id uuid,status text,score integer);
+   insert into profiles values('00000000-0000-4000-8000-000000000003',true);
+   insert into attempts values(1,'00000000-0000-4000-8000-000000000001','submitted',10),(2,'00000000-0000-4000-8000-000000000001','in_progress',null),(3,'00000000-0000-4000-8000-000000000002','submitted',20),(4,'00000000-0000-4000-8000-000000000002','in_progress',null),(5,'00000000-0000-4000-8000-000000000003','submitted',30);
+   alter table attempts enable row level security;
+   grant select on attempts,profiles to authenticated;
+   create policy own_attempts on attempts for select to authenticated using(auth.uid()=user_id);
+   create policy public_submitted_attempts_read on attempts for select to public using(status='submitted');
+   create policy "admins read attempts" on attempts for select to authenticated using(exists(select 1 from profiles where id=auth.uid() and is_admin));
+   create policy guest_results_locked on attempts as restrictive for select to authenticated using(not private.is_guest_user() or (user_id=auth.uid() and status='in_progress'));
+   create policy active_session_required on attempts as restrictive for all to authenticated using(private.session_is_active()) with check(private.session_is_active());
+   create function public.ranking_fixture() returns integer language sql security definer set search_path='' as $$select count(*)::integer from public.attempts where status='submitted'$$;
+   set audit.principal='00000000-0000-4000-8000-000000000001';set audit.active='true';set audit.guest='false';set audit.aal='aal1';set role authenticated;`);
+  const ids=async()=> (await db.query('select id from attempts order by id')).rows.map(row=>row.id);
+  assert.deepEqual(await ids(),[1,2,3,5],'reproduces the live permissive-policy flaw with dummy records');
+  await db.exec('reset role;');await db.exec(migration);await db.exec(migration);await db.exec('set role authenticated;');
+  assert.deepEqual(await ids(),[1,2]);
+  assert.equal((await db.query('select ranking_fixture() as n')).rows[0].n,3,'owner-run ranking aggregate still works');
+  await db.exec('reset role;create policy accidental_future_read on attempts for select to authenticated using(true);set role authenticated;');
+  assert.deepEqual(await ids(),[1,2],'restrictive boundary defeats future permissive drift');
+  await db.exec("set audit.guest='true'");assert.deepEqual(await ids(),[2]);
+  await db.exec("set audit.guest='false';set audit.active='false'");assert.deepEqual(await ids(),[]);
+  await db.exec("set audit.active='true';set audit.principal='00000000-0000-4000-8000-000000000003'");assert.deepEqual(await ids(),[5]);
+  await db.exec("set audit.aal='aal2'");assert.deepEqual(await ids(),[1,2,3,4,5]);
+  await db.exec('reset role;set role anon;');await assert.rejects(db.query('select * from attempts'),/permission denied/);
+ } finally {await db.close();}
+});

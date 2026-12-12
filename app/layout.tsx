@@ -1,3 +1,5 @@
+import BackToTop from "@/components/BackToTop";
+import "./checklist.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -74,9 +76,10 @@ export default async function RootLayout({
           Skip to content
         </a>
         <Suspense fallback={<SiteHeader name={null} loading/>}><Header /></Suspense>
-        <main id="main-content">{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
         {preview ? <HeatmapPreview/> : <SiteAnalytics />}
         <Footer />
+        <BackToTop/>
       </body>
     </html>
   );

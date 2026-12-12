@@ -1,3 +1,2 @@
-export default function DashboardLoading() {
-  return <div className="wrap page" role="status" aria-live="polite"><h1>Your practice dashboard</h1><p className="muted">Loading your saved mocks and results…</p></div>;
-}
+import PageLoading from "@/components/PageLoading";
+export default function Loading(){return <PageLoading label="Loading your practice dashboard…"/>;}

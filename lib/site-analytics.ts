@@ -1,6 +1,6 @@
 import type { CaptureResult, PostHogConfig } from "posthog-js";
 
-export const ANALYTICS_CONSENT_KEY = "ilovemocks:analytics-consent:v1";
+export const ANALYTICS_CONSENT_KEY = "ilovemocks:analytics-consent:v2";
 export const ANALYTICS_CONSENT_EVENT = "ilovemocks:analytics-consent";
 export type AnalyticsConsent = "accepted" | "declined" | null;
 

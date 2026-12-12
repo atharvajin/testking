@@ -79,9 +79,10 @@ test("PostHog can frame only public heatmap pages; sensitive pages retain frame 
   for(const path of ["/admin/:path*","/exam/:path*","/login","/results/:path*"])assert.equal(rules.find(rule=>rule.source===path).headers.find(header=>header.key==="X-Frame-Options").value,"DENY");
 });
 
-function tracker({choice=null,privacy=false,storageBlocked=false}={}) {
+function tracker({choice=null,privacy=false,storageBlocked=false,legacyChoice=null}={}) {
   const hooks=[];let cursor=0,pending=[];let path="/exams";let imports=0;
   const values=new Map(choice?[[api.ANALYTICS_CONSENT_KEY,choice]]:[]),calls=[];
+  if(legacyChoice)values.set("ilovemocks:analytics-consent:v1",legacyChoice);
   const window=new EventTarget();window.location={pathname:path,origin};window.self=window;window.top=window;
   const react={
     useState:initial=>{const i=cursor++;if(!hooks[i])hooks[i]={value:initial};return [hooks[i].value,value=>{hooks[i].value=value;}];},
@@ -108,3 +109,8 @@ test("consent withdrawal during consent synchronization prevents collection and 
 });
 
 
+
+test("expanded campaign collection asks previous accepting visitors again and preserves previous refusals",async()=>{
+ const oldAccepted=tracker({legacyChoice:"accepted"});oldAccepted.render();oldAccepted.render();await settle();assert.equal(oldAccepted.imports(),0);assert.equal(oldAccepted.component.readAnalyticsConsent(),null);
+ const oldDeclined=tracker({legacyChoice:"declined"});oldDeclined.render();oldDeclined.render();await settle();assert.equal(oldDeclined.imports(),0);assert.equal(oldDeclined.component.readAnalyticsConsent(),"declined");
+});

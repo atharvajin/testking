@@ -7,6 +7,7 @@ import { completeGuestClaim, prepareGuestClaim } from "@/lib/guest-claim";
 import { siteOrigin } from "@/lib/security/site-origin";
 import { authLimit, recordSecurityEvent } from "@/lib/security/auth-limit";
 import { TERMS_VERSION } from "@/lib/legal";
+import { screenPassword } from "@/lib/security/password-screening";
 import { TURNSTILE_SITE_KEY } from "@/lib/captcha";
 
 export async function finishGuestSignIn() {
@@ -29,6 +30,7 @@ export async function registerForMock(input: { email: string; password: string; 
   if (input.attemptId !== undefined && (typeof input.attemptId !== "string" || !UUID.test(input.attemptId))) return { ok: false, error: "Invalid attempt." };
   if (input.mode === "signup" && input.termsAccepted !== true) return { ok: false, error: "Please accept the Terms and Privacy Policy to create an account." };
   const limited = await authLimit(input.mode === "signup" ? "signup" : "login"); if (limited) return { ok: false, error: limited };
+  if (input.mode === "signup") { const error = await screenPassword(input.password); if (error) return { ok: false, error }; }
   const supabase = await createClient();
   const next = safeNext(input.next);
   try {

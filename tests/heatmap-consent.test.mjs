@@ -28,3 +28,12 @@ test('confirmed consent is reused without account lookups and stale policy cooki
  const req=(policy=version,privacy=false)=>({cookies:{get:name=>({value:name==='ilovemocks_analytics'?'accepted':policy})},headers:new Headers(privacy?{'sec-gpc':'1'}:{})});
  assert.equal(h.api.GET(req()).body.granted,true);assert.equal(h.api.GET(req('2026-12-07')).body.granted,false);assert.equal(h.api.GET(req(version,true)).body.granted,false);assert.equal(h.calls.length,0);
 });
+
+test('heatmap ingestion rejects stale consent revisions and privacy signals before accessing storage',async()=>{
+ const modules={'next/server':{NextResponse:{json:(body,init={})=>({body,status:init.status||200})}},'@/lib/legal':{PRIVACY_VERSION:version},'@/lib/heatmap-network':{heatmapNetwork:()=> 'a'.repeat(64)},'@/lib/first-party-heatmaps':{validateHeatBatch:()=>true,heatmapStoragePath:p=>p}};
+ let writes=0;modules['@/lib/supabase/server']={createClient:async()=>({rpc:async()=>{writes++;return {data:{ok:true},error:null};}})};
+ const exports={};runInNewContext(ts.transpileModule(readFileSync(new URL('../app/api/analytics/heatmap/route.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:n=>modules[n],console});
+ const req=(policy,privacy={})=>({cookies:{get:name=>({value:name==='ilovemocks_analytics'?'accepted':policy})},headers:new Headers(privacy),text:async()=>JSON.stringify({path:'/'})});
+ for(const r of [req(undefined),req('old'),req(version,{'sec-gpc':'1'}),req(version,{dnt:'1'})])assert.equal((await exports.POST(r)).status,403);
+ assert.equal(writes,0);assert.equal((await exports.POST(req(version))).status,200);assert.equal(writes,1);
+});

@@ -14,10 +14,11 @@ const access=load("../lib/guest-access.ts");
 const exam=load("../lib/exam.ts");
 const attempt="93000000-0000-4000-8000-000000000001";
 const input={email:"student@example.invalid",password:"a-secure-password",name:"Student",mode:"signup",next:`/results/${attempt}`,attemptId:attempt,termsAccepted:true};
-function setup() {
+function setup(passwordError=null) {
   const calls=[];
   let user={id:"guest",email:"guest-sample@guest.testking.dev"},session={user:{id:"student",email:input.email}};
   const api=load("../lib/guest-actions.ts",{
+    "@/lib/security/password-screening":{screenPassword:async()=>passwordError},
     "@/lib/guest-access":access,"@/lib/exam":exam,
     "@/lib/security/site-origin":{siteOrigin:async()=>"https://testking-one.vercel.app"},
     "@/lib/security/auth-limit":{authLimit:async()=>null,recordSecurityEvent:async()=>{}},
@@ -68,6 +69,7 @@ test("guest results stop before reading scores, answer keys, or rankings",async(
     "react/jsx-runtime":{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},
     "next/link":stub,"next/navigation":{notFound:forbidden,redirect:forbidden},
     "@/lib/supabase/server":{createClient:async()=>({from:forbidden,rpc:forbidden}),getUser:async()=>({data:{user:{id:"guest",email:"guest-one@guest.testking.dev"}}})},
+    "@/lib/security/password-screening":{screenPassword:async()=>passwordError},
     "@/lib/guest-access":access,"@/lib/exam":exam,"@/lib/presentation":{},"@/lib/analytics":{},"@/lib/colleges":{},
     "@/lib/race-data":{getAttemptRace:forbidden},"@/components/RaceReplay":stub,
     "@/components/ScoreCard":stub,"@/components/ResultReview":stub,"@/components/ShareResult":stub,"@/components/GuestClaim":stub,"@/components/CollegeCompare":stub,
@@ -75,4 +77,11 @@ test("guest results stop before reading scores, answer keys, or rankings",async(
   const result=await page.default({params:Promise.resolve({attemptId:attempt}),searchParams:Promise.resolve({unsaved:"1"})});
   assert.equal(result.props.attemptId,attempt);
   assert.equal(result.props.next,`/results/${attempt}?unsaved=1`);
+});
+
+
+test('guest signup keeps the existing attempt untouched when password screening fails',async()=>{
+ const fixture=setup('Choose a different password.');
+ const result=await fixture.api.registerForMock(input);
+ assert.equal(result.ok,false);assert.equal(fixture.calls.length,0);
 });
