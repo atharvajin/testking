@@ -15,7 +15,9 @@ export async function diagnosticFetch(input: RequestInfo | URL, init?: RequestIn
     if (!response.ok || durationMs>=1000) console.warn(JSON.stringify({event:'backend_request',operation:operation(input),status:response.status,durationMs,outcome:response.ok?'slow':'failed'}));
     return response;
   } catch(error) {
-    console.error(JSON.stringify({event:'backend_request',operation:operation(input),durationMs:Math.round(performance.now()-started),outcome:'failed',...diagnosticFailure(error)}));
+    const failure=diagnosticFailure(error);
+    const log=failure.kind==='cancelled'?console.info:console.error;
+    log(JSON.stringify({event:'backend_request',operation:operation(input),durationMs:Math.round(performance.now()-started),outcome:failure.kind==='cancelled'?'cancelled':'failed',...failure}));
     throw error;
   }
 }

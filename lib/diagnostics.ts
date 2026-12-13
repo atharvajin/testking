@@ -10,8 +10,10 @@ export function diagnosticRoute(path: string) {
   return '/[other]';
 }
 export function diagnosticFailure(error: unknown) {
-  const e=error as {name?:string;code?:string;digest?:string;message?:string}|null;
-  const kind=e?.name==='TimeoutError'||e?.name==='AbortError'?'timeout':e?.code==='42501'?'access':e?.name==='TypeError'?'network':'application';
+  const e=error as {name?:string;code?:string;digest?:string;message?:string;cause?:{code?:string}}|null;
+  const networkCode=e?.cause?.code||e?.code;
+  const network=['ECONNRESET','ECONNREFUSED','ENOTFOUND','EAI_AGAIN','UND_ERR_CONNECT_TIMEOUT'].includes(networkCode||'')||(e?.name==='TypeError'&&/^(fetch failed|failed to fetch|networkerror when attempting to fetch resource\.?)$/i.test(e.message||''));
+  const kind=e?.name==='AbortError'?'cancelled':e?.name==='TimeoutError'||networkCode==='ETIMEDOUT'?'timeout':e?.code==='42501'?'access':network?'network':'application';
   const code=typeof e?.code==='string'&&/^[A-Z0-9_]{1,12}$/.test(e.code)?e.code:undefined;
   const reference=typeof e?.digest==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(e.digest)?e.digest:undefined;
   return {kind,...(code?{code}:{}),...(reference?{reference}:{})};

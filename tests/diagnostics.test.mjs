@@ -13,15 +13,19 @@ test('diagnostic records mask private identifiers, unknown slugs and query strin
  assert.equal(diagnostics.diagnosticRoute('/exam/take/private-id'),'/exam/take/[id]');
  assert.equal(diagnostics.diagnosticRoute('/unknown-person-email@example.invalid'),'/[other]');
  const detail=diagnostics.diagnosticFailure({name:'TimeoutError',message:'password secret',digest:'12345',code:'42501'});
+ assert.equal(diagnostics.diagnosticFailure({name:'TypeError',message:'Cannot read properties of undefined'}).kind,'application');
+ assert.equal(diagnostics.diagnosticFailure({name:'TypeError',message:'fetch failed'}).kind,'network');
+ assert.equal(diagnostics.diagnosticFailure({name:'AbortError'}).kind,'cancelled');
  assert.equal(detail.kind,'timeout');assert.equal(detail.reference,'12345');assert.doesNotMatch(JSON.stringify(detail),/password|secret/);
  assert.equal(diagnostics.diagnosticFailure({digest:'<script>bad</script>'}).reference,undefined);
 });
 test('backend timing logs report slow/failing operations without credentials or response contents',async()=>{
- let now=0,fail=false;const logs=[];
- const api=load('../lib/server-diagnostics.ts',{'server-only':{},'@/lib/diagnostics':diagnostics},{performance:{now:()=>now},console:{warn:v=>logs.push(JSON.parse(v)),error:v=>logs.push(JSON.parse(v))},fetch:async()=>{now+=1200;if(fail)throw Object.assign(Error('private database detail'),{name:'TimeoutError'});return new Response('private response',{status:200});}});
+ let now=0,fail=false,cancel=false;const logs=[];
+ const api=load('../lib/server-diagnostics.ts',{'server-only':{},'@/lib/diagnostics':diagnostics},{performance:{now:()=>now},console:{warn:v=>logs.push(JSON.parse(v)),error:v=>logs.push(JSON.parse(v)),info:v=>logs.push(JSON.parse(v))},fetch:async()=>{now+=1200;if(cancel)throw Object.assign(Error('aborted'),{name:'AbortError'});if(fail)throw Object.assign(Error('private database detail'),{name:'TimeoutError'});return new Response('private response',{status:200});}});
  await api.diagnosticFetch('https://provider.invalid/rest/v1/profiles?email=secret',{headers:{Authorization:'Bearer secret'}});
  assert.equal(logs[0].durationMs,1200);assert.equal(logs[0].operation,'rest.profiles');assert.equal(logs[0].outcome,'slow');
  fail=true;await assert.rejects(api.diagnosticFetch('https://provider.invalid/auth/v1/token?password=secret'));
+ cancel=true;await assert.rejects(api.diagnosticFetch('https://provider.invalid/rest/v1/profiles'));assert.equal(logs[2].outcome,'cancelled');
  assert.equal(logs[1].kind,'timeout');assert.doesNotMatch(JSON.stringify(logs),/secret|private|Bearer/);
 });
 const vitals=load('../lib/vitals.ts',{'@/lib/site-analytics':{analyticsPage:p=>p==='/'||p==='/exams'}});

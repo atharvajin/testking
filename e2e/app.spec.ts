@@ -91,7 +91,7 @@ test('Dashboard paginates history without changing all-time totals',async({page,
 });
 test('Admin bank pagination and provider failure distinguish unavailable from missing',async({page,request})=>{
   await login(page,true);await page.goto('/admin/question-banks');
-  await expect(page.getByRole('table').getByRole('row')).toHaveCount(21);
+  await expect(page.getByRole('table',{name:'Existing question banks'}).getByRole('row')).toHaveCount(21);
   await page.getByRole('link',{name:'Next page',exact:true}).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.getByText('Fixture bank 021.csv',{exact:true})).toBeVisible();

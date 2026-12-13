@@ -94,7 +94,7 @@ export default async function QuestionBanksPage({searchParams}:{searchParams:Pro
           <div className="admin-panel-body">
             <div className="csv-template">
               <p className="muted small">Required columns:</p>
-              <table className="data">
+              <table className="data" aria-label="CSV column guide">
                 <thead>
                   <tr>
                     <th scope="col">Column</th>
@@ -188,7 +188,7 @@ export default async function QuestionBanksPage({searchParams}:{searchParams:Pro
               </div>
             </div>
             <div className="table-wrap">
-              <table className="data stack">
+              <table className="data stack" aria-label="Existing question banks">
                 <thead>
                   <tr>
                     <th scope="col">File</th>
