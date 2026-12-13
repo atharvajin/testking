@@ -3,7 +3,10 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import ts from 'typescript';
-function load(file,modules={},globals={}){const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});const exports={};runInNewContext(outputText,{exports,require:n=>{if(!(n in modules))throw Error(n);return modules[n];},URL,Headers,Response,Map,Date,console,...globals});return exports;}
+import * as jsx from 'react/jsx-runtime';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+function load(file,modules={},globals={}){const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}});const exports={};runInNewContext(outputText,{exports,require:n=>{if(!(n in modules))throw Error(n);return modules[n];},URL,Headers,Response,Map,Date,console,...globals});return exports;}
 const diagnostics=load('../lib/diagnostics.ts');
 test('diagnostic records mask private identifiers, unknown slugs and query strings',()=>{
  assert.equal(diagnostics.diagnosticRoute('/results/private-student-id?token=secret'),'/results/[id]');
@@ -55,4 +58,10 @@ test('request-error instrumentation exposes only a safe support reference and ro
  const logs=[];const api=load('../instrumentation.ts',{'@/lib/diagnostics':diagnostics},{console:{error:value=>logs.push(JSON.parse(value))}});
  await api.onRequestError({name:'Error',message:'student@example.invalid password secret',digest:'123456'}, {path:'/results/private-id?token=secret',method:'GET'}, {routePath:'/results/[attemptId]'});
  assert.equal(logs[0].reference,'123456');assert.equal(logs[0].route,'/results/[id]');assert.doesNotMatch(JSON.stringify(logs),/student|password|secret|private-id/);
+});
+
+test('layout failures have a self-contained fallback without leaking raw errors',()=>{
+ const Global=load('../app/global-error.tsx',{'react/jsx-runtime':jsx}).default;
+ const html=renderToStaticMarkup(createElement(Global,{error:Object.assign(Error('password secret student@example.invalid'),{digest:'123456'}),reset:()=>{}}));
+ assert.match(html,/<html/);assert.match(html,/<body/);assert.match(html,/Support reference/);assert.match(html,/123456/);assert.doesNotMatch(html,/password|secret|student@example/);
 });
