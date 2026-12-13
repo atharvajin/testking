@@ -102,3 +102,12 @@ test('public pages hydrate without console mismatch errors',async({page})=>{
   for(const route of ['/','/snap-mock-test','/xat-mock-test','/login']){await page.goto(route);await expect(page.getByRole('heading',{level:1})).toBeVisible();}
   expect(failures).toEqual([]);
 });
+
+test('guest trial submission stays locked behind account creation',async({page})=>{
+ await begin(page);
+ await page.getByRole('button',{name:'End test',exact:true}).click();
+ await page.getByRole('dialog').getByRole('button',{name:'Submit test',exact:true}).click();
+ await expect(page).toHaveURL(/\/results\//);
+ await expect(page.getByRole('dialog').getByRole('heading',{name:'Create an account to see your result'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Review your solutions'})).toHaveCount(0);
+});

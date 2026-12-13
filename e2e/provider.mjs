@@ -61,6 +61,8 @@ const server=createServer(async(req,res)=>{
       let rows=table==='exams'?exams:table==='tests'?papers.map(p=>({...p,exams:{slug:exams.find(e=>e.id===p.exam_id).slug}})):table==='sections'?sections:table==='profiles'?(u?[{id:u.id,is_admin:u.email.startsWith('admin'),is_banned:false}]:[]):table==='attempts'?state.attempts.filter(a=>a.user_id===u?.id):table==='attempt_answers'?Object.entries(state.answers).flatMap(([attempt_id,rows])=>rows.map(r=>({...r,attempt_id}))):table==='question_banks'?(u?.email.startsWith('admin')?state.banks:[]):[];
       for(const [key,value]of url.searchParams){if(value.startsWith('eq.'))rows=rows.filter(r=>String(r[key])===value.slice(3));if(value.startsWith('in.('))rows=rows.filter(r=>value.slice(4,-1).split(',').includes(r[key]));}
       if(req.method==='PATCH'){for(const row of rows)Object.assign(row,body);return reply(null);}
+      const order=(url.searchParams.get('order')||'').split(',').filter(Boolean).map(item=>item.split('.'));
+      rows=[...rows].sort((a,b)=>{for(const [key,direction]of order){const compared=String(a[key]??'').localeCompare(String(b[key]??''));if(compared)return direction==='desc'?-compared:compared;}return 0;});
       const total=rows.length,offset=Number(url.searchParams.get('offset')||0),limit=Number(url.searchParams.get('limit')||1000);
       rows=rows.slice(offset,offset+limit);
       const single=(req.headers.accept||'').includes('application/vnd.pgrst.object');
