@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 
 const fixture='http://127.0.0.1:54329';
 test.beforeEach(async({page,request})=>{
+  page.on('pageerror',error=>console.log('Fixture browser error:',error.message.slice(0,300)));
+  page.on('console',message=>{if(message.type()==='error')console.log('Fixture console:',message.text().slice(0,300));});
   await request.post(fixture+'/__fixture/reset');
   await page.addInitScript(()=>localStorage.setItem('ilovemocks:analytics-consent:v3','declined'));
   // No real challenge, email, analytics or other external service in this suite.

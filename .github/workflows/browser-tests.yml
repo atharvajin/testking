@@ -1,5 +1,8 @@
 name: Browser journeys
 on: [push, pull_request]
+concurrency:
+  group: browser-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

@@ -50,3 +50,9 @@ test('client vitals stop on withdrawal, privacy opt-outs and private navigation'
  privacy=false;window.location.pathname='/login';callback({name:'INP',value:100});assert.equal(sent.length,1);
  assert.doesNotMatch(await sent[0].text(),/target|email|user|id/);
 });
+
+test('request-error instrumentation exposes only a safe support reference and route template',async()=>{
+ const logs=[];const api=load('../instrumentation.ts',{'@/lib/diagnostics':diagnostics},{console:{error:value=>logs.push(JSON.parse(value))}});
+ await api.onRequestError({name:'Error',message:'student@example.invalid password secret',digest:'123456'}, {path:'/results/private-id?token=secret',method:'GET'}, {routePath:'/results/[attemptId]'});
+ assert.equal(logs[0].reference,'123456');assert.equal(logs[0].route,'/results/[id]');assert.doesNotMatch(JSON.stringify(logs),/student|password|secret|private-id/);
+});

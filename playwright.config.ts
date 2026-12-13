@@ -13,7 +13,8 @@ export default defineConfig({
   expect: { timeout: 10000 },
   fullyParallel: false,
   workers: 1,
-  retries: process.env.CI ? 1 : 0,
+  retries: 0,
+  maxFailures: process.env.CI ? 1 : undefined,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: { baseURL: "http://localhost:3100", trace: "retain-on-failure", screenshot: "only-on-failure", serviceWorkers: "block" },
   projects: [
