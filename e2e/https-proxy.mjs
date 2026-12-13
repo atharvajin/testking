@@ -12,6 +12,7 @@ if(result.status!==0)throw Error('Could not create ephemeral test TLS certificat
 const tls={key:readFileSync(keyPath),cert:readFileSync(certPath)};
 unlinkSync(keyPath);unlinkSync(certPath);rmdirSync(directory);
 createServer(tls,(incoming,outgoing)=>{
+ if(incoming.url==='/__fixture/tls-health'){outgoing.writeHead(200,{'Content-Type':'text/plain'});outgoing.end('ready');return;}
  const upstream=request({hostname:'127.0.0.1',port:3101,path:incoming.url,method:incoming.method,headers:{...incoming.headers,'x-forwarded-proto':'https','x-forwarded-host':incoming.headers.host}},response=>{outgoing.writeHead(response.statusCode||502,response.headers);response.pipe(outgoing);});
  upstream.on('error',()=>{if(!outgoing.headersSent)outgoing.writeHead(502);outgoing.end('Local test upstream unavailable');});
  incoming.on('error',()=>upstream.destroy());incoming.pipe(upstream);

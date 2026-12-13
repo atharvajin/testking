@@ -22,7 +22,7 @@ export default defineConfig({
     { name: "mobile-webkit", use: { ...devices["iPhone 13"], browserName: "webkit" } },
   ],
   webServer: [
-    { command: "node e2e/https-proxy.mjs", url: "https://127.0.0.1:3100", ignoreHTTPSErrors: true, reuseExistingServer: false, timeout: 60000 },
+    { command: "node e2e/https-proxy.mjs", url: "https://127.0.0.1:3100/__fixture/tls-health", ignoreHTTPSErrors: true, reuseExistingServer: false, timeout: 60000 },
     { command: "node e2e/provider.mjs", url: "http://127.0.0.1:54329/health", reuseExistingServer: false, timeout: 30000 },
     { command: "node node_modules/next/dist/bin/next start -p 3101 -H 127.0.0.1", url: "http://127.0.0.1:3101", reuseExistingServer: false, timeout: 60000,
       env: { NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54329", NEXT_PUBLIC_SUPABASE_ANON_KEY: "browser-test-public-key", GUEST_ANONYMOUS_AUTH: "true", NEXT_TELEMETRY_DISABLED: "1", SUPABASE_SERVICE_ROLE_KEY: "", SUPABASE_DB_URL: "", BACKUP_PASSPHRASE: "", POSTHOG_PERSONAL_API_KEY: "" } },
