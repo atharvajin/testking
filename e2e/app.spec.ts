@@ -8,6 +8,7 @@ test.beforeEach(async({page,request})=>{
   await page.addInitScript(()=>localStorage.setItem('ilovemocks:analytics-consent:v3','declined'));
   // No real challenge, email, analytics or other external service in this suite.
   await page.route('https://**/*',async route=>{
+    if(new URL(route.request().url()).origin==='https://127.0.0.1:3100')return route.continue();
     if(route.request().url().startsWith('https://challenges.cloudflare.com/turnstile/'))return route.fulfill({contentType:'application/javascript',body:'window.turnstile={render:(el,o)=>{el.textContent="Test verification complete";setTimeout(()=>o.callback("fixture-captcha"),20);return "test-widget"},remove:()=>{}}'});
     return route.abort();
   });
