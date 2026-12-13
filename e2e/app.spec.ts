@@ -81,17 +81,18 @@ test('XAT has five options and locks the timed GK part correctly',async({page,re
 test('Dashboard paginates history without changing all-time totals',async({page,request})=>{
   await request.post(fixture+'/__fixture/history');await login(page);
   const table=page.getByRole('table');
-  await expect(table.getByRole('row')).toHaveCount(21);
+  await expect(table.locator('tbody > tr')).toHaveCount(20);
   await expect(page.getByText('Page 1 of 3', {exact:false})).toBeVisible();
   await page.getByRole('link',{name:'Next page',exact:true}).click();
-  await expect(page).toHaveURL(/page=2/);await expect(table.getByRole('row')).toHaveCount(21);
+  await expect(page).toHaveURL(/page=2/);await expect(page.getByText('Page 2 of 3',{exact:false})).toBeVisible();await expect(table.locator('tbody > tr')).toHaveCount(20);
   await page.getByRole('link',{name:'Next page',exact:true}).click();
-  await expect(table.getByRole('row')).toHaveCount(6);
+  await expect(page).toHaveURL(/page=3/);await expect(page.getByText('Page 3 of 3',{exact:false})).toBeVisible();
+  await expect(table.locator('tbody > tr')).toHaveCount(5);
   await expect(page.locator('.stats')).toContainText('45');
 });
 test('Admin bank pagination and provider failure distinguish unavailable from missing',async({page,request})=>{
   await login(page,true);await page.goto('/admin/question-banks');
-  await expect(page.getByRole('table',{name:'Existing question banks'}).getByRole('row')).toHaveCount(21);
+  await expect(page.getByRole('table',{name:'Existing question banks'}).locator('tbody > tr')).toHaveCount(20);
   await page.getByRole('link',{name:'Next page',exact:true}).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.getByText('Fixture bank 021.csv',{exact:true})).toBeVisible();
