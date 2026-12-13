@@ -107,7 +107,7 @@ test('Admin bank pagination and provider failure distinguish unavailable from mi
   await expect(page.getByRole('heading',{name:'We couldn’t load this page'})).toBeVisible();
   await expect(page.getByText('Support reference:',{exact:false})).toBeVisible();
   await expect(page.getByText('Synthetic provider failure')).toHaveCount(0);
-  await request.post(fixture+'/__fixture/bank-failure',{data:{enabled:false}});await page.goto('/admin/question-banks?page=2');
+  await request.post(fixture+'/__fixture/bank-failure',{data:{enabled:false}});await page.getByRole('button',{name:'Try again',exact:true}).click();
   await expect(page.getByText('Fixture bank 021.csv',{exact:true})).toBeVisible();
 });
 
