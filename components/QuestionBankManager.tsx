@@ -45,7 +45,7 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
   useEffect(()=>{
     if(!state?.ok||handledUpload.current===state)return;
     handledUpload.current=state;
-    if(afterUploadHref)router.replace(afterUploadHref);else router.refresh();
+    if(afterUploadHref)window.location.replace(afterUploadHref);else router.refresh();
   },[state,router,afterUploadHref]);
 
   return (
