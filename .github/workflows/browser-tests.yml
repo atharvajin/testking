@@ -1,0 +1,41 @@
+name: Browser journeys
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+concurrency:
+  group: browser-journeys-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare pinned browser toolchain without package scripts
+        run: |
+          docker pull mcr.microsoft.com/playwright:v1.66.0-noble
+          docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges --memory 2g --pids-limit 128 --mount "type=bind,src=$PWD,dst=/work" --workdir /work --tmpfs /tmp:rw,noexec,nosuid,size=256m mcr.microsoft.com/playwright:v1.66.0-noble env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp npm_config_cache=/tmp/npm npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and test with synthetic local provider, no external network or secrets
+        run: |
+          mkdir -p browser-artifacts
+          timeout 1000 docker run --rm --network none --read-only --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges --memory 5g --cpus 2 --pids-limit 512 --shm-size 1g --ulimit fsize=536870912:536870912 --mount "type=bind,src=$PWD,dst=/source,readonly" --mount "type=bind,src=$PWD/browser-artifacts,dst=/artifacts" --tmpfs /scratch:rw,nosuid,size=2147483648,mode=1777 --tmpfs /tmp:rw,noexec,nosuid,size=134217728,mode=1777 mcr.microsoft.com/playwright:v1.66.0-noble env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/scratch/home TMPDIR=/tmp PLAYWRIGHT_BROWSERS_PATH=/ms-playwright NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54329 NEXT_PUBLIC_SUPABASE_ANON_KEY=browser-test-public-key CI=true /bin/bash -ec '
+            mkdir -p /scratch/work /scratch/home
+            tar --exclude=./node_modules --exclude=./.git --exclude=./.next --exclude=./browser-artifacts -C /source -cf - . | tar -C /scratch/work -xf -
+            ln -s /source/node_modules /scratch/work/node_modules
+            cd /scratch/work
+            trap "cp -r playwright-report test-results /artifacts/ 2>/dev/null || true" EXIT
+            npm run build:e2e
+            npm run test:e2e
+          '
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-evidence
+          path: browser-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore

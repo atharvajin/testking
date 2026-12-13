@@ -33,7 +33,7 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
   return <li className="qb-row"><div className="qb-main"><b>{bank.file_name}</b><Status bank={bank}/><span>{(bank.exam_slug??"snap").toUpperCase()}</span></div><CreateMockFromBank bank={bank}/><ArchiveBankButton bankId={bank.id}/></li>;
 }
 
-export function QuestionBankManager({ banks,uploadOnly=false }: { banks: QuestionBankFile[];uploadOnly?:boolean }) {
+export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: { banks: QuestionBankFile[];uploadOnly?:boolean;afterUploadHref?:string }) {
   const router=useRouter();
   const [state, upload, uploading] = useActionState(
     async (_prev: AdminActionResult | null, formData: FormData) => uploadQuestionBankFile(formData),
@@ -41,7 +41,12 @@ export function QuestionBankManager({ banks,uploadOnly=false }: { banks: Questio
   );
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  useEffect(()=>{if(state?.ok)router.refresh();},[state,router]);
+  const handledUpload=useRef<AdminActionResult|null>(null);
+  useEffect(()=>{
+    if(!state?.ok||handledUpload.current===state)return;
+    handledUpload.current=state;
+    if(afterUploadHref)window.location.replace(afterUploadHref);else router.refresh();
+  },[state,router,afterUploadHref]);
 
   return (
     <div className="qb-manager">

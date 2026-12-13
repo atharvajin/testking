@@ -1,9 +1,12 @@
-import { notFound, redirect } from "next/navigation";
-import { createClient, getUser } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/supabase/server";
+import { adminAccess } from "@/lib/admin-access";
+import { getQuestionBankPage } from "@/lib/question-bank-data";
+import Pagination from "@/components/Pagination";
+import { pageCount } from "@/lib/pagination";
 import { QuestionBankManager } from "@/components/QuestionBankManager";
 import { ArchiveBankButton } from "@/components/ArchiveBankButton";
 import { CreateMockFromBank } from "@/components/CreateMockFromBank";
-import type { QuestionBankFile } from "@/lib/admin-types";
 import Link from "next/link";
 import StudioIcon from "@/components/StudioIcon";
 
@@ -17,22 +20,14 @@ const date = (value: string) =>
 
 export const metadata = { title: "Question banks — ILoveMocks Admin" };
 
-export default async function QuestionBanksPage() {
-  const {
-    data: { user },
-  } = await getUser();
-  if (!user) redirect("/login?next=/admin/question-banks");
-
-  const supabase = await createClient();
-  const { data: bankRows, error } = await supabase
-    .from("question_banks")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (error) notFound();
-
-  const banks = (bankRows ?? []) as QuestionBankFile[];
+export default async function QuestionBanksPage({searchParams}:{searchParams:Promise<{page?:string}>}) {
+  const denied=await adminAccess();
+  if(denied===401)redirect('/login?next=/admin/question-banks');
+  if(denied)redirect('/account/security');
+  const {data:{user}}=await getUser();
+  const filters=await searchParams;
+  const {banks,total,page}=await getQuestionBankPage(filters.page);
+  if(page>pageCount(total))redirect('/admin/question-banks?page='+pageCount(total));
 
   return (
     <div className="admin-shell">
@@ -85,7 +80,7 @@ export default async function QuestionBanksPage() {
               <p>CSV only. Upload 1–500 questions, then configure the paper’s question count, timing and marking rules.</p>
             </div>
           </div>
-          <QuestionBankManager banks={[]} uploadOnly />
+          <QuestionBankManager banks={[]} afterUploadHref={page>1?"/admin/question-banks":undefined} uploadOnly />
         </section>
 
         <section className="admin-panel" style={{ marginTop: 20 }}>
@@ -99,7 +94,7 @@ export default async function QuestionBanksPage() {
           <div className="admin-panel-body">
             <div className="csv-template">
               <p className="muted small">Required columns:</p>
-              <table className="data">
+              <table className="data" aria-label="CSV column guide">
                 <thead>
                   <tr>
                     <th scope="col">Column</th>
@@ -189,11 +184,11 @@ export default async function QuestionBanksPage() {
             <div className="admin-panel-head">
               <div>
                 <h2>Existing question banks</h2>
-                <p>{banks.length} file{banks.length === 1 ? "" : "s"} uploaded.</p>
+                <p>{total} file{total === 1 ? "" : "s"} uploaded.</p>
               </div>
             </div>
             <div className="table-wrap">
-              <table className="data stack">
+              <table className="data stack" aria-label="Existing question banks">
                 <thead>
                   <tr>
                     <th scope="col">File</th>
@@ -239,6 +234,7 @@ export default async function QuestionBanksPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination page={page} total={total} path="/admin/question-banks" label="question banks"/>
           </section>
         )}
       </main>

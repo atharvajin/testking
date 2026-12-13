@@ -1,3 +1,4 @@
+import PerformanceVitals from "@/components/PerformanceVitals";
 import BackToTop from "@/components/BackToTop";
 import SiteSearch from "@/components/SiteSearch";
 import "./checklist.css";
@@ -78,7 +79,7 @@ export default async function RootLayout({
         </a>
         <Suspense fallback={<SiteHeader name={null} loading/>}><Header /></Suspense>
         <main id="main-content" tabIndex={-1}>{children}</main>
-        {preview ? <HeatmapPreview/> : <SiteAnalytics />}
+        {preview ? <HeatmapPreview/> : <><SiteAnalytics /><PerformanceVitals/></>}
         <Footer />
         <BackToTop/>
         <SiteSearch/>

@@ -47,9 +47,9 @@ test('catalogue distinguishes guest access and explains missing PYQs',()=>{
 });
 
 test('dashboard still renders Resume when the rankings query fails',async()=>{
- const makePage=rpc=>load('../app/dashboard/page.tsx',{'@/lib/analytics':load('../lib/analytics.ts',{}),'react/jsx-runtime':jsx,'next/link':{default:({href,children})=>React.createElement('a',{href},children)},'next/navigation':{redirect:()=>{throw Error('Unexpected redirect');}},'@/lib/supabase/server':{createClient:async()=>({rpc}),getUser:async()=>({data:{user:{email:'qa@example.invalid'}}})},'@/lib/queries':{getAttemptsForUser:async()=>[{id:'resume-fixture',status:'in_progress',deadline_at:'2099-01-01',created_at:'2026-12-10',tests:{name:'Fixture mock'}}]}}).default;
+ const makePage=rpc=>load('../app/dashboard/page.tsx',{'@/lib/analytics':load('../lib/analytics.ts',{}),'react/jsx-runtime':jsx,'next/link':{default:({href,children})=>React.createElement('a',{href},children)},'next/navigation':{redirect:()=>{throw Error('Unexpected redirect');}},'@/lib/supabase/server':{createClient:async()=>({rpc}),getUser:async()=>({data:{user:{email:'qa@example.invalid'}}})},'@/components/Pagination':{default:()=>null},'@/lib/pagination':{pageCount:()=>1},'@/lib/dashboard-data':{getDashboardData:async()=>({page:1,total:1,attempts:[{id:'resume-fixture',status:'in_progress',deadline_at:'2099-01-01',started_at:'2026-12-10',tests:{name:'Fixture mock'}}],overview:{completed:0,best:null,correct:0,wrong:0,total:0,active:{id:'resume-fixture',deadline_at:'2099-01-01',tests:{name:'Fixture mock'}}}})}}).default;
  for(const rpc of [async()=>({data:null,error:{message:'Unavailable'}}),async()=>{throw Error('Unavailable');}]){
-  const html=renderToStaticMarkup(await makePage(rpc)());
+  const html=renderToStaticMarkup(await makePage(rpc)({searchParams:Promise.resolve({})}));
   assert.match(html,/Resume attempt/);
   assert.match(html,/\/exam\/take\/resume-fixture/);
  }
