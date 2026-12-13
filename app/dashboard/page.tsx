@@ -3,7 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
 import type { MockRank } from "@/lib/types";
-import { getAttemptsForUser } from "@/lib/queries";
+import { getDashboardData } from "@/lib/dashboard-data";
+import Pagination from "@/components/Pagination";
+import { pageCount } from "@/lib/pagination";
 
 export const metadata = { title: "Dashboard" };
 
@@ -15,29 +17,21 @@ function analysisVerdict(acc: number | null): string {
   return "Needs work";
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({searchParams}: {searchParams?:Promise<{page?:string}>} = {}) {
+  const filters=await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
   } = await getUser();
   if (!user) redirect("/login");
-  const [attempts, rankings] = await Promise.all([
-    getAttemptsForUser(),
+  const [history, rankings] = await Promise.all([
+    getDashboardData(user.id,filters?.page),
     Promise.resolve(supabase.rpc("get_user_mock_ranks")).catch(() => null),
   ]);
-  const completed = attempts.filter((a) => a.status === "submitted");
-  const active = attempts.find((a) => a.status === "in_progress");
-  const correct = completed.reduce((n, a) => n + (a.correct_count ?? 0), 0);
-  const wrong = completed.reduce((n, a) => n + (a.wrong_count ?? 0), 0);
-  const total = completed.reduce(
-    (n, a) => n + (a.total_questions ?? 60),
-    0,
-  );
-  const accPct =
-    correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : null;
-  const best = completed.length
-    ? Math.max(...completed.map((a) => Number(a.score)))
-    : null;
+  const {attempts,page,total:historyTotal,overview}=history;
+  if(page>pageCount(historyTotal))redirect('/dashboard?page='+pageCount(historyTotal));
+  const {completed,best,correct,wrong,total,active}=overview;
+  const accPct=correct+wrong?Math.round(correct/(correct+wrong)*100):null;
   const name = (
     (user.user_metadata?.full_name as string | undefined) ||
     user.email ||
@@ -71,7 +65,7 @@ export default async function DashboardPage() {
       </div>
       <div className="stats">
         {[
-          [completed.length, "Tests completed"],
+          [completed, "Tests completed"],
           [best ?? "—", "Best mock score"],
           [accPct === null ? "—" : accPct + "%", "Overall accuracy"],
           [
@@ -120,15 +114,15 @@ export default async function DashboardPage() {
         <section className="sheet pad">
           <h2 className="section-title">Make the mistakes useful.</h2>
           <p className="muted">
-            {completed.length
+            {completed
               ? "Your mistake notebook brings together questions you missed in recent completed mocks. Retry them before taking another full paper."
               : "After your first mock, review the questions you missed. Understanding one mistake is worth more than rushing another question."}
           </p>
           <Link
             className="btn btn-ghost space-top"
-            href={completed.length ? "/notebook" : "/exams"}
+            href={completed ? "/notebook" : "/exams"}
           >
-            {completed.length
+            {completed
               ? "Open mistake notebook"
               : "Choose your first mock"}
           </Link>
@@ -260,6 +254,7 @@ export default async function DashboardPage() {
             </Link>
           </div>
         )}
+        <Pagination page={page} total={historyTotal} path="/dashboard" label="attempts"/>
       </section>
     </div>
   );

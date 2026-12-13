@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { diagnosticFetch } from "@/lib/server-diagnostics";
 import { cookies, headers } from "next/headers";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
@@ -16,7 +17,7 @@ export const createClient = cache(async () => {
       auth:{flowType:"pkce"},
       global: {
         fetch: (input: RequestInfo | URL, init?: RequestInit) =>
-          fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
+          diagnosticFetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
       },
       cookies: {
         getAll() {

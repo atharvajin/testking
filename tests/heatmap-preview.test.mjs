@@ -20,7 +20,7 @@ test('live preview requires a registered admin with MFA and rejects private rout
 });
 test('preview database client never forwards signed-in cookies',async()=>{
  let options;
- const api=load('../lib/supabase/server.ts',{'react':{cache:fn=>fn},'next/headers':{headers:async()=>({get:()=> '1'}),cookies:async()=>({getAll:()=>[{name:'auth',value:'private'}],set:()=>{}})},'@supabase/ssr':{createServerClient:(_url,_key,config)=>{options=config;return {};}}},{AbortSignal});
+ const api=load('../lib/supabase/server.ts',{'@/lib/server-diagnostics':{diagnosticFetch:()=>{}},'react':{cache:fn=>fn},'next/headers':{headers:async()=>({get:()=> '1'}),cookies:async()=>({getAll:()=>[{name:'auth',value:'private'}],set:()=>{}})},'@supabase/ssr':{createServerClient:(_url,_key,config)=>{options=config;return {};}}},{AbortSignal});
  await api.createClient();assert.equal(options.cookies.getAll().length,0);
 });
 

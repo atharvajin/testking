@@ -1,0 +1,104 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const fixture='http://127.0.0.1:54329';
+test.beforeEach(async({page,request})=>{
+  await request.post(fixture+'/__fixture/reset');
+  await page.addInitScript(()=>localStorage.setItem('ilovemocks:analytics-consent:v3','declined'));
+  // No real challenge, email, analytics or other external service in this suite.
+  await page.route('https://**/*',async route=>{
+    if(route.request().url().startsWith('https://challenges.cloudflare.com/turnstile/'))return route.fulfill({contentType:'application/javascript',body:'window.turnstile={render:(el,o)=>{el.textContent="Test verification complete";setTimeout(()=>o.callback("fixture-captcha"),20);return "test-widget"},remove:()=>{}}'});
+    return route.abort();
+  });
+});
+async function login(page:Page,admin=false){
+  await page.goto('/login');
+  await page.getByLabel('Email address',{exact:true}).fill(admin?'admin@example.invalid':'student@example.invalid');
+  await page.getByLabel('Password',{exact:true}).fill('fixture-password-123');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page).toHaveURL(admin?/\/admin$/:/\/dashboard$/);
+}
+async function begin(page:Page,slug='snap-mock-1'){
+  await page.goto('/tests/'+slug);
+  await page.getByLabel('I have read the instructions.').check();
+  await page.getByRole('button',{name:'I’m ready to begin'}).click();
+  await expect(page).toHaveURL(/\/exam\/take\//);
+  await expect(page.getByRole('region',{name:'Current question'})).toBeVisible();
+}
+test('guest navigation and search work on desktop and mobile',async({page})=>{
+  await page.goto('/snap-mock-test');
+  if(await page.getByRole('button',{name:'Open menu'}).isVisible())await page.getByRole('button',{name:'Open menu'}).click();
+  await page.getByRole('navigation',{name:'Main',exact:true}).getByRole('link',{name:'Dashboard',exact:true}).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
+  await expect(page.getByRole('heading',{name:'Sign in',exact:true})).toBeVisible();
+  await expect(page.getByRole('status').filter({hasText:'dashboard'})).toBeVisible();
+  await page.goto('/snap-mock-test');
+  if(await page.getByRole('button',{name:'Open menu'}).isVisible())await page.getByRole('button',{name:'Open menu'}).click();
+  await page.getByRole('button',{name:'Search website',exact:true}).first().click();
+  await page.getByRole('combobox',{name:'Search exams, mocks and guides'}).fill('XAT');
+  await expect(page.getByRole('option').filter({hasText:'XAT mock tests'})).toBeVisible();
+});
+test('save, clear, review, offline recovery and submission preserve the confirmed answer',async({page,context,request})=>{
+  await login(page);await begin(page);
+  const current=page.getByRole('region',{name:'Current question'});
+  await current.getByRole('button',{name:/Alpha/}).click();
+  await expect(page.getByText('Selection not saved. Use Save & next to confirm.')).toBeVisible();
+  await page.getByRole('button',{name:'Save & next',exact:true}).click();
+  await expect(current).toContainText('Fixture question 2');
+  await page.getByRole('button',{name:'Previous',exact:true}).click();
+  await page.getByRole('button',{name:'Clear response',exact:true}).click();
+  await page.getByRole('button',{name:'Save & next',exact:true}).click();
+  await context.setOffline(true);
+  await current.getByRole('button',{name:/Alpha/}).click();
+  await page.getByRole('button',{name:'Mark for review & next',exact:true}).click();
+  await expect(current).toContainText('Fixture question 3');
+  await context.setOffline(false);
+  await expect.poll(async()=>{const s=await(await request.get(fixture+'/__fixture/state')).json();return Object.values(s.answers).flat().filter((r:any)=>r.selected_index===0).length;}).toBe(1);
+  await page.reload();await expect(current).toBeVisible();
+  await page.getByRole('button',{name:'End test',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Submit test',exact:true}).click();
+  await expect(page).toHaveURL(/\/results\//);
+  await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
+  const s=await(await request.get(fixture+'/__fixture/state')).json();
+  expect(s.attempts[0].correct_count).toBe(1);expect(s.attempts[0].unattempted_count).toBe(2);
+  expect(s.answers[s.attempts[0].id].find((r:any)=>r.question_id.endsWith('000000000300')).selected_index).toBeNull();
+  await page.reload();await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
+});
+test('XAT has five options and locks the timed GK part correctly',async({page,request})=>{
+  await login(page);await begin(page,'xat-fixture');
+  await expect(page.getByRole('region',{name:'Current question'}).getByRole('button',{name:/Epsilon/})).toBeVisible();
+  await expect(page.getByRole('tab',{name:/General Knowledge/})).toBeDisabled();
+  await request.post(fixture+'/__fixture/part-two');await page.reload();
+  await expect(page.getByRole('tab',{name:/Verbal Ability/})).toBeDisabled();
+  await expect(page.getByRole('tab',{name:/General Knowledge/})).toBeEnabled();
+});
+
+test('Dashboard paginates history without changing all-time totals',async({page,request})=>{
+  await request.post(fixture+'/__fixture/history');await login(page);
+  const table=page.getByRole('table');
+  await expect(table.getByRole('row')).toHaveCount(21);
+  await expect(page.getByText('Page 1 of 3', {exact:false})).toBeVisible();
+  await page.getByRole('link',{name:'Next page',exact:true}).click();
+  await expect(page).toHaveURL(/page=2/);await expect(table.getByRole('row')).toHaveCount(21);
+  await page.getByRole('link',{name:'Next page',exact:true}).click();
+  await expect(table.getByRole('row')).toHaveCount(6);
+  await expect(page.locator('.stats')).toContainText('45');
+});
+test('Admin bank pagination and provider failure distinguish unavailable from missing',async({page,request})=>{
+  await login(page,true);await page.goto('/admin/question-banks');
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(21);
+  await page.getByRole('link',{name:'Next page',exact:true}).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.getByText('Fixture bank 021.csv',{exact:true})).toBeVisible();
+  await request.post(fixture+'/__fixture/bank-failure',{data:{enabled:true}});await page.reload();
+  await expect(page.getByRole('heading',{name:'We couldn’t load this page'})).toBeVisible();
+  await expect(page.getByText('Support reference:',{exact:false})).toBeVisible();
+  await expect(page.getByText('Synthetic provider failure')).toHaveCount(0);
+  await request.post(fixture+'/__fixture/bank-failure',{data:{enabled:false}});await page.goto('/admin/question-banks?page=2');
+  await expect(page.getByText('Fixture bank 021.csv',{exact:true})).toBeVisible();
+});
+
+test('public pages hydrate without console mismatch errors',async({page})=>{
+  const failures:string[]=[];page.on('console',message=>{if(/hydrat|didn.t match/i.test(message.text()))failures.push(message.text());});
+  for(const route of ['/','/snap-mock-test','/xat-mock-test','/login']){await page.goto(route);await expect(page.getByRole('heading',{level:1})).toBeVisible();}
+  expect(failures).toEqual([]);
+});

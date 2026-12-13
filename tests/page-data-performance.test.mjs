@@ -16,7 +16,7 @@ test('Admin route handlers reuse their live account read without depending on Re
   const builder={select:()=>builder,eq:()=>builder,maybeSingle:async()=>{reads++;return {data:{is_admin:true,is_banned:banned},error:failed?{}:null};}};
   const client={from:()=>builder,auth:{getClaims:async()=>({data:{claims:{sub:'admin'}}}),mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level},error:null})}}};
   const server=load('../lib/supabase/server.ts',{
-    react:{cache:fn=>fn},'next/headers':{cookies:async()=>({getAll:()=>[],set:()=>{}}),headers:async()=>({get:()=>null})},
+    '@/lib/server-diagnostics':{diagnosticFetch:()=>{}},react:{cache:fn=>fn},'next/headers':{cookies:async()=>({getAll:()=>[],set:()=>{}}),headers:async()=>({get:()=>null})},
     '@supabase/ssr':{createServerClient:()=>client},
   },{process:{env:{}}});
   const admin=load('../lib/admin-access.ts',{'@/lib/supabase/server':server});
