@@ -37,7 +37,7 @@ test('guest navigation and search work on desktop and mobile',async({page})=>{
   await page.goto('/snap-mock-test');
   if(await page.getByRole('button',{name:'Open menu'}).isVisible())await page.getByRole('button',{name:'Open menu'}).click();
   await page.getByRole('button',{name:'Search website',exact:true}).first().click();
-  await page.getByRole('combobox',{name:'Search exams, mocks and guides'}).fill('XAT');
+  await page.getByRole('dialog',{name:'Search iLoveMocks'}).getByRole('combobox').fill('XAT');
   await expect(page.getByRole('option').filter({hasText:'XAT mock tests'})).toBeVisible();
 });
 test('save, clear, review, offline recovery and submission preserve the confirmed answer',async({page,context,request})=>{
@@ -47,13 +47,16 @@ test('save, clear, review, offline recovery and submission preserve the confirme
   await expect(page.getByText('Selection not saved. Use Save & next to confirm.')).toBeVisible();
   await page.getByRole('button',{name:'Save & next',exact:true}).click();
   await expect(current).toContainText('Fixture question 2');
+  await expect(page.locator('[aria-label^="Question 1,"]')).toHaveClass(/st-a/);
   await page.getByRole('button',{name:'Previous',exact:true}).click();
   await page.getByRole('button',{name:'Clear response',exact:true}).click();
+  await expect.poll(async()=>{const s=await(await request.get(fixture+'/__fixture/state')).json();return Object.values(s.answers).flat().some((r:any)=>r.question_id.endsWith('000000000300')&&r.selected_index===null);}).toBe(true);
   await page.getByRole('button',{name:'Save & next',exact:true}).click();
   await context.setOffline(true);
   await current.getByRole('button',{name:/Alpha/}).click();
   await page.getByRole('button',{name:'Mark for review & next',exact:true}).click();
   await expect(current).toContainText('Fixture question 3');
+  await expect(page.locator('[aria-label^="Question 2,"]')).toHaveClass(/st-am/);
   await context.setOffline(false);
   await expect.poll(async()=>{const s=await(await request.get(fixture+'/__fixture/state')).json();return Object.values(s.answers).flat().filter((r:any)=>r.selected_index===0).length;}).toBe(1);
   await page.reload();await expect(current).toBeVisible();

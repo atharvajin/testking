@@ -80,7 +80,7 @@ export default async function QuestionBanksPage({searchParams}:{searchParams:Pro
               <p>CSV only. Upload 1–500 questions, then configure the paper’s question count, timing and marking rules.</p>
             </div>
           </div>
-          <QuestionBankManager banks={[]} uploadOnly />
+          <QuestionBankManager banks={[]} afterUploadHref={page>1?"/admin/question-banks":undefined} uploadOnly />
         </section>
 
         <section className="admin-panel" style={{ marginTop: 20 }}>
