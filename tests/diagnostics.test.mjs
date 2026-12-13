@@ -37,3 +37,16 @@ test('vitals ingestion enforces current consent, browser opt-outs, origin and re
  for(let i=0;i<35;i++)await api.POST(request());
  assert.equal((await api.POST(request())).status,429);
 });
+
+test('client vitals stop on withdrawal, privacy opt-outs and private navigation',async()=>{
+ let callback,choice='accepted',privacy=false;const sent=[];
+ const window={location:{pathname:'/'}};window.self=window;window.top=window;
+ const api=load('../components/PerformanceVitals.tsx',{
+  react:{useCallback:fn=>fn,useRef:current=>({current})},'next/navigation':{usePathname:()=> '/'},'next/web-vitals':{useReportWebVitals:fn=>{callback=fn;}},
+  '@/components/SiteAnalytics':{readAnalyticsConsent:()=>choice},'@/lib/site-analytics':{analyticsPage:path=>path==='/',browserPrivacyOptOut:()=>privacy},
+ },{window,Blob,navigator:{sendBeacon:(_url,body)=>{sent.push(body);return true;}}});
+ api.default();callback({name:'LCP',value:1234});callback({name:'LCP',value:1234});assert.equal(sent.length,1);
+ choice='declined';callback({name:'CLS',value:.1});privacy=true;choice='accepted';callback({name:'INP',value:100});assert.equal(sent.length,1);
+ privacy=false;window.location.pathname='/login';callback({name:'INP',value:100});assert.equal(sent.length,1);
+ assert.doesNotMatch(await sent[0].text(),/target|email|user|id/);
+});

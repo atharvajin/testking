@@ -17,8 +17,8 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: { baseURL: "http://localhost:3100", trace: "retain-on-failure", screenshot: "only-on-failure", serviceWorkers: "block" },
   projects: [
-    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile-webkit", use: { ...devices["iPhone 13"] } },
+    { name: "desktop-chromium", use: { ...devices["Desktop Chrome"], browserName: "chromium" } },
+    { name: "mobile-webkit", use: { ...devices["iPhone 13"], browserName: "webkit" } },
   ],
   webServer: [
     { command: "node e2e/provider.mjs", url: "http://127.0.0.1:54329/health", reuseExistingServer: false, timeout: 30000 },

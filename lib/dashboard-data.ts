@@ -4,7 +4,7 @@ import { PAGE_SIZE, pageNumber } from "@/lib/pagination";
 import type { AttemptSummary } from "@/lib/queries";
 export type DashboardOverview={completed:number;best:number|null;correct:number;wrong:number;total:number;active:Pick<AttemptSummary,'id'|'deadline_at'|'tests'>|null};
 const columns='id,test_id,status,score,correct_count,wrong_count,total_questions,correct_mark,started_at,deadline_at,score_breakdown,tests(name,slug)';
-// Temporary compatibility path while the additive summary migration awaits approval.
+// Compatibility path for isolated fixtures or environments without the summary RPC.
 // Fetch thin statistics in explicit chunks, so provider row caps cannot change totals.
 async function legacyOverview(client:Awaited<ReturnType<typeof createClient>>,userId:string):Promise<DashboardOverview> {
   const result:DashboardOverview={completed:0,best:null,correct:0,wrong:0,total:0,active:null};

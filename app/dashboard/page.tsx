@@ -17,7 +17,7 @@ function analysisVerdict(acc: number | null): string {
   return "Needs work";
 }
 
-export default async function DashboardPage({searchParams}: {searchParams?:Promise<{page?:string}>} = {}) {
+export default async function DashboardPage({searchParams}: {searchParams:Promise<{page?:string}>}) {
   const filters=await searchParams;
   const supabase = await createClient();
   const {
