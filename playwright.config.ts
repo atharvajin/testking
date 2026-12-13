@@ -14,7 +14,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  maxFailures: process.env.CI ? 1 : undefined,
+  maxFailures: process.env.CI ? 3 : undefined,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: { baseURL: "https://localhost:3100", ignoreHTTPSErrors: true, trace: "retain-on-failure", screenshot: "only-on-failure", serviceWorkers: "block" },
   projects: [

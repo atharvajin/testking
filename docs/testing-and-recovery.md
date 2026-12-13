@@ -8,6 +8,8 @@ CI builds and runs Chromium desktop and WebKit mobile emulation inside an offlin
 
 For local Docker testing use the same restricted command in `.github/workflows/browser-tests.yml`. Do not point these tests at shared Supabase or add a production key. A separate Supabase project for interactive dev testing is still a hosting/configuration change and must be provisioned and approved separately; the isolated fixture is not a replacement for that project.
 
+Pagination uses ordinary server links, so changing pages works without JavaScript and avoids a reproduced query-only client-router navigation stall. Each request still fetches at most 20 rows; the all-history summary is separate.
+
 ## Operational diagnostics
 
 Vercel runtime logs expose `backend_request` for failed or >=1000ms backend calls, `server_error` with a bounded reference, and consenting public-page `web_vital` records. Backend logs contain operation names, HTTP status and elapsed milliseconds; error logs use route templates and classifications. Raw exception text, headers, bodies, URL parameters, account IDs and tokens are excluded. Search the support reference against `server_error.reference` when a student reports a failed page.
