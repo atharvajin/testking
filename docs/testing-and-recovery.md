@@ -12,7 +12,7 @@ Pagination uses ordinary server links, so changing pages works without JavaScrip
 
 ## Operational diagnostics
 
-Vercel runtime logs expose `backend_request` for failed or >=1000ms backend calls, `server_error` with a bounded reference, and consenting public-page `web_vital` records. Backend logs contain operation names, HTTP status and elapsed milliseconds; error logs use route templates and classifications. Raw exception text, headers, bodies, URL parameters, account IDs and tokens are excluded. Search the support reference against `server_error.reference` when a student reports a failed page.
+Vercel runtime logs expose `backend_request` for failed or >=1000ms backend calls, `server_error` with a bounded reference, and consenting public-page `web_vital` records. Backend logs contain operation names, HTTP status and elapsed milliseconds; error logs use route templates and classifications. Raw exception text, headers, bodies, URL parameters, account IDs and tokens are excluded. Search the support reference against `server_error.reference` when a student reports a failed page. The page retry reloads the current URL to obtain fresh server data; a reproduced client-only reset reused the failed server payload.
 
 Web Vitals respect renewed optional analytics consent, DNT/GPC and public-page exclusions. Values are rounded; no metric IDs or interaction targets are transmitted. The receiver bounds bodies, metrics and per-instance rate-limit state. This is operational sampling in platform logs, not a durable historical analytics dashboard. Retention follows the hosting account's runtime-log settings. A distributed rate limiter or long-term metric store requires separate infrastructure approval.
 
