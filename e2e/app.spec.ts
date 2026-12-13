@@ -5,7 +5,14 @@ test.beforeEach(async({page,request})=>{
   page.on('pageerror',error=>console.log('Fixture browser error:',error.message.slice(0,300)));
   page.on('console',message=>{if(message.type()==='error')console.log('Fixture console:',message.text().slice(0,300));});
   await request.post(fixture+'/__fixture/reset');
-  await page.addInitScript(()=>{try{localStorage.setItem('ilovemocks:analytics-consent:v3','declined');}catch{/* Opaque documents have no site storage. */}});
+  await page.addInitScript(()=>{
+    try{localStorage.setItem('ilovemocks:analytics-consent:v3','declined');}catch{/* Opaque documents have no site storage. */}
+    // Docker --network none reports OS-offline even while loopback works.
+    // Model connectivity events here; context.setOffline still blocks real requests.
+    let online=true;
+    window.addEventListener('online',()=>{online=true;});window.addEventListener('offline',()=>{online=false;});
+    Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>online});
+  });
   // No real challenge, email, analytics or other external service in this suite.
   await page.route('https://**/*',async route=>{
     if(new URL(route.request().url()).origin==='https://localhost:3100')return route.continue();
@@ -52,12 +59,12 @@ test('save, clear, review, offline recovery and submission preserve the confirme
   await page.getByRole('button',{name:'Clear response',exact:true}).click();
   await expect.poll(async()=>{const s=await(await request.get(fixture+'/__fixture/state')).json();return Object.values(s.answers).flat().some((r:any)=>r.question_id.endsWith('000000000300')&&r.selected_index===null);}).toBe(true);
   await page.getByRole('button',{name:'Save & next',exact:true}).click();
-  await context.setOffline(true);
+  await context.setOffline(true);await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
   await current.getByRole('button',{name:/Alpha/}).click();
   await page.getByRole('button',{name:'Mark for review & next',exact:true}).click();
   await expect(current).toContainText('Fixture question 3');
   await expect(page.locator('[aria-label^="Question 2,"]')).toHaveClass(/st-am/);
-  await context.setOffline(false);
+  await context.setOffline(false);await page.evaluate(()=>window.dispatchEvent(new Event('online')));
   await expect.poll(async()=>{const s=await(await request.get(fixture+'/__fixture/state')).json();return Object.values(s.answers).flat().filter((r:any)=>r.selected_index===0).length;}).toBe(1);
   await page.reload();await expect(current).toBeVisible();
   await page.getByRole('button',{name:'End test',exact:true}).click();
