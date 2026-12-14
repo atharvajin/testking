@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { getUser } from "@/lib/supabase/server";
-import { adminAccess } from "@/lib/admin-access";
+import { requireAdminPage } from "@/lib/admin-page-access";
 import { getQuestionBankPage } from "@/lib/question-bank-data";
 import Pagination from "@/components/Pagination";
 import { pageCount } from "@/lib/pagination";
@@ -21,10 +20,7 @@ const date = (value: string) =>
 export const metadata = { title: "Question banks — ILoveMocks Admin" };
 
 export default async function QuestionBanksPage({searchParams}:{searchParams:Promise<{page?:string}>}) {
-  const denied=await adminAccess();
-  if(denied===401)redirect('/login?next=/admin/question-banks');
-  if(denied)redirect('/account/security');
-  const {data:{user}}=await getUser();
+  const {user}=await requireAdminPage('/admin/question-banks');
   const filters=await searchParams;
   const {banks,total,page}=await getQuestionBankPage(filters.page);
   if(page>pageCount(total))redirect('/admin/question-banks?page='+pageCount(total));

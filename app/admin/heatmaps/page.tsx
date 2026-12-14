@@ -1,15 +1,12 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { adminAccess } from "@/lib/admin-access";
+import { requireAdminPage } from "@/lib/admin-page-access";
 import { readNativeHeatmaps, reportSelection } from "@/lib/native-heatmap-server";
 import AdminHeatmaps from "@/components/AdminHeatmaps";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Visitor heatmaps" };
 export default async function Heatmaps() {
-  const denied=await adminAccess();
-  if(denied===401)redirect("/login?next=/admin/heatmaps");
-  if(denied)redirect("/dashboard");
+  await requireAdminPage('/admin/heatmaps');
   const selection = reportSelection(new URLSearchParams());
   let data = null, error = "";
   try { data = await readNativeHeatmaps(selection); }

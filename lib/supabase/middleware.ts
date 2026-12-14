@@ -1,3 +1,4 @@
+import { diagnosticFetch } from "@/lib/backend-diagnostics";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isGuest } from "@/lib/guest-access";
@@ -19,6 +20,7 @@ export async function updateSession(request: NextRequest,forwarded:Headers=new H
     {
       cookieOptions:{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/"},
       auth:{flowType:"pkce"},
+      global:{fetch:(input:RequestInfo|URL,init?:RequestInit)=>diagnosticFetch(input,{...init,signal:init?.signal??AbortSignal.timeout(10000)})},
       cookies: {
         getAll: async () => request.cookies.getAll(),
         setAll: async (cookiesToSet: CookieToSet[]) => {
@@ -39,38 +41,14 @@ export async function updateSession(request: NextRequest,forwarded:Headers=new H
   const path = request.nextUrl.pathname;
   const preview = request.nextUrl.searchParams.get("_heatmap_preview") === "1";
   let previewAllowed = false;
-  // Normal pages verify account status in getUser and private APIs enforce RLS.
-  // Only admin/preview routing needs the profile here as well.
-  if (user && (preview || path === "/admin" || path.startsWith("/admin/"))) {
+  // Admin pages enforce their live profile/MFA check in requireAdminPage.
+  // Keep session verification/refresh here, but avoid a second profile round-trip.
+  // Preview requests remain a separate middleware authorization boundary.
+  if (user && preview) {
     const { data: profile } = await supabase.from("profiles").select("is_banned, is_admin").eq("id", user.id).maybeSingle();
-    if (profile?.is_banned) {
-      await supabase.auth.signOut();
-      const url = request.nextUrl.clone();
-      url.pathname = "/login";
-      url.search = "?blocked=1";
-      const redirected = NextResponse.redirect(url);
-      response.cookies.getAll().forEach(cookie => redirected.cookies.set(cookie));
-      return redirected;
-    }
-    if (profile?.is_admin) {
-      if (preview && analyticsPage(path)) {
-        const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        previewAllowed = !assurance.error && assurance.data.currentLevel === "aal2";
-      }
-      if(path==="/admin"||path.startsWith("/admin/")){
-        const assurance=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if(assurance.error||assurance.data.currentLevel!=="aal2"){
-          const url=request.nextUrl.clone();url.pathname="/account/security";url.search="";
-          const redirected=NextResponse.redirect(url);response.cookies.getAll().forEach(cookie=>redirected.cookies.set(cookie));return redirected;
-        }
-      }
-    } else if (path === "/admin" || path.startsWith("/admin/")) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/dashboard";
-      url.search = "";
-      const redirected = NextResponse.redirect(url);
-      response.cookies.getAll().forEach(cookie => redirected.cookies.set(cookie));
-      return redirected;
+    if (profile?.is_admin && !profile.is_banned && analyticsPage(path)) {
+      const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      previewAllowed = !assurance.error && assurance.data.currentLevel === "aal2";
     }
   }
   if (preview) {
