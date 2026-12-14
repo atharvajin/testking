@@ -21,7 +21,7 @@ test('diagnostic records mask private identifiers, unknown slugs and query strin
 });
 test('backend timing logs report slow/failing operations without credentials or response contents',async()=>{
  let now=0,fail=false,cancel=false;const logs=[];
- const api=load('../lib/server-diagnostics.ts',{'server-only':{},'@/lib/diagnostics':diagnostics},{performance:{now:()=>now},console:{warn:v=>logs.push(JSON.parse(v)),error:v=>logs.push(JSON.parse(v)),info:v=>logs.push(JSON.parse(v))},fetch:async()=>{now+=1200;if(cancel)throw Object.assign(Error('aborted'),{name:'AbortError'});if(fail)throw Object.assign(Error('private database detail'),{name:'TimeoutError'});return new Response('private response',{status:200});}});
+ const api=load('../lib/backend-diagnostics.ts',{'server-only':{},'@/lib/diagnostics':diagnostics},{performance:{now:()=>now},console:{warn:v=>logs.push(JSON.parse(v)),error:v=>logs.push(JSON.parse(v)),info:v=>logs.push(JSON.parse(v))},fetch:async()=>{now+=1200;if(cancel)throw Object.assign(Error('aborted'),{name:'AbortError'});if(fail)throw Object.assign(Error('private database detail'),{name:'TimeoutError'});return new Response('private response',{status:200});}});
  await api.diagnosticFetch('https://provider.invalid/rest/v1/profiles?email=secret',{headers:{Authorization:'Bearer secret'}});
  assert.equal(logs[0].durationMs,1200);assert.equal(logs[0].operation,'rest.profiles');assert.equal(logs[0].outcome,'slow');
  fail=true;await assert.rejects(api.diagnosticFetch('https://provider.invalid/auth/v1/token?password=secret'));

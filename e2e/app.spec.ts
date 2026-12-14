@@ -26,6 +26,7 @@ async function login(page:Page,admin=false){
   await page.getByLabel('Password',{exact:true}).fill('fixture-password-123');
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await expect(page).toHaveURL(admin?/\/admin$/:/\/dashboard$/);
+  if(admin)await expect(page.getByRole('heading',{name:'Admin dashboard',exact:true})).toBeVisible();
 }
 async function begin(page:Page,slug='snap-mock-1'){
   await page.goto('/tests/'+slug);
@@ -124,4 +125,14 @@ test('guest trial submission stays locked behind account creation',async({page})
  await expect(page).toHaveURL(/\/results\//);
  await expect(page.getByRole('dialog').getByRole('heading',{name:'Create an account to see your result'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Review your solutions'})).toHaveCount(0);
+});
+
+
+test('Admin page gate rejects a signed-in student without exposing private panels',async({page})=>{
+  await login(page);
+  for(const route of ['/admin','/admin/question-banks','/admin/heatmaps']){
+    await page.goto(route);await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole('heading',{name:'Your practice dashboard',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Admin dashboard',exact:true})).toHaveCount(0);
+  }
 });
