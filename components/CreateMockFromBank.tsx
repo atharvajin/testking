@@ -6,9 +6,12 @@ import { DIFFICULTIES, MOCK_TYPES } from "@/lib/mock-types";
 import { createMockFromQuestionBank } from "@/lib/question-bank-actions";
 import type { QuestionBankFile } from "@/lib/admin-types";
 import { UUID } from "@/lib/exam";
+import {XAT_EDITIONS,xatEdition} from "@/lib/exam-profiles";
 
 export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
   const [open, setOpen] = useState(false);
+  const [patternYear,setPatternYear]=useState(()=>{const year=Number(bank.file_name.match(/\b(202[0-7])\b/)?.[1]);return xatEdition(year)?year:2027;});
+  const edition=xatEdition(patternYear)!;
   const router=useRouter();
   const [state, generate, generating] = useActionState(
     async (_prev: { ok: boolean; error?: string; message?: string } | null, formData: FormData) =>
@@ -51,9 +54,9 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
       {open && bank.status === "parsed" && (
         <form action={generate} className="qb-form qb-create-form" style={{ marginTop: 10 }}>
           <input type="hidden" name="id" value={bank.id} />
-          {isXat && <p className="notice">XAT uses five options. Full-length and PYQ papers require 95 questions: VALR 26, DM 21, QADI 28 and GK 20. GK has its own 10-minute part and is scored separately.</p>}
+          {isXat && <p className="notice">XAT {patternYear} uses five options. Full-length and PYQ MCQ practice requires VALR 26, DM {edition.counts['decision-making']}, QADI 28 and GK {edition.counts['general-knowledge']}. GK is scored separately. {edition.practiceNote}</p>}
           <div className="qb-form-grid">
-            {isXat && <label>XAT pattern year<select name="exam_year" defaultValue="2027"><option value="2027">2027 · 12 free unanswered questions</option><option value="2026">2026 · 8 free unanswered questions</option></select></label>}
+            {isXat && <label>XAT pattern year<select name="exam_year" value={patternYear} onChange={event=>setPatternYear(Number(event.target.value))}>{[...XAT_EDITIONS].reverse().map(year=><option key={year} value={year}>{year} · {year===2027?12:8} free unanswered questions{year>=2022&&year<=2024?' · MCQ-only practice':''}</option>)}</select></label>}
             <label>Questions in this paper<input name="question_count" type="number" min={1} max={500} defaultValue={bank.question_count} required/><small>Must match the number of questions after filtering.</small></label>
             <label>
               Exam name
@@ -73,7 +76,7 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
             </label>
             <label>
               Duration (minutes)
-              <input name="duration_minutes" type="number" min={1} max={1440} defaultValue={isXat ? (bank.mock_type === "full_length" || bank.mock_type === "pyq" ? 180 : 20) : 60} required />
+              <input key={patternYear} name="duration_minutes" type="number" min={1} max={1440} defaultValue={isXat ? (bank.mock_type === "full_length" || bank.mock_type === "pyq" ? edition.minutes : 20) : 60} required />
             </label>
             <label>
               Correct mark

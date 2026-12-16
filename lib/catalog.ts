@@ -20,7 +20,7 @@ export const getCatalog = cache(unstable_cache(async () => {
   const [examsResult, tests, sections] = await Promise.all([
     supabase.from("exams").select("*").order("sort_order"),
     supabase.from("tests")
-      .select("id, exam_id, slug, name, description, status, total_questions, duration_minutes, sort_order, kind, difficulty")
+      .select("id, exam_id, slug, name, description, status, total_questions, duration_minutes, sort_order, kind, difficulty, exam_year")
       .is("owner_id", null).is("archived_at",null).neq("kind", "personalized").order("sort_order"),
     supabase.from("sections")
       .select("id, test_id, name, slug, question_count, sort_order, tests!inner(owner_id, kind)")
@@ -41,4 +41,4 @@ export const getCatalog = cache(unstable_cache(async () => {
     tests: availableTests,
     sections: (sections.data ?? []).filter(section => testIds.has(section.test_id)).map(({ tests: _test, ...section }) => section) as CatalogSection[],
   };
-}, ["public-exam-catalog-snap-1-and-xat-v5", process.env.NEXT_PUBLIC_SUPABASE_URL!], { revalidate: 60, tags: [CATALOG_TAG] }));
+}, ["public-exam-catalog-snap-1-and-xat-v6", process.env.NEXT_PUBLIC_SUPABASE_URL!], { revalidate: 60, tags: [CATALOG_TAG] }));

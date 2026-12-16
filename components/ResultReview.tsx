@@ -1,4 +1,6 @@
 "use client";
+import {hasFullCredit,hasQuestionMedia,reviewOutcome} from "@/lib/question-media";
+import QuestionContent from "@/components/QuestionContent";
 import { useState } from "react";
 import AiExplain from "@/components/AiExplain";
 import { sectionStyle } from "@/lib/presentation";
@@ -20,11 +22,7 @@ export type ReviewItem = ReviewQuestion & {
 };
 type Filter = "all" | "wrong" | "correct" | "skipped" | "marked" | "slow";
 function outcome(q: ReviewItem) {
-  return q.selectedIndex === null
-    ? "skipped"
-    : q.selectedIndex === q.correct_index
-      ? "correct"
-      : "wrong";
+  return reviewOutcome(q);
 }
 
 export default function ResultReview({ items }: { items: ReviewItem[] }) {
@@ -137,7 +135,7 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
                       : "")
                 }
               >
-                {outcome(question) === "correct"
+                {hasFullCredit(question.stem) ? "Full credit awarded" : outcome(question) === "correct"
                   ? "Correct"
                   : outcome(question) === "wrong"
                     ? "Incorrect"
@@ -158,26 +156,26 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
                 {question.averageTimeMs != null && <> ({question.timingSamples} {question.timingSamples === 1 ? "student" : "students"})</>}
               </span>
             </div>
-            <p className="ex-stem review-stem">{question.stem}</p>
+            <p className="ex-stem review-stem"><QuestionContent text={question.stem}/></p>
             <div className="ex-opts">
               {question.options.map((option, i) => (
                 <div
                   key={i}
                   className={
                     "opt" +
-                    (i === question.correct_index
+                    (!hasFullCredit(question.stem) && i === question.correct_index
                       ? " is-correct"
-                      : i === question.selectedIndex
+                      : !hasFullCredit(question.stem) && i === question.selectedIndex
                         ? " is-wrong"
                         : "")
                   }
                 >
                   <span className="key">{String.fromCharCode(65 + i)}</span>
                   <span>{option}</span>
-                  {(i === question.correct_index ||
+                  {(!hasFullCredit(question.stem) && i === question.correct_index ||
                     i === question.selectedIndex) && (
                     <span className="tag">
-                      {i === question.correct_index ? "Correct" : "Your answer"}
+                      {!hasFullCredit(question.stem) && i === question.correct_index ? "Correct" : "Your answer"}
                     </span>
                   )}
                 </div>
@@ -195,11 +193,11 @@ export default function ResultReview({ items }: { items: ReviewItem[] }) {
                 <p className="review-explanation">{question.fastest_method}</p>
               </div>
             )}
-            <AiExplain
+            {hasQuestionMedia(question.stem) ? <p className="small muted">AI explanations are unavailable for original-paper images.</p> : <AiExplain
               key={question.id}
               attemptId={question.attemptId}
               questionId={question.id}
-            />
+            />}
             <ReportError
               key={"report-" + question.id}
               attemptId={question.attemptId}

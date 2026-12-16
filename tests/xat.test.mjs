@@ -88,5 +88,53 @@ test('XAT database migration publishes five-option banks, isolates parts, scores
  assert.equal((await db.query('select exam_rules from private.attempt_content where attempt_id=$1',[id(5)])).rows[0].exam_rules.free_skips,8);
  assert.equal((await db.query('select exam_rules from private.attempt_content where attempt_id=$1',[id(3)])).rows[0].exam_rules.free_skips,12);
  assert.equal(Number((await db.query('select score from public.attempts where id=$1',[id(99)])).rows[0].score),42);
+ // Apply the staged migration only to this disposable, in-memory database.
+ await db.exec(`alter table public.attempts add column submitted_at timestamptz;
+ create table public.user_incorrect_questions(user_id uuid,question_id uuid,attempt_id uuid,test_id uuid,selected_index integer,correct_index integer,created_at timestamptz,question jsonb,unique(user_id,question_id,attempt_id));
+ create table private.attempt_race_runs(attempt_id uuid,duration_ms integer,points jsonb,overflowed boolean);`);
+ await db.exec(fn('20261202173821_fix_personalized_mock.sql','private.track_incorrect_questions'));
+ await db.exec(fn('20261202173821_fix_personalized_mock.sql','private.create_personalized_mock'));
+ await db.exec('create trigger track_incorrect_questions after update of status,user_id on public.attempts for each row execute function private.track_incorrect_questions()');
+ await db.exec(fn('20261205081131_race_replay_and_question_timing.sql','private.get_attempt_race'));
+ await db.exec('begin;'+source('20261216010000_historical_xat_mcq_practice.sql')+'commit;');
+ assert.equal(Number((await db.query('select score from public.attempts where id=$1',[id(3)])).rows[0].score),47.2);
+ assert.equal((await db.query('select exam_rules from private.attempt_content where attempt_id=$1',[id(3)])).rows[0].exam_rules.free_skips,12);
+ for(const year of [2020,2021,2022,2023,2024]){
+  const edition=profiles.xatEdition(year);
+  const historical=profiles.XAT_SECTIONS.flatMap(section=>Array.from({length:edition.counts[section.slug]},(_,i)=>({section_slug:section.slug,section_name:section.name,position:i+1,stem:`Historical ${year} ${section.slug} ${i+1}`+(year===2023&&section.slug==='quantitative-aptitude-data-interpretation'&&i<3?' [[xat-award:2023]]':''),options:['A','B','C','D','E'],correct_index:0,difficulty:'medium'})));
+  assert.equal(profiles.validateXatPaper(historical,'pyq',year,edition.minutes).length,year===2023?101:100);
+  const bankId=id(200+year),attemptId=id(300+year);
+  await db.query("insert into public.question_banks(id,status,mock_type,parsed_sections,exam_slug) values($1,'parsed','pyq',$2,'xat')",[bankId,JSON.stringify(historical)]);
+  const metadata={...details,test_slug:`xat-${year}-fixture`,exam_year:year,mock_type:'pyq',duration_minutes:edition.minutes};
+  await assert.rejects(db.query('select private.admin_publish_question_bank($1,$2)',[bankId,{...metadata,duration_minutes:edition.minutes-1}]),/minutes/);
+  const published=(await db.query('select private.admin_publish_question_bank($1,$2) result',[bankId,metadata])).rows[0].result;
+  assert.equal(published.questionCount,historical.length);
+  await db.query('insert into public.attempts(id,user_id,test_id,total_questions) values($1,$2,$3,$4)',[attemptId,id(1),published.testId,historical.length]);
+  const snapshot=(await db.query(`select jsonb_agg(jsonb_build_object('id',s.id,'slug',s.slug,'questions',(select jsonb_agg(to_jsonb(q)) from public.questions q where q.section_id=s.id))) sections from public.sections s where s.test_id=$1`,[published.testId])).rows[0].sections;
+  await db.query('insert into private.attempt_content(attempt_id,sections) values($1,$2)',[attemptId,JSON.stringify(snapshot)]);
+  const frozen=(await db.query('select * from private.attempt_content where attempt_id=$1',[attemptId])).rows[0];
+  assert.equal(frozen.exam_rules.part1_seconds,edition.part1Minutes*60);assert.equal(frozen.exam_rules.gk_seconds,edition.finalMinutes*60);assert.equal(frozen.exam_rules.free_skips,8);
+  if(year===2023){
+   const awarded=frozen.sections.flatMap(s=>s.questions).filter(q=>q.stem.includes('[[xat-award:2023]]'));
+   assert.equal(awarded.length,3);
+   // One cancelled item left blank, one selected wrongly and one matching the
+   // storage placeholder. All receive exactly the same one-mark award.
+   for(const [i,q] of awarded.entries())if(i)await db.query('insert into public.attempt_answers(attempt_id,question_id,selected_index) values($1,$2,$3)',[attemptId,q.id,i===1?(q.correct_index+1)%5:q.correct_index]);
+   await db.query("update public.attempts set status='submitted' where id=$1",[attemptId]);
+   const scored=(await db.query('select * from public.attempts where id=$1',[attemptId])).rows[0];
+   assert.equal(Number(scored.score),-3.5);assert.equal(scored.score_breakdown.awarded,3);assert.equal(scored.score_breakdown.maximum,76);assert.equal(scored.score_breakdown.main_wrong,0);assert.equal(scored.score_breakdown.main_skipped,73);
+   assert.equal(scored.correct_count,3);assert.equal(scored.wrong_count,0);assert.equal(scored.unattempted_count,98);
+   assert.equal(Number((await db.query('select count(*) n from public.user_incorrect_questions where attempt_id=$1',[attemptId])).rows[0].n),0);
+   // A cancelled question cannot be recycled into ordinary concept practice,
+   // whose generic grader has no historical full-credit rules.
+   await db.query("insert into public.user_incorrect_questions(user_id,question_id,attempt_id,test_id,question) values($1,$2,$3,$4,$5)",[id(1),id(9996),attemptId,published.testId,JSON.stringify({id:id(9996),stem:'Deleted source question',topic:'CancelledOnly',difficulty:'medium'})]);
+   const sectionId=(await db.query('select id from public.sections where test_id=$1 limit 1',[published.testId])).rows[0].id;
+   await db.query("insert into public.questions(id,section_id,position,stem,options,correct_index,topic,difficulty) values($1,$2,999,'Unseen cancelled item [[xat-award:2023]]',$3,0,'CancelledOnly','medium')",[id(9997),sectionId,JSON.stringify(['A','B','C','D','E'])]);
+   await assert.rejects(db.query('select private.create_personalized_mock($1,$2)',[[id(9996)],'Cancelled-only fixture']),/No new questions/);
+
+  }
+ }
+ assert.equal((await db.query("select has_function_privilege('authenticated','private.xat_full_credit(jsonb)','execute') allowed")).rows[0].allowed,false);
+
  }finally{await db.close();}
 });

@@ -1,3 +1,4 @@
+import {hasFullCredit,reviewOutcome} from "@/lib/question-media";
 import { mockScoreMaximum, xatSkipWrongScenario } from "@/lib/analytics";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -99,12 +100,12 @@ export default async function ResultsPage({
       }),
   );
   const topicMap = new Map<string, { topic: string; total: number; right: number; wrong: number; left: number }>();
-  for (const q of items) {
+  for (const q of items.filter(q=>!hasFullCredit(q.stem))) {
     const topic = q.topic ?? "General";
     const cur = topicMap.get(topic) || { topic, total: 0, right: 0, wrong: 0, left: 0 };
     cur.total++;
-    if (q.selectedIndex === null) cur.left++;
-    else if (q.selectedIndex === q.correct_index) cur.right++;
+    if (reviewOutcome(q) === "skipped") cur.left++;
+    else if (reviewOutcome(q) === "correct") cur.right++;
     else cur.wrong++;
     topicMap.set(topic, cur);
   }
@@ -114,10 +115,10 @@ export default async function ResultsPage({
   const sections = content.sections.map((s) => {
     const rows = items.filter((q) => q.sectionName === s.name);
     const correct = rows.filter(
-      (q) => q.selectedIndex === q.correct_index,
+      (q) => reviewOutcome(q) === "correct",
     ).length;
     const wrong = rows.filter(
-      (q) => q.selectedIndex !== null && q.selectedIndex !== q.correct_index,
+      (q) => reviewOutcome(q) === "wrong",
     ).length;
     return {
       id: s.id,
@@ -140,13 +141,13 @@ export default async function ResultsPage({
   const score = attempt.score ?? null;
   const whatIf = content.exam_rules && attempt.score_breakdown ? xatSkipWrongScenario(Number(attempt.score??0),attempt.score_breakdown.main_wrong,attempt.score_breakdown.main_skipped,content.exam_rules.free_skips,content.exam_rules.skip_penalty) : whatIfSkipWrong(Number(attempt.score ?? 0), wrong, wrongMark);
   const sinks = timeSinks(
-    items.map((q) => ({
+    items.filter(q=>!hasFullCredit(q.stem)).map((q) => ({
       number: q.number,
       seconds: q.timeMs / 1000,
       outcome:
-        q.selectedIndex === null
+        reviewOutcome(q) === "skipped"
           ? ("skipped" as const)
-          : q.selectedIndex === q.correct_index
+          : reviewOutcome(q) === "correct"
             ? ("correct" as const)
             : ("wrong" as const),
     })),
@@ -164,6 +165,7 @@ export default async function ResultsPage({
     : `${content.test_name}: ${Number(attempt.score ?? 0)}/${mockScoreMaximum(attempt)} at ${accuracyPct}% accuracy. Practise with ILoveMocks.`;
   return (
     <div className="wrap page res-page">
+      {items.some(q=>hasFullCredit(q.stem))&&<p className="notice">Cancelled questions receive full credit, including unanswered responses. Their marks are included in the score; topic weaknesses exclude them.</p>}
       {unsaved === "1" && (
         <p className="notice error" role="alert" style={{ marginBottom: 24 }}>
           Some changes reached the server after time expired. Only answers saved
@@ -335,9 +337,9 @@ export default async function ResultsPage({
               key={q.number}
               className={
                 "tq " +
-                (q.selectedIndex === null
+                (reviewOutcome(q) === "skipped"
                   ? "left"
-                  : q.selectedIndex === q.correct_index
+                  : reviewOutcome(q) === "correct"
                     ? "right"
                     : "wrong") +
                 (q.slow ? " slow" : "")

@@ -1,4 +1,5 @@
 "use client";
+import QuestionContent from "@/components/QuestionContent";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { xatQuestionAllowed, type XatRules } from "@/lib/exam-profiles";
@@ -706,7 +707,7 @@ export default function TestRunner({
             onCut={(e) => e.preventDefault()}
             onContextMenu={(e) => e.preventDefault()}
           >
-            {question.stem}
+            <QuestionContent text={question.stem}/>
           </p>
           <div className="ex-opts" aria-label="Answer options">
             {question.options.map((opt, i) => (

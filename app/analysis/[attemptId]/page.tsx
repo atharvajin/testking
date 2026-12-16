@@ -1,3 +1,4 @@
+import {hasFullCredit,reviewOutcome} from "@/lib/question-media";
 import { mockScoreMaximum, xatSkipWrongScenario } from "@/lib/analytics";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -76,8 +77,8 @@ export default async function AnalysisPage({
           attemptId,
           timeMs,
           slow: timeMs > 0 && timeMs / 1000 > target * 1.5,
-          correct: row?.selected_index === q.correct_index,
-          skipped: row?.selected_index === null,
+          correct: hasFullCredit(q.stem) || row?.selected_index === q.correct_index,
+          skipped: !hasFullCredit(q.stem) && (row?.selected_index ?? null) === null,
         };
       }),
   );
@@ -86,15 +87,15 @@ export default async function AnalysisPage({
     topic: string; total: number; right: number; wrong: number; left: number;
     timeMs: number;
   }>();
-  for (const q of items) {
+  for (const q of items.filter(q=>!hasFullCredit(q.stem))) {
     const topic = q.topic ?? "General";
     const cur = topicMap.get(topic) || {
       topic, total: 0, right: 0, wrong: 0, left: 0, timeMs: 0,
     };
     cur.total++;
     cur.timeMs += q.timeMs;
-    if (q.selectedIndex === null) cur.left++;
-    else if (q.selectedIndex === q.correct_index) cur.right++;
+    if (reviewOutcome(q) === "skipped") cur.left++;
+    else if (reviewOutcome(q) === "correct") cur.right++;
     else cur.wrong++;
     topicMap.set(topic, cur);
   }
@@ -107,14 +108,14 @@ export default async function AnalysisPage({
   const difficultyMap = new Map<string, {
     difficulty: string; total: number; right: number; wrong: number; left: number;
   }>();
-  for (const q of items) {
+  for (const q of items.filter(q=>!hasFullCredit(q.stem))) {
     const diff = q.difficulty ?? "medium";
     const cur = difficultyMap.get(diff) || {
       difficulty: diff, total: 0, right: 0, wrong: 0, left: 0,
     };
     cur.total++;
-    if (q.selectedIndex === null) cur.left++;
-    else if (q.selectedIndex === q.correct_index) cur.right++;
+    if (reviewOutcome(q) === "skipped") cur.left++;
+    else if (reviewOutcome(q) === "correct") cur.right++;
     else cur.wrong++;
     difficultyMap.set(diff, cur);
   }
@@ -125,9 +126,9 @@ export default async function AnalysisPage({
   // Section breakdown
   const sections = content.sections.map((s) => {
     const rows = items.filter((q) => q.sectionName === s.name);
-    const correct = rows.filter((q) => q.selectedIndex === q.correct_index).length;
-    const wrong = rows.filter((q) => q.selectedIndex !== null && q.selectedIndex !== q.correct_index).length;
-    const skipped = rows.filter((q) => q.selectedIndex === null).length;
+    const correct = rows.filter((q) => reviewOutcome(q) === "correct").length;
+    const wrong = rows.filter((q) => reviewOutcome(q) === "wrong").length;
+    const skipped = rows.filter((q) => reviewOutcome(q) === "skipped").length;
     const timeMs = rows.reduce((n, q) => n + q.timeMs, 0);
     const score = correct * correctMark + wrong * (content.exam_rules && s.slug === "general-knowledge" ? 0 : wrongMark);
     return {
@@ -154,12 +155,12 @@ export default async function AnalysisPage({
   const accuracy = correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : 0;
   const whatIf = content.exam_rules && attempt.score_breakdown ? xatSkipWrongScenario(totalScore,attempt.score_breakdown.main_wrong,attempt.score_breakdown.main_skipped,content.exam_rules.free_skips,content.exam_rules.skip_penalty) : whatIfSkipWrong(totalScore, wrong, wrongMark);
   const sinks = timeSinks(
-    items.map((q) => ({
+    items.filter(q=>!hasFullCredit(q.stem)).map((q) => ({
       number: q.number,
       seconds: q.timeMs / 1000,
-      outcome: q.selectedIndex === null
+      outcome: reviewOutcome(q) === "skipped"
         ? ("skipped" as const)
-        : q.selectedIndex === q.correct_index
+        : reviewOutcome(q) === "correct"
           ? ("correct" as const)
           : ("wrong" as const),
     })),
@@ -168,6 +169,7 @@ export default async function AnalysisPage({
   const totalTimeMs = items.reduce((n, q) => n + q.timeMs, 0);
   return (
     <div className="wrap page studio-analysis">
+      {items.some(q=>hasFullCredit(q.stem))&&<p className="notice">Cancelled questions receive full credit. Their marks are included in the score; topic and difficulty analysis exclude them.</p>}
       <div className="page-head">
         <div>
           <Link href="/dashboard">Dashboard</Link>

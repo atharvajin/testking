@@ -7,7 +7,7 @@ import ts from 'typescript';
 function load(file, modules, globals={}) {
   const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}});
   const exports={};
-  runInNewContext(outputText,{exports,require:name=>{if(!(name in modules))throw Error(name);return modules[name];},URLSearchParams,AbortSignal,AbortController,console,...globals});
+  runInNewContext(outputText,{exports,require:name=>{if(name==="@/lib/question-media")return load("../lib/question-media.ts",{});if(!(name in modules))throw Error(name);return modules[name];},URLSearchParams,AbortSignal,AbortController,console,...globals});
   return exports;
 }
 

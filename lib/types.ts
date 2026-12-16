@@ -21,6 +21,7 @@ export type TestMeta = {
   total_questions: number;
   duration_minutes: number;
   sort_order: number;
+  exam_year?: number | null;
   kind?: "full" | "sprint" | "daily" | "pyq" | "personalized";
   difficulty?: "easy" | "medium" | "hard";
 };

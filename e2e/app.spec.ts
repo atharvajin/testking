@@ -136,3 +136,30 @@ test('Admin page gate rejects a signed-in student without exposing private panel
     await expect(page.getByRole('heading',{name:'Admin dashboard',exact:true})).toHaveCount(0);
   }
 });
+
+
+test('original XAT image questions load, enlarge, save and persist into result review',async({page,request},testInfo)=>{
+ let blocked=false;await page.route('**/question-assets/xat/**',route=>{if(!blocked){blocked=true;return route.abort();}return route.continue();});
+ await request.post(fixture+'/__fixture/xat-images');await login(page);await begin(page,'xat-fixture');
+ const current=page.getByRole('region',{name:'Current question'});
+ await expect(current.getByRole('alert')).toContainText('could not load');
+ await current.getByRole('button',{name:'Retry image'}).click();
+ const original=current.getByRole('img',{name:/Original XAT paper content/});
+ await expect(original).toBeVisible();
+ await expect.poll(()=>original.evaluate((im:HTMLImageElement)=>im.complete&&im.naturalWidth>0)).toBe(true);
+ await current.getByRole('button',{name:'Enlarge question image'}).click();
+ const dialog=page.getByRole('dialog',{name:'Enlarged original question'});
+ await expect(dialog).toBeVisible();await expect(dialog.getByRole('img')).toBeVisible();
+ await dialog.getByRole('button',{name:'Close enlarged image'}).click();await expect(dialog).not.toBeVisible();
+ await current.getByRole('button',{name:/Source option 1 /}).click();await page.getByRole('button',{name:'Save & next',exact:true}).click();
+ await page.getByRole('button',{name:'Previous',exact:true}).click();await expect(original).toBeVisible();
+ await expect(current.getByRole('button',{name:/Source option 1 /})).toHaveClass(/is-on/);
+ await page.screenshot({path:testInfo.outputPath('xat-source-question.png'),fullPage:true});
+ await request.post(fixture+'/__fixture/part-two');await page.reload();
+ await page.getByRole('button',{name:'End test',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Submit test',exact:true}).click();
+ await expect(page).toHaveURL(/\/results\//);await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
+ await expect(page.locator('#solutions').getByRole('img',{name:/Original XAT paper content/})).toBeVisible();
+ await expect(page.locator('#solutions .opt.is-correct')).toContainText('Source option 1');
+ await page.reload();await expect(page.locator('#solutions').getByRole('img',{name:/Original XAT paper content/})).toBeVisible();
+ const overflows=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);expect(overflows).toBe(false);
+});

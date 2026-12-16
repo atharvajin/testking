@@ -147,7 +147,12 @@ export function parseCsvBank(text: string): ParsedBank {
     if (!stem) {invalid.push(index+2);continue;}
     const options = optionCols.map((col) => clean(row[col] ?? ""));
     if (options.some((option) => !option) || new Set(options).size !== options.length) {invalid.push(index+2);continue;}
-    const correct = answerIndex(row[answerCol] ?? "", headers[answerCol] === "correct index");
+    // Reserved historical grading, not an invented correct answer. The server
+    // ignores this storage key when the full-credit marker is present.
+    const fullCredit = (row[answerCol] ?? "").trim().toUpperCase() === "FULL_CREDIT";
+    const awardedStem = stem.includes("[[xat-award:2023]]");
+    if (fullCredit !== awardedStem) {invalid.push(index+2);continue;}
+    const correct = fullCredit ? 0 : answerIndex(row[answerCol] ?? "", headers[answerCol] === "correct index");
     if (correct === null || correct >= options.length) {invalid.push(index+2);continue;}
     const sectionName = clean(row[sectionCol] ?? "") || "General";
     const topicName = topicCol >= 0 ? clean(row[topicCol] ?? "") : undefined;

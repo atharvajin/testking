@@ -3,6 +3,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Original paper clips use a white page regardless of the surrounding theme. */
+.question-source-image { display:block; margin-block:16px; max-width:100%; background:#fff; border-radius:8px; overflow:hidden; }
+.question-source-image img { display:block; width:100%; max-width:100%; height:auto; object-fit:contain; }
+.question-image-expand { display:block; padding:10px 12px; color:#172445; background:#fff; border:1px solid #b5bfd5; border-radius:6px; margin:8px; cursor:pointer; font:inherit; font-size:14px; }
+.question-image-expand:focus-visible { outline:3px solid #6348ff; outline-offset:2px; }
+.question-image-dialog { max-width:calc(100vw - 24px); max-height:90dvh; margin:auto; padding:16px; overflow:auto; background:#fff; color:#172445; border:1px solid #b5bfd5; border-radius:12px; }
+.question-image-dialog::backdrop { background:rgb(10 20 40 / .65); }
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
@@ -813,3 +821,5 @@ h1 {
 @media print { .site-search-dialog,[data-slot=dialog-overlay] { display:none!important; } }
 
 .search-opening-feedback { position:fixed; top:80px; left:50%; translate:-50% 0; padding:12px 20px; border-radius:12px; background:var(--popover); color:var(--popover-foreground); box-shadow:0 8px 24px color-mix(in srgb,var(--foreground) 12%,transparent); font-size:.875rem; }
+
+.question-award { display: block; margin-block: 12px; }

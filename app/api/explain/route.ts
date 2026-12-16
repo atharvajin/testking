@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { unstable_cache } from "next/cache";
 import { UUID } from "@/lib/exam";
 import type { AttemptContent } from "@/lib/types";
+import {hasQuestionMedia} from "@/lib/question-media";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -77,6 +78,7 @@ export async function POST(req: Request) {
   if (contentError || !content) return NextResponse.json({ error: "Could not load the question." }, { status: 503 });
   const question = (content as AttemptContent).sections.flatMap((s) => s.questions).find((q) => q.id === questionId);
   if (!question) return NextResponse.json({ error: "Question not found." }, { status: 404 });
+  if (hasQuestionMedia(question.stem)) return NextResponse.json({error:"AI explanations are not available for original-paper image questions. Use the verified answer key and review the original question."},{status:422});
 
   if (!process.env.GEMINI_API_KEY) return NextResponse.json({ error: "AI is not configured." }, { status: 503 });
   const { data: allowed, error: quotaError } = await supabase.rpc("claim_ai_request");

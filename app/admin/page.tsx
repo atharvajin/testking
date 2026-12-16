@@ -6,6 +6,7 @@ import { requireAdminPage } from "@/lib/admin-page-access";
 import { Suspense } from "react";
 import { StatCards } from "@/components/boardui/StatCards";
 import StudioIcon from "@/components/StudioIcon";
+import QuestionContent from "@/components/QuestionContent";
 
 export const metadata = { title: "Admin — ILoveMocks" };
 
@@ -258,7 +259,7 @@ async function AdminPanels({page}:{page:number}) {
                       <details>
                         <summary>View report</summary>
                         <p className="space-top">{r.message || "No description provided."}</p>
-                        <p className="space-top">{r.question_stem}</p>
+                        <p className="space-top"><QuestionContent text={r.question_stem ?? "Question unavailable"}/></p>
                         {r.options && (
                           <ol type="A">
                             {r.options.map((option, i) => (
