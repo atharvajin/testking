@@ -139,7 +139,7 @@ test('Admin page gate rejects a signed-in student without exposing private panel
 
 
 test('original XAT image questions load, enlarge, save and persist into result review',async({page,request},testInfo)=>{
- let blocked=false;await page.route('**/question-assets/xat/**',route=>{if(!blocked){blocked=true;return route.abort();}return route.continue();});
+ let recovered=false;await page.route('**/question-assets/xat/**',route=>{if(new URL(route.request().url()).searchParams.has('retry'))recovered=true;return recovered?route.continue():route.abort();});
  await request.post(fixture+'/__fixture/xat-images');await login(page);await begin(page,'xat-fixture');
  const current=page.getByRole('region',{name:'Current question'});
  await expect(current.getByRole('alert')).toContainText('could not load');
