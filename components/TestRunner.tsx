@@ -132,7 +132,7 @@ export default function TestRunner({
     const allowed = (id: string) => xatQuestionAllowed(examRules,sectionByQuestion.get(id) ?? "",remaining);
     if(!allowed(all[idx]?.id ?? ""))setIdx(Math.max(0,all.findIndex(question=>allowed(question.id))));
     setDrafts(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>allowed(id))));
-  }, [ready,splitParts,gkPhase,all,examRules,sectionByQuestion]);
+  }, [ready,splitParts,gkPhase,idx,all,examRules,sectionByQuestion]);
   const lastAutoSubmit = useRef(-Infinity);
   useEffect(()=>{
     if(!synchronizeClock)return;
@@ -161,6 +161,7 @@ export default function TestRunner({
     return()=>controller.abort();
   },[attemptId,loadRace]);
   const storageKey = `testking:progress:v1:${attemptId}`;
+  const restoredAttempt = useRef<string | null>(null);
   const queue = useRef<ProgressQueue | null>(null);
   if (!queue.current) {
     queue.current = new ProgressQueue(
@@ -374,6 +375,10 @@ export default function TestRunner({
   }, [ready, creditTime]);
 
   useEffect(() => {
+    // Clock actions can refresh the server props. Resume this attempt once;
+    // replaying its backup would move the student back into an expired part.
+    if(restoredAttempt.current===storageKey)return;
+    restoredAttempt.current=storageKey;
     if(!synchronizeClock)deadline.current = performance.now() + remainingSeconds * 1000;
     manualUnlock.current = performance.now() + submitInSeconds * 1000;
     try {
@@ -397,7 +402,7 @@ export default function TestRunner({
         setVisited((v) => ({ ...v, ...restoredVisited }));
         setQuestionTimes(times => ({ ...times, ...restoredTimes }));
         const recoveredDrafts:Record<string,number|null>={};
-        for(const [id,value] of Object.entries(draft.drafts??{}))if(known.has(id)&&(value===null||(Number.isInteger(value)&&Number(value)>=0&&Number(value)<4)))recoveredDrafts[id]=value as number|null;
+        for(const [id,value] of Object.entries(draft.drafts??{}))if(known.has(id)&&(value===null||(Number.isInteger(value)&&Number(value)>=0&&Number(value)<(all.find(question=>question.id===id)?.options.length??0))))recoveredDrafts[id]=value as number|null;
         setDrafts(recoveredDrafts);stateRef.current.drafts=recoveredDrafts;
         if(draft.pending?.batchId && UUID.test(draft.pending.batchId) && validProgress(draft.pending.rows) && draft.pending.rows.every((row:AnswerRow)=>known.has(row.question_id)) && Number.isSafeInteger(draft.pending.tabs) && draft.pending.tabs>=0 && (draft.pending.lastQuestionId===null || known.has(draft.pending.lastQuestionId)))queue.current!.restorePending(draft.pending);
         const restoredTabs =

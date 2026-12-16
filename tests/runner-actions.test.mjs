@@ -6,7 +6,7 @@ import ts from 'typescript';
 function load(file,modules={},globals={}){const {outputText}=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}});const exports={};runInNewContext(outputText,{exports,require:n=>{if(!(n in modules))throw Error(n);return modules[n];},crypto,console,...globals});return exports;}
 const drafts=load('../lib/answer-drafts.ts'),progress=load('../lib/progress.ts'),exam=load('../lib/exam.ts');
 function setup(overrides={}){
- let cursor=0,effects=[],now=1000;const slots=[],calls=[];const storage=new Map();
+ let cursor=0,effects=[],now=1000;const slots=[],calls=[];const storage=new Map(overrides.storage??[]);
  const useState=value=>{const i=cursor++;slots[i]??={value:typeof value==='function'?value():value};return [slots[i].value,v=>{slots[i].value=typeof v==='function'?v(slots[i].value):v;}];};
  const memo=(fn,deps)=>{const i=cursor++;if(!slots[i]||deps.some((d,j)=>d!==slots[i].deps[j]))slots[i]={value:fn(),deps};return slots[i].value;};
  const react={useState,useRef:v=>{const i=cursor++;slots[i]??={current:v};return slots[i];},useMemo:memo,useCallback:(fn,deps)=>memo(()=>fn,deps),useEffect:(fn,deps)=>{const i=cursor++;if(!slots[i]||deps.some((d,j)=>d!==slots[i].deps[j])){const old=slots[i];slots[i]={deps};effects.push(()=>{old?.cleanup?.();slots[i].cleanup=fn();});}}};
@@ -22,7 +22,7 @@ function setup(overrides={}){
  const palette=n=>nodes(render()).find(x=>x.type==='button'&&x.props['aria-label']?.startsWith('Question '+n+','));
  const option=n=>nodes(render()).filter(x=>x.type==='button'&&x.props.className?.startsWith('opt'))[n];
  render();render();render();
- return {render,button,palette,option,calls,advance:()=>{now+=1000;},nodes};
+ return {render,button,palette,option,calls,storage,updateProps:next=>Object.assign(props,next),advance:()=>{now+=1000;},nodes};
 }
 const settle=()=>new Promise(setImmediate);
 
@@ -57,4 +57,26 @@ test('XAT locks future and expired parts while allowing the fifth option in GK',
  const gk=setup({props:{sections,examRules:rules,remainingSeconds:590,totalDurationMs:10800000}});await settle();gk.render();
  assert.equal(gk.palette(1).props.disabled,true);assert.equal(gk.palette(2).props.disabled,false);assert.equal(gk.palette(2).props['aria-current'],'step');
  gk.option(4).props.onClick();gk.button('Save response').props.onClick();await settle();await settle();assert.equal(gk.calls.flat().filter(row=>row.question_id==='q2').at(-1).selected_index,4);
+});
+
+test('XAT server clock refresh cannot restore an expired Part 1 cursor over GK',async()=>{
+ const sections=[{id:'main',slug:'decision-making',name:'Decision Making',questions:[{id:'q1',stem:'Main question',options:['A','B','C','D','E'],position:1}]},{id:'gk',slug:'general-knowledge',name:'General Knowledge',questions:[{id:'q2',stem:'GK question',options:['A','B','C','D','E'],position:1}]}];
+ const examRules={exam_slug:'xat',year:2027,part1_seconds:10200,gk_seconds:600,free_skips:12,skip_penalty:.1};
+ const h=setup({props:{sections,examRules,lastQuestionId:'q1',remainingSeconds:590,totalDurationMs:10800000}});await settle();h.render();
+ assert.equal(h.palette(2).props['aria-current'],'step');
+ h.storage.set('testking:progress:v1:00000000-0000-4000-8000-000000000999',JSON.stringify({rows:[],drafts:{},tabs:0,lastQuestionId:'q1'}));
+ h.updateProps({sections:structuredClone(sections),examRules:{...examRules},initialTimeMs:{},remainingSeconds:580});
+ h.render();h.render();h.render();
+ assert.equal(h.palette(2).props['aria-current'],'step');
+ assert.equal(h.palette(1).props.disabled,true);
+ assert.equal(h.button('End test').props.disabled,false);
+});
+
+test('XAT resumes an unsaved fifth-option draft without silently confirming it',async()=>{
+ const key='testking:progress:v1:00000000-0000-4000-8000-000000000999';
+ const sections=[{id:'main',slug:'decision-making',name:'Decision Making',questions:[{id:'q1',stem:'Main question',options:['A','B','C','D','E'],position:1}]}];
+ const h=setup({props:{sections},storage:[[key,JSON.stringify({rows:[],drafts:{q1:4},tabs:0,lastQuestionId:'q1'})]]});await settle();h.render();
+ assert.match(h.option(4).props.className,/is-on/);assert.doesNotMatch(h.palette(1).props.className,/st-a(?: |$)/);
+ h.button('Save response').props.onClick();await settle();await settle();
+ assert.equal(h.calls.flat().filter(row=>row.question_id==='q1').at(-1).selected_index,4);
 });
