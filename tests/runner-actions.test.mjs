@@ -42,6 +42,16 @@ test('Save & Next immediately turns green; revisiting and clearing removes the c
  await settle();await settle();const writes=h.calls.flat().filter(r=>r.question_id==='q1');assert.equal(writes.at(-1).selected_index,null);
  assert.equal(h.button('Questions'),undefined);
 });
+
+test('a different attempt waits for its own clock before enabling answers',async()=>{
+ let finish;let calls=0;const pending=new Promise(resolve=>{finish=resolve;});
+ const h=setup({props:{synchronizeClock:true},clock:()=>++calls===1?Promise.resolve({serverNow:'2026-12-09T00:00:00Z',deadlineAt:'2026-12-09T00:10:00Z'}):pending});
+ await settle();h.render();h.render();assert.equal(h.button('Save & next').props.disabled,false);
+ h.updateProps({attemptId:'00000000-0000-4000-8000-000000000998'});
+ h.render();h.render();assert.equal(h.button('Save & next').props.disabled,true);
+ finish({serverNow:'2026-12-09T00:00:00Z',deadlineAt:'2026-12-09T00:01:00Z'});
+ await settle();h.render();h.render();assert.equal(h.button('Save & next').props.disabled,false);
+});
 test('Mark for review saves the current selection and advances; Save removes its review mark',async()=>{
  const h=setup();await settle();h.option(1).props.onClick();h.advance();h.button('Mark for review & next').props.onClick();
  assert.match(h.palette(1).props.className,/st-am/);assert.equal(h.palette(2).props['aria-current'],'step');

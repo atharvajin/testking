@@ -236,6 +236,11 @@ test('original XAT image questions load, enlarge, save and persist into result r
  await page.screenshot({path:testInfo.outputPath('xat-source-question.png'),fullPage:true});
  await request.post(fixture+'/__fixture/part-two');await page.reload();
  await expect(page.getByRole('tab',{name:/General Knowledge/})).toHaveAttribute('aria-selected','true');
+ for(let refresh=0;refresh<2;refresh++){
+  await page.reload();
+  await expect(page.getByRole('tab',{name:/General Knowledge/})).toHaveAttribute('aria-selected','true');
+  await expect(page.getByRole('button',{name:'End test',exact:true})).toBeEnabled();
+ }
  await expect(page.getByRole('button',{name:'End test',exact:true})).toBeEnabled();
  await page.getByRole('button',{name:'End test',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Submit test',exact:true}).click();
  await expect(page).toHaveURL(/\/results\//);await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();

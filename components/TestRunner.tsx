@@ -116,10 +116,10 @@ export default function TestRunner({
   const [tabs, setTabs] = useState(initialTabSwitches);
   const [saveState, setSaveState] = useState("All answers saved");
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [restored, setReady] = useState(false);
+  const [restoredAttemptId, setRestoredAttemptId] = useState<string|null>(null);
   const [clockReady,setClockReady]=useState(!synchronizeClock);
   const [clockError,setClockError]=useState("");
-  const ready=restored&&clockReady;
+  const ready=restoredAttemptId===attemptId&&clockReady;
   const [raceData,setRaceData]=useState(race);
   const deadline = useRef(0);
   const manualUnlock = useRef(0);
@@ -136,6 +136,7 @@ export default function TestRunner({
   const lastAutoSubmit = useRef(-Infinity);
   useEffect(()=>{
     if(!synchronizeClock)return;
+    setClockReady(false);
     let active=true,syncing=false;
     const sync=async()=>{
       if(syncing||submitted.current)return;
@@ -161,7 +162,7 @@ export default function TestRunner({
     return()=>controller.abort();
   },[attemptId,loadRace]);
   const storageKey = `testking:progress:v1:${attemptId}`;
-  const restoredAttempt = useRef<string | null>(null);
+  const restoredBackup = useRef<string|null>(null);
   const queue = useRef<ProgressQueue | null>(null);
   if (!queue.current) {
     queue.current = new ProgressQueue(
@@ -377,8 +378,8 @@ export default function TestRunner({
   useEffect(() => {
     // Clock actions can refresh the server props. Resume this attempt once;
     // replaying its backup would move the student back into an expired part.
-    if(restoredAttempt.current===storageKey)return;
-    restoredAttempt.current=storageKey;
+    if(restoredBackup.current===storageKey){setRestoredAttemptId(attemptId);return;}
+    restoredBackup.current=storageKey;
     if(!synchronizeClock)deadline.current = performance.now() + remainingSeconds * 1000;
     manualUnlock.current = performance.now() + submitInSeconds * 1000;
     try {
@@ -424,8 +425,12 @@ export default function TestRunner({
     } catch {
       /* Invalid backups do not prevent loading server progress. */
     }
-    setReady(true);
+    // Keep the completion marker and readiness in the same React state update.
+    // The backup guard must also mark readiness when React replays this effect.
+    setRestoredAttemptId(attemptId);
   }, [
+    attemptId,
+    restoredAttemptId,
     remainingSeconds,
     submitInSeconds,
     storageKey,
