@@ -58,7 +58,6 @@ test('all ten original XAT banks create mocks and complete save, clear, review a
   if(await button.isVisible())await button.click();else await page.locator('.mock-format-mobile select').selectOption(kind);
   await expect(page.getByText(count+' matching papers',{exact:true})).toBeVisible();
  }
- if(await page.getByRole('button',{name:'Open menu'}).isVisible())await page.getByRole('button',{name:'Open menu'}).click();
  await page.getByRole('button',{name:'Sign out',exact:true}).click();
  await login(page);
  for(const bank of originalBanks){
