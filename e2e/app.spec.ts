@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import {readFileSync} from 'node:fs';
+const originalBanks=JSON.parse(readFileSync('data/xat-practice/manifest.json','utf8')).banks.map((bank:any)=>({...bank,key:bank.id,file_name:bank.file.split('/').at(-1)}));
 
 const fixture='http://127.0.0.1:54329';
 test.beforeEach(async({page,request})=>{
@@ -35,6 +37,71 @@ async function begin(page:Page,slug='snap-mock-1'){
   await expect(page).toHaveURL(/\/exam\/take\//);
   await expect(page.getByRole('region',{name:'Current question'})).toBeVisible();
 }
+
+test('all ten original XAT banks create mocks and complete save, clear, review and result workflows',async({page,request})=>{
+ test.setTimeout(240000);
+ await request.post(fixture+'/__fixture/original-banks');
+ await login(page,true);await page.goto('/admin/question-banks');
+ for(const bank of originalBanks){
+  const row=page.getByRole('row').filter({hasText:bank.file_name});
+  await row.getByRole('button',{name:'Create mock',exact:true}).click();
+  await row.locator('[name=test_name]').fill('Original XAT '+bank.key);
+  await row.locator('[name=test_slug]').fill('xat-original-'+bank.key.toLowerCase());
+  await row.locator('[name=duration_minutes]').fill(String(bank.duration_minutes));
+  await row.getByRole('button',{name:'Generate mock from these questions',exact:true}).click();
+  await expect(row).toContainText('Mock created');
+ }
+ await page.goto('/xat-mock-test');
+ const formats=page.getByRole('group',{name:'Practice format'});
+ for(const [name,count]of [['Sectional',4],['Daily practice',5]] as const){
+  await formats.getByRole('button',{name:new RegExp('^'+name+':')}).click();
+  await expect(page.getByText(count+' matching papers',{exact:true})).toBeVisible();
+ }
+ await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ await login(page);
+ for(const bank of originalBanks){
+  await page.goto('/tests/xat-original-'+bank.key.toLowerCase());
+  if(bank.key!=='F')await expect(page.getByText('There is no unanswered-question penalty in this short practice paper.')).toBeVisible();
+  await begin(page,'xat-original-'+bank.key.toLowerCase());
+  const current=page.getByRole('region',{name:'Current question'});
+  await expect(current.locator('.opt')).toHaveCount(5);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+  await current.locator('.opt').nth(4).click();
+  await expect(current.locator('.opt').nth(4)).toHaveClass(/is-draft/);
+  await page.getByRole('button',{name:'Save & next',exact:true}).click();
+  await page.getByRole('button',{name:'Previous',exact:true}).click();
+  await expect(current.locator('.opt').nth(4)).toHaveClass(/is-on/);
+  await page.getByRole('button',{name:'Clear response',exact:true}).click();
+  await expect(current.locator('.is-on')).toHaveCount(0);
+  await current.locator('.opt').nth(4).click();
+  await page.getByRole('button',{name:'Mark for review & next',exact:true}).click();
+  await expect(page.locator('[aria-label^="Question 1,"]')).toHaveClass(/st-am/);
+  await page.reload();await expect(current).toBeVisible();
+  if(bank.key==='F'){
+   await expect(page.getByRole('tab',{name:/General Knowledge/})).toBeDisabled();
+   await request.post(fixture+'/__fixture/part-two');await page.reload();
+   await expect(page.getByRole('tab',{name:/General Knowledge/})).toHaveAttribute('aria-selected','true');
+   await expect(page.getByRole('tab',{name:/Verbal Ability/})).toBeDisabled();
+   await current.locator('.opt').nth(4).click();await page.getByRole('button',{name:'Save & next',exact:true}).click();
+  }
+  await page.getByRole('button',{name:'End test',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Submit test',exact:true}).click();
+  await expect(page).toHaveURL(/\/results\//);
+  await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
+  if(bank.key==='SG'||bank.key==='D5'){
+   await expect(page.getByText(/GK score/)).toBeVisible();
+   await expect(page.getByText(/Part 1 score/)).toHaveCount(0);
+  }
+  await expect(page.locator('#solutions .rev-grid button')).toHaveCount(bank.question_count);
+  const stored=await(await request.get(fixture+'/__fixture/state')).json();
+  const attempt=stored.attempts[0];
+  expect(attempt.status).toBe('submitted');expect(attempt.total_questions).toBe(bank.question_count);
+  expect(stored.answers[attempt.id].filter((q:any)=>q.selected_index!==null).length).toBe(bank.key==='F'?2:1);
+  expect(attempt.score_breakdown.maximum).toBe(bank.key==='F'?75:bank.question_count);
+  await page.reload();await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
+ }
+ await page.goto('/dashboard');await expect(page.getByRole('table').locator('tbody > tr')).toHaveCount(10);
+});
 test('guest navigation and search work on desktop and mobile',async({page})=>{
   await page.goto('/snap-mock-test');
   if(await page.getByRole('button',{name:'Open menu'}).isVisible())await page.getByRole('button',{name:'Open menu'}).click();

@@ -20,7 +20,8 @@ export default async function ExamSeries({
   const tests = await getTestsForExam(exam.id);
   // Private progress must never hold up the public paper list or enter its cache.
   const progress = exam.status === "live" ? getAttemptsForUser(tests.map(test=>test.id)).catch(() => null) : undefined;
-  const first = tests.find((t) => t.status === "live");
+  const first = tests.find(t=>t.status==="live"&&t.kind==="full"&&t.total_questions===exam.total_questions)
+    ?? tests.find(t=>t.status==="live"&&t.kind==="full");
   const sections = first ? await getSections(first.id) : [];
   return (
     <div className="wrap page">
@@ -58,7 +59,7 @@ export default async function ExamSeries({
         <section className="block">
           <h2>The section blueprint</h2>
           <p className="lead">
-            {exam.total_questions} questions, {exam.duration_minutes} minutes.
+            {first?.total_questions} questions, {first?.duration_minutes} minutes.
           </p>
           <ExamPattern sections={sections} />
         </section>

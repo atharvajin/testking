@@ -2,7 +2,7 @@
 
 Work on dev only. The first collection contains one full-length paper, four single-section papers and five daily sets, with 225 distinct original AI-assisted questions. They are review drafts, not official XAT papers, independently commissioned expert material or previously administered questions.
 
-All ten files were uploaded through dev Admin on 18 December 2026. A read-only database check confirmed 225 parsed rows, 225 five-option questions, 225 explanations and exactly one copy of each bank. None has been used to publish a student-facing mock.
+All ten files were uploaded through dev Admin on 18 December 2026. A read-only database check confirmed 225 parsed rows, 225 five-option questions, 225 explanations and exactly one copy of each bank. The user subsequently explicitly approved creating all ten mocks in the shared live catalogue, acknowledging that dev and main share this data. All ten now show **Mock created** in Admin. See [mock workflow and timings](xat-original-mock-workflow.md). Independent subject-expert review remains pending.
 
 | Bank | Questions | Suggested duration when creating a mock |
 | --- | ---: | ---: |
@@ -17,7 +17,7 @@ All ten files were uploaded through dev Admin on 18 December 2026. A read-only d
 | Daily Mixed 04 | 10 | 20 minutes |
 | Daily GK 05 | 10 | 5 minutes |
 
-The upload saves the exam, category, difficulty and questions. Short-paper durations above are suggestions in the manifest, **not saved mock settings**: enter them in Create mock if using those timings. The existing form defaults short papers to 20 minutes. The full-length form infers the 2027 pattern and 180 minutes from the file name and category. GK retains its separate XAT scoring rules.
+The upload saves the exam, category, difficulty and questions. The table's durations were explicitly entered when creating these mocks; the upload alone does not store mock timing. The existing form defaults future short papers to 20 minutes. The full-length form infers the 2027 pattern and 180 minutes from the file name and category. GK retains its separate XAT scoring rules.
 
 The full-length GK section has eight static and twelve dated current-affairs questions. Source links for all fifty GK questions are preserved in the CSVs and answer audit. Questions about earlier events specify the year; the corpus is not a comprehensive current-affairs syllabus.
 

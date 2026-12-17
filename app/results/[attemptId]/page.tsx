@@ -201,7 +201,7 @@ export default async function ResultsPage({
         </div>
       </header>
 
-      {content.exam_rules && attempt.score_breakdown && <p className="notice">XAT {content.exam_rules.year}: Part 1 score {attempt.score} / {mockScoreMaximum(attempt)}. GK: {attempt.score_breakdown.gk_score} / {attempt.score_breakdown.gk_total}, reported separately. Unanswered-question penalty: {attempt.score_breakdown.skip_penalty} marks.</p>}
+      {content.exam_rules && attempt.score_breakdown && <p className="notice">{content.exam_rules.part1_seconds===0 ? <>XAT {content.exam_rules.year}: GK score {attempt.score_breakdown.gk_score} / {attempt.score_breakdown.gk_total}. No negative marking or unanswered-question penalty.</> : <>XAT {content.exam_rules.year}: Part 1 score {attempt.score} / {mockScoreMaximum(attempt)}.{attempt.score_breakdown.gk_total>0 && <> GK: {attempt.score_breakdown.gk_score} / {attempt.score_breakdown.gk_total}, reported separately.</>} Unanswered-question penalty: {attempt.score_breakdown.skip_penalty} marks.</>}</p>}
       <div className="res-summary">
         <ScoreCard
           score={Number(attempt.score ?? 0)}
