@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "origin": "Original AI-assisted ILoveMocks practice drafts; not official XAT questions",
+  "content_review": "Automated integrity and answer checks plus author review; independent subject-expert QA pending",
+  "difficulty_review": "Deferred by user; medium is an unrated storage default",
+  "banks": [
+    {
+      "id": "F",
+      "file": "banks/XAT-2027-Original-Full-Length-01.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "full_length",
+      "question_count": 95,
+      "duration_minutes": 180,
+      "section_counts": {
+        "VALR": 26,
+        "DM": 21,
+        "QADI": 28,
+        "GK": 20
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "ceb620da4ade3a5d3f1e8936ccb42057cf12241b28065b36e790ce7b96126e58"
+    },
+    {
+      "id": "SV",
+      "file": "banks/XAT-2027-Original-Sectional-VALR-01.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 35,
+      "section_counts": {
+        "VALR": 20
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "bf37d301f28f3a1f0cdc08ae4a8b052adffe27ab302b04596bb721bf2f8c39d7"
+    },
+    {
+      "id": "SD",
+      "file": "banks/XAT-2027-Original-Sectional-DM-01.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 40,
+      "section_counts": {
+        "DM": 20
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "c72b4340a1657126db023358963e13a17c8d1ac1c862e07562de168483df119b"
+    },
+    {
+      "id": "SQ",
+      "file": "banks/XAT-2027-Original-Sectional-QADI-01.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 40,
+      "section_counts": {
+        "QADI": 20
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "13350924e6dbbc2e891cb2057aef7d3a838fea92fc1a8ee7e64072c42a5a0a97"
+    },
+    {
+      "id": "SG",
+      "file": "banks/XAT-2027-Original-Sectional-GK-01.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 10,
+      "section_counts": {
+        "GK": 20
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "5a84c8b2ece7a6344aeb9eebb701649f164da9b7ce3715c584472b5d160742fc"
+    },
+    {
+      "id": "D1",
+      "file": "banks/XAT-2027-Original-Daily-Quant-01.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 20,
+      "section_counts": {
+        "QADI": 10
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "b1a0958acf948dc03d6384b51b5a34dfc0476448378ce90ccc047818da201476"
+    },
+    {
+      "id": "D2",
+      "file": "banks/XAT-2027-Original-Daily-Verbal-02.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 15,
+      "section_counts": {
+        "VALR": 10
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "13cbe84ac602a7e7f5b38b9ea9938e499416c09f1cc23c4b58a1da574d59cbc4"
+    },
+    {
+      "id": "D3",
+      "file": "banks/XAT-2027-Original-Daily-Decisions-03.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 20,
+      "section_counts": {
+        "DM": 10
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "43969ed09d8f253a1564ca8222d0bb4be488df5b5506a37bd27583c1f1a36d21"
+    },
+    {
+      "id": "D4",
+      "file": "banks/XAT-2027-Original-Daily-Mixed-04.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 20,
+      "section_counts": {
+        "VALR": 3,
+        "DM": 3,
+        "QADI": 4
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "a1e4fb65b899924fd93e882ffa7a2149a0d6e85af6fa0ab6620530a72e0a74f5"
+    },
+    {
+      "id": "D5",
+      "file": "banks/XAT-2027-Original-Daily-GK-05.csv",
+      "exam_slug": "xat",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 5,
+      "section_counts": {
+        "GK": 10
+      },
+      "difficulty": "medium",
+      "difficulty_status": "unrated default; review deferred",
+      "status": "draft; not student-published",
+      "sha256": "500c682f96e142c3fcb6912ed961ba336deb4df99f04ceee7b7874b0fabe39ed"
+    }
+  ]
+}
