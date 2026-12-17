@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState, useState } from "react";
 import { DIFFICULTIES, MOCK_TYPES } from "@/lib/mock-types";
 import { createMockFromQuestionBank } from "@/lib/question-bank-actions";
 import type { QuestionBankFile } from "@/lib/admin-types";
@@ -12,13 +11,13 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
   const [open, setOpen] = useState(false);
   const [patternYear,setPatternYear]=useState(()=>{const year=Number(bank.file_name.match(/\b(202[0-7])\b/)?.[1]);return xatEdition(year)?year:2027;});
   const edition=xatEdition(patternYear)!;
-  const router=useRouter();
   const [state, generate, generating] = useActionState(
     async (_prev: { ok: boolean; error?: string; message?: string } | null, formData: FormData) =>
       createMockFromQuestionBank(formData),
     null,
   );
-  useEffect(()=>{if(state?.ok)router.refresh();},[state,router]);
+  // The server action revalidates this page and returns its updated RSC payload.
+  // A second refresh here can race the next bank's publication transition.
 
   const slugify = (value: string) =>
     value
