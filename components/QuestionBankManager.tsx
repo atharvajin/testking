@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   uploadQuestionBankFile,
 } from "@/lib/question-bank-actions";
@@ -30,7 +31,9 @@ function Status({ bank }: { bank: QuestionBankFile }) {
 }
 
 function BankRow({ bank }: { bank: QuestionBankFile }) {
-  return <li className="qb-row"><div className="qb-main"><b>{bank.file_name}</b><Status bank={bank}/><span>{(bank.exam_slug??"snap").toUpperCase()}</span></div><CreateMockFromBank bank={bank}/><ArchiveBankButton bankId={bank.id}/></li>;
+  const [createdId,setCreatedId]=useState<string|null>(null);
+  const current:QuestionBankFile=createdId?{...bank,status:'imported',imported_test_id:createdId}:bank;
+  return <li className="qb-row"><div className="qb-main"><b>{bank.file_name}</b><Status bank={current}/><span>{(bank.exam_slug??"snap").toUpperCase()}</span></div>{current.status==='imported'?<Link className="btn btn-quiet btn-sm" href="/exams">View in Exams</Link>:<CreateMockFromBank bank={current} onCreated={setCreatedId}/>}<ArchiveBankButton bankId={bank.id}/></li>;
 }
 
 export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: { banks: QuestionBankFile[];uploadOnly?:boolean;afterUploadHref?:string }) {

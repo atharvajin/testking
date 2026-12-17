@@ -1,17 +1,15 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { DIFFICULTIES, MOCK_TYPES } from "@/lib/mock-types";
 import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
 import { UUID } from "@/lib/exam";
 import {XAT_EDITIONS,xatEdition} from "@/lib/exam-profiles";
 
-export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
+export function CreateMockFromBank({ bank,onCreated }: { bank: QuestionBankFile;onCreated?:(testId:string)=>void }) {
   const [open, setOpen] = useState(false);
   const [patternYear,setPatternYear]=useState(()=>{const year=Number(bank.file_name.match(/\b(202[0-7])\b/)?.[1]);return xatEdition(year)?year:2027;});
   const edition=xatEdition(patternYear)!;
-  const router=useRouter();
   const [state,setState]=useState<AdminActionResult|null>(null);
   const [generating,setGenerating]=useState(false);
   const busy=useRef(false);
@@ -23,8 +21,8 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
       const response=await fetch('/api/admin/question-banks/publish',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(details),signal:AbortSignal.timeout(30000)});
       const result=await response.json() as AdminActionResult;
       setState(result);
-      // JSON confirmation is independent of the optional background RSC refresh.
-      if(result.ok)router.refresh();
+      // Update this bank only. A background refresh can cancel the admin's next navigation.
+      if(result.ok&&result.testId)onCreated?.(result.testId);
     }catch{setState({ok:false,error:'Could not confirm publication. Refresh this page before trying again.'});}
     finally{busy.current=false;setGenerating(false);}
   }

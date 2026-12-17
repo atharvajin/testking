@@ -8,6 +8,7 @@ test('successful uploads return from later bank pages to the newest records once
   const effects=[],calls=[],state={ok};const exports={};
   const jsx=(type,props)=>({type,props});
   const modules={react:{useActionState:()=>[state,()=>{},false],useState:v=>[v,()=>{}],useRef:current=>({current}),useEffect:fn=>effects.push(fn)},'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/navigation':{useRouter:()=>({refresh:()=>calls.push(['refresh'])})},'@/lib/question-bank-actions':{},'@/lib/mock-types':{DIFFICULTIES:['easy','medium','hard']},'@/components/CreateMockFromBank':{},'@/components/ArchiveBankButton':{}};
+  modules['next/link']={};
   const {outputText}=ts.transpileModule(readFileSync(new URL('../components/QuestionBankManager.tsx',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}});
   runInNewContext(outputText,{exports,window:{location:{replace:href=>calls.push(['replace',href])}},require:name=>{if(!(name in modules))throw Error(name);return modules[name];}});
   exports.QuestionBankManager({banks:[],uploadOnly:true,afterUploadHref});effects.forEach(fn=>fn());effects.forEach(fn=>fn());

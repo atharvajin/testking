@@ -4,8 +4,7 @@ import { getQuestionBankPage } from "@/lib/question-bank-data";
 import Pagination from "@/components/Pagination";
 import { pageCount } from "@/lib/pagination";
 import { QuestionBankManager } from "@/components/QuestionBankManager";
-import { ArchiveBankButton } from "@/components/ArchiveBankButton";
-import { CreateMockFromBank } from "@/components/CreateMockFromBank";
+import QuestionBankTableRow from "@/components/QuestionBankTableRow";
 import Link from "next/link";
 import StudioIcon from "@/components/StudioIcon";
 
@@ -198,34 +197,7 @@ export default async function QuestionBanksPage({searchParams}:{searchParams:Pro
                 </thead>
                 <tbody>
                   {banks.map((bank) => (
-                    <tr key={bank.id}>
-                      <td data-label="File">
-                        <b>{bank.file_name}</b>
-                        {bank.parse_error && <span className="qb-error">{bank.parse_error}</span>}
-                      </td>
-                      <td data-label="Mock type">
-                        {bank.mock_type ? (
-                          <span>{bank.mock_type.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())}</span>
-                        ) : (
-                          <span className="muted small">—</span>
-                        )}
-                      </td>
-                      <td data-label="Difficulty">{bank.difficulty??"medium"}</td>
-                      <td data-label="Questions">{bank.question_count}</td>
-                      <td data-label="Status">
-                        <span className={"status " + (bank.status === "imported" ? "live" : bank.status === "failed" ? "blocked" : "soon")}>
-                          {bank.archived_at ? "Archived" : bank.status === "imported" ? "Mock created" : bank.status === "failed" ? "Parse failed" : "Ready"}
-                        </span>
-                      </td>
-                      <td data-label="Uploaded">{date(bank.created_at)}</td>
-                      <td data-label="Action">
-                        {bank.status==="imported" && !bank.archived_at && <Link className="btn btn-quiet btn-sm" href="/exams">View in Exams</Link>}
-                        {!bank.archived_at&&<ArchiveBankButton bankId={bank.id} />}
-                        {!bank.archived_at && bank.status === "parsed" && bank.question_count > 0 && (
-                          <CreateMockFromBank bank={bank} />
-                        )}
-                      </td>
-                    </tr>
+                    <QuestionBankTableRow key={bank.id} bank={bank} uploadedLabel={date(bank.created_at)}/>
                   ))}
                 </tbody>
               </table>
