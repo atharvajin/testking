@@ -4,7 +4,7 @@ import QuestionContent from "@/components/QuestionContent";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { xatQuestionAllowed, type XatRules } from "@/lib/exam-profiles";
 import { useRouter } from "next/navigation";
-import { saveProgress, submitAttempt, getAttemptClock } from "@/lib/actions";
+import { saveProgress, submitAttempt } from "@/lib/actions";
 import { secondsLeft, synchronizedDeadline, validProgress, UUID } from "@/lib/exam";
 import { ProgressQueue } from "@/lib/progress";
 import RacePace from "@/components/RacePace";
@@ -142,7 +142,8 @@ export default function TestRunner({
       if(syncing||submitted.current)return;
       syncing=true;const sent=performance.now();
       try{
-        const clock=await getAttemptClock(attemptId);
+        const response=await fetch(`/api/attempts/${attemptId}/clock`,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)});
+        const {clock}=response.ok?await response.json():{clock:null};
         if(!active)return;
         if(!clock)throw new Error("Reconnect to synchronize the exam clock.");
         deadline.current=synchronizedDeadline(clock.serverNow,clock.deadlineAt,sent,performance.now());

@@ -110,9 +110,12 @@ test('mock publication rejects cross-site requests, guests and student accounts'
  expect(crossSite.status()).toBe(403);
  const guest=await request.post(path,{headers:{Origin:'https://localhost:3100'},data:{}});
  expect(guest.status()).toBe(401);
+ const clockPath='/api/attempts/99000000-0000-4000-8000-000000009999/clock';
+ expect((await request.get(clockPath)).status()).toBe(403);
  await login(page);
  const student=await page.request.post(path,{headers:{Origin:'https://localhost:3100'},data:{}});
  expect(student.status()).toBe(403);
+ expect((await page.request.get(clockPath)).status()).toBe(403);
 });
 test('guest navigation and search work on desktop and mobile',async({page})=>{
   await page.goto('/snap-mock-test');
