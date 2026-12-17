@@ -53,8 +53,9 @@ test('all ten original XAT banks create mocks and complete save, clear, review a
  }
  await page.goto('/xat-mock-test');
  const formats=page.getByRole('group',{name:'Practice format'});
- for(const [name,count]of [['Sectional',4],['Daily practice',5]] as const){
-  await formats.getByRole('button',{name:new RegExp('^'+name+':')}).click();
+ for(const [name,count,kind]of [['Sectional',4,'sprint'],['Daily practice',5,'daily']] as const){
+  const button=formats.getByRole('button',{name:new RegExp('^'+name+':')});
+  if(await button.isVisible())await button.click();else await page.locator('.mock-format-mobile select').selectOption(kind);
   await expect(page.getByText(count+' matching papers',{exact:true})).toBeVisible();
  }
  await page.getByRole('button',{name:'Sign out',exact:true}).click();
@@ -101,6 +102,17 @@ test('all ten original XAT banks create mocks and complete save, clear, review a
   await page.reload();await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
  }
  await page.goto('/dashboard');await expect(page.getByRole('table').locator('tbody > tr')).toHaveCount(10);
+});
+
+test('mock publication rejects cross-site requests, guests and student accounts',async({page,request})=>{
+ const path='/api/admin/question-banks/publish';
+ const crossSite=await request.post(path,{headers:{Origin:'https://example.invalid'},data:{}});
+ expect(crossSite.status()).toBe(403);
+ const guest=await request.post(path,{headers:{Origin:'https://localhost:3100'},data:{}});
+ expect(guest.status()).toBe(401);
+ await login(page);
+ const student=await page.request.post(path,{headers:{Origin:'https://localhost:3100'},data:{}});
+ expect(student.status()).toBe(403);
 });
 test('guest navigation and search work on desktop and mobile',async({page})=>{
   await page.goto('/snap-mock-test');

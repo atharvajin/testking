@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { DIFFICULTIES, MOCK_TYPES } from "@/lib/mock-types";
-import { createMockFromQuestionBank } from "@/lib/question-bank-actions";
-import type { QuestionBankFile } from "@/lib/admin-types";
+import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
 import { UUID } from "@/lib/exam";
 import {XAT_EDITIONS,xatEdition} from "@/lib/exam-profiles";
 
@@ -11,13 +11,23 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
   const [open, setOpen] = useState(false);
   const [patternYear,setPatternYear]=useState(()=>{const year=Number(bank.file_name.match(/\b(202[0-7])\b/)?.[1]);return xatEdition(year)?year:2027;});
   const edition=xatEdition(patternYear)!;
-  const [state, generate, generating] = useActionState(
-    async (_prev: { ok: boolean; error?: string; message?: string } | null, formData: FormData) =>
-      createMockFromQuestionBank(formData),
-    null,
-  );
-  // The server action revalidates this page and returns its updated RSC payload.
-  // A second refresh here can race the next bank's publication transition.
+  const router=useRouter();
+  const [state,setState]=useState<AdminActionResult|null>(null);
+  const [generating,setGenerating]=useState(false);
+  const busy=useRef(false);
+  async function generate(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();if(busy.current)return;
+    const details=Object.fromEntries(new FormData(event.currentTarget).entries());
+    busy.current=true;setGenerating(true);setState(null);
+    try{
+      const response=await fetch('/api/admin/question-banks/publish',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(details),signal:AbortSignal.timeout(30000)});
+      const result=await response.json() as AdminActionResult;
+      setState(result);
+      // JSON confirmation is independent of the optional background RSC refresh.
+      if(result.ok)router.refresh();
+    }catch{setState({ok:false,error:'Could not confirm publication. Refresh this page before trying again.'});}
+    finally{busy.current=false;setGenerating(false);}
+  }
 
   const slugify = (value: string) =>
     value
@@ -45,13 +55,13 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
         type="button"
         className="btn btn-ghost btn-sm"
         onClick={() => setOpen((v) => !v)}
-        disabled={bank.status !== "parsed" || !bank.question_count}
+        disabled={bank.status !== "parsed" || !bank.question_count || state?.ok===true}
       >
         {bank.status !== "parsed" ? "Parse first" : "Create mock"}
       </button>
 
       {open && bank.status === "parsed" && (
-        <form action={generate} className="qb-form qb-create-form" style={{ marginTop: 10 }}>
+        <form onSubmit={generate} className="qb-form qb-create-form" style={{ marginTop: 10 }}>
           <input type="hidden" name="id" value={bank.id} />
           {isXat && <p className="notice">XAT {patternYear} uses five options. Full-length and PYQ MCQ practice requires VALR 26, DM {edition.counts['decision-making']}, QADI 28 and GK {edition.counts['general-knowledge']}. GK is scored separately. {edition.practiceNote}</p>}
           <div className="qb-form-grid">
@@ -97,12 +107,12 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
             <label>Mock type<select name="mock_type" defaultValue={bank.mock_type??"full_length"}>{MOCK_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
             <label>Paper difficulty<select name="difficulty" defaultValue={bank.difficulty??"medium"}>{DIFFICULTIES.map(value=><option key={value} value={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></label>
           </div>
-          <button className="btn btn-pen" disabled={generating}>
+          <button className="btn btn-pen" disabled={generating||state?.ok===true}>
             {generating ? "Building the mock…" : "Generate mock from these questions"}
           </button>
           {state && (
             <p className={"notice" + (state.ok ? "" : " error")} role="status">
-              {state.ok ? state.message : state.error}
+              {state.ok ? <>Mock created. {state.message}</> : state.error}
             </p>
           )}
         </form>
