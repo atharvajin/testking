@@ -190,6 +190,22 @@ test('correcting upload selections on a later bank page saves once and returns t
  const state=await(await request.get(fixture+'/__fixture/state')).json();expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);expect(state.banks.find((b:any)=>b.file_name==='exam-retry.csv').exam_slug).toBe('snap');
 });
 
+test('slow streamed results hydrate while the shared header is used',async({page,request})=>{
+ test.setTimeout(180000);const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await login(page);await begin(page);
+ await page.getByRole('button',{name:'End test',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Submit test',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();const result=page.url();
+ await request.post(fixture+'/__fixture/render-latency',{data:{ms:350}});
+ for(let i=0;i<6;i++){
+  await page.goto(result,{waitUntil:'commit'});
+  const search=page.getByRole('button',{name:'Search website',exact:true}).first();
+  // The desktop header is interactive while the result segment is still loading.
+  if(await search.isVisible()){await search.click();await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toBeHidden();}
+  await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
+ }
+ expect(errors).toEqual([]);
+});
+
 test('all ten original XAT banks create mocks and complete save, clear, review and result workflows',async({page,request})=>{
  test.setTimeout(240000);
  await request.post(fixture+'/__fixture/original-banks');

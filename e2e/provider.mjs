@@ -49,7 +49,7 @@ const server=createServer(async(req,res)=>{
       return reply({message:'Unsupported fixture auth call'},400);
     }
     const u=principal(req);
-    if(state.renderLatency&&req.method==='GET'&&url.pathname==='/rest/v1/question_banks')await new Promise(resolve=>setTimeout(resolve,state.renderLatency));
+    if(state.renderLatency&&((req.method==='GET'&&['/rest/v1/question_banks','/rest/v1/attempts'].includes(url.pathname))||url.pathname==='/rest/v1/rpc/get_exam_content'))await new Promise(resolve=>setTimeout(resolve,state.renderLatency));
     if(url.pathname.startsWith('/storage/v1/object/question-banks/')){
       if(!u?.email.startsWith('admin'))return reply({message:'Administrator required'},403);
       const path=decodeURIComponent(url.pathname.slice('/storage/v1/object/question-banks/'.length));

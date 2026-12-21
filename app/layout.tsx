@@ -12,6 +12,8 @@ import Footer from "@/components/Footer";
 import HeatmapPreview from "@/components/HeatmapPreview";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import { headers } from "next/headers";
+import { Suspense } from "react";
+import PageLoading from "@/components/PageLoading";
 
 const uiFont = localFont({
   src: "./fonts/plus-jakarta-latin.woff2",
@@ -80,7 +82,12 @@ export default async function RootLayout({
           Skip to content
         </a>
         {header}
-        <main id="main-content" tabIndex={-1}>{children}</main>
+        <main id="main-content" tabIndex={-1}>
+          {/* Keep a stable hydration boundary while the route's streamed loading
+              segment is replaced. The shared shell must not finish hydrating
+              main before that segment's client tree is available. */}
+          <Suspense fallback={<PageLoading/>}>{children}</Suspense>
+        </main>
         {preview ? <HeatmapPreview/> : <><SiteAnalytics /><PerformanceVitals/></>}
         <Footer />
         <BackToTop/>
