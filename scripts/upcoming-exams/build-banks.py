@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'data/upcoming-exams'
 ratings=runpy.run_path(str(Path(__file__).parent/'difficulty.py'))
-TARGETS = {'LR':196,'AR':43,'IE':50,'MATH':52,'ENG':52,'QUANT':122,'VERBAL':122,'GK':103}
+TARGETS = {'LR':196,'AR':43,'IE':50,'MATH':52,'ENG':52,'QUANT':107,'DI':15,'VERBAL':122,'GK':103}
 POOL = {name: [] for name in TARGETS}
 def normalized(text):
     return re.sub(r'\s+',' ',unicodedata.normalize('NFKC',text).casefold()).strip()
@@ -102,7 +102,11 @@ def take(pool, count):
 def write_bank(*args):
     plans.append(list(args))
 for slug, name, year, minutes, options, correct_mark, wrong_mark, sections in DEFS:
-    full = [(section, record) for section,pool,count in sections for record in take(pool,count)]
+    full=[]
+    for section,pool,count in sections:
+        di_count=(5 if slug=='cmat' else 10) if pool=='QUANT' else 0
+        full.extend((section,record) for record in take(pool,count-di_count))
+        if di_count:full.extend((section,record) for record in take('DI',di_count))
     write_bank(slug, name, year, options, correct_mark, wrong_mark, 'full_length', 'full-length-1', minutes, full)
     for section,pool,count in sections:
         # Sectional timing is a practice choice, not an official separate paper.

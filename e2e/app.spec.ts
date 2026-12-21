@@ -46,7 +46,7 @@ test('new exam guides contain server-rendered content and hydrate with their CSP
   const response=await page.goto('/'+slug+'-'+kind);expect(response?.status()).toBe(200);
   expect(await response!.text()).toContain(kind==='exam-pattern'?'Paper structure':'preparation checklist');
   await expect(page.locator('h1')).toHaveCount(1);
-  expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>el.nonce.length)).toBeGreaterThan(10);
+  expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>(el.nonce??'').length)).toBeGreaterThan(10);
   await page.getByRole('button',{name:'Search website',exact:true}).first().click();
   await expect(page.getByRole('dialog',{name:'Search iLoveMocks'})).toBeVisible();await page.keyboard.press('Escape');
  }
@@ -94,7 +94,7 @@ test('upcoming exam Admin publication, private downloads, filters and saved resu
   }
   await page.goto('/'+slug+'-exam-pattern');await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.getByRole('heading',{name:'Paper structure'})).toBeVisible();
-  expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>el.nonce.length)).toBeGreaterThan(10);
+  expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>(el.nonce??'').length)).toBeGreaterThan(10);
  }
  await page.getByRole('button',{name:'Sign out',exact:true}).click();await login(page);
  expect((await page.request.get('/api/admin/practice-library/'+first.key)).status()).toBe(403);

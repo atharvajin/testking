@@ -115,6 +115,24 @@ test('174 Quant and Elementary Math answers independently satisfy their problem 
    case 'Grid rectangles':{let count=0;for(let x=0;x<a[0];x++)for(let xx=x+1;xx<=a[0];xx++)for(let y=0;y<a[1];y++)for(let yy=y+1;yy<=a[1];yy++)count++;expected=count;break;}
    case 'Revenue and profit':expected=a[0]*a[1]-a[2];break;
    case 'Cuboid surface area':expected=a[0]*a[1]*2+a[1]*a[2]*2+a[0]*a[2]*2;break;
+   case 'Data interpretation':{
+    const sum=col=>a.rows.reduce((n,row)=>n+row[col],0),income=()=>a.rows.reduce((n,row)=>n+row[a.quantity]*row[a.price],0);
+    if(a.operation==='column-total')expected=sum(a.column);
+    else if(a.operation==='growth-percent')expected=(sum(a.end)-sum(a.start))/sum(a.start)*100;
+    else if(a.operation==='revenue')expected=income();
+    else if(a.operation==='row-revenue-difference')expected=a.rows[a.first][a.quantity]*a.rows[a.first][a.price]-a.rows[a.second][a.quantity]*a.rows[a.second][a.price];
+    else if(a.operation==='weighted-price')expected=income()/sum(a.quantity);
+    else if(a.operation==='column-difference')expected=sum(a.first)-sum(a.second);
+    else if(a.operation==='column-ratio-percent')expected=sum(a.numerator)/sum(a.denominator)*100;
+    else if(a.operation==='cell-ratio')expected=a.rows[a.first[0]][a.first[1]]/a.rows[a.second[0]][a.second[1]];
+    else if(a.operation==='target-gap')expected=sum(a.denominator)*a.target[0]/a.target[1]-sum(a.numerator);
+    else if(a.operation==='fare-revenue')expected=sum(0)*a.fares[0]+sum(1)*a.fares[1];
+    else if(a.operation==='average-fare')expected=(sum(0)*a.fares[0]+sum(1)*a.fares[1])/(sum(0)+sum(1));
+    else if(a.operation==='fare-discount')expected=sum(a.column)*a.fare*a.discount[0]/a.discount[1];
+    else if(a.operation==='passenger-percentage')expected=sum(a.column)/(sum(0)+sum(1))*100;
+    else assert.fail(a.operation);
+    break;
+   }
    default:assert.fail(family);
   }assert.ok(Math.abs(n/d-expected)<1e-7,record.question);
  }assert.equal(checked,154);

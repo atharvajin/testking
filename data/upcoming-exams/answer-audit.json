@@ -1,4 +1,56 @@
 {
+  "ILM-ORG-6b78cf4915a81b7f": {
+    "answer": "35",
+    "question": "A committee of three is selected from 7 distinct people, with no roles assigned. How many different committees are possible?",
+    "topic": "Combinations",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Combinations",
+      "args": [
+        7,
+        3
+      ],
+      "value": [
+        35,
+        1
+      ]
+    },
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "occurrences": [
+      {
+        "bank": "cmat-full-length-1",
+        "position": 1
+      }
+    ]
+  },
+  "ILM-ORG-17bc8cb37e90f978": {
+    "answer": "149",
+    "question": "Real numbers x and y satisfy x+y=17 and xy=70. Find x²+y².",
+    "topic": "Algebraic identities",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Algebraic identities",
+      "args": [
+        17,
+        70
+      ],
+      "value": [
+        149,
+        1
+      ]
+    },
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "occurrences": [
+      {
+        "bank": "cmat-full-length-1",
+        "position": 2
+      }
+    ]
+  },
   "ILM-ORG-3ce812ed9cec47d0": {
     "answer": "6",
     "question": "What is the remainder when 48^7 is divided by 14?",
@@ -22,7 +74,7 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 1
+        "position": 3
       }
     ]
   },
@@ -48,7 +100,7 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 2
+        "position": 4
       }
     ]
   },
@@ -75,7 +127,7 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 3
+        "position": 5
       }
     ]
   },
@@ -102,7 +154,7 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 4
+        "position": 6
       }
     ]
   },
@@ -130,7 +182,7 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 5
+        "position": 7
       }
     ]
   },
@@ -156,7 +208,7 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 6
+        "position": 8
       }
     ]
   },
@@ -182,7 +234,7 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 7
+        "position": 9
       }
     ]
   },
@@ -209,7 +261,7 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 8
+        "position": 10
       }
     ]
   },
@@ -236,77 +288,25 @@
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
-        "position": 9
-      }
-    ]
-  },
-  "ILM-ORG-967150eef4250219": {
-    "answer": "18/5",
-    "question": "A can finish a job in 6 days and B in 9 days. At constant independent rates, how many days do they take working together?",
-    "topic": "Combined work",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Combined work",
-      "args": [
-        6,
-        9
-      ],
-      "value": [
-        18,
-        5
-      ]
-    },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
-    "occurrences": [
-      {
-        "bank": "cmat-full-length-1",
-        "position": 10
-      }
-    ]
-  },
-  "ILM-ORG-2247419cbde16df4": {
-    "answer": "126/13",
-    "question": "A can finish a job in 18 days and B in 21 days. At constant independent rates, how many days do they take working together?",
-    "topic": "Combined work",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Combined work",
-      "args": [
-        18,
-        21
-      ],
-      "value": [
-        126,
-        13
-      ]
-    },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
-    "occurrences": [
-      {
-        "bank": "cmat-full-length-1",
         "position": 11
       }
     ]
   },
-  "ILM-ORG-59107efebef6b1d4": {
-    "answer": "792",
-    "question": "An arithmetic progression starts at 12 and has common difference 5. Find the sum of its first 16 terms.",
+  "ILM-ORG-bb05d7836e40b8bf": {
+    "answer": "803",
+    "question": "An arithmetic progression starts at 5 and has common difference 3. Find the sum of its first 22 terms.",
     "topic": "Arithmetic progression",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
       "family": "Arithmetic progression",
       "args": [
-        12,
         5,
-        16
+        3,
+        22
       ],
       "value": [
-        792,
+        803,
         1
       ]
     },
@@ -319,21 +319,21 @@
       }
     ]
   },
-  "ILM-ORG-3138b5653550fb4a": {
-    "answer": "1/13",
-    "question": "A bag has 4 red and 9 blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?",
+  "ILM-ORG-353e7f3e641613f9": {
+    "answer": "3/28",
+    "question": "A bag has 3 red and 5 blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?",
     "topic": "Probability without replacement",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
       "family": "Probability without replacement",
       "args": [
-        4,
-        9
+        3,
+        5
       ],
       "value": [
-        1,
-        13
+        3,
+        28
       ]
     },
     "difficulty": "medium",
@@ -345,20 +345,20 @@
       }
     ]
   },
-  "ILM-ORG-f5ed9668ef676c12": {
-    "answer": "220",
-    "question": "A committee of three is selected from 12 distinct people, with no roles assigned. How many different committees are possible?",
+  "ILM-ORG-226b4cc39ee8aff7": {
+    "answer": "120",
+    "question": "A committee of three is selected from 10 distinct people, with no roles assigned. How many different committees are possible?",
     "topic": "Combinations",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
       "family": "Combinations",
       "args": [
-        12,
+        10,
         3
       ],
       "value": [
-        220,
+        120,
         1
       ]
     },
@@ -371,20 +371,20 @@
       }
     ]
   },
-  "ILM-ORG-565ed6b14ec90af6": {
-    "answer": "100",
-    "question": "Real numbers x and y satisfy x+y=14 and xy=48. Find x²+y².",
+  "ILM-ORG-a8fc1fade1b42f40": {
+    "answer": "85",
+    "question": "Real numbers x and y satisfy x+y=13 and xy=42. Find x²+y².",
     "topic": "Algebraic identities",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
       "family": "Algebraic identities",
       "args": [
-        14,
-        48
+        13,
+        42
       ],
       "value": [
-        100,
+        85,
         1
       ]
     },
@@ -397,26 +397,43 @@
       }
     ]
   },
-  "ILM-ORG-28770595d23593b9": {
-    "answer": "0",
-    "question": "What is the remainder when 52^10 is divided by 13?",
-    "topic": "Remainders",
+  "ILM-ORG-5f2ef1b972bd2e08": {
+    "answer": "310",
+    "question": "Use this hypothetical shop table. Columns are April units, May units and price per unit in rupees: notebooks (120,150,50); folders (80,100,70); planners (50,60,100). Prices are unchanged across the two months. Ignore taxes and returns. How many units were sold in May across all three products?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Remainders",
-      "args": [
-        52,
-        10,
-        13
-      ],
+      "family": "Data interpretation",
+      "case": "shop-sales",
+      "args": {
+        "rows": [
+          [
+            120,
+            150,
+            50
+          ],
+          [
+            80,
+            100,
+            70
+          ],
+          [
+            50,
+            60,
+            100
+          ]
+        ],
+        "operation": "column-total",
+        "column": 1
+      },
       "value": [
-        0,
+        310,
         1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
@@ -424,25 +441,44 @@
       }
     ]
   },
-  "ILM-ORG-253c68af69801bcf": {
-    "answer": "420/17",
-    "question": "A driver covers the same distance at 21 km/h on the outward trip and 30 km/h on the return. What is the average speed for the complete journey?",
-    "topic": "Equal-distance average speed",
+  "ILM-ORG-a9d016c96b48824f": {
+    "answer": "24",
+    "question": "Use this hypothetical shop table. Columns are April units, May units and price per unit in rupees: notebooks (120,150,50); folders (80,100,70); planners (50,60,100). Prices are unchanged across the two months. Ignore taxes and returns. What was the percentage growth in total units from April to May?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Equal-distance average speed",
-      "args": [
-        21,
-        30
-      ],
+      "family": "Data interpretation",
+      "case": "shop-sales",
+      "args": {
+        "rows": [
+          [
+            120,
+            150,
+            50
+          ],
+          [
+            80,
+            100,
+            70
+          ],
+          [
+            50,
+            60,
+            100
+          ]
+        ],
+        "operation": "growth-percent",
+        "start": 0,
+        "end": 1
+      },
       "value": [
-        420,
-        17
+        24,
+        1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
@@ -450,25 +486,44 @@
       }
     ]
   },
-  "ILM-ORG-cc19cc555e1ba703": {
-    "answer": "11/24",
-    "question": "A bag has 11 red and 5 blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?",
-    "topic": "Probability without replacement",
+  "ILM-ORG-9b89672a3edfece4": {
+    "answer": "20500",
+    "question": "Use this hypothetical shop table. Columns are April units, May units and price per unit in rupees: notebooks (120,150,50); folders (80,100,70); planners (50,60,100). Prices are unchanged across the two months. Ignore taxes and returns. What was the total May revenue in rupees?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Probability without replacement",
-      "args": [
-        11,
-        5
-      ],
+      "family": "Data interpretation",
+      "case": "shop-sales",
+      "args": {
+        "rows": [
+          [
+            120,
+            150,
+            50
+          ],
+          [
+            80,
+            100,
+            70
+          ],
+          [
+            50,
+            60,
+            100
+          ]
+        ],
+        "operation": "revenue",
+        "quantity": 1,
+        "price": 2
+      },
       "value": [
-        11,
-        24
+        20500,
+        1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
@@ -476,25 +531,46 @@
       }
     ]
   },
-  "ILM-ORG-6b78cf4915a81b7f": {
-    "answer": "35",
-    "question": "A committee of three is selected from 7 distinct people, with no roles assigned. How many different committees are possible?",
-    "topic": "Combinations",
+  "ILM-ORG-9fc71fc7abcb1266": {
+    "answer": "1500",
+    "question": "Use this hypothetical shop table. Columns are April units, May units and price per unit in rupees: notebooks (120,150,50); folders (80,100,70); planners (50,60,100). Prices are unchanged across the two months. Ignore taxes and returns. By how many rupees did May notebook revenue exceed May planner revenue?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Combinations",
-      "args": [
-        7,
-        3
-      ],
+      "family": "Data interpretation",
+      "case": "shop-sales",
+      "args": {
+        "rows": [
+          [
+            120,
+            150,
+            50
+          ],
+          [
+            80,
+            100,
+            70
+          ],
+          [
+            50,
+            60,
+            100
+          ]
+        ],
+        "operation": "row-revenue-difference",
+        "first": 0,
+        "second": 2,
+        "quantity": 1,
+        "price": 2
+      },
       "value": [
-        35,
+        1500,
         1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
@@ -502,25 +578,44 @@
       }
     ]
   },
-  "ILM-ORG-17bc8cb37e90f978": {
-    "answer": "149",
-    "question": "Real numbers x and y satisfy x+y=17 and xy=70. Find x²+y².",
-    "topic": "Algebraic identities",
+  "ILM-ORG-f5f8d03a916db8dd": {
+    "answer": "2050/31",
+    "question": "Use this hypothetical shop table. Columns are April units, May units and price per unit in rupees: notebooks (120,150,50); folders (80,100,70); planners (50,60,100). Prices are unchanged across the two months. Ignore taxes and returns. What was the average revenue per unit sold in May, in rupees?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Algebraic identities",
-      "args": [
-        17,
-        70
-      ],
+      "family": "Data interpretation",
+      "case": "shop-sales",
+      "args": {
+        "rows": [
+          [
+            120,
+            150,
+            50
+          ],
+          [
+            80,
+            100,
+            70
+          ],
+          [
+            50,
+            60,
+            100
+          ]
+        ],
+        "operation": "weighted-price",
+        "quantity": 1,
+        "price": 2
+      },
       "value": [
-        149,
-        1
+        2050,
+        31
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "cmat-full-length-1",
@@ -1848,6 +1943,84 @@
       }
     ]
   },
+  "ILM-ORG-4295ebd9c7ddd4ea": {
+    "answer": "41/63",
+    "question": "Calculate 3/7 + 2/9 in simplest form.",
+    "topic": "Fraction addition",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Fraction addition",
+      "args": [
+        "3/7",
+        "2/9"
+      ],
+      "value": [
+        41,
+        63
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "cmat-sectional-qtdi-1",
+        "position": 1
+      }
+    ]
+  },
+  "ILM-ORG-d73fb7ae906e28c2": {
+    "answer": "108/5",
+    "question": "A train 216 m long passes a stationary pole in 10 seconds. What is its speed in metres per second?",
+    "topic": "Passing a pole",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Passing a pole",
+      "args": [
+        216,
+        10
+      ],
+      "value": [
+        108,
+        5
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "cmat-sectional-qtdi-1",
+        "position": 2
+      }
+    ]
+  },
+  "ILM-ORG-130776d6c64814af": {
+    "answer": "163/102",
+    "question": "Calculate 13/17 + 5/6 in simplest form.",
+    "topic": "Fraction addition",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Fraction addition",
+      "args": [
+        "13/17",
+        "5/6"
+      ],
+      "value": [
+        163,
+        102
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "cmat-sectional-qtdi-1",
+        "position": 3
+      }
+    ]
+  },
   "ILM-ORG-67e6f3f2838a25cc": {
     "answer": "231",
     "question": "What is 28% of 825?",
@@ -1870,7 +2043,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 1
+        "position": 4
       }
     ]
   },
@@ -1897,7 +2070,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 2
+        "position": 5
       }
     ]
   },
@@ -1926,7 +2099,59 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 3
+        "position": 6
+      }
+    ]
+  },
+  "ILM-ORG-99c50a96dbebe3b0": {
+    "answer": "35%",
+    "question": "An item costs Rs 440 and is sold for Rs 594. What is the profit percentage on cost?",
+    "topic": "Profit percentage",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Profit percentage",
+      "args": [
+        440,
+        "594"
+      ],
+      "value": [
+        35,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "cmat-sectional-qtdi-1",
+        "position": 7
+      }
+    ]
+  },
+  "ILM-ORG-f99aa4adba5e878f": {
+    "answer": "2345",
+    "question": "A product is marked at Rs 3500. A 33% discount is offered. What is its selling price in rupees?",
+    "topic": "Discount price",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Discount price",
+      "args": [
+        3500,
+        33
+      ],
+      "value": [
+        2345,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "cmat-sectional-qtdi-1",
+        "position": 8
       }
     ]
   },
@@ -1954,59 +2179,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 4
-      }
-    ]
-  },
-  "ILM-ORG-99c50a96dbebe3b0": {
-    "answer": "35%",
-    "question": "An item costs Rs 440 and is sold for Rs 594. What is the profit percentage on cost?",
-    "topic": "Profit percentage",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Profit percentage",
-      "args": [
-        440,
-        "594"
-      ],
-      "value": [
-        35,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "cmat-sectional-qtdi-1",
-        "position": 5
-      }
-    ]
-  },
-  "ILM-ORG-f99aa4adba5e878f": {
-    "answer": "2345",
-    "question": "A product is marked at Rs 3500. A 33% discount is offered. What is its selling price in rupees?",
-    "topic": "Discount price",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Discount price",
-      "args": [
-        3500,
-        33
-      ],
-      "value": [
-        2345,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "cmat-sectional-qtdi-1",
-        "position": 6
+        "position": 9
       }
     ]
   },
@@ -2033,7 +2206,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 7
+        "position": 10
       }
     ]
   },
@@ -2059,25 +2232,25 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 8
+        "position": 11
       }
     ]
   },
-  "ILM-ORG-e3255a1a082800f4": {
-    "answer": "156",
-    "question": "What is 16% of 975?",
-    "topic": "Percentage amount",
+  "ILM-ORG-8130a1e19650def9": {
+    "answer": "20/7%",
+    "question": "A count increases from 420 to 432. What is the percentage increase?",
+    "topic": "Percentage increase",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Percentage amount",
+      "family": "Percentage increase",
       "args": [
-        975,
-        16
+        420,
+        432
       ],
       "value": [
-        156,
-        1
+        20,
+        7
       ]
     },
     "difficulty": "easy",
@@ -2085,7 +2258,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 9
+        "position": 12
       }
     ]
   },
@@ -2111,7 +2284,60 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 10
+        "position": 13
+      }
+    ]
+  },
+  "ILM-ORG-751401ec6e8b2209": {
+    "answer": "70",
+    "question": "A rectangular plot is 29 m long and 6 m wide. What is the length of its boundary in metres?",
+    "topic": "Rectangle perimeter",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Rectangle perimeter",
+      "args": [
+        29,
+        6
+      ],
+      "value": [
+        70,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "cmat-sectional-qtdi-1",
+        "position": 14
+      }
+    ]
+  },
+  "ILM-ORG-7fbeaf8dcedc3107": {
+    "answer": "35",
+    "question": "Solve for x: 5x + 3 = 178.",
+    "topic": "Linear equation",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Linear equation",
+      "args": [
+        5,
+        3,
+        178
+      ],
+      "value": [
+        35,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "cmat-sectional-qtdi-1",
+        "position": 15
       }
     ]
   },
@@ -2137,7 +2363,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 11
+        "position": 16
       }
     ]
   },
@@ -2164,7 +2390,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 12
+        "position": 17
       }
     ]
   },
@@ -2193,7 +2419,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 13
+        "position": 18
       }
     ]
   },
@@ -2219,7 +2445,7 @@
     "occurrences": [
       {
         "bank": "cmat-sectional-qtdi-1",
-        "position": 14
+        "position": 19
       }
     ]
   },
@@ -2237,137 +2463,6 @@
       ],
       "value": [
         1273,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "cmat-sectional-qtdi-1",
-        "position": 15
-      }
-    ]
-  },
-  "ILM-ORG-e19af4b6239b912c": {
-    "answer": "1600",
-    "question": "Calculate simple interest in rupees on Rs 4000 at 5% annually for 8 years.",
-    "topic": "Simple interest",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Simple interest",
-      "args": [
-        4000,
-        5,
-        8
-      ],
-      "value": [
-        1600,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "cmat-sectional-qtdi-1",
-        "position": 16
-      }
-    ]
-  },
-  "ILM-ORG-38f7138cb6d1276d": {
-    "answer": "8",
-    "question": "A vehicle covers 280 km at a constant 35 km/h. How many hours does the journey take?",
-    "topic": "Travel time",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Travel time",
-      "args": [
-        280,
-        35
-      ],
-      "value": [
-        8,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "cmat-sectional-qtdi-1",
-        "position": 17
-      }
-    ]
-  },
-  "ILM-ORG-751401ec6e8b2209": {
-    "answer": "70",
-    "question": "A rectangular plot is 29 m long and 6 m wide. What is the length of its boundary in metres?",
-    "topic": "Rectangle perimeter",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Rectangle perimeter",
-      "args": [
-        29,
-        6
-      ],
-      "value": [
-        70,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "cmat-sectional-qtdi-1",
-        "position": 18
-      }
-    ]
-  },
-  "ILM-ORG-0e9649c94f606511": {
-    "answer": "160",
-    "question": "Find the least common multiple of 32 and 40.",
-    "topic": "LCM",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "LCM",
-      "args": [
-        32,
-        40
-      ],
-      "value": [
-        160,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "cmat-sectional-qtdi-1",
-        "position": 19
-      }
-    ]
-  },
-  "ILM-ORG-7e123b83476c7398": {
-    "answer": "84",
-    "question": "A rectangular plot is 31 m long and 11 m wide. What is the length of its boundary in metres?",
-    "topic": "Rectangle perimeter",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Rectangle perimeter",
-      "args": [
-        31,
-        11
-      ],
-      "value": [
-        84,
         1
       ]
     },
@@ -5061,21 +5156,21 @@
       }
     ]
   },
-  "ILM-ORG-21e8f18b7e6cb726": {
-    "answer": "35",
-    "question": "Solve for x: 11x + 6 = 391.",
-    "topic": "Linear equation",
+  "ILM-ORG-e19af4b6239b912c": {
+    "answer": "1600",
+    "question": "Calculate simple interest in rupees on Rs 4000 at 5% annually for 8 years.",
+    "topic": "Simple interest",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Linear equation",
+      "family": "Simple interest",
       "args": [
-        11,
-        6,
-        391
+        4000,
+        5,
+        8
       ],
       "value": [
-        35,
+        1600,
         1
       ]
     },
@@ -5155,20 +5250,20 @@
       }
     ]
   },
-  "ILM-ORG-36bc1ae3e789b5dc": {
-    "answer": "816",
-    "question": "A triangle has base 136 cm and perpendicular height 12 cm. What is its area in square centimetres?",
-    "topic": "Triangle area",
+  "ILM-ORG-38f7138cb6d1276d": {
+    "answer": "8",
+    "question": "A vehicle covers 280 km at a constant 35 km/h. How many hours does the journey take?",
+    "topic": "Travel time",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Triangle area",
+      "family": "Travel time",
       "args": [
-        136,
-        12
+        280,
+        35
       ],
       "value": [
-        816,
+        8,
         1
       ]
     },
@@ -5246,24 +5341,25 @@
       }
     ]
   },
-  "ILM-ORG-a4b07aaf36d423dd": {
-    "answer": "216",
-    "question": "A cube has edge 6 cm. What is its volume in cubic centimetres?",
-    "topic": "Cube volume",
+  "ILM-ORG-967150eef4250219": {
+    "answer": "18/5",
+    "question": "A can finish a job in 6 days and B in 9 days. At constant independent rates, how many days do they take working together?",
+    "topic": "Combined work",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Cube volume",
+      "family": "Combined work",
       "args": [
-        6
+        6,
+        9
       ],
       "value": [
-        216,
-        1
+        18,
+        5
       ]
     },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
     "occurrences": [
       {
         "bank": "cmat-daily-2",
@@ -5386,25 +5482,26 @@
       }
     ]
   },
-  "ILM-ORG-8130a1e19650def9": {
-    "answer": "20/7%",
-    "question": "A count increases from 420 to 432. What is the percentage increase?",
-    "topic": "Percentage increase",
+  "ILM-ORG-a38a433cc2671d15": {
+    "answer": "8",
+    "question": "What is the remainder when 44^5 is divided by 12?",
+    "topic": "Remainders",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Percentage increase",
+      "family": "Remainders",
       "args": [
-        420,
-        432
+        44,
+        5,
+        12
       ],
       "value": [
-        20,
-        7
+        8,
+        1
       ]
     },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
     "occurrences": [
       {
         "bank": "cmat-daily-2",
@@ -5527,25 +5624,25 @@
       }
     ]
   },
-  "ILM-ORG-d73fb7ae906e28c2": {
-    "answer": "108/5",
-    "question": "A train 216 m long passes a stationary pole in 10 seconds. What is its speed in metres per second?",
-    "topic": "Passing a pole",
+  "ILM-ORG-a6cf744155962953": {
+    "answer": "168/11",
+    "question": "A driver covers the same distance at 12 km/h on the outward trip and 21 km/h on the return. What is the average speed for the complete journey?",
+    "topic": "Equal-distance average speed",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Passing a pole",
+      "family": "Equal-distance average speed",
       "args": [
-        216,
-        10
+        12,
+        21
       ],
       "value": [
-        108,
-        5
+        168,
+        11
       ]
     },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
     "occurrences": [
       {
         "bank": "cmat-daily-3",
@@ -5672,25 +5769,26 @@
       }
     ]
   },
-  "ILM-ORG-170b3bf5edab593d": {
-    "answer": "29/24",
-    "question": "Calculate 5/8 + 7/12 in simplest form.",
-    "topic": "Fraction addition",
+  "ILM-ORG-706e4ee3f97968ed": {
+    "answer": "1640",
+    "question": "Rs 16000 is invested for two years at 5% per year, compounded annually. What is the interest earned in rupees?",
+    "topic": "Compound interest",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Fraction addition",
+      "family": "Compound interest",
       "args": [
-        "5/8",
-        "7/12"
+        16000,
+        5,
+        2
       ],
       "value": [
-        29,
-        24
+        1640,
+        1
       ]
     },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
     "occurrences": [
       {
         "bank": "cmat-daily-3",
@@ -5817,22 +5915,22 @@
       }
     ]
   },
-  "ILM-ORG-75a65e26d5a322b2": {
-    "answer": "828",
-    "question": "An arithmetic progression starts at 12 and has common difference 4. Find the sum of its first 18 terms.",
-    "topic": "Arithmetic progression",
+  "ILM-ORG-c21d86840086f226": {
+    "answer": "18612/5",
+    "question": "A price of Rs 4700 is discounted by 12% and then by 10% on the reduced price. What is the final price in rupees?",
+    "topic": "Successive discounts",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Arithmetic progression",
+      "family": "Successive discounts",
       "args": [
+        4700,
         12,
-        4,
-        18
+        10
       ],
       "value": [
-        828,
-        1
+        18612,
+        5
       ]
     },
     "difficulty": "medium",
@@ -5963,21 +6061,23 @@
       }
     ]
   },
-  "ILM-ORG-345563572f31aeb1": {
-    "answer": "1/3",
-    "question": "A bag has 6 red and 4 blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?",
-    "topic": "Probability without replacement",
+  "ILM-ORG-607cbac11b83da50": {
+    "answer": "366",
+    "question": "In a group of 400 people, 23 study French, 17 study German and 6 study both. How many study neither language?",
+    "topic": "Two-set inclusion-exclusion",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Probability without replacement",
+      "family": "Two-set inclusion-exclusion",
       "args": [
-        6,
-        4
+        400,
+        23,
+        17,
+        6
       ],
       "value": [
-        1,
-        3
+        366,
+        1
       ]
     },
     "difficulty": "medium",
@@ -6109,21 +6209,21 @@
       }
     ]
   },
-  "ILM-ORG-c3abcd70fa5ed898": {
-    "answer": "56",
-    "question": "A committee of three is selected from 8 distinct people, with no roles assigned. How many different committees are possible?",
-    "topic": "Combinations",
+  "ILM-ORG-e8f9a1b524fc9fea": {
+    "answer": "112/5",
+    "question": "A can finish a job in 42 days and B in 48 days. At constant independent rates, how many days do they take working together?",
+    "topic": "Combined work",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Combinations",
+      "family": "Combined work",
       "args": [
-        8,
-        3
+        42,
+        48
       ],
       "value": [
-        56,
-        1
+        112,
+        5
       ]
     },
     "difficulty": "medium",
@@ -6274,20 +6374,21 @@
       }
     ]
   },
-  "ILM-ORG-ed0397a1f7c60ef3": {
-    "answer": "157",
-    "question": "Real numbers x and y satisfy x+y=17 and xy=66. Find x²+y².",
-    "topic": "Algebraic identities",
+  "ILM-ORG-b122891620a71855": {
+    "answer": "1540",
+    "question": "An arithmetic progression starts at 7 and has common difference 6. Find the sum of its first 22 terms.",
+    "topic": "Arithmetic progression",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Algebraic identities",
+      "family": "Arithmetic progression",
       "args": [
-        17,
-        66
+        7,
+        6,
+        22
       ],
       "value": [
-        157,
+        1540,
         1
       ]
     },
@@ -10110,6 +10211,137 @@
       }
     ]
   },
+  "ILM-ORG-831f4038ab5ff3e3": {
+    "answer": "13",
+    "question": "The sum of two siblings’ ages is 30 years and the elder is 4 years older. How old is the younger sibling?",
+    "topic": "Age equations",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Age equations",
+      "args": [
+        30,
+        4
+      ],
+      "value": [
+        13,
+        1
+      ]
+    },
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-full-length-1",
+        "position": 71
+      }
+    ]
+  },
+  "ILM-ORG-75a65e26d5a322b2": {
+    "answer": "828",
+    "question": "An arithmetic progression starts at 12 and has common difference 4. Find the sum of its first 18 terms.",
+    "topic": "Arithmetic progression",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Arithmetic progression",
+      "args": [
+        12,
+        4,
+        18
+      ],
+      "value": [
+        828,
+        1
+      ]
+    },
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-full-length-1",
+        "position": 72
+      }
+    ]
+  },
+  "ILM-ORG-345563572f31aeb1": {
+    "answer": "1/3",
+    "question": "A bag has 6 red and 4 blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?",
+    "topic": "Probability without replacement",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Probability without replacement",
+      "args": [
+        6,
+        4
+      ],
+      "value": [
+        1,
+        3
+      ]
+    },
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-full-length-1",
+        "position": 73
+      }
+    ]
+  },
+  "ILM-ORG-c3abcd70fa5ed898": {
+    "answer": "56",
+    "question": "A committee of three is selected from 8 distinct people, with no roles assigned. How many different committees are possible?",
+    "topic": "Combinations",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Combinations",
+      "args": [
+        8,
+        3
+      ],
+      "value": [
+        56,
+        1
+      ]
+    },
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-full-length-1",
+        "position": 74
+      }
+    ]
+  },
+  "ILM-ORG-ed0397a1f7c60ef3": {
+    "answer": "157",
+    "question": "Real numbers x and y satisfy x+y=17 and xy=66. Find x²+y².",
+    "topic": "Algebraic identities",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Algebraic identities",
+      "args": [
+        17,
+        66
+      ],
+      "value": [
+        157,
+        1
+      ]
+    },
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-full-length-1",
+        "position": 75
+      }
+    ]
+  },
   "ILM-ORG-4b9cc37444b58d1d": {
     "answer": "1",
     "question": "What is the remainder when 34^10 is divided by 11?",
@@ -10133,7 +10365,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 71
+        "position": 76
       }
     ]
   },
@@ -10159,7 +10391,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 72
+        "position": 77
       }
     ]
   },
@@ -10186,35 +10418,33 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 73
+        "position": 78
       }
     ]
   },
-  "ILM-ORG-d6e5a2e23b13e660": {
-    "answer": "212",
-    "question": "A shop sells 20, 44, 62 and 86 units over four weeks. How many units are sold across all four weeks?",
-    "topic": "Table total",
+  "ILM-ORG-9590e87daec0792b": {
+    "answer": "1575",
+    "question": "A rectangular grid has 14 columns and 5 rows of unit squares. How many axis-aligned rectangles, including squares, can be formed?",
+    "topic": "Grid rectangles",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Table total",
+      "family": "Grid rectangles",
       "args": [
-        20,
-        44,
-        62,
-        86
+        14,
+        5
       ],
       "value": [
-        212,
+        1575,
         1
       ]
     },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 74
+        "position": 79
       }
     ]
   },
@@ -10241,7 +10471,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 75
+        "position": 80
       }
     ]
   },
@@ -10269,7 +10499,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 76
+        "position": 81
       }
     ]
   },
@@ -10295,7 +10525,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 77
+        "position": 82
       }
     ]
   },
@@ -10321,7 +10551,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 78
+        "position": 83
       }
     ]
   },
@@ -10348,7 +10578,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 79
+        "position": 84
       }
     ]
   },
@@ -10375,60 +10605,61 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 80
+        "position": 85
       }
     ]
   },
-  "ILM-ORG-aeff4ba15614c9ed": {
-    "answer": "51",
-    "question": "What is 12% of 425?",
-    "topic": "Percentage amount",
+  "ILM-ORG-33769236d66ae5af": {
+    "answer": "620",
+    "question": "A stall sells 50 items at Rs 31 each. Its total cost for those items is Rs 930. What is its profit in rupees?",
+    "topic": "Revenue and profit",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Percentage amount",
+      "family": "Revenue and profit",
       "args": [
-        425,
-        12
+        50,
+        31,
+        930
       ],
       "value": [
-        51,
+        620,
         1
       ]
     },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 81
+        "position": 86
       }
     ]
   },
-  "ILM-ORG-041d6d272a495c2c": {
-    "answer": "160",
-    "question": "A fund of Rs 608 is shared in the ratio 5:14. How many rupees does the smaller share receive?",
-    "topic": "Ratio sharing",
+  "ILM-ORG-942f062f986e0b03": {
+    "answer": "1408",
+    "question": "A closed rectangular box measures 40 cm by 8 cm by 8 cm. What is its total surface area in square centimetres?",
+    "topic": "Cuboid surface area",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Ratio sharing",
+      "family": "Cuboid surface area",
       "args": [
-        608,
-        5,
-        14
+        40,
+        8,
+        8
       ],
       "value": [
-        160,
+        1408,
         1
       ]
     },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "difficulty": "medium",
+    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 82
+        "position": 87
       }
     ]
   },
@@ -10457,7 +10688,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 83
+        "position": 88
       }
     ]
   },
@@ -10483,7 +10714,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 84
+        "position": 89
       }
     ]
   },
@@ -10509,7 +10740,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 85
+        "position": 90
       }
     ]
   },
@@ -10536,7 +10767,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 86
+        "position": 91
       }
     ]
   },
@@ -10562,7 +10793,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 87
+        "position": 92
       }
     ]
   },
@@ -10588,7 +10819,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 88
+        "position": 93
       }
     ]
   },
@@ -10614,7 +10845,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 89
+        "position": 94
       }
     ]
   },
@@ -10640,7 +10871,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 90
+        "position": 95
       }
     ]
   },
@@ -10667,7 +10898,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 91
+        "position": 96
       }
     ]
   },
@@ -10693,7 +10924,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 92
+        "position": 97
       }
     ]
   },
@@ -10718,7 +10949,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 93
+        "position": 98
       }
     ]
   },
@@ -10744,7 +10975,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 94
+        "position": 99
       }
     ]
   },
@@ -10770,161 +11001,52 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
-        "position": 95
-      }
-    ]
-  },
-  "ILM-ORG-9c4f0597710debba": {
-    "answer": "53/45",
-    "question": "Calculate 11/15 + 4/9 in simplest form.",
-    "topic": "Fraction addition",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Fraction addition",
-      "args": [
-        "11/15",
-        "4/9"
-      ],
-      "value": [
-        53,
-        45
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-full-length-1",
-        "position": 96
-      }
-    ]
-  },
-  "ILM-ORG-bb05d7836e40b8bf": {
-    "answer": "803",
-    "question": "An arithmetic progression starts at 5 and has common difference 3. Find the sum of its first 22 terms.",
-    "topic": "Arithmetic progression",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Arithmetic progression",
-      "args": [
-        5,
-        3,
-        22
-      ],
-      "value": [
-        803,
-        1
-      ]
-    },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-full-length-1",
-        "position": 97
-      }
-    ]
-  },
-  "ILM-ORG-353e7f3e641613f9": {
-    "answer": "3/28",
-    "question": "A bag has 3 red and 5 blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?",
-    "topic": "Probability without replacement",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Probability without replacement",
-      "args": [
-        3,
-        5
-      ],
-      "value": [
-        3,
-        28
-      ]
-    },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-full-length-1",
-        "position": 98
-      }
-    ]
-  },
-  "ILM-ORG-226b4cc39ee8aff7": {
-    "answer": "120",
-    "question": "A committee of three is selected from 10 distinct people, with no roles assigned. How many different committees are possible?",
-    "topic": "Combinations",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Combinations",
-      "args": [
-        10,
-        3
-      ],
-      "value": [
-        120,
-        1
-      ]
-    },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-full-length-1",
-        "position": 99
-      }
-    ]
-  },
-  "ILM-ORG-a8fc1fade1b42f40": {
-    "answer": "85",
-    "question": "Real numbers x and y satisfy x+y=13 and xy=42. Find x²+y².",
-    "topic": "Algebraic identities",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Algebraic identities",
-      "args": [
-        13,
-        42
-      ],
-      "value": [
-        85,
-        1
-      ]
-    },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-full-length-1",
         "position": 100
       }
     ]
   },
-  "ILM-ORG-a38a433cc2671d15": {
-    "answer": "8",
-    "question": "What is the remainder when 44^5 is divided by 12?",
-    "topic": "Remainders",
+  "ILM-ORG-e3de913e51b529b6": {
+    "answer": "280",
+    "question": "Use this hypothetical training table. Columns are January enrolment, February enrolment and February completions: Data (60,80,68); Design (50,60,48); Finance (40,50,40); Operations (70,90,74). Every completion belongs to a February enrollee, with each person counted once within a course. What was total February enrolment?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Remainders",
-      "args": [
-        44,
-        5,
-        12
-      ],
+      "family": "Data interpretation",
+      "case": "training-completions",
+      "args": {
+        "rows": [
+          [
+            60,
+            80,
+            68
+          ],
+          [
+            50,
+            60,
+            48
+          ],
+          [
+            40,
+            50,
+            40
+          ],
+          [
+            70,
+            90,
+            74
+          ]
+        ],
+        "operation": "column-total",
+        "column": 1
+      },
       "value": [
-        8,
+        280,
         1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -10932,25 +11054,49 @@
       }
     ]
   },
-  "ILM-ORG-a6cf744155962953": {
-    "answer": "168/11",
-    "question": "A driver covers the same distance at 12 km/h on the outward trip and 21 km/h on the return. What is the average speed for the complete journey?",
-    "topic": "Equal-distance average speed",
+  "ILM-ORG-b1b792b9092dbfdc": {
+    "answer": "50",
+    "question": "Use this hypothetical training table. Columns are January enrolment, February enrolment and February completions: Data (60,80,68); Design (50,60,48); Finance (40,50,40); Operations (70,90,74). Every completion belongs to a February enrollee, with each person counted once within a course. How many February enrollees had not completed their course?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Equal-distance average speed",
-      "args": [
-        12,
-        21
-      ],
+      "family": "Data interpretation",
+      "case": "training-completions",
+      "args": {
+        "rows": [
+          [
+            60,
+            80,
+            68
+          ],
+          [
+            50,
+            60,
+            48
+          ],
+          [
+            40,
+            50,
+            40
+          ],
+          [
+            70,
+            90,
+            74
+          ]
+        ],
+        "operation": "column-difference",
+        "first": 1,
+        "second": 2
+      },
       "value": [
-        168,
-        11
+        50,
+        1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -10958,26 +11104,49 @@
       }
     ]
   },
-  "ILM-ORG-706e4ee3f97968ed": {
-    "answer": "1640",
-    "question": "Rs 16000 is invested for two years at 5% per year, compounded annually. What is the interest earned in rupees?",
-    "topic": "Compound interest",
+  "ILM-ORG-dabd71528e10919e": {
+    "answer": "575/7",
+    "question": "Use this hypothetical training table. Columns are January enrolment, February enrolment and February completions: Data (60,80,68); Design (50,60,48); Finance (40,50,40); Operations (70,90,74). Every completion belongs to a February enrollee, with each person counted once within a course. What percentage of all February enrollees completed their course?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Compound interest",
-      "args": [
-        16000,
-        5,
-        2
-      ],
+      "family": "Data interpretation",
+      "case": "training-completions",
+      "args": {
+        "rows": [
+          [
+            60,
+            80,
+            68
+          ],
+          [
+            50,
+            60,
+            48
+          ],
+          [
+            40,
+            50,
+            40
+          ],
+          [
+            70,
+            90,
+            74
+          ]
+        ],
+        "operation": "column-ratio-percent",
+        "numerator": 2,
+        "denominator": 1
+      },
       "value": [
-        1640,
-        1
+        575,
+        7
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -10985,27 +11154,55 @@
       }
     ]
   },
-  "ILM-ORG-3fc163a8e12ccb0a": {
-    "answer": "268",
-    "question": "A shop sells 24, 56, 78 and 110 units over four weeks. How many units are sold across all four weeks?",
-    "topic": "Table total",
+  "ILM-ORG-d8d0dc4c3b6b89cc": {
+    "answer": "6/5",
+    "question": "Use this hypothetical training table. Columns are January enrolment, February enrolment and February completions: Data (60,80,68); Design (50,60,48); Finance (40,50,40); Operations (70,90,74). Every completion belongs to a February enrollee, with each person counted once within a course. What is the ratio of Design completions to Finance completions, expressed as a fraction?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Table total",
-      "args": [
-        24,
-        56,
-        78,
-        110
-      ],
+      "family": "Data interpretation",
+      "case": "training-completions",
+      "args": {
+        "rows": [
+          [
+            60,
+            80,
+            68
+          ],
+          [
+            50,
+            60,
+            48
+          ],
+          [
+            40,
+            50,
+            40
+          ],
+          [
+            70,
+            90,
+            74
+          ]
+        ],
+        "operation": "cell-ratio",
+        "first": [
+          1,
+          2
+        ],
+        "second": [
+          2,
+          2
+        ]
+      },
       "value": [
-        268,
-        1
+        6,
+        5
       ]
     },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "difficulty": "medium",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -11013,26 +11210,53 @@
       }
     ]
   },
-  "ILM-ORG-c21d86840086f226": {
-    "answer": "18612/5",
-    "question": "A price of Rs 4700 is discounted by 12% and then by 10% on the reduced price. What is the final price in rupees?",
-    "topic": "Successive discounts",
+  "ILM-ORG-3f7e330a4b169844": {
+    "answer": "22",
+    "question": "Use this hypothetical training table. Columns are January enrolment, February enrolment and February completions: Data (60,80,68); Design (50,60,48); Finance (40,50,40); Operations (70,90,74). Every completion belongs to a February enrollee, with each person counted once within a course. How many additional February completions are needed to reach exactly a 90% overall completion rate, without changing enrolment?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Successive discounts",
-      "args": [
-        4700,
-        12,
-        10
-      ],
+      "family": "Data interpretation",
+      "case": "training-completions",
+      "args": {
+        "rows": [
+          [
+            60,
+            80,
+            68
+          ],
+          [
+            50,
+            60,
+            48
+          ],
+          [
+            40,
+            50,
+            40
+          ],
+          [
+            70,
+            90,
+            74
+          ]
+        ],
+        "operation": "target-gap",
+        "denominator": 1,
+        "numerator": 2,
+        "target": [
+          9,
+          10
+        ]
+      },
       "value": [
-        18612,
-        5
+        22,
+        1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -11040,27 +11264,44 @@
       }
     ]
   },
-  "ILM-ORG-607cbac11b83da50": {
-    "answer": "366",
-    "question": "In a group of 400 people, 23 study French, 17 study German and 6 study both. How many study neither language?",
-    "topic": "Two-set inclusion-exclusion",
+  "ILM-ORG-8aa507a34c733653": {
+    "answer": "180",
+    "question": "Use this hypothetical ticket table. Columns are adult tickets and child tickets sold at four counters: North (40,20); East (60,30); South (50,10); West (30,20). An adult ticket costs Rs 30 and a child ticket Rs 15 at every counter. Each ticket represents one passenger. Ignore all other fees. How many adult tickets were sold in total?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Two-set inclusion-exclusion",
-      "args": [
-        400,
-        23,
-        17,
-        6
-      ],
+      "family": "Data interpretation",
+      "case": "ticket-counters",
+      "args": {
+        "rows": [
+          [
+            40,
+            20
+          ],
+          [
+            60,
+            30
+          ],
+          [
+            50,
+            10
+          ],
+          [
+            30,
+            20
+          ]
+        ],
+        "operation": "column-total",
+        "column": 0
+      },
       "value": [
-        366,
+        180,
         1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -11068,25 +11309,47 @@
       }
     ]
   },
-  "ILM-ORG-831f4038ab5ff3e3": {
-    "answer": "13",
-    "question": "The sum of two siblings’ ages is 30 years and the elder is 4 years older. How old is the younger sibling?",
-    "topic": "Age equations",
+  "ILM-ORG-4200f92a258e760a": {
+    "answer": "6600",
+    "question": "Use this hypothetical ticket table. Columns are adult tickets and child tickets sold at four counters: North (40,20); East (60,30); South (50,10); West (30,20). An adult ticket costs Rs 30 and a child ticket Rs 15 at every counter. Each ticket represents one passenger. Ignore all other fees. What was the total ticket revenue in rupees?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Age equations",
-      "args": [
-        30,
-        4
-      ],
+      "family": "Data interpretation",
+      "case": "ticket-counters",
+      "args": {
+        "rows": [
+          [
+            40,
+            20
+          ],
+          [
+            60,
+            30
+          ],
+          [
+            50,
+            10
+          ],
+          [
+            30,
+            20
+          ]
+        ],
+        "operation": "fare-revenue",
+        "fares": [
+          30,
+          15
+        ]
+      },
       "value": [
-        13,
+        6600,
         1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -11094,25 +11357,47 @@
       }
     ]
   },
-  "ILM-ORG-9590e87daec0792b": {
-    "answer": "1575",
-    "question": "A rectangular grid has 14 columns and 5 rows of unit squares. How many axis-aligned rectangles, including squares, can be formed?",
-    "topic": "Grid rectangles",
+  "ILM-ORG-40c9138dea86865a": {
+    "answer": "330/13",
+    "question": "Use this hypothetical ticket table. Columns are adult tickets and child tickets sold at four counters: North (40,20); East (60,30); South (50,10); West (30,20). An adult ticket costs Rs 30 and a child ticket Rs 15 at every counter. Each ticket represents one passenger. Ignore all other fees. What was the average revenue per passenger in rupees?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Grid rectangles",
-      "args": [
-        14,
-        5
-      ],
+      "family": "Data interpretation",
+      "case": "ticket-counters",
+      "args": {
+        "rows": [
+          [
+            40,
+            20
+          ],
+          [
+            60,
+            30
+          ],
+          [
+            50,
+            10
+          ],
+          [
+            30,
+            20
+          ]
+        ],
+        "operation": "average-fare",
+        "fares": [
+          30,
+          15
+        ]
+      },
       "value": [
-        1575,
-        1
+        330,
+        13
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -11120,26 +11405,49 @@
       }
     ]
   },
-  "ILM-ORG-33769236d66ae5af": {
-    "answer": "620",
-    "question": "A stall sells 50 items at Rs 31 each. Its total cost for those items is Rs 930. What is its profit in rupees?",
-    "topic": "Revenue and profit",
+  "ILM-ORG-05f6dbb04c040686": {
+    "answer": "540",
+    "question": "Use this hypothetical ticket table. Columns are adult tickets and child tickets sold at four counters: North (40,20); East (60,30); South (50,10); West (30,20). An adult ticket costs Rs 30 and a child ticket Rs 15 at every counter. Each ticket represents one passenger. Ignore all other fees. With ticket counts unchanged, how many rupees less revenue would be collected if every adult fare were discounted by 10%?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Revenue and profit",
-      "args": [
-        50,
-        31,
-        930
-      ],
+      "family": "Data interpretation",
+      "case": "ticket-counters",
+      "args": {
+        "rows": [
+          [
+            40,
+            20
+          ],
+          [
+            60,
+            30
+          ],
+          [
+            50,
+            10
+          ],
+          [
+            30,
+            20
+          ]
+        ],
+        "operation": "fare-discount",
+        "column": 0,
+        "fare": 30,
+        "discount": [
+          1,
+          10
+        ]
+      },
       "value": [
-        620,
+        540,
         1
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -11147,26 +11455,44 @@
       }
     ]
   },
-  "ILM-ORG-942f062f986e0b03": {
-    "answer": "1408",
-    "question": "A closed rectangular box measures 40 cm by 8 cm by 8 cm. What is its total surface area in square centimetres?",
-    "topic": "Cuboid surface area",
+  "ILM-ORG-1d6969441d73ef5e": {
+    "answer": "400/13",
+    "question": "Use this hypothetical ticket table. Columns are adult tickets and child tickets sold at four counters: North (40,20); East (60,30); South (50,10); West (30,20). An adult ticket costs Rs 30 and a child ticket Rs 15 at every counter. Each ticket represents one passenger. Ignore all other fees. What percentage of all passengers bought child tickets?",
+    "topic": "Data interpretation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Cuboid surface area",
-      "args": [
-        40,
-        8,
-        8
-      ],
+      "family": "Data interpretation",
+      "case": "ticket-counters",
+      "args": {
+        "rows": [
+          [
+            40,
+            20
+          ],
+          [
+            60,
+            30
+          ],
+          [
+            50,
+            10
+          ],
+          [
+            30,
+            20
+          ]
+        ],
+        "operation": "passenger-percentage",
+        "column": 1
+      },
       "value": [
-        1408,
-        1
+        400,
+        13
       ]
     },
     "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty_rationale": "Read a multi-column table and select or combine the relevant figures before calculating.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-full-length-1",
@@ -14177,6 +14503,400 @@
       }
     ]
   },
+  "ILM-ORG-9c4f0597710debba": {
+    "answer": "53/45",
+    "question": "Calculate 11/15 + 4/9 in simplest form.",
+    "topic": "Fraction addition",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Fraction addition",
+      "args": [
+        "11/15",
+        "4/9"
+      ],
+      "value": [
+        53,
+        45
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 1
+      }
+    ]
+  },
+  "ILM-ORG-d1660bc65b66c406": {
+    "answer": "456",
+    "question": "A triangle has base 152 cm and perpendicular height 6 cm. What is its area in square centimetres?",
+    "topic": "Triangle area",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Triangle area",
+      "args": [
+        152,
+        6
+      ],
+      "value": [
+        456,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 2
+      }
+    ]
+  },
+  "ILM-ORG-292478d8bfca20bd": {
+    "answer": "64",
+    "question": "A cube has edge 4 cm. What is its volume in cubic centimetres?",
+    "topic": "Cube volume",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Cube volume",
+      "args": [
+        4
+      ],
+      "value": [
+        64,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 3
+      }
+    ]
+  },
+  "ILM-ORG-7d7220705d70b4d1": {
+    "answer": "35/11%",
+    "question": "A count increases from 440 to 454. What is the percentage increase?",
+    "topic": "Percentage increase",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Percentage increase",
+      "args": [
+        440,
+        454
+      ],
+      "value": [
+        35,
+        11
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 4
+      }
+    ]
+  },
+  "ILM-ORG-da177c2211629acd": {
+    "answer": "264/7",
+    "question": "A train 528 m long passes a stationary pole in 14 seconds. What is its speed in metres per second?",
+    "topic": "Passing a pole",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Passing a pole",
+      "args": [
+        528,
+        14
+      ],
+      "value": [
+        264,
+        7
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 5
+      }
+    ]
+  },
+  "ILM-ORG-0e9649c94f606511": {
+    "answer": "160",
+    "question": "Find the least common multiple of 32 and 40.",
+    "topic": "LCM",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "LCM",
+      "args": [
+        32,
+        40
+      ],
+      "value": [
+        160,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 6
+      }
+    ]
+  },
+  "ILM-ORG-7e123b83476c7398": {
+    "answer": "84",
+    "question": "A rectangular plot is 31 m long and 11 m wide. What is the length of its boundary in metres?",
+    "topic": "Rectangle perimeter",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Rectangle perimeter",
+      "args": [
+        31,
+        11
+      ],
+      "value": [
+        84,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 7
+      }
+    ]
+  },
+  "ILM-ORG-21e8f18b7e6cb726": {
+    "answer": "35",
+    "question": "Solve for x: 11x + 6 = 391.",
+    "topic": "Linear equation",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Linear equation",
+      "args": [
+        11,
+        6,
+        391
+      ],
+      "value": [
+        35,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 8
+      }
+    ]
+  },
+  "ILM-ORG-3fc163a8e12ccb0a": {
+    "answer": "268",
+    "question": "A shop sells 24, 56, 78 and 110 units over four weeks. How many units are sold across all four weeks?",
+    "topic": "Table total",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Table total",
+      "args": [
+        24,
+        56,
+        78,
+        110
+      ],
+      "value": [
+        268,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 9
+      }
+    ]
+  },
+  "ILM-ORG-36bc1ae3e789b5dc": {
+    "answer": "816",
+    "question": "A triangle has base 136 cm and perpendicular height 12 cm. What is its area in square centimetres?",
+    "topic": "Triangle area",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Triangle area",
+      "args": [
+        136,
+        12
+      ],
+      "value": [
+        816,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 10
+      }
+    ]
+  },
+  "ILM-ORG-a4b07aaf36d423dd": {
+    "answer": "216",
+    "question": "A cube has edge 6 cm. What is its volume in cubic centimetres?",
+    "topic": "Cube volume",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Cube volume",
+      "args": [
+        6
+      ],
+      "value": [
+        216,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 11
+      }
+    ]
+  },
+  "ILM-ORG-170b3bf5edab593d": {
+    "answer": "29/24",
+    "question": "Calculate 5/8 + 7/12 in simplest form.",
+    "topic": "Fraction addition",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Fraction addition",
+      "args": [
+        "5/8",
+        "7/12"
+      ],
+      "value": [
+        29,
+        24
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 12
+      }
+    ]
+  },
+  "ILM-ORG-d6e5a2e23b13e660": {
+    "answer": "212",
+    "question": "A shop sells 20, 44, 62 and 86 units over four weeks. How many units are sold across all four weeks?",
+    "topic": "Table total",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Table total",
+      "args": [
+        20,
+        44,
+        62,
+        86
+      ],
+      "value": [
+        212,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 13
+      }
+    ]
+  },
+  "ILM-ORG-aeff4ba15614c9ed": {
+    "answer": "51",
+    "question": "What is 12% of 425?",
+    "topic": "Percentage amount",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Percentage amount",
+      "args": [
+        425,
+        12
+      ],
+      "value": [
+        51,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 14
+      }
+    ]
+  },
+  "ILM-ORG-041d6d272a495c2c": {
+    "answer": "160",
+    "question": "A fund of Rs 608 is shared in the ratio 5:14. How many rupees does the smaller share receive?",
+    "topic": "Ratio sharing",
+    "reference_url": "",
+    "proof": {
+      "kind": "numeric",
+      "family": "Ratio sharing",
+      "args": [
+        608,
+        5,
+        14
+      ],
+      "value": [
+        160,
+        1
+      ]
+    },
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
+    "occurrences": [
+      {
+        "bank": "mah-mba-cet-sectional-qa-1",
+        "position": 15
+      }
+    ]
+  },
   "ILM-ORG-0ee7a638d6af9a80": {
     "answer": "136",
     "question": "What is 32% of 425?",
@@ -14199,7 +14919,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 1
+        "position": 16
       }
     ]
   },
@@ -14226,7 +14946,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 2
+        "position": 17
       }
     ]
   },
@@ -14255,7 +14975,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 3
+        "position": 18
       }
     ]
   },
@@ -14281,7 +15001,7 @@
     "occurrences": [
       {
         "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 4
+        "position": 19
       }
     ]
   },
@@ -14300,397 +15020,6 @@
       "value": [
         3285,
         1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 5
-      }
-    ]
-  },
-  "ILM-ORG-6f9f0ef55cf5c329": {
-    "answer": "324",
-    "question": "Calculate simple interest in rupees on Rs 3600 at 3% annually for 3 years.",
-    "topic": "Simple interest",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Simple interest",
-      "args": [
-        3600,
-        3,
-        3
-      ],
-      "value": [
-        324,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 6
-      }
-    ]
-  },
-  "ILM-ORG-90dabffa240010c7": {
-    "answer": "8",
-    "question": "A vehicle covers 120 km at a constant 15 km/h. How many hours does the journey take?",
-    "topic": "Travel time",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Travel time",
-      "args": [
-        120,
-        15
-      ],
-      "value": [
-        8,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 7
-      }
-    ]
-  },
-  "ILM-ORG-7fbeaf8dcedc3107": {
-    "answer": "35",
-    "question": "Solve for x: 5x + 3 = 178.",
-    "topic": "Linear equation",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Linear equation",
-      "args": [
-        5,
-        3,
-        178
-      ],
-      "value": [
-        35,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 8
-      }
-    ]
-  },
-  "ILM-ORG-d85d25a6dfb1ea6a": {
-    "answer": "495",
-    "question": "Find the least common multiple of 45 and 55.",
-    "topic": "LCM",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "LCM",
-      "args": [
-        45,
-        55
-      ],
-      "value": [
-        495,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 9
-      }
-    ]
-  },
-  "ILM-ORG-9272c51ed3ec0b9b": {
-    "answer": "50",
-    "question": "A rectangular plot is 15 m long and 10 m wide. What is the length of its boundary in metres?",
-    "topic": "Rectangle perimeter",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Rectangle perimeter",
-      "args": [
-        15,
-        10
-      ],
-      "value": [
-        50,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 10
-      }
-    ]
-  },
-  "ILM-ORG-c42e042f8a2cc558": {
-    "answer": "27",
-    "question": "Solve for x: 10x + 6 = 276.",
-    "topic": "Linear equation",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Linear equation",
-      "args": [
-        10,
-        6,
-        276
-      ],
-      "value": [
-        27,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 11
-      }
-    ]
-  },
-  "ILM-ORG-ada484d399ad3bf2": {
-    "answer": "440",
-    "question": "A triangle has base 88 cm and perpendicular height 10 cm. What is its area in square centimetres?",
-    "topic": "Triangle area",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Triangle area",
-      "args": [
-        88,
-        10
-      ],
-      "value": [
-        440,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 12
-      }
-    ]
-  },
-  "ILM-ORG-cc8ec2a565aa7a93": {
-    "answer": "1331",
-    "question": "A cube has edge 11 cm. What is its volume in cubic centimetres?",
-    "topic": "Cube volume",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Cube volume",
-      "args": [
-        11
-      ],
-      "value": [
-        1331,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 13
-      }
-    ]
-  },
-  "ILM-ORG-774a98a7c7da2b8f": {
-    "answer": "55/7%",
-    "question": "A count increases from 280 to 302. What is the percentage increase?",
-    "topic": "Percentage increase",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Percentage increase",
-      "args": [
-        280,
-        302
-      ],
-      "value": [
-        55,
-        7
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 14
-      }
-    ]
-  },
-  "ILM-ORG-17ddde52e75af232": {
-    "answer": "552/13",
-    "question": "A train 552 m long passes a stationary pole in 13 seconds. What is its speed in metres per second?",
-    "topic": "Passing a pole",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Passing a pole",
-      "args": [
-        552,
-        13
-      ],
-      "value": [
-        552,
-        13
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 15
-      }
-    ]
-  },
-  "ILM-ORG-130776d6c64814af": {
-    "answer": "163/102",
-    "question": "Calculate 13/17 + 5/6 in simplest form.",
-    "topic": "Fraction addition",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Fraction addition",
-      "args": [
-        "13/17",
-        "5/6"
-      ],
-      "value": [
-        163,
-        102
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 16
-      }
-    ]
-  },
-  "ILM-ORG-d1660bc65b66c406": {
-    "answer": "456",
-    "question": "A triangle has base 152 cm and perpendicular height 6 cm. What is its area in square centimetres?",
-    "topic": "Triangle area",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Triangle area",
-      "args": [
-        152,
-        6
-      ],
-      "value": [
-        456,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 17
-      }
-    ]
-  },
-  "ILM-ORG-292478d8bfca20bd": {
-    "answer": "64",
-    "question": "A cube has edge 4 cm. What is its volume in cubic centimetres?",
-    "topic": "Cube volume",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Cube volume",
-      "args": [
-        4
-      ],
-      "value": [
-        64,
-        1
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 18
-      }
-    ]
-  },
-  "ILM-ORG-7d7220705d70b4d1": {
-    "answer": "35/11%",
-    "question": "A count increases from 440 to 454. What is the percentage increase?",
-    "topic": "Percentage increase",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Percentage increase",
-      "args": [
-        440,
-        454
-      ],
-      "value": [
-        35,
-        11
-      ]
-    },
-    "difficulty": "easy",
-    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
-    "occurrences": [
-      {
-        "bank": "mah-mba-cet-sectional-qa-1",
-        "position": 19
-      }
-    ]
-  },
-  "ILM-ORG-da177c2211629acd": {
-    "answer": "264/7",
-    "question": "A train 528 m long passes a stationary pole in 14 seconds. What is its speed in metres per second?",
-    "topic": "Passing a pole",
-    "reference_url": "",
-    "proof": {
-      "kind": "numeric",
-      "family": "Passing a pole",
-      "args": [
-        528,
-        14
-      ],
-      "value": [
-        264,
-        7
       ]
     },
     "difficulty": "easy",
@@ -15112,21 +15441,22 @@
       }
     ]
   },
-  "ILM-ORG-4295ebd9c7ddd4ea": {
-    "answer": "41/63",
-    "question": "Calculate 3/7 + 2/9 in simplest form.",
-    "topic": "Fraction addition",
+  "ILM-ORG-6f9f0ef55cf5c329": {
+    "answer": "324",
+    "question": "Calculate simple interest in rupees on Rs 3600 at 3% annually for 3 years.",
+    "topic": "Simple interest",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Fraction addition",
+      "family": "Simple interest",
       "args": [
-        "3/7",
-        "2/9"
+        3600,
+        3,
+        3
       ],
       "value": [
-        41,
-        63
+        324,
+        1
       ]
     },
     "difficulty": "easy",
@@ -15185,21 +15515,20 @@
       }
     ]
   },
-  "ILM-ORG-8bb4b91db3dac6fc": {
-    "answer": "280",
-    "question": "A fund of Rs 875 is shared in the ratio 8:17. How many rupees does the smaller share receive?",
-    "topic": "Ratio sharing",
+  "ILM-ORG-90dabffa240010c7": {
+    "answer": "8",
+    "question": "A vehicle covers 120 km at a constant 15 km/h. How many hours does the journey take?",
+    "topic": "Travel time",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Ratio sharing",
+      "family": "Travel time",
       "args": [
-        875,
-        8,
-        17
+        120,
+        15
       ],
       "value": [
-        280,
+        8,
         1
       ]
     },
@@ -15261,22 +15590,21 @@
       }
     ]
   },
-  "ILM-ORG-57fa967013eee384": {
-    "answer": "11124/5",
-    "question": "Rs 18000 is invested for two years at 6% per year, compounded annually. What is the interest earned in rupees?",
-    "topic": "Compound interest",
+  "ILM-ORG-2247419cbde16df4": {
+    "answer": "126/13",
+    "question": "A can finish a job in 18 days and B in 21 days. At constant independent rates, how many days do they take working together?",
+    "topic": "Combined work",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Compound interest",
+      "family": "Combined work",
       "args": [
-        18000,
-        6,
-        2
+        18,
+        21
       ],
       "value": [
-        11124,
-        5
+        126,
+        13
       ]
     },
     "difficulty": "medium",
@@ -15357,22 +15685,20 @@
       }
     ]
   },
-  "ILM-ORG-70f5287748400a51": {
-    "answer": "434",
-    "question": "A shop sells 40, 90, 127 and 177 units over four weeks. How many units are sold across all four weeks?",
-    "topic": "Table total",
+  "ILM-ORG-d85d25a6dfb1ea6a": {
+    "answer": "495",
+    "question": "Find the least common multiple of 45 and 55.",
+    "topic": "LCM",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Table total",
+      "family": "LCM",
       "args": [
-        40,
-        90,
-        127,
-        177
+        45,
+        55
       ],
       "value": [
-        434,
+        495,
         1
       ]
     },
@@ -15508,26 +15834,25 @@
       }
     ]
   },
-  "ILM-ORG-bd9899488ff434c8": {
-    "answer": "31239/10",
-    "question": "A price of Rs 3900 is discounted by 11% and then by 10% on the reduced price. What is the final price in rupees?",
-    "topic": "Successive discounts",
+  "ILM-ORG-9272c51ed3ec0b9b": {
+    "answer": "50",
+    "question": "A rectangular plot is 15 m long and 10 m wide. What is the length of its boundary in metres?",
+    "topic": "Rectangle perimeter",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Successive discounts",
+      "family": "Rectangle perimeter",
       "args": [
-        3900,
-        11,
+        15,
         10
       ],
       "value": [
-        31239,
-        10
+        50,
+        1
       ]
     },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-daily-2",
@@ -15658,27 +15983,26 @@
       }
     ]
   },
-  "ILM-ORG-11ae6dd0493c6c42": {
-    "answer": "272",
-    "question": "In a group of 300 people, 20 study French, 14 study German and 6 study both. How many study neither language?",
-    "topic": "Two-set inclusion-exclusion",
+  "ILM-ORG-c42e042f8a2cc558": {
+    "answer": "27",
+    "question": "Solve for x: 10x + 6 = 276.",
+    "topic": "Linear equation",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Two-set inclusion-exclusion",
+      "family": "Linear equation",
       "args": [
-        300,
-        20,
-        14,
-        6
+        10,
+        6,
+        276
       ],
       "value": [
-        272,
+        27,
         1
       ]
     },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-daily-3",
@@ -15809,25 +16133,25 @@
       }
     ]
   },
-  "ILM-ORG-b2b25265131e8c1d": {
-    "answer": "6",
-    "question": "The sum of two siblings’ ages is 22 years and the elder is 10 years older. How old is the younger sibling?",
-    "topic": "Age equations",
+  "ILM-ORG-ada484d399ad3bf2": {
+    "answer": "440",
+    "question": "A triangle has base 88 cm and perpendicular height 10 cm. What is its area in square centimetres?",
+    "topic": "Triangle area",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Age equations",
+      "family": "Triangle area",
       "args": [
-        22,
+        88,
         10
       ],
       "value": [
-        6,
+        440,
         1
       ]
     },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-daily-3",
@@ -15958,25 +16282,24 @@
       }
     ]
   },
-  "ILM-ORG-b47c9cdf278aac77": {
-    "answer": "396",
-    "question": "A rectangular grid has 11 columns and 3 rows of unit squares. How many axis-aligned rectangles, including squares, can be formed?",
-    "topic": "Grid rectangles",
+  "ILM-ORG-cc8ec2a565aa7a93": {
+    "answer": "1331",
+    "question": "A cube has edge 11 cm. What is its volume in cubic centimetres?",
+    "topic": "Cube volume",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Grid rectangles",
+      "family": "Cube volume",
       "args": [
-        11,
-        3
+        11
       ],
       "value": [
-        396,
+        1331,
         1
       ]
     },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-daily-4",
@@ -16107,26 +16430,25 @@
       }
     ]
   },
-  "ILM-ORG-c0dd6f974db5453c": {
-    "answer": "370",
-    "question": "A stall sells 25 items at Rs 37 each. Its total cost for those items is Rs 555. What is its profit in rupees?",
-    "topic": "Revenue and profit",
+  "ILM-ORG-774a98a7c7da2b8f": {
+    "answer": "55/7%",
+    "question": "A count increases from 280 to 302. What is the percentage increase?",
+    "topic": "Percentage increase",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Revenue and profit",
+      "family": "Percentage increase",
       "args": [
-        25,
-        37,
-        555
+        280,
+        302
       ],
       "value": [
-        370,
-        1
+        55,
+        7
       ]
     },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-daily-4",
@@ -16251,26 +16573,25 @@
       }
     ]
   },
-  "ILM-ORG-af8dfa91306c8b53": {
-    "answer": "328",
-    "question": "A closed rectangular box measures 16 cm by 4 cm by 5 cm. What is its total surface area in square centimetres?",
-    "topic": "Cuboid surface area",
+  "ILM-ORG-17ddde52e75af232": {
+    "answer": "552/13",
+    "question": "A train 552 m long passes a stationary pole in 13 seconds. What is its speed in metres per second?",
+    "topic": "Passing a pole",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Cuboid surface area",
+      "family": "Passing a pole",
       "args": [
-        16,
-        4,
-        5
+        552,
+        13
       ],
       "value": [
-        328,
-        1
+        552,
+        13
       ]
     },
-    "difficulty": "medium",
-    "difficulty_rationale": "Requires setting up rates, combinations, successive changes or more than one calculation.",
+    "difficulty": "easy",
+    "difficulty_rationale": "A standard formula or direct calculation with the required data supplied.",
     "occurrences": [
       {
         "bank": "mah-mba-cet-daily-4",
@@ -16406,21 +16727,21 @@
       }
     ]
   },
-  "ILM-ORG-e8f9a1b524fc9fea": {
-    "answer": "112/5",
-    "question": "A can finish a job in 42 days and B in 48 days. At constant independent rates, how many days do they take working together?",
-    "topic": "Combined work",
+  "ILM-ORG-cc19cc555e1ba703": {
+    "answer": "11/24",
+    "question": "A bag has 11 red and 5 blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?",
+    "topic": "Probability without replacement",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
-      "family": "Combined work",
+      "family": "Probability without replacement",
       "args": [
-        42,
-        48
+        11,
+        5
       ],
       "value": [
-        112,
-        5
+        11,
+        24
       ]
     },
     "difficulty": "medium",
@@ -16561,21 +16882,21 @@
       }
     ]
   },
-  "ILM-ORG-b122891620a71855": {
-    "answer": "1540",
-    "question": "An arithmetic progression starts at 7 and has common difference 6. Find the sum of its first 22 terms.",
+  "ILM-ORG-59107efebef6b1d4": {
+    "answer": "792",
+    "question": "An arithmetic progression starts at 12 and has common difference 5. Find the sum of its first 16 terms.",
     "topic": "Arithmetic progression",
     "reference_url": "",
     "proof": {
       "kind": "numeric",
       "family": "Arithmetic progression",
       "args": [
-        7,
-        6,
-        22
+        12,
+        5,
+        16
       ],
       "value": [
-        1540,
+        792,
         1
       ]
     },

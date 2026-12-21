@@ -49,7 +49,7 @@ data. The files include explanations and a private answer audit. Independent
 subject-expert review and performance-based difficulty calibration remain required.
 Question difficulty is provisionally estimated from calculation steps, interacting
 constraints, reading/grammar demands and recall specificity. Each exam has Easy,
-Medium and Hard papers: a mix of Easy, Medium and Hard sets in each exam collection.
+Medium and Hard sets in each exam collection.
 Introductory and final daily sets are deliberately composed from different levels;
 questions are swapped between draft slots, never copied. Paper labels are derived
 from the final mix (see the manifest for thresholds), rather than randomly assigned.
@@ -107,7 +107,9 @@ with invented or memory-based material and label it authentic.
 - Isolated tests validate all 31 banks against the real PostgreSQL importer,
   reject invalid profiles and question reuse, and preserve a historical score.
   Further checks independently calculate all 174 Quant/Elementary Math answers,
-  solve 156 independent arrangements, and transform 33 grids. Other authored content
+  solve 156 independent arrangements, and transform 33 grids. The full CMAT and
+  MAH MBA CET papers also contain three independent data-interpretation cases
+  (15 questions), included in the numerical answer checks. Other authored content
   still needs subject review; passing software tests is not content QA approval.
 - The real SQL submission function is exercised for each new exam with one right
   answer, one wrong answer and a third response saved then cleared. Expected

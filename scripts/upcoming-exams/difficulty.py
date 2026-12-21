@@ -10,6 +10,7 @@ HARD_GRAMMAR={'Subjunctive','Inversion','Modifiers'}
 def rate_question(record,exam_slug):
     proof=record.get('proof') or {};kind=proof.get('kind');topic=record['topic'];stem=record['question']
     if kind=='numeric':
+        if proof['family']=='Data interpretation':return 'medium','Read a multi-column table and select or combine the relevant figures before calculating.'
         if proof['family'] in EASY_NUMERIC:return 'easy','A standard formula or direct calculation with the required data supplied.'
         return 'medium','Requires setting up rates, combinations, successive changes or more than one calculation.'
     if kind=='ordering':
