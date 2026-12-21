@@ -62,7 +62,7 @@ test('broad SSC GD windows appear once and never fill day cells, agendas or expo
  }
  await expect(monthHeading).toHaveText('January 2027');
  await expect(page.locator('.cal-day .cal-day-event').filter({hasText:'SSC GD'})).toHaveCount(0);
- await page.getByRole('button',{name:/6 January 2027, 0 events/}).click();
+ await page.getByRole('button',{name:'Wednesday, 6 January 2027, 0 events',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('No verified event');
  await page.getByRole('button',{name:'Close day details'}).click();
  for(const month of ['February 2027','March 2027']){
