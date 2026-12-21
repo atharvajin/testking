@@ -148,7 +148,7 @@ test('private bank upload finishes while the list refresh is delayed',async({pag
  const csv='section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n';
  await form.locator('[name=file]').setInputFiles({name:'upload-regression.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
  let release!:()=>void;const refreshGate=new Promise<void>(resolve=>{release=resolve;});
- await page.route('**/admin/question-banks*',async route=>{if(route.request().headers().rsc==='1')await refreshGate;await route.continue();});
+ await page.route('**/admin/question-banks*',async route=>{if(route.request().isNavigationRequest())await refreshGate;await route.continue();});
  try{
   await form.getByRole('button',{name:'Upload question bank',exact:true}).click();
   await expect(form.getByRole('status')).toContainText('Saved 1 question as a private bank.');
@@ -167,11 +167,12 @@ test('lost upload acknowledgement recovers and safe retries do not duplicate a b
  await form.locator('[name=file]').setInputFiles({name:'lost-response.csv',mimeType:'text/csv',buffer:Buffer.from('section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n')});
  // Keep native multipart serialization (route.fetch can omit WebKit file bytes).
  // Lose only the acknowledgement after the real request has committed.
- await page.evaluate(()=>{const send=window.fetch;window.fetch=async(input,options)=>{const response=await send(input,options);if(input==='/api/admin/question-banks/upload'&&options?.method==='POST'){(window as any).__uploadAckStatus=response.status;window.fetch=send;await response.arrayBuffer();throw new TypeError('Synthetic lost upload acknowledgement');}return response;};});
+ let ackStatus=0;page.on('response',response=>{if(response.url().endsWith('/api/admin/question-banks/upload')&&response.request().method()==='POST')ackStatus=response.status();});
+ await page.evaluate(()=>{const send=window.fetch;window.fetch=async(input,options)=>{const response=await send(input,options);if(input==='/api/admin/question-banks/upload'&&options?.method==='POST'){window.fetch=send;await response.arrayBuffer();throw new TypeError('Synthetic lost upload acknowledgement');}return response;};});
  await form.getByRole('button',{name:'Upload question bank',exact:true}).click();
- await expect(form.getByRole('status')).toContainText('Saved 1 question');await expect(form).toHaveAttribute('aria-busy','false');
+ await expect(page.getByRole('row').filter({hasText:'lost-response.csv'})).toContainText('Ready');await expect(form).toHaveAttribute('aria-busy','false');
  let state=await(await request.get(fixture+'/__fixture/state')).json();const bank=state.banks.find((b:any)=>b.file_name==='lost-response.csv');
- expect(await page.evaluate(()=>(window as any).__uploadAckStatus)).toBe(200);
+ expect(ackStatus).toBe(200);
  expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);
  const csv='section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n';
  const retry=await page.request.post('/api/admin/question-banks/upload',{headers:{origin:'https://localhost:3100'},multipart:{upload_id:bank.id,exam_slug:'snap',mock_type:'daily_practice',difficulty:'easy',file:{name:'lost-response.csv',mimeType:'text/csv',buffer:Buffer.from(csv)}}});

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { checkBankUpload, sendBankUpload } from "@/lib/question-bank-upload-client";
 import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
@@ -30,7 +29,6 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
 }
 
 export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: { banks: QuestionBankFile[];uploadOnly?:boolean;afterUploadHref?:string }) {
-  const router=useRouter();
   const [state, setState] = useState<AdminActionResult | null>(null);
   const [uploading, setUploading] = useState(false);
   const busy = useRef(false);
@@ -46,9 +44,9 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
     request.current = null;
     if (fileInput.current) fileInput.current.value = "";
     setFileName(null);
-    // The save is already acknowledged. Refreshing this list is a separate
-    // operation and never controls the upload button's pending state.
-    if (afterUploadHref) window.location.replace(afterUploadHref); else router.refresh();
+    // The save is already acknowledged. Use a fresh document so an old pending
+    // RSC refresh cannot retain the previous bank list after a successful save.
+    window.location.replace(afterUploadHref || "/admin/question-banks");
   };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

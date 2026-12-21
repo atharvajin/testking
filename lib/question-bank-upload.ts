@@ -51,7 +51,7 @@ export async function saveQuestionBankFile(form: FormData): Promise<AdminActionR
   const existing = () => client.from("question_banks").select("id,uploaded_by,storage_path,exam_slug,mock_type,difficulty,question_count,archived_at").eq("id", uploadId).maybeSingle();
   const matches = (bank: { uploaded_by: string; storage_path: string; exam_slug: string; mock_type: string; difficulty: string; archived_at: string | null }) => bank.uploaded_by === user.id && bank.storage_path === path && bank.exam_slug === exam && bank.mock_type === kind && bank.difficulty === difficulty && !bank.archived_at;
   const prior = await existing();
-  if (prior.error) return { ok: false, error: "Could not check this upload. Please try again." };
+  if (prior.error) return { ok: false, unconfirmed: true, error: "Could not check this upload. Please try again." };
   if (prior.data) return matches(prior.data) ? savedBankResult(uploadId, prior.data.question_count) : { ok: false, error: "This upload reference is already used. Choose the file again." };
   const stored = await client.storage.from("question-banks").upload(path, buffer, { contentType: "text/csv", upsert: false });
   if (stored.error) {

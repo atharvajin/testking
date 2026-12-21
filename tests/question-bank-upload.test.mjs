@@ -13,11 +13,11 @@ const parser=load('../lib/question-bank-parse.ts'),profiles=load('../lib/exam-pr
 const owner='99000000-0000-4000-8000-000000000012',reference='99000000-0000-4000-8000-000000000777';
 function form(extra={}){const f=new FormData();for(const [key,value]of Object.entries({upload_id:reference,exam_slug:'snap',mock_type:'daily_practice',difficulty:'easy',...extra}))f.set(key,value);f.set('file',new File(['section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n'],'fixture.csv',{type:'text/csv'}));return f;}
 function fixture(){
- const banks=new Map(),objects=new Map(),writes={banks:0,objects:0};let insertFailure=false,lostInsert=false;
+ const banks=new Map(),objects=new Map(),writes={banks:0,objects:0};let insertFailure=false,lostInsert=false,queryFailure=false;
  const storage={upload:async(path,bytes)=>{if(objects.has(path))return {error:{statusCode:'409'}};objects.set(path,Buffer.from(bytes));writes.objects++;return {error:null};},download:async path=>({data:objects.has(path)?new Blob([objects.get(path)]):null})};
- const client={storage:{from:()=>storage},from:()=>({select:()=>({eq:(_key,id)=>({maybeSingle:async()=>({data:banks.get(id)||null,error:null})})}),insert:async data=>{if(insertFailure)return {error:{code:'XX000'}};banks.set(data.id,data);writes.banks++;return {error:lostInsert?{message:'Response lost'}:null};}})};
+ const client={storage:{from:()=>storage},from:()=>({select:()=>({eq:(_key,id)=>({maybeSingle:async()=>({data:banks.get(id)||null,error:queryFailure?{message:'Unavailable'}:null})})}),insert:async data=>{if(insertFailure)return {error:{code:'XX000'}};banks.set(data.id,data);writes.banks++;return {error:lostInsert?{message:'Response lost'}:null};}})};
  const api=load('../lib/question-bank-upload.ts',{'server-only':{},'node:crypto':crypto,'@/lib/supabase/server':{getUser:async()=>({data:{user:{id:owner}}}),createClient:async()=>client},'@/lib/exam':{UUID:/^[0-9a-f-]{36}$/},'@/lib/question-bank-parse':parser,'@/lib/exam-profiles':profiles,'@/lib/practice-exams':practice});
- return {api,banks,objects,writes,insertFailure:v=>{insertFailure=v;},lostInsert:v=>{lostInsert=v;}};
+ return {api,banks,objects,writes,insertFailure:v=>{insertFailure=v;},lostInsert:v=>{lostInsert=v;},queryFailure:v=>{queryFailure=v;}};
 }
 test('private CSV upload is idempotent and never publishes a mock',async()=>{
  const f=fixture();assert.equal((await f.api.saveQuestionBankFile(form())).ok,true);assert.equal((await f.api.saveQuestionBankFile(form())).ok,true);
@@ -37,6 +37,10 @@ test('an unconfirmed insert can resume from verified private bytes on retry',asy
 });
 test('invalid CSV content is rejected before storage writes',async()=>{
  const f=fixture(),input=form();input.set('file',new File(['question,answer\nMissing options,A'],'invalid.csv',{type:'text/csv'}));assert.equal((await f.api.saveQuestionBankFile(input)).ok,false);assert.deepEqual(f.writes,{banks:0,objects:0});
+});
+test('a lookup outage preserves the unconfirmed request instead of starting a new upload',async()=>{
+ const f=fixture();f.queryFailure(true);assert.equal((await f.api.saveQuestionBankFile(form())).unconfirmed,true);assert.deepEqual(f.writes,{banks:0,objects:0});
+ f.queryFailure(false);assert.equal((await f.api.saveQuestionBankFile(form())).ok,true);assert.deepEqual(f.writes,{banks:1,objects:1});
 });
 test('upload API enforces origin, admin MFA, bounded bodies and owner-only recovery',async()=>{
  let denied=403,saves=0,filters=[];const client={from:()=>({select:()=>{const q={eq:(key,value)=>{filters.push([key,value]);return q;},maybeSingle:async()=>({data:{id:reference,question_count:1},error:null})};return q;}})};
