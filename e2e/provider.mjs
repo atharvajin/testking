@@ -39,6 +39,7 @@ const server=createServer(async(req,res)=>{
     if(url.pathname==='/__fixture/upcoming-banks'){resetPapers();state.banks=upcomingBanks.map(b=>({...b,status:'parsed',size_bytes:100,mime_type:'text/csv',difficulty:b.difficulty,created_at:'2026-12-21T00:00:00Z',archived_at:null,imported_test_id:null}));return reply({ok:true});}
     if(url.pathname==='/__fixture/state')return reply({...state,receipts:state.receipts.size});
     if(url.pathname==='/__fixture/bank-failure'){state.bankFailure=Boolean(body.enabled);return reply({ok:true});}
+    if(url.pathname==='/__fixture/render-latency'){state.renderLatency=Math.min(2000,Math.max(0,Number(body.ms)||0));return reply({ok:true});}
     if(url.pathname==='/__fixture/history'){const u=user();for(let i=0;i<45;i++){const a=start(u,papers[0].id);a.status='submitted';a.score=i%3;a.correct_count=i%3;a.wrong_count=0;a.unattempted_count=3-i%3;a.started_at=new Date(Date.UTC(2026,0,1,0,0,-i)).toISOString();}return reply({ok:true});}
     if(url.pathname==='/__fixture/part-two'){const a=state.attempts[0];a.deadline_at=new Date(Date.now()+599000).toISOString();a.started_at=new Date(Date.now()-10201000).toISOString();return reply({ok:true});}
     if(url.pathname.startsWith('/auth/v1/')){
@@ -48,6 +49,7 @@ const server=createServer(async(req,res)=>{
       return reply({message:'Unsupported fixture auth call'},400);
     }
     const u=principal(req);
+    if(state.renderLatency&&req.method==='GET'&&url.pathname==='/rest/v1/question_banks')await new Promise(resolve=>setTimeout(resolve,state.renderLatency));
     if(url.pathname.startsWith('/storage/v1/object/question-banks/')){
       if(!u?.email.startsWith('admin'))return reply({message:'Administrator required'},403);
       const path=decodeURIComponent(url.pathname.slice('/storage/v1/object/question-banks/'.length));

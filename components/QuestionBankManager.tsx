@@ -48,7 +48,7 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
     setFileName(null);
     // The save is already acknowledged. Refreshing this list is a separate
     // operation and never controls the upload button's pending state.
-    if (afterUploadHref) router.replace(afterUploadHref); else router.refresh();
+    if (afterUploadHref) window.location.replace(afterUploadHref); else router.refresh();
   };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

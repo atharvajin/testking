@@ -137,7 +137,7 @@ test('all 31 upcoming banks complete private download, creation, answer recovery
 });
 
 test('private bank upload finishes while the list refresh is delayed',async({page,request})=>{
- await login(page,true);await page.goto('/admin/question-banks?page=2');
+ await login(page,true);await page.goto('/admin/question-banks');
  const form=page.locator('form.qb-drop');
  await form.getByRole('combobox',{name:'Mock type',exact:true}).selectOption('daily_practice');
  await form.getByRole('combobox',{name:'Paper difficulty',exact:true}).selectOption('easy');
@@ -175,6 +175,19 @@ test('lost upload acknowledgement recovers and safe retries do not duplicate a b
  const retry=await page.request.post('/api/admin/question-banks/upload',{headers:{origin:'https://localhost:3100'},multipart:{upload_id:bank.id,exam_slug:'snap',mock_type:'daily_practice',difficulty:'easy',file:{name:'lost-response.csv',mimeType:'text/csv',buffer:Buffer.from(csv)}}});
  expect(retry.status()).toBe(200);expect((await retry.json()).bankId).toBe(bank.id);
  state=await(await request.get(fixture+'/__fixture/state')).json();expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);
+});
+
+test('correcting upload selections on a later bank page saves once and returns to newest records',async({page,request})=>{
+ await login(page,true);await page.goto('/admin/question-banks?page=2');const form=page.locator('form.qb-drop');
+ await form.getByRole('combobox',{name:'Exam',exact:true}).selectOption('xat');
+ await form.getByRole('combobox',{name:'Mock type',exact:true}).selectOption('daily_practice');
+ await form.getByRole('combobox',{name:'Paper difficulty',exact:true}).selectOption('easy');
+ await form.locator('[name=file]').setInputFiles({name:'exam-retry.csv',mimeType:'text/csv',buffer:Buffer.from('section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n')});
+ await form.getByRole('button',{name:'Upload question bank',exact:true}).click();await expect(form.getByRole('alert')).toBeVisible();
+ await form.getByRole('combobox',{name:'Exam',exact:true}).selectOption('snap');
+ await form.getByRole('button',{name:'Upload question bank',exact:true}).click();
+ await expect(page).toHaveURL(/\/admin\/question-banks$/);await expect(page.getByRole('row').filter({hasText:'exam-retry.csv'})).toContainText('Ready');
+ const state=await(await request.get(fixture+'/__fixture/state')).json();expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);expect(state.banks.find((b:any)=>b.file_name==='exam-retry.csv').exam_slug).toBe('snap');
 });
 
 test('all ten original XAT banks create mocks and complete save, clear, review and result workflows',async({page,request})=>{
