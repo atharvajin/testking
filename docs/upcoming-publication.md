@@ -31,6 +31,10 @@ not change its verified 2026 practice rules.
 - Guides, clean canonical URLs and sitemap support all three exams. Pending exam
   landing pages remain noindex until the catalogue marks the series live.
 - About explains four/five-option support, original content and difficulty review.
+- Middleware no longer echoes old session cookies into ordinary responses.
+  Sign-out owns its cookie deletion, and genuine session refreshes retain
+  HttpOnly, Secure, SameSite and seven-day cookie settings. Browser tests verify
+  sign-out before switching from Admin to a student denied private bank access.
 
 ## Safe release order
 

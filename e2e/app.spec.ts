@@ -127,7 +127,10 @@ test('all 31 upcoming banks complete private download, creation, answer recovery
   await expect(page.getByRole('heading',{name:'Paper structure'})).toBeVisible();
   expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>(el.nonce??'').length)).toBeGreaterThan(10);
  }
- await page.getByRole('button',{name:'Sign out',exact:true}).click();await login(page);
+ await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ await expect(page).toHaveURL('/');
+ await expect(page.getByRole('link',{name:'Sign in',exact:true})).toBeVisible();
+ await login(page);
  expect((await page.request.get('/api/admin/practice-library/'+first.key)).status()).toBe(403);
  for(const bank of upcomingBanks){
   const parsed=parsedUpcomingBanks.find((candidate:any)=>candidate.key===bank.key)!;

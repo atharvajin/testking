@@ -12,13 +12,13 @@ export async function updateSession(request: NextRequest,forwarded:Headers=new H
   let response = NextResponse.next({ request:{headers:forwarded} });
   // Public telemetry checks consent in its handler. The search index contains
   // only public catalogue entries, so it also needs no account lookup.
-  if (["/api/analytics/heatmap", "/api/diagnostics/vitals"].includes(request.nextUrl.pathname) || request.nextUrl.pathname === "/api/auth/login" || (["/api/consent", "/api/search"].includes(request.nextUrl.pathname) && request.method === "GET")) return response;
+  if (["/api/analytics/heatmap", "/api/diagnostics/vitals", "/api/auth/login", "/auth/signout"].includes(request.nextUrl.pathname) || (["/api/consent", "/api/search"].includes(request.nextUrl.pathname) && request.method === "GET")) return response;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
-      cookieOptions:{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/"},
+      cookieOptions:{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:7*86400},
       auth:{flowType:"pkce"},
       global:{fetch:(input:RequestInfo|URL,init?:RequestInit)=>diagnosticFetch(input,{...init,signal:init?.signal??AbortSignal.timeout(10000)})},
       cookies: {
@@ -77,9 +77,7 @@ export async function updateSession(request: NextRequest,forwarded:Headers=new H
     return redirected;
   }
 
-  for(const cookie of request.cookies.getAll()){
-    if(/^sb-[a-z0-9]+-auth-token(?:-code-verifier)?(?:\.\d+)?$/.test(cookie.name)&&!response.cookies.has(cookie.name))
-      response.cookies.set(cookie.name,cookie.value,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:7*86400});
-  }
+  // Only Supabase refreshes may write session cookies. Echoing inbound cookies
+  // can restore a signed-out account or overwrite a newer sign-in response.
   return response;
 }
