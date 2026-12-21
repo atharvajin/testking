@@ -51,6 +51,7 @@ export default async function AdminPage({
           <a href="#top" className="admin-nav-link active"><StudioIcon name="paper"/>Overview</a>
           <a href="#users" className="admin-nav-link"><StudioIcon name="users"/>Users</a>
           <a href="/admin/question-banks" className="admin-nav-link"><StudioIcon name="notebook"/>Question banks</a>
+          <Link href="/admin/practice-library" className="admin-nav-link"><StudioIcon name="paper"/>Exam starter library</Link>
           <Link href="/admin/heatmaps" className="admin-nav-link"><StudioIcon name="chart"/>Heatmaps</Link>
           <a href="#reports" className="admin-nav-link"><StudioIcon name="flag"/>Reports</a>
           <a href="#mocks" className="admin-nav-link"><StudioIcon name="history"/>Most given</a>

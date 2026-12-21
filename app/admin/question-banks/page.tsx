@@ -38,6 +38,7 @@ export default async function QuestionBanksPage({searchParams}:{searchParams:Pro
           <a href="/admin#top" className="admin-nav-link"><StudioIcon name="paper"/>Overview</a>
           <a href="/admin#users" className="admin-nav-link"><StudioIcon name="users"/>Users</a>
           <a href="/admin/question-banks" className="admin-nav-link active"><StudioIcon name="notebook"/>Question banks</a>
+          <Link href="/admin/practice-library" className="admin-nav-link"><StudioIcon name="paper"/>Exam starter library</Link>
           <a href="/admin#reports" className="admin-nav-link"><StudioIcon name="flag"/>Reports</a>
           <a href="/admin#mocks" className="admin-nav-link"><StudioIcon name="history"/>Most given</a>
         <Link href="/admin/heatmaps" className="admin-nav-link"><StudioIcon name="chart"/>Heatmaps</Link>

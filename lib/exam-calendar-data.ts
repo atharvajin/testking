@@ -10,8 +10,13 @@ const JEE="https://www.nta.gov.in/uploads/202610241890224107_99f99f3e0d.pdf";
 const GATE="https://gate2027.iitm.ac.in/important_dates";
 const IBPS="https://www.ibps.in/wp-content/uploads/IBPS_CALENDAR_2026-27_final.pdf";
 const CLAT="https://s3.ap-south-1.amazonaws.com/files2027.consortiumofnlus.ac.in/sites/consortiumofnlus.ac.in/entity-uploads/notification/attachment/Attachment_1dac1b4bd2ba4bd6bd909922e203e48c_85197.pdf";
+const CMAT="https://cdnbbsr.s3waas.gov.in/s3a381c2c35c9157f6b67fd07d5a200ae1/uploads/2026/11/202611251159357847.pdf";
+const MBA_CET="https://cetcell.mahacet.org/wp-content/uploads/2026/11/DATES-OF-COMMENCEMENT-OF-MAHA-CET-2027-16-NOV-2026.pdf";
 
 export const CALENDAR_EXAMS: CalendarExam[] = [
+  {id:"cmat-2027",name:"CMAT 2027",shortName:"CMAT",category:"Management",description:"Common Management Admission Test",searchTerms:"NTA CMAT MBA PGDM innovation entrepreneurship",color:"cyan",officialUrl:"https://cmat.nta.nic.in/"},
+  {id:"mah-mba-cet-2027",name:"MAH MBA CET 2027",shortName:"MAH MBA CET",category:"Management",description:"Maharashtra MBA/MMS entrance",searchTerms:"Maharashtra MBA MMS PGDM PGCM JBIMS CET",color:"violet",officialUrl:"https://cetcell.mahacet.org/"},
+  {id:"ssc-gd-2027",name:"SSC GD 2027",shortName:"SSC GD",category:"Government",description:"Constable CBE; final notification awaited",searchTerms:"SSC GD CAPF constable general duty government defence",color:"teal",officialUrl:"https://ssc.gov.in/for-candidates/examination-calendar"},
   {id:"snap-2026",name:"SNAP 2026",shortName:"SNAP",category:"Management",description:"Symbiosis MBA entrance",searchTerms:"SIBM Pune SCMHRD SIIB Symbiosis MBA",color:"indigo",officialUrl:SNAP},
   {id:"xat-2027",name:"XAT 2027",shortName:"XAT",category:"Management",description:"XLRI & participating B-schools",searchTerms:"XLRI Xavier MBA PGDM",color:"rose",officialUrl:XAT},
   {id:"cat-2026",name:"CAT 2026",shortName:"CAT",category:"Management",description:"IIMs & participating B-schools",searchTerms:"IIM MBA PGP Ahmedabad Bangalore Calcutta Indore",color:"amber",officialUrl:"https://iimcat.ac.in/"},
@@ -43,6 +48,12 @@ function upscExam(id:string,notification:string,deadline:string,exam:string,titl
   return [event(id,"notification","notification",notification,"Notification scheduled",UPSC,upscNote),event(id,"apply-by","registration",deadline,"Application deadline",UPSC,upscNote),event(id,"exam","exam",exam,title,UPSC,upscNote)];
 }
 export const CALENDAR_EVENTS: CalendarEvent[] = [
+  event("cmat-2027","exam","exam","2027-02-11","CMAT examination",CMAT,{note:"180-minute paper. Bulletin checked 21 December 2026; later NTA notices take precedence."}),
+  event("cmat-2027","admit","admit-card","2027-02-04","Scheduled admit-card release",CMAT,{note:"Bulletin schedule; confirm the actual release on the NTA portal."}),
+  event("cmat-2027","result","result","2027-02-25","Scheduled result announcement",CMAT,{note:"Bulletin schedule; confirm the actual release on the NTA portal."}),
+  event("mah-mba-cet-2027","attempt-1","exam","2027-01-28","First-attempt window",MBA_CET,{endDate:"2027-01-30",tentative:true,note:"Tentative CET Cell schedule, checked 21 December 2026. Your assigned date is on your admit card."}),
+  event("mah-mba-cet-2027","attempt-2","exam","2027-04-01","Second-attempt window",MBA_CET,{endDate:"2027-04-03",tentative:true,note:"Tentative CET Cell schedule. Confirm the final timetable and registration rules."}),
+  event("ssc-gd-2027","tentative-window","other","2027-01-01","Tentative CBE window — exact dates awaited","https://ssc.gov.in/for-candidates/examination-calendar",{endDate:"2027-03-31",tentative:true,note:"January–March is a calendar window, not an assigned exam date. The 2027 notification and final dates must be confirmed by SSC. Practice currently uses the verified 2026 CBE pattern."}),
   ...["2026-12-07","2026-12-11","2026-12-18"].map((date,i)=>event("snap-2026",`admit-${i+1}`,"admit-card",date,`Attempt ${i+1} admit card`,SNAP,{note:"Scheduled after 3 PM IST. Download from your candidate login."})),
   ...["2026-12-13","2026-12-19","2026-12-26"].map((date,i)=>event("snap-2026",`attempt-${i+1}`,"exam",date,`Attempt ${i+1}`,SNAP,{note:"Use the reporting time and slot printed on your admit card."})),
   event("snap-2026","result","result","2027-01-12","Result announcement",SNAP),

@@ -5,11 +5,14 @@ import { DIFFICULTIES, MOCK_TYPES } from "@/lib/mock-types";
 import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
 import { UUID } from "@/lib/exam";
 import {XAT_EDITIONS,xatEdition} from "@/lib/exam-profiles";
+import { BANK_EXAMS, practiceEdition, practiceExam } from "@/lib/practice-exams";
 
 export function CreateMockFromBank({ bank,onCreated }: { bank: QuestionBankFile;onCreated?:(testId:string)=>void }) {
   const [open, setOpen] = useState(false);
-  const [patternYear,setPatternYear]=useState(()=>{const year=Number(bank.file_name.match(/\b(202[0-7])\b/)?.[1]);return xatEdition(year)?year:2027;});
-  const edition=xatEdition(patternYear)!;
+  const profile = practiceExam(bank.exam_slug ?? "snap");
+  const [patternYear,setPatternYear]=useState(()=>{const year=Number(bank.file_name.match(/\b(20\d{2})\b/)?.[1]);return profile ? (profile.editions.includes(year) ? year : profile.year) : xatEdition(year)?year:2027;});
+  const edition=xatEdition(patternYear);
+  const practice = practiceEdition(bank.exam_slug ?? "snap", patternYear);
   const [state,setState]=useState<AdminActionResult|null>(null);
   const [generating,setGenerating]=useState(false);
   const busy=useRef(false);
@@ -46,6 +49,8 @@ export function CreateMockFromBank({ bank,onCreated }: { bank: QuestionBankFile;
 
   const base = slugify(bank.file_name);
   const isXat = bank.exam_slug === "xat";
+  const exam = BANK_EXAMS.find(exam => exam.slug === (bank.exam_slug ?? "snap"));
+  if (!exam) return <p className="notice error">This bank uses an unsupported exam.</p>;
 
   return (
     <>
@@ -61,17 +66,19 @@ export function CreateMockFromBank({ bank,onCreated }: { bank: QuestionBankFile;
       {open && bank.status === "parsed" && (
         <form onSubmit={generate} className="qb-form qb-create-form" style={{ marginTop: 10 }}>
           <input type="hidden" name="id" value={bank.id} />
-          {isXat && <p className="notice">XAT {patternYear} uses five options. Full-length and PYQ MCQ practice requires VALR 26, DM {edition.counts['decision-making']}, QADI 28 and GK {edition.counts['general-knowledge']}. GK is scored separately. {edition.practiceNote}</p>}
+          {isXat && edition && <p className="notice">XAT {patternYear} uses five options. Full-length and PYQ MCQ practice requires VALR 26, DM {edition.counts['decision-making']}, QADI 28 and GK {edition.counts['general-knowledge']}. GK is scored separately. {edition.practiceNote}</p>}
+          {profile && practice && <p className="notice">{profile.notice} Full papers for {patternYear}: {practice.sections.map(section=>`${section.name} ${section.count}`).join("; ")}. Upload only verified source papers as PYQs.</p>}
           <div className="qb-form-grid">
             {isXat && <label>XAT pattern year<select name="exam_year" value={patternYear} onChange={event=>setPatternYear(Number(event.target.value))}>{[...XAT_EDITIONS].reverse().map(year=><option key={year} value={year}>{year} · {year===2027?12:8} free unanswered questions{year>=2022&&year<=2024?' · MCQ-only practice':''}</option>)}</select></label>}
+            {profile && <label>Pattern year<select name="exam_year" value={patternYear} onChange={event=>setPatternYear(Number(event.target.value))}>{[...profile.editions].reverse().map(year=><option key={year} value={year}>{year}{profile.slug==="ssc-gd"&&year===2026?" · latest verified pattern":""}</option>)}</select></label>}
             <label>Questions in this paper<input name="question_count" type="number" min={1} max={500} defaultValue={bank.question_count} required/><small>Must match the number of questions after filtering.</small></label>
             <label>
               Exam name
-              <input name="exam_name" value={isXat ? "XAT" : "SNAP"} readOnly required />
+              <input name="exam_name" value={exam.name} readOnly required />
             </label>
             <label>
               Exam slug
-              <input name="exam_slug" value={isXat ? "xat" : "snap"} readOnly required />
+              <input name="exam_slug" value={exam.slug} readOnly required />
             </label>
             <label>
               Mock name
@@ -83,15 +90,15 @@ export function CreateMockFromBank({ bank,onCreated }: { bank: QuestionBankFile;
             </label>
             <label>
               Duration (minutes)
-              <input key={patternYear} name="duration_minutes" type="number" min={1} max={1440} defaultValue={isXat ? (bank.mock_type === "full_length" || bank.mock_type === "pyq" ? edition.minutes : 20) : 60} required />
+              <input key={patternYear} name="duration_minutes" type="number" min={1} max={1440} defaultValue={isXat || profile ? (bank.mock_type === "full_length" || bank.mock_type === "pyq" ? (practice?.minutes ?? edition?.minutes ?? 60) : 20) : 60} required />
             </label>
             <label>
               Correct mark
-              <input name="correct_mark" type="number" step="0.25" defaultValue={1} required />
+              <input name="correct_mark" type="number" step="0.25" defaultValue={profile?.correct ?? 1} readOnly={!!profile} required />
             </label>
             <label>
               Wrong mark
-              <input name="wrong_mark" type="number" step="0.25" defaultValue={-0.25} required />
+              <input name="wrong_mark" type="number" step="0.25" defaultValue={profile?.wrong ?? -0.25} readOnly={!!profile} required />
             </label>
             <label>
               Question difficulty filter

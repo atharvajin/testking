@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { normalizeBankSections, validateXatPaper } from "@/lib/exam-profiles";
+import { BANK_EXAMS, normalizePracticeSections, practiceExam, validatePracticePaper } from "@/lib/practice-exams";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { UUID } from "@/lib/exam";
@@ -40,11 +41,11 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   if (!user) return { ok: false, error: "Please sign in." };
 
   const examSlug = String(formData.get("exam_slug") ?? "snap");
-  if (!["snap","xat"].includes(examSlug)) return {ok:false,error:"Choose SNAP or XAT for this bank."};
+  if (!BANK_EXAMS.some(exam => exam.slug === examSlug)) return {ok:false,error:"Choose a supported exam for this bank."};
   const mockType = String(formData.get("mock_type") ?? "full_length");
   if (!Object.prototype.hasOwnProperty.call(MIN_QUESTIONS,mockType)) return { ok: false, error: "Choose a valid mock type." };
 
-  const difficulty=String(formData.get("difficulty")??"medium");
+  const difficulty=String(formData.get("difficulty")??"");
   if (!["easy","medium","hard"].includes(difficulty)) return {ok:false,error:"Choose a valid paper difficulty."};
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a CSV file." };
@@ -67,7 +68,7 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   let parseError: string | null = null;
   try {
     parsed = parseQuestionBank(text, "csv");
-    parsed.sections = normalizeBankSections(parsed.sections, examSlug);
+    parsed.sections = practiceExam(examSlug) ? normalizePracticeSections(parsed.sections, examSlug) : normalizeBankSections(parsed.sections, examSlug);
   } catch (error) {
     parseError = error instanceof Error ? error.message : "Could not read this document.";
   }
@@ -83,7 +84,7 @@ export async function uploadQuestionBankFile(formData: FormData): Promise<AdminA
   }
 
   const { error: insertError } = await supabase.from("question_banks").insert({
-    ...(examSlug === "xat" ? {exam_slug: examSlug} : {}),
+    exam_slug: examSlug,
     file_name: file.name.slice(0, 240),
     mime_type: "text/csv",
     size_bytes: file.size,
@@ -124,8 +125,9 @@ export async function createMockFromQuestionBank(formData: FormData): Promise<Ad
   const wrong = Number(text("wrong_mark"));
 
   if (!SLUG.test(examSlug) || examSlug.length > 100) return { ok: false, error: "Exam slug must be lowercase words joined by hyphens." };
+  if (!BANK_EXAMS.some(exam => exam.slug === examSlug)) return {ok:false,error:"Choose a supported exam."};
   if (!SLUG.test(testSlug) || testSlug.length > 100) return { ok: false, error: "Mock slug must be lowercase words joined by hyphens." };
-  if (examSlug === "snap" && testSlug !== "snap-mock-1") return {ok:false,error:"Only SNAP Mock 1 is currently available. Use snap-mock-1 to update it, or choose an XAT bank to create a new XAT paper."};
+  if (examSlug === "snap" && testSlug !== "snap-mock-1") return {ok:false,error:"Only SNAP Mock 1 is currently available. Use snap-mock-1 to update it, or choose a bank for another supported exam."};
   if (!examName || !testName) return { ok: false, error: "Exam and mock names are required." };
   if (!Number.isInteger(duration) || duration < 1 || duration > 1440) return { ok: false, error: "Duration must be 1 to 1440 minutes." };
   if (!(correct > 0) || !(wrong <= 0)) return { ok: false, error: "Use a positive correct mark and a zero or negative wrong mark." };
@@ -142,12 +144,18 @@ export async function createMockFromQuestionBank(formData: FormData): Promise<Ad
   const difficulty=text("difficulty")||bank.difficulty||"medium";
   const difficultyFilter=text("difficulty_filter")||"all";
   const questionCount=text("question_count");
-  const examYear = examSlug === "xat" ? Number(text("exam_year") || "2027") : null;
+  const profile = practiceExam(examSlug);
+  const examYear = examSlug === "xat" || profile ? Number(text("exam_year") || profile?.year || "2027") : null;
   if (examSlug === "xat") {
     try {
       const rows = (bank.parsed_sections ?? []) as ParsedBank["sections"];
       validateXatPaper(rows.filter(row=>difficultyFilter==="all" || row.difficulty===difficultyFilter),mockType,examYear!,duration);
     } catch (error) { return {ok:false,error:error instanceof Error?error.message:"Invalid XAT paper."}; }
+  }
+  if (profile) {
+    try {
+      validatePracticePaper(((bank.parsed_sections ?? []) as ParsedBank["sections"]).filter(row => difficultyFilter === "all" || row.difficulty === difficultyFilter), examSlug, mockType, examYear!, duration, correct, wrong);
+    } catch (error) { return {ok:false,error:error instanceof Error?error.message:"Invalid exam paper."}; }
   }
   if(questionCount&&(!/^[1-9][0-9]{0,2}$/.test(questionCount)||Number(questionCount)>500))return {ok:false,error:"Use a paper question count between 1 and 500."};
   if(!Object.prototype.hasOwnProperty.call(MIN_QUESTIONS,mockType)||!["easy","medium","hard"].includes(difficulty)||!["all","easy","medium","hard"].includes(difficultyFilter))return {ok:false,error:"Choose a valid mock type and difficulty."};

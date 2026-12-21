@@ -5,7 +5,7 @@ export function diagnosticRoute(path: string) {
   if (/^\/exam\/take\/[^/]+$/.test(clean)) return '/exam/take/[id]';
   if (/^\/api\/attempts\/[^/]+\/race$/.test(clean)) return '/api/attempts/[id]/race';
   if (['/','/login','/register','/forgot-password','/reset-password','/exams','/dashboard','/planner','/notebook','/calendar','/admin','/admin/question-banks','/admin/heatmaps','/account/security','/api/search','/api/auth/login','/api/diagnostics/vitals'].includes(clean)) return clean;
-  if (/^\/(snap|xat)-(mock-test|exam-pattern|syllabus)$/.test(clean)) return clean;
+  if (/^\/(snap|xat|cmat|mah-mba-cet|ssc-gd)-(mock-test|exam-pattern|syllabus)$/.test(clean)) return clean;
   if (/^\/tests\/[a-z0-9-]+$/.test(clean)) return '/tests/[slug]';
   return '/[other]';
 }

@@ -70,6 +70,7 @@ test("the shared catalog cache uses anonymous credentials and excludes private t
   let cacheOptions;
   const api = load("../lib/catalog.ts", {
     "@/lib/guest-access": { GUEST_MOCK_SLUG: "snap-mock-1" },
+    "@/lib/practice-exams": { PRACTICE_EXAMS: [{slug:"cmat"}] },
     react: { cache: fn => fn },
     "next/cache": { unstable_cache: (fn, _keys, config) => { cacheOptions = config; return fn; } },
     "@supabase/supabase-js": { createClient: (_url, key, config) => {
@@ -155,6 +156,7 @@ test("a previously published mock cannot start a new attempt after catalogue rem
   let started=false;
   const builder={select:()=>builder,eq:()=>builder,maybeSingle:async()=>({data:{slug:"snap-mock-2",kind:"full",difficulty:"medium"},error:null})};
   const api=load("../lib/actions.ts", {
+    "@/lib/practice-exams":{practiceExam:()=>undefined},
     "next/navigation":{},"next/cache":{},"@/lib/exam":{UUID:/^[a-f0-9-]{36}$/},
     "@/lib/guest-access":{GUEST_MOCK_SLUG:"snap-mock-1",isGuest:()=>false},"@/lib/site-analytics":{},
     "@/lib/supabase/server":{createClient:async()=>({from:()=>builder,auth:{getUser:async()=>({data:{user:{id:"student"}}})},rpc:async()=>{started=true;}})},

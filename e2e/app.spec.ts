@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import {readFileSync} from 'node:fs';
 const originalBanks=JSON.parse(readFileSync('data/xat-practice/manifest.json','utf8')).banks.map((bank:any)=>({...bank,key:bank.id,file_name:bank.file.split('/').at(-1)}));
+const upcomingBanks=JSON.parse(readFileSync('data/upcoming-exams/manifest.json','utf8')).banks.map((bank:any,i:number)=>({...bank,index:i,id:`99000000-0000-4000-8000-${String(50000+i).padStart(12,'0')}`,key:bank.id,file_name:bank.file.split('/').at(-1)}));
 
 const fixture='http://127.0.0.1:54329';
 test.beforeEach(async({page,request})=>{
@@ -37,6 +38,86 @@ async function begin(page:Page,slug='snap-mock-1'){
   await expect(page).toHaveURL(/\/exam\/take\//);
   await expect(page.getByRole('region',{name:'Current question'})).toBeVisible();
 }
+
+test('new exam guides contain server-rendered content and hydrate with their CSP nonces intact',async({page})=>{
+ const errors:{path:string;message:string}[]=[];
+ page.on('pageerror',error=>errors.push({path:new URL(page.url()).pathname,message:error.message}));
+ for(const slug of ['cmat','mah-mba-cet','ssc-gd'])for(const kind of ['exam-pattern','syllabus']){
+  const response=await page.goto('/'+slug+'-'+kind);expect(response?.status()).toBe(200);
+  expect(await response!.text()).toContain(kind==='exam-pattern'?'Paper structure':'preparation checklist');
+  await expect(page.locator('h1')).toHaveCount(1);
+  expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>el.nonce.length)).toBeGreaterThan(10);
+  await page.getByRole('button',{name:'Search website',exact:true}).first().click();
+  await expect(page.getByRole('dialog',{name:'Search iLoveMocks'})).toBeVisible();await page.keyboard.press('Escape');
+ }
+ expect(errors).toEqual([]);
+});
+
+test('upcoming exam Admin publication, private downloads, filters and saved results use each exam profile',async({page,request})=>{
+ test.setTimeout(360000);
+ const hydrationErrors:{path:string;message:string}[]=[];
+ page.on('pageerror',error=>hydrationErrors.push({path:new URL(page.url()).pathname,message:error.message}));
+ const first=upcomingBanks[0];
+ expect((await page.request.get('/api/admin/practice-library/'+first.key)).status()).toBe(401);
+ await request.post(fixture+'/__fixture/upcoming-banks');await login(page,true);
+ await page.goto('/admin/practice-library');
+ await expect(page.getByRole('heading',{name:'Exam starter library',exact:true})).toBeVisible();
+ await expect(page.getByText(/740 separate questions/)).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+ const csv=await page.request.get('/api/admin/practice-library/'+first.key);
+ expect(csv.status()).toBe(200);expect(csv.headers()['cache-control']).toContain('no-store');expect(await csv.text()).toContain('option_a');
+ expect((await page.request.get('/api/admin/practice-library/not-a-bank')).status()).toBe(404);
+ const representatives=upcomingBanks.filter((b:any)=>b.key.endsWith('full-length-1')||b.key.endsWith('daily-1')||b.key.endsWith('sectional-lr-1')||b.key.endsWith('sectional-gir-1'));
+ for(const bank of upcomingBanks){
+  if(representatives.includes(bank)){
+   await page.goto('/admin/question-banks?page='+String(Math.floor((upcomingBanks.length-1-bank.index)/20)+1));
+   const row=page.getByRole('row').filter({hasText:bank.file_name});
+   await row.getByRole('button',{name:'Create mock',exact:true}).click();
+   await expect(row.locator('[name=exam_slug]')).toHaveValue(bank.exam_slug);
+   await expect(row.locator('[name=correct_mark]')).toHaveValue(String(bank.correct_mark));
+   await expect(row.locator('[name=wrong_mark]')).toHaveValue(String(bank.wrong_mark));
+   await expect(row.locator('[name=difficulty]')).toHaveValue(bank.difficulty);
+   await row.locator('[name=test_name]').fill(bank.key);await row.locator('[name=test_slug]').fill(bank.key);
+   await row.locator('[name=duration_minutes]').fill(String(bank.duration_minutes));
+   await row.getByRole('button',{name:'Generate mock from these questions',exact:true}).click();await expect(row).toContainText('Mock created');
+  }else{
+   const details={id:bank.id,exam_slug:bank.exam_slug,exam_name:bank.exam_name,exam_year:String(bank.exam_year),test_slug:bank.key,test_name:bank.key,duration_minutes:String(bank.duration_minutes),correct_mark:String(bank.correct_mark),wrong_mark:String(bank.wrong_mark),mock_type:bank.mock_type,difficulty:bank.difficulty,difficulty_filter:'all',question_count:String(bank.question_count)};
+   const response=await page.request.post('/api/admin/question-banks/publish',{data:details,headers:{origin:'https://localhost:3100'}});expect(await response.json()).toMatchObject({ok:true});
+  }
+ }
+ for(const [slug,count]of [['cmat',11],['mah-mba-cet',10],['ssc-gd',10]] as const){
+  await page.goto('/'+slug+'-mock-test');await expect(page.getByText(count+' matching papers',{exact:true})).toBeVisible();
+  for(const level of ['easy','medium','hard']){
+   await page.getByLabel('Difficulty',{exact:true}).selectOption(level);
+   const matching=upcomingBanks.filter((bank:any)=>bank.exam_slug===slug&&bank.difficulty===level).length;
+   await expect(page.getByText(matching+' matching paper'+(matching===1?'':'s'),{exact:true})).toBeVisible();
+  }
+  await page.goto('/'+slug+'-exam-pattern');await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'Paper structure'})).toBeVisible();
+  expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>el.nonce.length)).toBeGreaterThan(10);
+ }
+ await page.getByRole('button',{name:'Sign out',exact:true}).click();await login(page);
+ expect((await page.request.get('/api/admin/practice-library/'+first.key)).status()).toBe(403);
+ for(const bank of representatives){
+  await begin(page,bank.key);const current=page.getByRole('region',{name:'Current question'});
+  await expect(current.locator('.opt')).toHaveCount(bank.options);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+  await current.locator('.opt').nth(0).click();await page.getByRole('button',{name:'Save & next',exact:true}).click();
+  await page.getByRole('button',{name:'Previous',exact:true}).click();await page.getByRole('button',{name:'Clear response',exact:true}).click();
+  await expect(current.locator('.is-on')).toHaveCount(0);
+  await current.locator('.opt').nth(1).click();await page.getByRole('button',{name:'Mark for review & next',exact:true}).click();
+  await expect(page.locator('[aria-label^="Question 1,"]')).toHaveClass(/st-am/);
+  await page.reload();await expect(current).toBeVisible();
+  await page.getByRole('button',{name:'End test',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Submit test',exact:true}).click();
+  await expect(page).toHaveURL(/\/results\//);await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
+  const state=await (await request.get(fixture+'/__fixture/state')).json();const attempt=state.attempts[0];
+  expect(attempt.total_questions).toBe(bank.question_count);expect(attempt.correct_mark).toBe(bank.correct_mark);expect(attempt.wrong_mark).toBe(bank.wrong_mark);
+  expect(attempt.correct_count+attempt.wrong_count).toBe(1);expect(attempt.unattempted_count).toBe(bank.question_count-1);
+  expect(attempt.score).toBe(attempt.correct_count*bank.correct_mark+attempt.wrong_count*bank.wrong_mark);
+  await page.reload();await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
+ }
+ expect(hydrationErrors).toEqual([]);
+});
 
 test('all ten original XAT banks create mocks and complete save, clear, review and result workflows',async({page,request})=>{
  test.setTimeout(240000);

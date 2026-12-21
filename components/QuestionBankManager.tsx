@@ -10,6 +10,7 @@ import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
 import { DIFFICULTIES } from "@/lib/mock-types";
 import { CreateMockFromBank } from "@/components/CreateMockFromBank";
 import { ArchiveBankButton } from "@/components/ArchiveBankButton";
+import { BANK_EXAMS } from "@/lib/practice-exams";
 
 const date = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
@@ -62,7 +63,7 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
           <p className="muted small">
             CSV only. We read the questions and keep the file, then you can build a mock from it.
           </p>
-          <label className="field"><span>Exam</span><select name="exam_slug" defaultValue="snap"><option value="snap">SNAP · four options</option><option value="xat">XAT · five options</option></select></label>
+          <label className="field"><span>Exam</span><select name="exam_slug" defaultValue="snap">{BANK_EXAMS.map(exam=><option key={exam.slug} value={exam.slug}>{exam.name} · {exam.options} options</option>)}</select></label>
           <label className="field">
             <span>Mock type</span>
             <select name="mock_type" defaultValue="full_length" required>
@@ -73,7 +74,7 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
               ))}
             </select>
           </label>
-          <label className="field"><span>Paper difficulty</span><select name="difficulty" defaultValue="medium" required>{DIFFICULTIES.map(value=><option value={value} key={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></label>
+          <label className="field"><span>Paper difficulty</span><select name="difficulty" defaultValue="" required><option value="" disabled>Choose paper difficulty</option>{DIFFICULTIES.map(value=><option value={value} key={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></label>
         </div>
         <div className="qb-file-row">
           <input

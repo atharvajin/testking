@@ -1,3 +1,4 @@
 # Preserve byte-level hashes and quoted multiline content in original bank CSVs.
 # CSV record terminators intentionally use CRLF.
 data/xat-practice/banks/*.csv -text whitespace=cr-at-eol
+data/upcoming-exams/banks/*.csv -text whitespace=cr-at-eol

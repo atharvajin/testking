@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { GUEST_MOCK_SLUG } from "@/lib/guest-access";
+import { PRACTICE_EXAMS } from "@/lib/practice-exams";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import type { Exam, SectionMeta, TestMeta } from "@/lib/types";
@@ -33,12 +34,12 @@ export const getCatalog = cache(unstable_cache(async () => {
     }
   }
   const exams = (examsResult.data ?? []) as Exam[];
-  const xatIds = new Set(exams.filter(exam => exam.slug === "xat").map(exam => exam.id));
-  const availableTests = ((tests.data ?? []) as TestMeta[]).filter(test => test.slug === GUEST_MOCK_SLUG || xatIds.has(test.exam_id));
+  const supportedIds = new Set(exams.filter(exam => exam.slug === "xat" || PRACTICE_EXAMS.some(profile => profile.slug === exam.slug)).map(exam => exam.id));
+  const availableTests = ((tests.data ?? []) as TestMeta[]).filter(test => test.slug === GUEST_MOCK_SLUG || supportedIds.has(test.exam_id));
   const testIds = new Set(availableTests.map(test => test.id));
   return {
     exams: exams,
     tests: availableTests,
     sections: (sections.data ?? []).filter(section => testIds.has(section.test_id)).map(({ tests: _test, ...section }) => section) as CatalogSection[],
   };
-}, ["public-exam-catalog-snap-1-and-xat-v6", process.env.NEXT_PUBLIC_SUPABASE_URL!], { revalidate: 60, tags: [CATALOG_TAG] }));
+}, ["public-exam-catalog-multi-exam-v7", process.env.NEXT_PUBLIC_SUPABASE_URL!], { revalidate: 60, tags: [CATALOG_TAG] }));

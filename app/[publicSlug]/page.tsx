@@ -7,6 +7,7 @@ import { getExams } from "@/lib/queries";
 import { getGuide } from "@/lib/guides";
 import { GUIDE_PATHS, examMockPath } from "@/lib/public-routes";
 import { publicMetadata, PRIVATE_METADATA } from "@/lib/seo";
+import PracticeExamGuide, { practiceGuide } from "@/components/PracticeExamGuide";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{publicSlug:string}>; searchParams: Promise<{type?:string;q?:string}> };
@@ -40,6 +41,8 @@ const searchCopy: Partial<Record<string, { title: string; description: string }>
 function guideFor(path:string) { const entry=Object.entries(GUIDE_PATHS).find(([,url])=>url===path);return entry?getGuide(entry[0]):null; }
 export async function generateMetadata({params}:Props) {
   const {publicSlug}=await params;const path=`/${publicSlug}`,guide=guideFor(path);
+  const practice = practiceGuide(path);
+  if (practice) return publicMetadata(path, practice.title, practice.exam.notice);
   const copy = searchCopy[path];
   if (guide) return publicMetadata(path, copy?.title ?? guide.title, copy?.description ?? guide.description);
   const exam=(await getExams()).find(exam=>examMockPath(exam.slug)===path);
@@ -51,6 +54,8 @@ export async function generateMetadata({params}:Props) {
 }
 export default async function PublicPage({params,searchParams}:Props) {
   const {publicSlug}=await params;const path=`/${publicSlug}`,guide=guideFor(path);
+  const practice = practiceGuide(path);
+  if (practice) return <PracticeExamGuide {...practice}/>;
   if (guide) {
     const title = /\b20\d{2}\b/.test(guide.title) ? guide.title : `${guide.title} 2026`;
     return <article className="wrap page" style={{maxWidth:900}}>

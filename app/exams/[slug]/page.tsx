@@ -6,6 +6,7 @@ import { getExam, getSections, getTestsForExam, getAttemptsForUser } from "@/lib
 export const dynamic = "force-dynamic";
 import { ExamPattern } from "@/components/ExamPattern";
 import TestTable from "@/components/TestTable";
+import { practiceExam } from "@/lib/practice-exams";
 export default async function ExamSeries({
   params, searchParams,
 }: {
@@ -15,6 +16,7 @@ export default async function ExamSeries({
   const { slug } = await params;
   const [exam, filters] = await Promise.all([getExam(slug), searchParams]);
   if (!exam) notFound();
+  const profile = practiceExam(exam.slug);
   const kind = typeof filters.type === "string" ? filters.type : "all";
   const search = typeof filters.q === "string" ? filters.q.slice(0,120) : "";
   const tests = await getTestsForExam(exam.id);
@@ -40,6 +42,7 @@ export default async function ExamSeries({
         </span>
       </div>
       {exam.slug === "snap" && <nav className="cta-row" aria-label="SNAP preparation guides"><Link href="/snap-exam-pattern">Exam pattern</Link><Link href="/snap-syllabus">Syllabus</Link></nav>}
+      {profile && <section className="block"><nav className="cta-row" aria-label={`${profile.name} preparation guides`}><Link href={`/${profile.slug}-exam-pattern`}>Exam pattern</Link><Link href={`/${profile.slug}-syllabus`}>Syllabus checklist</Link><Link href="/calendar">Exam dates</Link></nav><h2>Know the paper before you practise</h2><p>{profile.notice}</p><p>Difficulty labels are editorial estimates of the paper’s question mix, and may change as we review student performance.</p><p>Checked {profile.reviewed}. <a href={profile.sourceUrl} target="_blank" rel="noreferrer">Official pattern source</a>.</p></section>}
       {exam.slug === "xat" && <section className="block"><nav className="cta-row" aria-label="XAT preparation guides"><Link href="/xat-exam-pattern">XAT exam pattern</Link><Link href="/xat-syllabus">XAT syllabus</Link></nav><h2>Prepare for both XAT parts</h2><p>95 questions with five options each. Part 1: 170 minutes for VALR (26), Decision Making (21) and Quant/DI (28). Part 2: 10 minutes for GK (20).</p><p>The 2027 pattern permits 12 unanswered Part 1 questions before a 0.10 penalty per additional unanswered question. GK has no negative marking and is reported separately.</p></section>}
       {exam.status === "live" ? (
         <TestTable key={kind+":"+search} tests={tests} progress={progress} initialKind={kind} initialSearch={search}/>
