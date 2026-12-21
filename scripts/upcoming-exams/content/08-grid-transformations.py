@@ -21,4 +21,5 @@ for case in range(TARGETS['AR']-len(POOL['AR'])):
         if len(others)>=4:break
     r.shuffle(others)
     why=f'For {descriptions[op]}, map every cell, keeping rows in top-to-bottom order. The resulting pattern is {answer}.' if op!='interchange' else f'Every X becomes a dot and every dot becomes X, with positions unchanged. This gives {answer}; a rotation alone would move positions rather than swap their states.'
-    q('AR',f'Rows of a 3×3 grid are separated by /. X is a marked cell and a dot is blank. Starting with {show(cells)}, apply {descriptions[op]} about the grid centre. Which grid results?',answer,others[:4],why,'Grid transformations',proof={'kind':'grid','cells':cells,'operation':op})
+    reference='' if op=='interchange' else ' about the grid centre'
+    q('AR',f'Rows of a 3×3 grid are separated by /. X is a marked cell and a dot is blank. Starting with {show(cells)}, apply {descriptions[op]}{reference}. Which grid results?',answer,others[:4],why,'Grid transformations',proof={'kind':'grid','cells':cells,'operation':op})

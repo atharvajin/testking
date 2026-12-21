@@ -183,14 +183,14 @@ test('isolated database publishes all 31 banks, enforces patterns and rejects cr
   const upload=b=>db.query('select private.admin_upload_question_bank($1) result',[{...details(b),sections:profiles.normalizePracticeSections(b.rows,b.exam_slug)}]);
   await assert.rejects(upload(first),/Admin verification/);
   await db.exec("select set_config('test.admin','yes',false)");
-  const fullTests=[];
+  const publishedTests=[];
   for(const bank of banks){
    const inserted=(await db.query("insert into public.question_banks(id,status,mock_type,parsed_sections,exam_slug,difficulty) values(gen_random_uuid(),'parsed',$1,$2,$3,$4) returning id",[bank.mock_type,JSON.stringify(profiles.normalizePracticeSections(bank.rows,bank.exam_slug)),bank.exam_slug,bank.difficulty])).rows[0].id;
    const result=(await db.query('select private.admin_publish_question_bank($1,$2) result',[inserted,details(bank)])).rows[0].result;
    assert.equal(result.questionCount,bank.question_count);
    assert.equal((await db.query('select exam_year from public.tests where id=$1',[result.testId])).rows[0].exam_year,bank.exam_year);
    assert.equal((await db.query('select difficulty from public.tests where id=$1',[result.testId])).rows[0].difficulty,bank.difficulty);
-   if(bank.mock_type==='full_length')fullTests.push({...bank,testId:result.testId});
+   publishedTests.push({...bank,testId:result.testId});
   }
   await assert.rejects(upload({...first,id:'bad-count',rows:first.rows.slice(1)}),/requires/);
   await assert.rejects(upload({...first,id:'bad-marks',correct_mark:1}),/marking/);
@@ -203,7 +203,7 @@ test('isolated database publishes all 31 banks, enforces patterns and rejects cr
   assert.equal((await db.query('select count(*) n from public.questions')).rows[0].n,740);
   await db.exec('alter table public.attempts add column correct_mark numeric;alter table public.attempts add column wrong_mark numeric;alter table public.attempts add column submitted_at timestamptz;');
   await db.exec(fn('20261202062839_harden_exam_attempts.sql','private.submit_exam_attempt'));
-  for(const bank of fullTests){
+  for(const bank of publishedTests){
    const attempt=(await db.query("insert into public.attempts(user_id,test_id,total_questions,correct_mark,wrong_mark) values(auth.uid(),$1,$2,$3,$4) returning id",[bank.testId,bank.question_count,bank.correct_mark,bank.wrong_mark])).rows[0].id;
    const snapshot=(await db.query("select jsonb_agg(jsonb_build_object('id',s.id,'slug',s.slug,'questions',(select jsonb_agg(to_jsonb(q) order by q.position) from public.questions q where q.section_id=s.id)) order by s.sort_order) sections from public.sections s where s.test_id=$1",[bank.testId])).rows[0].sections;
    await db.query('insert into private.attempt_content(attempt_id,sections) values($1,$2)',[attempt,JSON.stringify(snapshot)]);

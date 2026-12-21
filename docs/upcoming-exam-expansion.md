@@ -43,7 +43,10 @@ between banks. Reading-passage groups stay together in one bank. New questions m
 concept using different data; a text duplicate gate is not a semantic plagiarism
 or subject-quality assessment.
 
-These are original AI-assisted drafts, not official PYQs. Some quantitative and
+These are original AI-assisted drafts, not official PYQs. [The content QA review](upcoming-content-qa.md)
+covers all 31 banks and records corrected prompts, explanations and difficulty
+estimates, with independent checks of the rendered mathematical and reasoning data.
+Some quantitative and
 arrangement questions are generated from explicit problem structures with distinct
 data. The files include explanations and a private answer audit. Independent
 subject-expert review and performance-based difficulty calibration remain required.

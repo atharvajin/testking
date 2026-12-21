@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {upcomingBanks as parsedUpcomingBanks} from './upcoming-banks.mjs';
 const originalBanks=JSON.parse(readFileSync('data/xat-practice/manifest.json','utf8')).banks.map((bank:any)=>({...bank,key:bank.id,file_name:bank.file.split('/').at(-1)}));
 const upcomingBanks=JSON.parse(readFileSync('data/upcoming-exams/manifest.json','utf8')).banks.map((bank:any,i:number)=>({...bank,index:i,id:`99000000-0000-4000-8000-${String(50000+i).padStart(12,'0')}`,key:bank.id,file_name:bank.file.split('/').at(-1)}));
 
@@ -53,8 +55,8 @@ test('new exam guides contain server-rendered content and hydrate with their CSP
  expect(errors).toEqual([]);
 });
 
-test('upcoming exam Admin publication, private downloads, filters and saved results use each exam profile',async({page,request})=>{
- test.setTimeout(360000);
+test('all 31 upcoming banks complete private download, creation, answer recovery and scoring workflows',async({page,request})=>{
+ test.setTimeout(900000);
  const hydrationErrors:{path:string;message:string}[]=[];
  page.on('pageerror',error=>hydrationErrors.push({path:new URL(page.url()).pathname,message:error.message}));
  const first=upcomingBanks[0];
@@ -66,6 +68,11 @@ test('upcoming exam Admin publication, private downloads, filters and saved resu
  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
  const csv=await page.request.get('/api/admin/practice-library/'+first.key);
  expect(csv.status()).toBe(200);expect(csv.headers()['cache-control']).toContain('no-store');expect(await csv.text()).toContain('option_a');
+ for(const bank of upcomingBanks){
+  const download=await page.request.get('/api/admin/practice-library/'+bank.key);
+  expect(download.status()).toBe(200);
+  expect(createHash('sha256').update(await download.body()).digest('hex')).toBe(bank.sha256);
+ }
  expect((await page.request.get('/api/admin/practice-library/not-a-bank')).status()).toBe(404);
  const representatives=upcomingBanks.filter((b:any)=>b.key.endsWith('full-length-1')||b.key.endsWith('daily-1')||b.key.endsWith('sectional-lr-1')||b.key.endsWith('sectional-gir-1'));
  for(const bank of upcomingBanks){
@@ -98,22 +105,30 @@ test('upcoming exam Admin publication, private downloads, filters and saved resu
  }
  await page.getByRole('button',{name:'Sign out',exact:true}).click();await login(page);
  expect((await page.request.get('/api/admin/practice-library/'+first.key)).status()).toBe(403);
- for(const bank of representatives){
+ for(const bank of upcomingBanks){
+  const parsed=parsedUpcomingBanks.find((candidate:any)=>candidate.key===bank.key)!;
+  const firstSection=parsed.parsed_sections[0].section_slug;
+  const firstQuestions=parsed.parsed_sections.filter((question:any)=>question.section_slug===firstSection);
+  const correctFirst=firstQuestions[0].correct_index,wrongSecond=(firstQuestions[1].correct_index+1)%bank.options;
   await begin(page,bank.key);const current=page.getByRole('region',{name:'Current question'});
   await expect(current.locator('.opt')).toHaveCount(bank.options);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+  await current.locator('.opt').nth(correctFirst).click();await page.getByRole('button',{name:'Save & next',exact:true}).click();
+  await page.getByRole('button',{name:'Previous',exact:true}).click();await page.getByRole('button',{name:'Clear response',exact:true}).click();
+  await expect(current.locator('.is-on')).toHaveCount(0);
+  await current.locator('.opt').nth(correctFirst).click();await page.getByRole('button',{name:'Mark for review & next',exact:true}).click();
+  await expect(page.locator('[aria-label^="Question 1,"]')).toHaveClass(/st-am/);
+  await current.locator('.opt').nth(wrongSecond).click();await page.getByRole('button',{name:'Save & next',exact:true}).click();
   await current.locator('.opt').nth(0).click();await page.getByRole('button',{name:'Save & next',exact:true}).click();
   await page.getByRole('button',{name:'Previous',exact:true}).click();await page.getByRole('button',{name:'Clear response',exact:true}).click();
   await expect(current.locator('.is-on')).toHaveCount(0);
-  await current.locator('.opt').nth(1).click();await page.getByRole('button',{name:'Mark for review & next',exact:true}).click();
-  await expect(page.locator('[aria-label^="Question 1,"]')).toHaveClass(/st-am/);
   await page.reload();await expect(current).toBeVisible();
   await page.getByRole('button',{name:'End test',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Submit test',exact:true}).click();
   await expect(page).toHaveURL(/\/results\//);await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
   const state=await (await request.get(fixture+'/__fixture/state')).json();const attempt=state.attempts[0];
   expect(attempt.total_questions).toBe(bank.question_count);expect(attempt.correct_mark).toBe(bank.correct_mark);expect(attempt.wrong_mark).toBe(bank.wrong_mark);
-  expect(attempt.correct_count+attempt.wrong_count).toBe(1);expect(attempt.unattempted_count).toBe(bank.question_count-1);
-  expect(attempt.score).toBe(attempt.correct_count*bank.correct_mark+attempt.wrong_count*bank.wrong_mark);
+  expect(attempt.correct_count).toBe(1);expect(attempt.wrong_count).toBe(1);expect(attempt.unattempted_count).toBe(bank.question_count-2);
+  expect(attempt.score).toBe(bank.correct_mark+bank.wrong_mark);
   await page.reload();await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
  }
  expect(hydrationErrors).toEqual([]);

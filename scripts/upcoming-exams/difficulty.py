@@ -14,6 +14,12 @@ def rate_question(record,exam_slug):
         if proof['family'] in EASY_NUMERIC:return 'easy','A standard formula or direct calculation with the required data supplied.'
         return 'medium','Requires setting up rates, combinations, successive changes or more than one calculation.'
     if kind=='ordering':
+        query=proof['query']
+        direct=any(clue[0]=='distance' and (
+            query['op']=='next' and clue[1]==query['item'] and clue[3]==1 or
+            query['op']=='between' and {clue[1],clue[2]}=={query['left'],query['right']}
+        ) for clue in proof['clues'])
+        if direct:return 'easy','The requested neighbour or gap is explicitly supplied by a single clue; solving the rest of the arrangement is unnecessary.'
         if len(proof['clues'])>=6:return 'hard','Six or more interacting ordering clues must be reconciled before answering.'
         return 'medium','A short set of ordering constraints must be combined before answering.'
     if kind=='grid':return ('easy','A direct marked/blank cell swap.') if proof['operation']=='interchange' else ('medium','Track cell locations under a rotation or reflection.')

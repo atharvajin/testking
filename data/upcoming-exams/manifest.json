@@ -1,12 +1,12 @@
 {
   "version": 1,
   "reviewed_on": "2026-12-21",
-  "status": "local review draft; no live imports",
+  "status": "private review drafts; no student mocks published",
   "content_origin": "Original AI-assisted ILoveMocks practice drafts. Not PYQs. No questions copied from the existing XAT banks.",
   "overlap": "No repeated questions across full papers, sectionals, daily sets or the existing original XAT banks.",
   "question_appearances": 740,
   "unique_questions": 740,
-  "content_review": "Automated structure/key checks; independent subject-expert QA and performance-based difficulty calibration pending.",
+  "content_review": "AI-assisted editorial review is recorded in semantic-review.json; content-qa.py independently checks rendered numerical, arrangement and grid questions. Human examiner signoff is not claimed. Student-performance difficulty calibration is pending.",
   "difficulty_method": "Introductory daily sets and Quant sectionals are composed from direct questions; reasoning sectionals and final daily sets use more demanding items. Questions are swapped, never repeated. Labels are derived from the final mix: Easy = at least 60% direct and no more than 10% hard; Hard = at least 40% demanding and no more than 20% easy; otherwise Medium. Question rationales are in answer-audit.json. Editorial estimates, not empirical calibration.",
   "banks": [
     {
@@ -34,7 +34,7 @@
         "GA": 20,
         "IE": 20
       },
-      "sha256": "674aebf5a0e70318f5ac28db8907402a162aa619de589bd57a84cc110c812004",
+      "sha256": "7337c3592bc0ae9eccbb11be32847814791933a2a84f0c4187463cd0334deed4",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -82,7 +82,7 @@
       "section_counts": {
         "LR": 20
       },
-      "sha256": "37841b1188e35cd4703588f3424ac83309673fed5510ab907e70c26ca7d9fe4c",
+      "sha256": "5db319ea5ac7abdb41c0a2a959c6d28dbb948cab03e784e6333929f91f1bbcf3",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -107,7 +107,7 @@
       "section_counts": {
         "LC": 20
       },
-      "sha256": "c42bb864f855870c6dab07770fa961970d56665824327865bae99b52a756fc6f",
+      "sha256": "7daa64e23a1cb24af8af442e19464f5854c7db92fd2d6b660f7b490e5294dbf6",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -185,7 +185,7 @@
         "GA": 2,
         "IE": 2
       },
-      "sha256": "1ec97d62fc8451604856c366a110f25b94f874c36eb272dd86b57517e578bba7",
+      "sha256": "573c778b7a0bf53d92cd8d4d26d0d430860afe8753ac0f2fe89e0e9033d449c4",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -214,7 +214,7 @@
         "GA": 2,
         "IE": 2
       },
-      "sha256": "9f0f07d01fe3458e8b8658b33c35faf1bbd08b09c130caffa2cc3bddf262ceb4",
+      "sha256": "14f471b2a7ad9054a0d4fc465e88cd1ecb70dbd42921560f2e47dd0f27b78dcc",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -243,7 +243,7 @@
         "GA": 2,
         "IE": 2
       },
-      "sha256": "2a5f3c402a258658925c576971ed070eb71695705e5442ff272a0b76bc8415c1",
+      "sha256": "1146e5f512c051393ad254da3b5211b68692f7d4071b77b767cc2922aefbebaf",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -273,7 +273,7 @@
         "GA": 2,
         "IE": 2
       },
-      "sha256": "504a5ca220668f8fcaa3cbca1ee631f5e1cc0c45d9d0d230e19edeab66cb48a8",
+      "sha256": "a26e1a7c6ecb6067800683c9d6c350aae9cc427acbbbad7dcca5676081b64e66",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -302,7 +302,7 @@
         "GA": 2,
         "IE": 2
       },
-      "sha256": "322a1e498e773ef9ebf61d9357aebeb49750bf8ac07d3e571324f393e2362cf2",
+      "sha256": "3e0d951f57f31ee7bf0b506fed820c37c4d7a3029b185b927c4846df097a5654",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -320,9 +320,9 @@
       "options": 5,
       "difficulty": "medium",
       "difficulty_counts": {
-        "medium": 98,
-        "hard": 5,
-        "easy": 47
+        "medium": 85,
+        "easy": 61,
+        "hard": 4
       },
       "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
       "section_counts": {
@@ -331,7 +331,7 @@
         "QA": 40,
         "VARC": 40
       },
-      "sha256": "e2486ad832074f2ff21885d83b628a3f86d7107c8b1d1071f1624d447fd2d960",
+      "sha256": "fe3eb4045a48cc0ba1d59f977a5e5ad9f04d030eb8a36d3bec559acbbf458138",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -355,7 +355,7 @@
       "section_counts": {
         "LR": 20
       },
-      "sha256": "9ed7262f95357a486deba6ec8591a1f18bd91bcc0f6dae0e0916065472c0e488",
+      "sha256": "4cab55ce5c03a4d2fe259149be3912f7da0c44692b55920be9d529264dfee1fd",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -380,7 +380,7 @@
       "section_counts": {
         "AR": 20
       },
-      "sha256": "6b0f14931fa32f26c78eee7762163924f69dc25d98df3246c2f9fb5584494a71",
+      "sha256": "13e2ebe18e2f553fff5e3ac47ef402380cea6b4c882c531502e549dc61e77cce",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -430,7 +430,7 @@
       "section_counts": {
         "VARC": 20
       },
-      "sha256": "5c13c86a84a6f246a43243cfb2819f20e03ec1f9da498d7c3c0d511ab3829fe2",
+      "sha256": "7374964874e053a8e3ee000d725dfcec8935f449c80c299eb6ccf3215f8e3d26",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -457,7 +457,7 @@
         "QA": 2,
         "VARC": 2
       },
-      "sha256": "818a9b07175168a48f03350dacb643c65c9a1a949c345fc111321d605c33c660",
+      "sha256": "86b4dea0f44bca728d76e9675a70a7c2051bd91c8d92e0d1f2f0afd191c5efa3",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -486,7 +486,7 @@
         "LR": 2,
         "AR": 2
       },
-      "sha256": "e580cfa4e8c05acf2007c397e42f72c978941090770f69da30d17cb5ec97f2a4",
+      "sha256": "7b05085e33b6426211f701c1dc6a16e5610bfe07ac41c9ac77d8022f5c96af64",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -504,8 +504,8 @@
       "options": 5,
       "difficulty": "medium",
       "difficulty_counts": {
-        "medium": 5,
-        "easy": 4,
+        "easy": 5,
+        "medium": 4,
         "hard": 1
       },
       "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
@@ -515,7 +515,7 @@
         "QA": 2,
         "VARC": 2
       },
-      "sha256": "b50fac490be323d7013935c004339074669a615a28a9da6c54c5440e98b29f10",
+      "sha256": "429dfa49fd0ade3218c226e513b5340bb74ec8f507ac43389ca799c91a9ec6a9",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -533,8 +533,8 @@
       "options": 5,
       "difficulty": "medium",
       "difficulty_counts": {
-        "easy": 4,
-        "medium": 4,
+        "easy": 5,
+        "medium": 3,
         "hard": 2
       },
       "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
@@ -544,7 +544,7 @@
         "LR": 2,
         "AR": 2
       },
-      "sha256": "eee5331ca735074464a4ebdf6bc8ff15e1c5f2176b9060c6e07d2ea328158300",
+      "sha256": "8de3a90ffee21d7821e6354d8d92595955c550a65268063261f08169d34927e0",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -572,7 +572,7 @@
         "QA": 2,
         "VARC": 2
       },
-      "sha256": "4b2ffedd0fe424dbd8b195da833a9d0b1f717fa29ab9f532c56d48408e6b9302",
+      "sha256": "5cc367a02fc74d2abe2ef59f581fb46ceb6f11c92e0a84def2ae5fcbf683f412",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -588,11 +588,11 @@
       "correct_mark": 2,
       "wrong_mark": -0.25,
       "options": 4,
-      "difficulty": "medium",
+      "difficulty": "easy",
       "difficulty_counts": {
-        "medium": 20,
-        "hard": 13,
-        "easy": 47
+        "medium": 24,
+        "easy": 53,
+        "hard": 3
       },
       "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
       "section_counts": {
@@ -601,7 +601,7 @@
         "MATH": 20,
         "ENGLISH": 20
       },
-      "sha256": "b944253d670059686748b1d4dfba1f95460a0c4e929712608930955e12a68261",
+      "sha256": "d10b0ef0dcd41bddacff62df979c9789adf9299bda6c909fbfe08d24d4e88062",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -625,7 +625,7 @@
       "section_counts": {
         "GIR": 20
       },
-      "sha256": "27616aca3d727cb450cdcd5b508b7fdb60e6a3dc471b500ed3343bd3b9c148ca",
+      "sha256": "be6705a97e6d73c17499d93b98834afaa69d2575d5b3ae10437a946096b59d3c",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -651,7 +651,7 @@
       "section_counts": {
         "GK": 20
       },
-      "sha256": "fcf92c05597ec0da91662334716eede035a9c94b403fb7e3290e28d113524706",
+      "sha256": "48d798296c2ded0d8807e8a65d9b882663801379699b2967ba08600b345c93da",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -726,7 +726,7 @@
         "MATH": 2,
         "ENGLISH": 2
       },
-      "sha256": "bb9095445d5352a1d11cf7471437ff86a637fde851973d6e3b66b7e62c40e2ab",
+      "sha256": "37ade0778beb3dee56b106902f26182d90b914b73e4f775caffef2fa6be70175",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -742,11 +742,10 @@
       "correct_mark": 2,
       "wrong_mark": -0.25,
       "options": 4,
-      "difficulty": "medium",
+      "difficulty": "easy",
       "difficulty_counts": {
-        "easy": 5,
-        "hard": 2,
-        "medium": 3
+        "easy": 6,
+        "medium": 4
       },
       "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
       "section_counts": {
@@ -755,7 +754,7 @@
         "GIR": 2,
         "GK": 2
       },
-      "sha256": "b6cf8ead58240ffa18c57b3535f9782caa1cd87889d7f5d277f6249f43858434",
+      "sha256": "988f47cf47b30a6c7d6852fbb489e8bdd89bccffa528a78df96053ee34b88145",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -771,11 +770,10 @@
       "correct_mark": 2,
       "wrong_mark": -0.25,
       "options": 4,
-      "difficulty": "medium",
+      "difficulty": "easy",
       "difficulty_counts": {
-        "hard": 3,
-        "easy": 5,
-        "medium": 2
+        "medium": 3,
+        "easy": 7
       },
       "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
       "section_counts": {
@@ -784,7 +782,7 @@
         "MATH": 2,
         "ENGLISH": 2
       },
-      "sha256": "5122569e9f5615f41175f54d8ee54b0b367c52a6162e8f1d88c6af35d164ef7b",
+      "sha256": "79fec34019611b9a87d8e011342fe6b0beab99ec5529d84099d00357c131c660",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -802,8 +800,7 @@
       "options": 4,
       "difficulty": "easy",
       "difficulty_counts": {
-        "easy": 7,
-        "hard": 1,
+        "easy": 8,
         "medium": 2
       },
       "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
@@ -813,7 +810,7 @@
         "GIR": 2,
         "GK": 2
       },
-      "sha256": "ccc8272c96959b75a46fdb19b58dc0df0c1f54e7e0a54dbfa5de2314b3187cf1",
+      "sha256": "68b3f5501c0f78b17aaf3688d52b6234465c92681b4300a35dd044e43c1f7363",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     },
@@ -842,7 +839,7 @@
         "MATH": 2,
         "ENGLISH": 2
       },
-      "sha256": "ee2fdce788570215d9caf9d333c2c31e8051ede0d45cce9ebde5d4f0ee4abf2e",
+      "sha256": "e931df02efe3d45016dd45648d3bf13538418d881ec84beb62f9f22f5a29b37c",
       "status": "draft; independent subject-expert review required",
       "overlap": "None: separate questions in every full paper, sectional and daily set."
     }

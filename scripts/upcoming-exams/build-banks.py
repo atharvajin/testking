@@ -148,11 +148,11 @@ for plan in plans:
         for i in range(len(plan[-1])):require_level(plan,i,'easy')
 for plan in plans:emit_bank(*plan)
 
-payload = dict(version=1, reviewed_on='2026-12-21', status='local review draft; no live imports',
+payload = dict(version=1, reviewed_on='2026-12-21', status='private review drafts; no student mocks published',
     content_origin='Original AI-assisted ILoveMocks practice drafts. Not PYQs. No questions copied from the existing XAT banks.',
     overlap='No repeated questions across full papers, sectionals, daily sets or the existing original XAT banks.',
     question_appearances=sum(b['question_count'] for b in manifest), unique_questions=len(audit),
-    content_review='Automated structure/key checks; independent subject-expert QA and performance-based difficulty calibration pending.',
+    content_review='AI-assisted editorial review is recorded in semantic-review.json; content-qa.py independently checks rendered numerical, arrangement and grid questions. Human examiner signoff is not claimed. Student-performance difficulty calibration is pending.',
     difficulty_method='Introductory daily sets and Quant sectionals are composed from direct questions; reasoning sectionals and final daily sets use more demanding items. Questions are swapped, never repeated. Labels are derived from the final mix: Easy = at least 60% direct and no more than 10% hard; Hard = at least 40% demanding and no more than 20% easy; otherwise Medium. Question rationales are in answer-audit.json. Editorial estimates, not empirical calibration.',
     banks=manifest)
 (OUT / 'manifest.json').write_text(json.dumps(payload, indent=2)+'\n', encoding='utf8')

@@ -8,7 +8,18 @@ def emit(pool, family, stem, value, why, args, unit=''):
         n=F(n)
         return (str(n.numerator) if n.denominator==1 else f'{n.numerator}/{n.denominator}')+unit
     offsets=[1,-1,2,-2] if value.denominator==1 else [F(1,value.denominator),-F(1,value.denominator),F(2,value.denominator),-F(2,value.denominator)]
-    q(pool,stem,label(value),[label(value+x) for x in offsets],why,family,
+    distractors=[value+x for x in offsets]
+    if family=='Probability without replacement':
+        red,blue=args;total=red+blue
+        candidates=[F(red,total)**2,F(red,total),F(blue*(blue-1),total*(total-1)),
+                    1-F(blue*(blue-1),total*(total-1)),F(red-1,total-1),F(1,2),F(0),F(1)]
+        distractors=list(dict.fromkeys(x for x in candidates if x!=value and 0<=x<=1))[:4]
+    elif family=='Remainders':
+        divisor=args[2]
+        distractors=list(dict.fromkeys(x for x in [*distractors,*map(F,range(divisor))]
+                                      if x!=value and 0<=x<divisor))[:4]
+    assert len(distractors)==4
+    q(pool,stem,label(value),[label(x) for x in distractors],why,family,
       proof={'kind':'numeric','family':family,'args':args,'value':[value.numerator,value.denominator]})
 
 def problem(pool,i,attempt):
@@ -70,7 +81,8 @@ def problem(pool,i,attempt):
         emit(pool,'Arithmetic progression',f'An arithmetic progression starts at {n} and has common difference {d}. Find the sum of its first {terms} terms.',F(terms*(2*n+(terms-1)*d),2),f'The last term is {n+(terms-1)*d}. Multiply the number of terms {terms} by the average of the first and last terms to obtain the sum.',[n,d,terms])
     elif family==17:
         red=b;blue=c+2;total=red+blue
-        emit(pool,'Probability without replacement',f'A bag has {red} red and {blue} blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?',F(red*(red-1),total*(total-1)),f'The probabilities of red on the first and second draws are {red}/{total} and {red-1}/{total-1}. Multiplying gives the stated probability; the denominator changes after the first draw.',[red,blue])
+        probability=F(red*(red-1),total*(total-1))
+        emit(pool,'Probability without replacement',f'A bag has {red} red and {blue} blue balls. Two are drawn uniformly without replacement. What is the probability that both are red?',probability,f'The probabilities of red on the first and second draws are {red}/{total} and {red-1}/{total-1}. Their product is {probability}. Without replacement, both the red count and total count decrease by one after the first red draw.',[red,blue])
     elif family==18:
         n=[7,8,10,12][i//30];k=3
         emit(pool,'Combinations',f'A committee of three is selected from {n} distinct people, with no roles assigned. How many different committees are possible?',comb(n,k),f'Order does not matter in a committee. Choose three from {n}: {n}×{n-1}×{n-2}/(3×2×1)={comb(n,k)}.',[n,k])
@@ -79,7 +91,7 @@ def problem(pool,i,attempt):
         emit(pool,'Algebraic identities',f'Real numbers x and y satisfy x+y={s} and xy={p}. Find x²+y².',s*s-2*p,f'Expand (x+y)²=x²+2xy+y². Hence x²+y²={s}²−2×{p}={s*s-2*p}, without needing to identify either root separately.',[s,p])
     elif family==20:
         n=a+3;div=b+3;power=c+3
-        emit(pool,'Remainders',f'What is the remainder when {n}^{power} is divided by {div}?',pow(n,power,div),f'Reduce the base modulo {div}, then multiply modulo {div} at each step. This gives remainder {pow(n,power,div)} without writing the full power.',[n,power,div])
+        emit(pool,'Remainders',f'What is the remainder when {n}^{power} is divided by {div}?',pow(n,power,div),f'First {n}={n//div}×{div}+{n%div}, so replace the base by {n%div}. Raising that residue to power {power} and reducing after each multiplication gives remainder {pow(n,power,div)}. A remainder must lie from 0 to {div-1}.',[n,power,div])
     elif family==21:
         speed1=3*b;speed2=3*(b+c)
         emit(pool,'Equal-distance average speed',f'A driver covers the same distance at {speed1} km/h on the outward trip and {speed2} km/h on the return. What is the average speed for the complete journey?',F(2*speed1*speed2,speed1+speed2),f'For equal distances, average speed is the harmonic mean 2uv/(u+v). Substitute {speed1} and {speed2}; their arithmetic mean would ignore unequal travel times.',[speed1,speed2])

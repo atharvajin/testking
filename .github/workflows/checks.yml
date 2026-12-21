@@ -3,6 +3,18 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  content-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare standard-library content checker
+        run: docker pull python:3.13-slim
+      - name: Check all 740 rendered questions without network or credentials
+        run: |
+          timeout 120 docker run --rm --network none --read-only --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges --memory 512m --cpus 2 --pids-limit 64 --mount "type=bind,src=$PWD,dst=/source,readonly" --workdir /source python:3.13-slim sh -ec 'python -B scripts/upcoming-exams/test-content-qa.py; python -B scripts/upcoming-exams/content-qa.py --check'
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

@@ -62,14 +62,30 @@ cases=[
  ('default','The initial standard choice unless changed',['An unavoidable final limit','A proven mistake in every case','A payment made in advance','A recipe ingredient'])),
 ]
 assert len(cases)==12
+evidence={
+ 'Library hours':'The evening survey excluded commuters who had already left campus. The librarian keeps the useful evening service while proposing research with excluded students and alternative schedules.',
+ 'Water meters':'The chart revealed leaks, but a tenant could still lack permission to authorise a repair. The passage separates understanding the information from having the means and authority to act.',
+ 'Museum labels':'Visitors receive a short introduction and can consult detailed notes. The curator requires the short version to retain disagreement and uncertainty instead of pretending that every interpretation is certain.',
+ 'Market deliveries':'Combining loads reduced journeys, but the original timetable delayed perishable goods. Revising the schedule addresses a cost that the average vehicle load alone concealed.',
+ 'Learning logs':'One class copied polished answers and hid confusion, while the second teacher requested a failed approach and the clue that led to revision. That contrast identifies evidence of learning rather than a flawless appearance.',
+ 'Route maps':'The precise first map did not make service frequency clear. The revision highlights frequent routes and waiting intervals while keeping a detailed location map for a different need.',
+ 'Seed exchange':'The same tomato variety succeeded on a sheltered plot and performed poorly on an exposed hill. The organisers record those growing conditions instead of declaring one universal winner.',
+ 'Quiet streets':'Residents reported quieter streets and traders reported reduced passing trade. The council seeks evidence on nearby traffic and market access before making a permanent decision.',
+ 'Weather warnings':'Readers could identify the warning level but not the action or deadline. The revision supplies area, timing and authoritative instructions, while recognising that some residents still need assistance.',
+ 'Repair records':'Some returned devices had a new fault and others had a recurring fault. Keeping categories and follow-up checks prevents the combined return count from being treated as proof of one cause.',
+ 'Local archives':'The archivist records contributors’ sources and uncertainty rather than deciding by votes or confidence alone. Preserving how an account was reached allows later reassessment when evidence changes.',
+ 'Canteen portions':'Smaller defaults reduced waste, but some diners needed extra food. The manager permits extra servings and measures both leftovers and whether diners receive enough.',
+}
+
 for title,passage,main,inference,policy,word in cases:
     if title=='Seed exchange':passage=passage.replace('circumstances, limitations','circumstances, limitations')
     if title=='Repair records':passage=passage.replace('what happened.','the underlying causes of what happened.')
-    if title=='Local archives':passage=passage.replace('Preserving the route','Recording this provenance, by preserving the route')
+    if title=='Local archives':passage=passage.replace('Preserving the route by which a description was reached allowed later researchers to reassess it when more information became available.','Preserving this provenance—the record of how a description was reached—allowed later researchers to reassess it when more information became available.')
     if word[0] not in passage.lower():
         raise AssertionError((title,'Context vocabulary missing',word[0]))
     context='Read this original hypothetical passage: '+passage+' '
-    questions=[('Which statement best captures the passage?',main,'The passage supports this account by balancing its stated aim with the limitations and differences illustrated in the example.'),('Which conclusion is supported by the passage?',inference,'This inference stays within what the passage states. It does not turn an observed possibility into a claim about every person or every situation.'),('Which action best follows the reasoning in the passage?',policy,'This action responds to the specific evidence and purpose described while retaining the qualifications the author considers important.'), (f'In this context, what does "{word[0]}" mean?',(word[1],word[2]),f'In the passage, the term refers to {word[1].lower()}. The surrounding discussion supports that sense rather than the unrelated alternatives.')]
+    support=evidence[title]
+    questions=[('Which statement best captures the passage?',main,f'{support} The keyed answer captures both sides of this central contrast; the alternatives deny one side or make an unsupported absolute claim.'),('Which conclusion is supported by the passage?',inference,f'{support} This evidence supports the keyed conclusion without extending it to every person or situation.'),('Which action best follows the reasoning in the passage?',policy,f'{support} The keyed action responds to this specific limitation while preserving the useful part of the original approach.'), (f'In this context, what does "{word[0]}" mean?',(word[1],word[2]),f'{support} In that context, "{word[0]}" means "{word[1].lower()}"; the other meanings do not fit the described situation.')]
     for stem,(answer,wrong),why in questions:
         q('VERBAL',context+stem,answer,wrong,why,'Reading comprehension',proof={'kind':'reading','case':title})
 

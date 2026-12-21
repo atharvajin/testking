@@ -17,7 +17,7 @@ emit('shop-sales',context,'By how many rupees did May notebook revenue exceed Ma
 emit('shop-sales',context,'What was the average revenue per unit sold in May, in rupees?',F(revenue,may),'Divide the combined May revenue of 20,500 rupees by the 310 units sold. Use a quantity-weighted average, not the unweighted mean of the three prices.',rows,'weighted-price',quantity=1,price=2)
 
 rows=[[60,80,68],[50,60,48],[40,50,40],[70,90,74]]
-context='Use this hypothetical training table. Columns are January enrolment, February enrolment and February completions: Data (60,80,68); Design (50,60,48); Finance (40,50,40); Operations (70,90,74). Every completion belongs to a February enrollee, with each person counted once within a course.'
+context='Use this hypothetical training table. Columns are January enrolment, February enrolment and February completions: Data (60,80,68); Design (50,60,48); Finance (40,50,40); Operations (70,90,74). Each person is enrolled in exactly one course. Every completion belongs to a February enrollee, with each person counted once.'
 feb=sum(r[1] for r in rows);completed=sum(r[2] for r in rows)
 emit('training-completions',context,'What was total February enrolment?',feb,'Add the February column: 80+60+50+90=280. January enrolment and completions measure different quantities.',rows,'column-total',column=1)
 emit('training-completions',context,'How many February enrollees had not completed their course?',feb-completed,'The February enrolment total is 280 and completions total 230. Subtraction gives 50 enrollees without a recorded completion.',rows,'column-difference',first=1,second=2)
