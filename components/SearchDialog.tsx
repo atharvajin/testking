@@ -45,7 +45,7 @@ export default function SearchDialog({open,onOpenChange,opener}:{open:boolean;on
         <DialogClose render={<Button variant="ghost" size="icon" aria-label="Close search"/>}><X aria-hidden="true"/></DialogClose>
       </DialogHeader>
       <Command shouldFilter={false} value={selected} onValueChange={setSelected} loop label="Website search" className="site-search-command">
-        <CommandInput ref={input} aria-label="Search exams, mocks and guides" placeholder="Try SNAP, XAT or syllabus…" value={query} onValueChange={setQuery} maxLength={120}/>
+        <CommandInput ref={input} aria-label="Search exams, mocks and guides" placeholder="Try CMAT, SSC GD or syllabus…" value={query} onValueChange={setQuery} maxLength={120}/>
         <div className="site-search-status" role="status" aria-live="polite">{loading?<><Spinner/>Loading available mocks…</>:searching?`${results.length} result${results.length===1?"":"s"}`:"Jump back into your preparation"}</div>
         {failed&&<Alert className="site-search-error"><AlertDescription>Mocks couldn’t load. You can still open the pages below. <Button variant="link" onClick={()=>setRetry(n=>n+1)}>Try again</Button></AlertDescription></Alert>}
         <CommandList className="site-search-dialog-results" aria-busy={loading}>

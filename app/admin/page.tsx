@@ -2,9 +2,11 @@ import Link from "next/link";
 import BrandLogo from "@/components/BrandLogo";
 import { getAdminDashboard, getAdminUsers, getSecurityAlerts, toggleBlockUser, resolveReportedQuestion } from "@/lib/admin-actions";
 import { AdminActionButton } from "@/components/AdminActionButton";
-import { createClient, getUser } from "@/lib/supabase/server";
+import { requireAdminPage } from "@/lib/admin-page-access";
+import { Suspense } from "react";
 import { StatCards } from "@/components/boardui/StatCards";
 import StudioIcon from "@/components/StudioIcon";
+import QuestionContent from "@/components/QuestionContent";
 
 export const metadata = { title: "Admin — ILoveMocks" };
 
@@ -34,16 +36,7 @@ export default async function AdminPage({
 }) {
   const { page: rawPage } = await searchParams;
   const page = Math.max(1, Math.floor(Number(rawPage)) || 1);
-  const [{ stats, reported, mostGiven }, usersPage, alerts] = await Promise.all([
-    getAdminDashboard(),
-    getAdminUsers(page),
-    getSecurityAlerts(),
-  ]);
-  const supabase = await createClient();
-  const { data: { user } } = await getUser();
-  const topMock = mostGiven[0]?.attempt_count ?? 1;
-  const users = usersPage.users;
-  const pageCount = Math.max(1, Math.ceil(usersPage.total / usersPage.pageSize));
+  const {user}=await requireAdminPage('/admin');
 
   return (
     <div className="admin-shell">
@@ -58,6 +51,7 @@ export default async function AdminPage({
           <a href="#top" className="admin-nav-link active"><StudioIcon name="paper"/>Overview</a>
           <a href="#users" className="admin-nav-link"><StudioIcon name="users"/>Users</a>
           <a href="/admin/question-banks" className="admin-nav-link"><StudioIcon name="notebook"/>Question banks</a>
+          <Link href="/admin/practice-library" className="admin-nav-link"><StudioIcon name="paper"/>Exam starter library</Link>
           <Link href="/admin/heatmaps" className="admin-nav-link"><StudioIcon name="chart"/>Heatmaps</Link>
           <a href="#reports" className="admin-nav-link"><StudioIcon name="flag"/>Reports</a>
           <a href="#mocks" className="admin-nav-link"><StudioIcon name="history"/>Most given</a>
@@ -90,6 +84,25 @@ export default async function AdminPage({
           </div>
         </header>
 
+        <Suspense fallback={<p role="status">Loading account statistics, users and reports…</p>}><AdminPanels page={page}/></Suspense>
+      </main>
+    </div>
+  );
+}
+
+async function AdminPanels({page}:{page:number}) {
+  const started=performance.now();
+  const [{ stats, reported, mostGiven }, usersPage, alerts] = await Promise.all([
+    getAdminDashboard(),
+    getAdminUsers(page),
+    getSecurityAlerts(),
+  ]);
+  const topMock = mostGiven[0]?.attempt_count ?? 1;
+  const users = usersPage.users;
+  const pageCount = Math.max(1, Math.ceil(usersPage.total / usersPage.pageSize));
+
+  console.info(JSON.stringify({event:'admin_data_timing',durationMs:Math.round(performance.now()-started)}));
+  return <>
         {alerts.length > 0 && (
           <section className="admin-panel" id="alerts" aria-label="Security alerts">
             <div className="admin-panel-head">
@@ -247,7 +260,7 @@ export default async function AdminPage({
                       <details>
                         <summary>View report</summary>
                         <p className="space-top">{r.message || "No description provided."}</p>
-                        <p className="space-top">{r.question_stem}</p>
+                        <p className="space-top"><QuestionContent text={r.question_stem ?? "Question unavailable"}/></p>
                         {r.options && (
                           <ol type="A">
                             {r.options.map((option, i) => (
@@ -279,7 +292,5 @@ export default async function AdminPage({
           </div>
           {!reported.length && <p className="muted space-top">No reported questions.</p>}
         </section>
-      </main>
-    </div>
-  );
+  </>;
 }

@@ -1,3 +1,4 @@
+import {hasFullCredit,reviewOutcome} from "@/lib/question-media";
 import { mockScoreMaximum, xatSkipWrongScenario } from "@/lib/analytics";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -49,13 +50,14 @@ export default async function ResultsPage({
   if (error) throw new Error("Could not load your result.");
   if (!attempt) notFound();
   if (attempt.status !== "submitted") redirect("/exam/take/" + attemptId);
-  const [contentResult, answerResult, race] = await Promise.all([
+  const [contentResult, answerResult, race, standingResult] = await Promise.all([
     supabase.rpc("get_exam_content", { p_attempt_id: attemptId }),
     supabase
       .from("attempt_answers")
       .select("question_id,selected_index,marked,visited,time_ms")
       .eq("attempt_id", attemptId),
     getAttemptRace(attemptId),
+    supabase.rpc("attempt_standing", { p_attempt_id: attemptId }),
   ]);
   if (contentResult.error || answerResult.error || !contentResult.data)
     throw new Error("Could not load your question review.");
@@ -98,12 +100,12 @@ export default async function ResultsPage({
       }),
   );
   const topicMap = new Map<string, { topic: string; total: number; right: number; wrong: number; left: number }>();
-  for (const q of items) {
+  for (const q of items.filter(q=>!hasFullCredit(q.stem))) {
     const topic = q.topic ?? "General";
     const cur = topicMap.get(topic) || { topic, total: 0, right: 0, wrong: 0, left: 0 };
     cur.total++;
-    if (q.selectedIndex === null) cur.left++;
-    else if (q.selectedIndex === q.correct_index) cur.right++;
+    if (reviewOutcome(q) === "skipped") cur.left++;
+    else if (reviewOutcome(q) === "correct") cur.right++;
     else cur.wrong++;
     topicMap.set(topic, cur);
   }
@@ -113,10 +115,10 @@ export default async function ResultsPage({
   const sections = content.sections.map((s) => {
     const rows = items.filter((q) => q.sectionName === s.name);
     const correct = rows.filter(
-      (q) => q.selectedIndex === q.correct_index,
+      (q) => reviewOutcome(q) === "correct",
     ).length;
     const wrong = rows.filter(
-      (q) => q.selectedIndex !== null && q.selectedIndex !== q.correct_index,
+      (q) => reviewOutcome(q) === "wrong",
     ).length;
     return {
       id: s.id,
@@ -139,21 +141,18 @@ export default async function ResultsPage({
   const score = attempt.score ?? null;
   const whatIf = content.exam_rules && attempt.score_breakdown ? xatSkipWrongScenario(Number(attempt.score??0),attempt.score_breakdown.main_wrong,attempt.score_breakdown.main_skipped,content.exam_rules.free_skips,content.exam_rules.skip_penalty) : whatIfSkipWrong(Number(attempt.score ?? 0), wrong, wrongMark);
   const sinks = timeSinks(
-    items.map((q) => ({
+    items.filter(q=>!hasFullCredit(q.stem)).map((q) => ({
       number: q.number,
       seconds: q.timeMs / 1000,
       outcome:
-        q.selectedIndex === null
+        reviewOutcome(q) === "skipped"
           ? ("skipped" as const)
-          : q.selectedIndex === q.correct_index
+          : reviewOutcome(q) === "correct"
             ? ("correct" as const)
             : ("wrong" as const),
     })),
     3,
   );
-  const standingResult = await supabase.rpc("attempt_standing", {
-    p_attempt_id: attemptId,
-  });
   const standing = (standingResult.data as Standing | null) ?? null;
   const accuracyPct =
     correct + wrong ? Math.round((correct / (correct + wrong)) * 100) : 0;
@@ -166,6 +165,7 @@ export default async function ResultsPage({
     : `${content.test_name}: ${Number(attempt.score ?? 0)}/${mockScoreMaximum(attempt)} at ${accuracyPct}% accuracy. Practise with ILoveMocks.`;
   return (
     <div className="wrap page res-page">
+      {items.some(q=>hasFullCredit(q.stem))&&<p className="notice">Cancelled questions receive full credit, including unanswered responses. Their marks are included in the score; topic weaknesses exclude them.</p>}
       {unsaved === "1" && (
         <p className="notice error" role="alert" style={{ marginBottom: 24 }}>
           Some changes reached the server after time expired. Only answers saved
@@ -201,7 +201,7 @@ export default async function ResultsPage({
         </div>
       </header>
 
-      {content.exam_rules && attempt.score_breakdown && <p className="notice">XAT {content.exam_rules.year}: Part 1 score {attempt.score} / {mockScoreMaximum(attempt)}. GK: {attempt.score_breakdown.gk_score} / {attempt.score_breakdown.gk_total}, reported separately. Unanswered-question penalty: {attempt.score_breakdown.skip_penalty} marks.</p>}
+      {content.exam_rules && attempt.score_breakdown && <p className="notice">{content.exam_rules.part1_seconds===0 ? <>XAT {content.exam_rules.year}: GK score {attempt.score_breakdown.gk_score} / {attempt.score_breakdown.gk_total}. No negative marking or unanswered-question penalty.</> : <>XAT {content.exam_rules.year}: Part 1 score {attempt.score} / {mockScoreMaximum(attempt)}.{attempt.score_breakdown.gk_total>0 && <> GK: {attempt.score_breakdown.gk_score} / {attempt.score_breakdown.gk_total}, reported separately.</>} Unanswered-question penalty: {attempt.score_breakdown.skip_penalty} marks.</>}</p>}
       <div className="res-summary">
         <ScoreCard
           score={Number(attempt.score ?? 0)}
@@ -337,9 +337,9 @@ export default async function ResultsPage({
               key={q.number}
               className={
                 "tq " +
-                (q.selectedIndex === null
+                (reviewOutcome(q) === "skipped"
                   ? "left"
-                  : q.selectedIndex === q.correct_index
+                  : reviewOutcome(q) === "correct"
                     ? "right"
                     : "wrong") +
                 (q.slow ? " slow" : "")

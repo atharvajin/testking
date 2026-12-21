@@ -1,9 +1,10 @@
-import { notFound, redirect } from "next/navigation";
-import { createClient, getUser } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { requireAdminPage } from "@/lib/admin-page-access";
+import { getQuestionBankPage } from "@/lib/question-bank-data";
+import Pagination from "@/components/Pagination";
+import { pageCount } from "@/lib/pagination";
 import { QuestionBankManager } from "@/components/QuestionBankManager";
-import { ArchiveBankButton } from "@/components/ArchiveBankButton";
-import { CreateMockFromBank } from "@/components/CreateMockFromBank";
-import type { QuestionBankFile } from "@/lib/admin-types";
+import QuestionBankTableRow from "@/components/QuestionBankTableRow";
 import Link from "next/link";
 import StudioIcon from "@/components/StudioIcon";
 
@@ -17,22 +18,11 @@ const date = (value: string) =>
 
 export const metadata = { title: "Question banks — ILoveMocks Admin" };
 
-export default async function QuestionBanksPage() {
-  const {
-    data: { user },
-  } = await getUser();
-  if (!user) redirect("/login?next=/admin/question-banks");
-
-  const supabase = await createClient();
-  const { data: bankRows, error } = await supabase
-    .from("question_banks")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (error) notFound();
-
-  const banks = (bankRows ?? []) as QuestionBankFile[];
+export default async function QuestionBanksPage({searchParams}:{searchParams:Promise<{page?:string}>}) {
+  const {user}=await requireAdminPage('/admin/question-banks');
+  const filters=await searchParams;
+  const {banks,total,page}=await getQuestionBankPage(filters.page);
+  if(page>pageCount(total))redirect('/admin/question-banks?page='+pageCount(total));
 
   return (
     <div className="admin-shell">
@@ -48,6 +38,7 @@ export default async function QuestionBanksPage() {
           <a href="/admin#top" className="admin-nav-link"><StudioIcon name="paper"/>Overview</a>
           <a href="/admin#users" className="admin-nav-link"><StudioIcon name="users"/>Users</a>
           <a href="/admin/question-banks" className="admin-nav-link active"><StudioIcon name="notebook"/>Question banks</a>
+          <Link href="/admin/practice-library" className="admin-nav-link"><StudioIcon name="paper"/>Exam starter library</Link>
           <a href="/admin#reports" className="admin-nav-link"><StudioIcon name="flag"/>Reports</a>
           <a href="/admin#mocks" className="admin-nav-link"><StudioIcon name="history"/>Most given</a>
         <Link href="/admin/heatmaps" className="admin-nav-link"><StudioIcon name="chart"/>Heatmaps</Link>
@@ -85,7 +76,7 @@ export default async function QuestionBanksPage() {
               <p>CSV only. Upload 1–500 questions, then configure the paper’s question count, timing and marking rules.</p>
             </div>
           </div>
-          <QuestionBankManager banks={[]} uploadOnly />
+          <QuestionBankManager banks={[]} afterUploadHref={page>1?"/admin/question-banks":undefined} uploadOnly />
         </section>
 
         <section className="admin-panel" style={{ marginTop: 20 }}>
@@ -99,7 +90,7 @@ export default async function QuestionBanksPage() {
           <div className="admin-panel-body">
             <div className="csv-template">
               <p className="muted small">Required columns:</p>
-              <table className="data">
+              <table className="data" aria-label="CSV column guide">
                 <thead>
                   <tr>
                     <th scope="col">Column</th>
@@ -189,11 +180,11 @@ export default async function QuestionBanksPage() {
             <div className="admin-panel-head">
               <div>
                 <h2>Existing question banks</h2>
-                <p>{banks.length} file{banks.length === 1 ? "" : "s"} uploaded.</p>
+                <p>{total} file{total === 1 ? "" : "s"} uploaded.</p>
               </div>
             </div>
             <div className="table-wrap">
-              <table className="data stack">
+              <table className="data stack" aria-label="Existing question banks">
                 <thead>
                   <tr>
                     <th scope="col">File</th>
@@ -207,38 +198,12 @@ export default async function QuestionBanksPage() {
                 </thead>
                 <tbody>
                   {banks.map((bank) => (
-                    <tr key={bank.id}>
-                      <td data-label="File">
-                        <b>{bank.file_name}</b>
-                        {bank.parse_error && <span className="qb-error">{bank.parse_error}</span>}
-                      </td>
-                      <td data-label="Mock type">
-                        {bank.mock_type ? (
-                          <span>{bank.mock_type.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())}</span>
-                        ) : (
-                          <span className="muted small">—</span>
-                        )}
-                      </td>
-                      <td data-label="Difficulty">{bank.difficulty??"medium"}</td>
-                      <td data-label="Questions">{bank.question_count}</td>
-                      <td data-label="Status">
-                        <span className={"status " + (bank.status === "imported" ? "live" : bank.status === "failed" ? "blocked" : "soon")}>
-                          {bank.archived_at ? "Archived" : bank.status === "imported" ? "Mock created" : bank.status === "failed" ? "Parse failed" : "Ready"}
-                        </span>
-                      </td>
-                      <td data-label="Uploaded">{date(bank.created_at)}</td>
-                      <td data-label="Action">
-                        {bank.status==="imported" && !bank.archived_at && <Link className="btn btn-quiet btn-sm" href="/exams">View in Exams</Link>}
-                        {!bank.archived_at&&<ArchiveBankButton bankId={bank.id} />}
-                        {!bank.archived_at && bank.status === "parsed" && bank.question_count > 0 && (
-                          <CreateMockFromBank bank={bank} />
-                        )}
-                      </td>
-                    </tr>
+                    <QuestionBankTableRow key={bank.id} bank={bank} uploadedLabel={date(bank.created_at)}/>
                   ))}
                 </tbody>
               </table>
             </div>
+            <Pagination page={page} total={total} path="/admin/question-banks" label="question banks"/>
           </section>
         )}
       </main>

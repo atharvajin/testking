@@ -1,9 +1,10 @@
 "use client";
+import QuestionContent from "@/components/QuestionContent";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { xatQuestionAllowed, type XatRules } from "@/lib/exam-profiles";
 import { useRouter } from "next/navigation";
-import { saveProgress, submitAttempt, getAttemptClock } from "@/lib/actions";
+import { saveProgress, submitAttempt } from "@/lib/actions";
 import { secondsLeft, synchronizedDeadline, validProgress, UUID } from "@/lib/exam";
 import { ProgressQueue } from "@/lib/progress";
 import RacePace from "@/components/RacePace";
@@ -115,10 +116,10 @@ export default function TestRunner({
   const [tabs, setTabs] = useState(initialTabSwitches);
   const [saveState, setSaveState] = useState("All answers saved");
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [restored, setReady] = useState(false);
+  const [restoredAttemptId, setRestoredAttemptId] = useState<string|null>(null);
   const [clockReady,setClockReady]=useState(!synchronizeClock);
   const [clockError,setClockError]=useState("");
-  const ready=restored&&clockReady;
+  const ready=restoredAttemptId===attemptId&&clockReady;
   const [raceData,setRaceData]=useState(race);
   const deadline = useRef(0);
   const manualUnlock = useRef(0);
@@ -131,16 +132,18 @@ export default function TestRunner({
     const allowed = (id: string) => xatQuestionAllowed(examRules,sectionByQuestion.get(id) ?? "",remaining);
     if(!allowed(all[idx]?.id ?? ""))setIdx(Math.max(0,all.findIndex(question=>allowed(question.id))));
     setDrafts(previous=>Object.fromEntries(Object.entries(previous).filter(([id])=>allowed(id))));
-  }, [ready,splitParts,gkPhase,all,examRules,sectionByQuestion]);
+  }, [ready,splitParts,gkPhase,idx,all,examRules,sectionByQuestion]);
   const lastAutoSubmit = useRef(-Infinity);
   useEffect(()=>{
     if(!synchronizeClock)return;
+    setClockReady(false);
     let active=true,syncing=false;
     const sync=async()=>{
       if(syncing||submitted.current)return;
       syncing=true;const sent=performance.now();
       try{
-        const clock=await getAttemptClock(attemptId);
+        const response=await fetch(`/api/attempts/${attemptId}/clock`,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)});
+        const {clock}=response.ok?await response.json():{clock:null};
         if(!active)return;
         if(!clock)throw new Error("Reconnect to synchronize the exam clock.");
         deadline.current=synchronizedDeadline(clock.serverNow,clock.deadlineAt,sent,performance.now());
@@ -160,6 +163,7 @@ export default function TestRunner({
     return()=>controller.abort();
   },[attemptId,loadRace]);
   const storageKey = `testking:progress:v1:${attemptId}`;
+  const restoredBackup = useRef<string|null>(null);
   const queue = useRef<ProgressQueue | null>(null);
   if (!queue.current) {
     queue.current = new ProgressQueue(
@@ -373,6 +377,10 @@ export default function TestRunner({
   }, [ready, creditTime]);
 
   useEffect(() => {
+    // Clock actions can refresh the server props. Resume this attempt once;
+    // replaying its backup would move the student back into an expired part.
+    if(restoredBackup.current===storageKey){setRestoredAttemptId(attemptId);return;}
+    restoredBackup.current=storageKey;
     if(!synchronizeClock)deadline.current = performance.now() + remainingSeconds * 1000;
     manualUnlock.current = performance.now() + submitInSeconds * 1000;
     try {
@@ -396,7 +404,7 @@ export default function TestRunner({
         setVisited((v) => ({ ...v, ...restoredVisited }));
         setQuestionTimes(times => ({ ...times, ...restoredTimes }));
         const recoveredDrafts:Record<string,number|null>={};
-        for(const [id,value] of Object.entries(draft.drafts??{}))if(known.has(id)&&(value===null||(Number.isInteger(value)&&Number(value)>=0&&Number(value)<4)))recoveredDrafts[id]=value as number|null;
+        for(const [id,value] of Object.entries(draft.drafts??{}))if(known.has(id)&&(value===null||(Number.isInteger(value)&&Number(value)>=0&&Number(value)<(all.find(question=>question.id===id)?.options.length??0))))recoveredDrafts[id]=value as number|null;
         setDrafts(recoveredDrafts);stateRef.current.drafts=recoveredDrafts;
         if(draft.pending?.batchId && UUID.test(draft.pending.batchId) && validProgress(draft.pending.rows) && draft.pending.rows.every((row:AnswerRow)=>known.has(row.question_id)) && Number.isSafeInteger(draft.pending.tabs) && draft.pending.tabs>=0 && (draft.pending.lastQuestionId===null || known.has(draft.pending.lastQuestionId)))queue.current!.restorePending(draft.pending);
         const restoredTabs =
@@ -418,8 +426,12 @@ export default function TestRunner({
     } catch {
       /* Invalid backups do not prevent loading server progress. */
     }
-    setReady(true);
+    // Keep the completion marker and readiness in the same React state update.
+    // The backup guard must also mark readiness when React replays this effect.
+    setRestoredAttemptId(attemptId);
   }, [
+    attemptId,
+    restoredAttemptId,
     remainingSeconds,
     submitInSeconds,
     storageKey,
@@ -706,7 +718,7 @@ export default function TestRunner({
             onCut={(e) => e.preventDefault()}
             onContextMenu={(e) => e.preventDefault()}
           >
-            {question.stem}
+            <QuestionContent text={question.stem}/>
           </p>
           <div className="ex-opts" aria-label="Answer options">
             {question.options.map((opt, i) => (

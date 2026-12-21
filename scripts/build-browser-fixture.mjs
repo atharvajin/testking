@@ -1,0 +1,12 @@
+import {spawnSync} from 'node:child_process';
+import {readFileSync,writeFileSync,existsSync,unlinkSync,readdirSync} from 'node:fs';
+import {assertNoEnvFiles} from './test-isolation.mjs';
+assertNoEnvFiles(readdirSync('.'));
+const marker='.next/browser-fixture.json';
+if(existsSync(marker))unlinkSync(marker);
+const env=Object.fromEntries(['PATH','Path','SystemRoot','TEMP','TMP','HOME','CI'].filter(key=>process.env[key]).map(key=>[key,process.env[key]]));
+Object.assign(env,{NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:54329',NEXT_PUBLIC_SUPABASE_ANON_KEY:'browser-test-public-key',NEXT_PUBLIC_TURNSTILE_SITE_KEY:'1x00000000000000000000AA'});
+const result=spawnSync(process.execPath,['node_modules/next/dist/bin/next','build'],{stdio:'inherit',env});
+if(result.error)throw result.error;
+if(result.status!==0)process.exit(result.status??1);
+writeFileSync(marker,JSON.stringify({provider:env.NEXT_PUBLIC_SUPABASE_URL,buildId:readFileSync('.next/BUILD_ID','utf8').trim()}));

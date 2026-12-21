@@ -27,7 +27,10 @@ export async function getSections(testId: string): Promise<SectionMeta[]> {
   return (await getCatalog()).sections.filter(section => section.test_id === testId);
 }
 
-export type AttemptSummary = Attempt & { tests: { name: string; slug: string } | null };
+export type AttemptSummary = Pick<Attempt,
+  "id" | "test_id" | "status" | "score" | "correct_count" | "wrong_count" |
+  "total_questions" | "correct_mark" | "started_at" | "deadline_at" | "score_breakdown"
+> & { tests: { name: string; slug: string } | null };
 
 export async function getAttemptsForUser(testIds?: string[]): Promise<AttemptSummary[]> {
   if (testIds && !testIds.length) return [];
@@ -38,17 +41,18 @@ export async function getAttemptsForUser(testIds?: string[]): Promise<AttemptSum
   if (!user) return [];
   let query = supabase
     .from("attempts")
-    .select("*, tests(name, slug)")
+    .select("id,test_id,status,score,correct_count,wrong_count,total_questions,correct_mark,started_at,deadline_at,score_breakdown,tests(name,slug)")
     .or("session_id.is.null,session_id.not.like.dummy-session-%")
     .eq("user_id", user.id)
     .order("started_at", { ascending: false });
   if (testIds) query = query.in("test_id", testIds);
-  const { data, error } = await query;
+  // The test_id foreign key embeds one test, not an array of related tests.
+  const { data, error } = await query.returns<AttemptSummary[]>();
   if (error) {
     console.error("Attempts query failed", { code: error.code, message: error.message });
     throw new Error("Could not load your attempts.");
   }
-  return (data ?? []) as AttemptSummary[];
+  return data ?? [];
 }
 
 export async function getLatestAttempt(testId: string): Promise<Attempt | null> {

@@ -69,15 +69,22 @@ function LivePreview({ path, width, points, scroll, view, version }: { path: str
     </div>
   </div>;
 }
-const timestamp = (value: string | null | undefined) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }) : "No data yet";
-export default function AdminHeatmaps({ initialData, initialError }: { initialData: HeatReport | null; initialError: string }) {
-  const first = initialData?.pages.find(p => p.version === HEATMAP_VERSION) || initialData?.pages[0];
-  const [path, setPath] = useState(first?.path || "/"), [version, setVersion] = useState(HEATMAP_VERSION), [width, setWidth] = useState(first?.width || 1440);
-  const [days, setDays] = useState(7), [view, setView] = useState("click"), [pages, setPages] = useState(initialData?.pages || []), [currentVersion, setCurrentVersion] = useState(HEATMAP_VERSION);
-  const [received, setReceived] = useState<{ selection: string; data: HeatReport } | null>(null), [error, setError] = useState(initialError), [loading, setLoading] = useState(true), [refresh, setRefresh] = useState(0), [updated, setUpdated] = useState<string | null>(null);
+type Selection = { path: string; version: string; width: number; days: number };
+const selectionKey = ({ path, version, width, days }: Selection) => new URLSearchParams({ path, version, width: String(width), days: String(days) }).toString();
+const timestamp = (value: string | null | undefined) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "No data yet";
+export default function AdminHeatmaps({ initialData, initialError, initialSelection, initialCheckedAt }: { initialData: HeatReport | null; initialError: string; initialSelection: Selection; initialCheckedAt: string }) {
+  const [path, setPath] = useState(initialSelection.path), [version, setVersion] = useState(initialSelection.version), [width, setWidth] = useState(initialSelection.width);
+  const [days, setDays] = useState(initialSelection.days), [view, setView] = useState("click"), [pages, setPages] = useState(initialData?.pages || []), [currentVersion, setCurrentVersion] = useState(HEATMAP_VERSION);
+  // Keep the server report paired with its exact filters. No second request is
+  // needed on hydration; filter changes and the 30-second refresh still fetch.
+  const seed = initialData ? { selection: selectionKey(initialSelection), data: initialData } : null;
+  const [received, setReceived] = useState<{ selection: string; data: HeatReport } | null>(seed), [error, setError] = useState(initialError), [loading, setLoading] = useState(!seed), [refresh, setRefresh] = useState(0), [updated, setUpdated] = useState<string | null>(initialData ? initialCheckedAt : null);
   const selection = new URLSearchParams({ path, version, width: String(width), days: String(days) }).toString();
   const data = received?.selection === selection ? received.data : null;
   useEffect(() => {
+    if (seed && refresh === 0 && selection === seed.selection) {
+      setReceived(seed); setLoading(false); return;
+    }
     const controller = new AbortController(); setLoading(true); setError("");
     void fetch(`/api/admin/heatmaps?${selection}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]), cache: "no-store" }).then(async r => {
       const body = await r.json(); if (!r.ok) throw new Error(body.error || "Heatmaps are temporarily unavailable."); return body;

@@ -13,6 +13,7 @@ import StartTestForm from "@/components/StartTestForm";
 import GuestClaim from "@/components/GuestClaim";
 import { GUEST_MOCK_SLUG, isGuest } from "@/lib/guest-access";
 import { createClient, getUser } from "@/lib/supabase/server";
+import {xatEdition} from "@/lib/exam-profiles";
 
 
 export default async function TestIntroPage({
@@ -41,11 +42,14 @@ export default async function TestIntroPage({
     getExamById(test.exam_id),
   ]);
   if (!exam || exam.status !== "live") notFound();
+  const edition=xatEdition(test.exam_year??2027)!;
+  const fullXat=test.kind==="full"||test.kind==="pyq";
+  const gkOnly=exam.slug==="xat"&&sections.length>0&&sections.every(section=>section.slug==="general-knowledge");
   const rules = exam.slug === "xat" ? [
     `${test.total_questions} questions in ${test.duration_minutes} minutes. XAT questions have five options.`,
-    test.kind === "full" || test.kind === "pyq" ? "Part 1 lasts 170 minutes: VALR, Decision Making and Quant/DI. Part 2 then opens for 10 minutes of GK. You cannot return to Part 1." : "This is focused XAT practice using the duration shown above.",
+    fullXat ? `Part 1 lasts ${edition.part1Minutes} minutes: VALR, Decision Making and Quant/DI. The final ${edition.finalMinutes}-minute practice period then opens for GK. You cannot return to Part 1. ${edition.practiceNote}` : "This is focused XAT practice using the duration shown above.",
     "Correct answers earn +1. Wrong Part 1 answers cost 0.25 marks. GK has no negative marking and is reported separately in full papers.",
-    "The 2027 full-paper pattern permits 12 unanswered Part 1 questions before a 0.10 penalty per additional unanswered question. The 2026 pattern permits 8. The uploaded paper specifies its pattern year.",
+    fullXat ? `The ${edition.year} full-paper pattern permits ${edition.freeSkips} unanswered Part 1 questions before a 0.10 penalty per additional unanswered question.` : "There is no unanswered-question penalty in this short practice paper.",
     "Select an option, then use Save & next or Mark for review & next to confirm it. Only saved answers count. The clock continues offline; responses must reach the server before their part closes.",
   ] : [
     "The test has " +
@@ -102,7 +106,7 @@ export default async function TestIntroPage({
             <div>
               <span>Marking</span>
               <strong>
-                {marking(Number(exam.correct_mark), Number(exam.wrong_mark))}
+                {marking(Number(exam.correct_mark), gkOnly ? 0 : Number(exam.wrong_mark))}
               </strong>
             </div>
             <div>

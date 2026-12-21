@@ -1,21 +1,34 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, type FormEvent } from "react";
 import { DIFFICULTIES, MOCK_TYPES } from "@/lib/mock-types";
-import { createMockFromQuestionBank } from "@/lib/question-bank-actions";
-import type { QuestionBankFile } from "@/lib/admin-types";
+import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
 import { UUID } from "@/lib/exam";
+import {XAT_EDITIONS,xatEdition} from "@/lib/exam-profiles";
+import { BANK_EXAMS, practiceEdition, practiceExam } from "@/lib/practice-exams";
 
-export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
+export function CreateMockFromBank({ bank,onCreated }: { bank: QuestionBankFile;onCreated?:(testId:string)=>void }) {
   const [open, setOpen] = useState(false);
-  const router=useRouter();
-  const [state, generate, generating] = useActionState(
-    async (_prev: { ok: boolean; error?: string; message?: string } | null, formData: FormData) =>
-      createMockFromQuestionBank(formData),
-    null,
-  );
-  useEffect(()=>{if(state?.ok)router.refresh();},[state,router]);
+  const profile = practiceExam(bank.exam_slug ?? "snap");
+  const [patternYear,setPatternYear]=useState(()=>{const year=Number(bank.file_name.match(/\b(20\d{2})\b/)?.[1]);return profile ? (profile.editions.includes(year) ? year : profile.year) : xatEdition(year)?year:2027;});
+  const edition=xatEdition(patternYear);
+  const practice = practiceEdition(bank.exam_slug ?? "snap", patternYear);
+  const [state,setState]=useState<AdminActionResult|null>(null);
+  const [generating,setGenerating]=useState(false);
+  const busy=useRef(false);
+  async function generate(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();if(busy.current)return;
+    const details=Object.fromEntries(new FormData(event.currentTarget).entries());
+    busy.current=true;setGenerating(true);setState(null);
+    try{
+      const response=await fetch('/api/admin/question-banks/publish',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(details),signal:AbortSignal.timeout(30000)});
+      const result=await response.json() as AdminActionResult;
+      setState(result);
+      // Update this bank only. A background refresh can cancel the admin's next navigation.
+      if(result.ok&&result.testId)onCreated?.(result.testId);
+    }catch{setState({ok:false,error:'Could not confirm publication. Refresh this page before trying again.'});}
+    finally{busy.current=false;setGenerating(false);}
+  }
 
   const slugify = (value: string) =>
     value
@@ -36,6 +49,8 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
 
   const base = slugify(bank.file_name);
   const isXat = bank.exam_slug === "xat";
+  const exam = BANK_EXAMS.find(exam => exam.slug === (bank.exam_slug ?? "snap"));
+  if (!exam) return <p className="notice error">This bank uses an unsupported exam.</p>;
 
   return (
     <>
@@ -43,25 +58,27 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
         type="button"
         className="btn btn-ghost btn-sm"
         onClick={() => setOpen((v) => !v)}
-        disabled={bank.status !== "parsed" || !bank.question_count}
+        disabled={bank.status !== "parsed" || !bank.question_count || state?.ok===true}
       >
         {bank.status !== "parsed" ? "Parse first" : "Create mock"}
       </button>
 
       {open && bank.status === "parsed" && (
-        <form action={generate} className="qb-form qb-create-form" style={{ marginTop: 10 }}>
+        <form onSubmit={generate} className="qb-form qb-create-form" style={{ marginTop: 10 }}>
           <input type="hidden" name="id" value={bank.id} />
-          {isXat && <p className="notice">XAT uses five options. Full-length and PYQ papers require 95 questions: VALR 26, DM 21, QADI 28 and GK 20. GK has its own 10-minute part and is scored separately.</p>}
+          {isXat && edition && <p className="notice">XAT {patternYear} uses five options. Full-length and PYQ MCQ practice requires VALR 26, DM {edition.counts['decision-making']}, QADI 28 and GK {edition.counts['general-knowledge']}. GK is scored separately. {edition.practiceNote}</p>}
+          {profile && practice && <p className="notice">{profile.notice} Full papers for {patternYear}: {practice.sections.map(section=>`${section.name} ${section.count}`).join("; ")}. Upload only verified source papers as PYQs.</p>}
           <div className="qb-form-grid">
-            {isXat && <label>XAT pattern year<select name="exam_year" defaultValue="2027"><option value="2027">2027 · 12 free unanswered questions</option><option value="2026">2026 · 8 free unanswered questions</option></select></label>}
+            {isXat && <label>XAT pattern year<select name="exam_year" value={patternYear} onChange={event=>setPatternYear(Number(event.target.value))}>{[...XAT_EDITIONS].reverse().map(year=><option key={year} value={year}>{year} · {year===2027?12:8} free unanswered questions{year>=2022&&year<=2024?' · MCQ-only practice':''}</option>)}</select></label>}
+            {profile && <label>Pattern year<select name="exam_year" value={patternYear} onChange={event=>setPatternYear(Number(event.target.value))}>{[...profile.editions].reverse().map(year=><option key={year} value={year}>{year}{profile.slug==="ssc-gd"&&year===2026?" · latest verified pattern":""}</option>)}</select></label>}
             <label>Questions in this paper<input name="question_count" type="number" min={1} max={500} defaultValue={bank.question_count} required/><small>Must match the number of questions after filtering.</small></label>
             <label>
               Exam name
-              <input name="exam_name" value={isXat ? "XAT" : "SNAP"} readOnly required />
+              <input name="exam_name" value={exam.name} readOnly required />
             </label>
             <label>
               Exam slug
-              <input name="exam_slug" value={isXat ? "xat" : "snap"} readOnly required />
+              <input name="exam_slug" value={exam.slug} readOnly required />
             </label>
             <label>
               Mock name
@@ -73,15 +90,15 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
             </label>
             <label>
               Duration (minutes)
-              <input name="duration_minutes" type="number" min={1} max={1440} defaultValue={isXat ? (bank.mock_type === "full_length" || bank.mock_type === "pyq" ? 180 : 20) : 60} required />
+              <input key={patternYear} name="duration_minutes" type="number" min={1} max={1440} defaultValue={isXat || profile ? (bank.mock_type === "full_length" || bank.mock_type === "pyq" ? (practice?.minutes ?? edition?.minutes ?? 60) : 20) : 60} required />
             </label>
             <label>
               Correct mark
-              <input name="correct_mark" type="number" step="0.25" defaultValue={1} required />
+              <input name="correct_mark" type="number" step="0.25" defaultValue={profile?.correct ?? 1} readOnly={!!profile} required />
             </label>
             <label>
               Wrong mark
-              <input name="wrong_mark" type="number" step="0.25" defaultValue={-0.25} required />
+              <input name="wrong_mark" type="number" step="0.25" defaultValue={profile?.wrong ?? -0.25} readOnly={!!profile} required />
             </label>
             <label>
               Question difficulty filter
@@ -95,12 +112,12 @@ export function CreateMockFromBank({ bank }: { bank: QuestionBankFile }) {
             <label>Mock type<select name="mock_type" defaultValue={bank.mock_type??"full_length"}>{MOCK_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
             <label>Paper difficulty<select name="difficulty" defaultValue={bank.difficulty??"medium"}>{DIFFICULTIES.map(value=><option key={value} value={value}>{value[0].toUpperCase()+value.slice(1)}</option>)}</select></label>
           </div>
-          <button className="btn btn-pen" disabled={generating}>
+          <button className="btn btn-pen" disabled={generating||state?.ok===true}>
             {generating ? "Building the mock…" : "Generate mock from these questions"}
           </button>
           {state && (
             <p className={"notice" + (state.ok ? "" : " error")} role="status">
-              {state.ok ? state.message : state.error}
+              {state.ok ? <>Mock created. {state.message}</> : state.error}
             </p>
           )}
         </form>

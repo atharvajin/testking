@@ -7,7 +7,7 @@ export type AdminDashboard = {
 };
 export type AdminUsersPage = { page: number; pageSize: number; total: number; users: AdminUser[] };
 export type SecurityAlert = { id: number; kind: string; actor_id: string | null; detail: string; occurrences: number; occurred_at: string };
-export type AdminActionResult = { ok: boolean; error?: string; message?: string; testId?: string };
+export type AdminActionResult = { ok: boolean; error?: string; message?: string; testId?: string; bankId?: string; unconfirmed?: boolean };
 export type QuestionBankFile = {
   exam_slug?: string;
   id: string;

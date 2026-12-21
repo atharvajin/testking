@@ -16,3 +16,5 @@ sample/
 !.env.example
 .verification/
 supabase/.temp/
+playwright-report/
+test-results/

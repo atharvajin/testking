@@ -1,0 +1,45 @@
+{
+  "reviewed_on": "2026-12-21",
+  "target_years": [2022, 2023, 2024, 2025, 2026],
+  "policy": "No memory-based or sample paper is labelled as an authentic PYQ. A verified paper, matching final answer key, usable historical rules and reproduction basis are required before importing a scored paper. Not imported does not mean a paper does not exist.",
+  "exams": [
+    {
+      "slug": "cmat",
+      "name": "CMAT",
+      "official_archive": "https://examination.nta.gov.in/downloads/",
+      "reuse_policy": "https://examination.nta.gov.in/policies/copyright/",
+      "attribution": "Source: National Testing Agency, Government of India. Historical papers for free study; not current NTA material.",
+      "years": [
+        {"year": 2022, "status": "Paper verified; matching final key pending", "paper_url": "https://nta.ac.in/Download/ExamPaper/Paper_20230312160637.pdf", "session": "April 2022 Set 01", "blocker": "Match all question and option IDs to a verified final key, and check diagrams before CSV import."},
+        {"year": 2023, "status": "Complete paper and final key pending", "source_url": "https://www.nta.ac.in/Download/Notice/Notice_20230512194910.pdf", "blocker": "The linked official notice confirms a historical response-sheet window; it is not the question paper or answer key."},
+        {"year": 2024, "status": "Final key verified; paper pending", "key_url": "https://nta.ac.in/Download/ExamPaper/Paper_20240607130449.pdf", "blocker": "The final key lists IDs rather than question text. A matching question paper is still needed."},
+        {"year": 2025, "status": "Shift 2 paper and final key located; grading support pending", "paper_url": "https://nta.ac.in/Download/ExamPaper/Paper_20250605133754.pdf", "key_url": "https://exams.nta.ac.in/CMAT/images/cmat-final-key-07022025-wulibb0rhuwal0r.pdf", "session": "25 January 2025, Shift 2", "blocker": "The final key accepts multiple option IDs for at least one question. Do not discard a valid answer to fit the single-key runner. Shift 1 remains to be verified."},
+        {"year": 2026, "status": "Final key located; matching paper pending", "key_url": "https://www.nta.ac.in/Download/Notice/Notice_20260217190549.pdf", "blocker": "Retrieve and verify the matching paper from the official downloads portal; then match every question and option ID."}
+      ]
+    },
+    {
+      "slug": "mah-mba-cet",
+      "name": "MAH MBA CET",
+      "official_archive": "https://cetcell.mahacet.org/",
+      "years": [
+        {"year": 2022, "status": "Verified source package pending", "blocker": "Need a complete, lawfully reusable paper with its shift and final answer key; recalled compilations are not authentic PYQs."},
+        {"year": 2023, "status": "Verified source package pending", "blocker": "Need the official/candidate paper, date, shift, final key and reproduction permission."},
+        {"year": 2024, "status": "Verified source package pending", "blocker": "Need the official/candidate paper, date, shift, final key and reproduction permission."},
+        {"year": 2025, "status": "Verified source package pending", "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/Notice_OT_-MBA.pdf", "blocker": "The notice concerns a candidate-login objection window. It is not an unrestricted archive of full papers."},
+        {"year": 2026, "status": "Verified source package pending", "blocker": "Need complete attempt/shift papers, final answer keys and reproduction permission."}
+      ]
+    },
+    {
+      "slug": "ssc-gd",
+      "name": "SSC GD",
+      "official_archive": "https://ssc.gov.in/",
+      "years": [
+        {"year": 2022, "status": "Historical pattern and source package pending", "blocker": "The older 100-question pattern is not interchangeable with the supported 80-question CBE. Confirm actual examination date versus recruitment cycle, rules, paper and final key."},
+        {"year": 2023, "status": "Verified shift paper and final key pending", "blocker": "Need the complete English-medium paper, actual date/shift, final key and reproduction basis."},
+        {"year": 2024, "status": "Verified shift paper and final key pending", "blocker": "Need the complete English-medium paper, actual date/shift, final key and reproduction basis."},
+        {"year": 2025, "status": "Verified shift paper and final key pending", "blocker": "Need the complete English-medium paper, actual date/shift, final key and reproduction basis."},
+        {"year": 2026, "status": "Verified shift paper and final key pending", "blocker": "The verified recruitment notification establishes the pattern, not the content or answers of each administered paper."}
+      ]
+    }
+  ]
+}

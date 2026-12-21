@@ -23,8 +23,9 @@ function load(path, modules = {}, env = {}) {
 
 const exam = load("../lib/exam.ts");
 const access = load("../lib/guest-access.ts");
+const profiles = load("../lib/practice-exams.ts");
 const testId = "93000000-0000-4000-8000-000000000001";
-function fixture({ rollout = true, slug = access.GUEST_MOCK_SLUG, user = null, session = true, error = null } = {}) {
+function fixture({ rollout = true, slug = access.GUEST_MOCK_SLUG, examSlug = slug.startsWith("xat-") ? "xat" : "snap", user = null, session = true, error = null } = {}) {
   const calls = [];
   const authenticate = (method) => async (input) => {
     calls.push([method, input]);
@@ -37,7 +38,7 @@ function fixture({ rollout = true, slug = access.GUEST_MOCK_SLUG, user = null, s
       signUp: authenticate("email"),
     },
     from: (table) => table === "tests"
-      ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { slug, exams: { slug: slug.startsWith("xat-") ? "xat" : "snap" } } }) }) }) }
+      ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { slug, exams: { slug: examSlug } } }) }) }) }
       : { update: () => ({ eq: async () => ({ error: null }) }) },
     rpc: async (name) => {
       calls.push([name]);
@@ -49,6 +50,7 @@ function fixture({ rollout = true, slug = access.GUEST_MOCK_SLUG, user = null, s
     "next/navigation": { redirect: (dest) => { throw new Error("Redirect " + dest); } },
     "next/cache": {}, "@/lib/supabase/server": { createClient: async () => sb },
     "@/lib/exam": exam, "@/lib/guest-access": access, "@/lib/site-analytics": {},
+    "@/lib/practice-exams": profiles,
   }, { GUEST_ANONYMOUS_AUTH: rollout ? "true" : "false", NEXT_PUBLIC_TURNSTILE_SITE_KEY: "fixture-site-key" });
   return { startAttempt, calls };
 }
@@ -59,6 +61,16 @@ test("email-free Mock 1 gets a session with CAPTCHA and does not request a signu
   assert.deepEqual(s.calls.map(([name]) => name), ["anonymous", "start_exam_attempt", "log_event"]);
   assert.deepEqual(Object.keys(s.calls[0][1]), ["options"]);
   assert.equal(s.calls[0][1].options.captchaToken, "fixture-token");
+});
+
+test("registered students can start all new exam profiles while guests must create an account", async () => {
+  for (const profile of profiles.PRACTICE_EXAMS) {
+    const details={slug:profile.slug+'-full-length-1',examSlug:profile.slug};
+    const member=fixture({...details,user:{id:'registered-student',is_anonymous:false,email:'student@example.invalid'}});
+    await assert.rejects(member.startAttempt(testId),/Redirect \/exam\/take\/fixture-attempt/);
+    assert.ok(member.calls.some(([name])=>name==='start_exam_attempt'));
+    const guest=fixture(details);await assert.rejects(guest.startAttempt(testId),/Redirect \/guest-signup/);assert.equal(guest.calls.length,0);
+  }
 });
 
 test("starts no attempt and creates no fallback identity when guest Auth fails or has no session", async () => {

@@ -3,6 +3,7 @@ import { getCatalog } from "@/lib/catalog";
 import { CALENDAR_EXAMS, CALENDAR_EVENTS } from "@/lib/exam-calendar-data";
 import { EMPTY_PLANNER, validatePlanner, type PlannerContext, type PlannerState, type PlannerExam } from "@/lib/planner";
 import { indiaToday } from "@/lib/exam-calendar";
+import { practiceExam } from "@/lib/practice-exams";
 
 export async function getPlannerExams() {
   const catalog = await getCatalog();
@@ -16,9 +17,10 @@ export async function getPlannerExams() {
     Object.assign(exam, { calendarId: source.id, ...(event ? { examDate: event.date, tentative: event.tentative === true } : {}) });
   }
   for (const exam of exams) {
-    const paper = catalog.tests.find(paper => paper.exam_id === catalog.exams.find(item => item.slug === exam.slug)?.id);
+    const examId = catalog.exams.find(item => item.slug === exam.slug)?.id;
+    const paper = catalog.tests.find(paper => paper.exam_id === examId && paper.kind === "full") ?? catalog.tests.find(paper => paper.exam_id === examId);
     exam.sections = paper ? catalog.sections.filter(section => section.test_id === paper.id).map(section => section.name) : [];
-    if (!exam.sections.length) exam.sections = exam.slug === "xat" ? ["Verbal Ability & Logical Reasoning", "Decision Making", "Quantitative Aptitude & DI", "General Knowledge"] : exam.slug === "snap" ? ["General English", "Analytical & Logical Reasoning", "Quantitative Aptitude"] : ["Core concepts", "Timed practice", "Revision"];
+    if (!exam.sections.length) exam.sections = practiceExam(exam.slug)?.sections.map(section=>section.name) ?? (exam.slug === "xat" ? ["Verbal Ability & Logical Reasoning", "Decision Making", "Quantitative Aptitude & DI", "General Knowledge"] : exam.slug === "snap" ? ["General English", "Analytical & Logical Reasoning", "Quantitative Aptitude"] : ["Core concepts", "Timed practice", "Revision"]);
   }
   return { exams, catalog };
 }

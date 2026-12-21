@@ -109,7 +109,7 @@ test('same-origin writes reject missing, malformed and cross-site origins',()=>{
 test('administrator API access requires a verified second factor',async()=>{
  for(const level of ['aal1','aal2']){
   const api=load('../lib/admin-access.ts',{'@/lib/supabase/server':{
-   getUser:async()=>({data:{user:{id:'admin'}}}),
+   getUser:async()=>({data:{user:{id:'admin'},profile:{is_admin:true,is_banned:false}}}),
    createClient:async()=>({auth:{mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:level},error:null})}},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{is_admin:true,is_banned:false},error:null})})})})}),
   }});
   assert.equal(await api.adminAccess(),level==='aal2'?null:403);

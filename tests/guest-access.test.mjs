@@ -7,7 +7,7 @@ import ts from "typescript";
 function load(file, modules={}) {
   const { outputText } = ts.transpileModule(readFileSync(new URL(file,import.meta.url),"utf8"), { compilerOptions: { module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX } });
   const exports={};
-  runInNewContext(outputText,{exports,require:name=>{if(!(name in modules))throw new Error(name);return modules[name];},process:{env:{NODE_ENV:"production"}},console});
+  runInNewContext(outputText,{exports,require:name=>{if(name==="@/lib/question-media")return load("../lib/question-media.ts",{});if(!(name in modules))throw new Error(name);return modules[name];},process:{env:{NODE_ENV:"production"}},console});
   return exports;
 }
 const access=load("../lib/guest-access.ts");

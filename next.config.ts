@@ -7,6 +7,7 @@ const nextConfig = {
   // Resolve route metadata before streaming so missing public slugs return HTTP 404.
   htmlLimitedBots: /.*/,
   outputFileTracingRoot: path.join(process.cwd()),
+  outputFileTracingIncludes: { "/api/admin/practice-library/*": ["./data/upcoming-exams/banks/*.csv"] },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200],

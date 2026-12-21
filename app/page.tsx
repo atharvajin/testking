@@ -6,6 +6,8 @@ import PracticePreview from "@/components/PracticePreview";
 import StudioIcon from "@/components/StudioIcon";
 import StructuredData from "@/components/StructuredData";
 import { homeStructuredData } from "@/lib/structured-data";
+import ExamCollectionCards from "@/components/ExamCollectionCards";
+import { publishedExamCollections } from "@/lib/exam-collections";
 
 export const metadata = publicMetadata("/");
 
@@ -19,7 +21,8 @@ const formats = [
 ] as const;
 
 const faqs = [
-  ["Can I try a mock before signing up?","Yes. You can attempt Mock 1 as a guest. Create a free account when you submit to see your result, save your progress and unlock the other papers."],
+  ["Can I try a mock before signing up?","Yes. You can attempt SNAP Mock 1 as a guest. Create a free account when you submit to see your result, save your progress and unlock the other papers."],
+  ["Which exams and practice formats are available?","The exam collections below show published papers and their counts. Choose an exam, then filter its full-length mocks, sectionals, daily practice or available PYQs by difficulty. Original practice questions are separate from authentic previous-year papers."],
   ["What happens after I submit?","You get your score, section analysis and answer explanations. Your mistake notebook helps you revisit weak concepts and build personalised practice."],
   ["What if my connection drops?","Your active attempt keeps a draft on your device and retries pending saves when you reconnect. Return in the same browser to resume within the exam time."],
   ["Is ILoveMocks an official exam website?","No. ILoveMocks is an independent practice platform. Confirm exam dates, notices and rules with the relevant exam authority."],
@@ -29,6 +32,7 @@ export default async function Home() {
   const catalog=await getCatalog();
   const tests=catalog.tests.filter(test=>test.status==="live");
   const liveExams=catalog.exams.filter(exam=>exam.status==="live");
+  const collections=publishedExamCollections(catalog.exams, catalog.tests);
   const guestPaper=tests.find(test=>test.slug==="snap-mock-1");
   const questionCount=tests.reduce((count,test)=>count+test.total_questions,0);
 
@@ -39,7 +43,7 @@ export default async function Home() {
         <h1 id="hero-title">Mock tests that make revision count</h1>
         <p className="studio-lead">Practise for your exam, review the questions you missed, and try fresh questions on the concepts you need to strengthen.</p>
         <div className="studio-hero-actions"><Link data-heatmap-label="Find your mock" href="/exams" className="btn btn-pen btn-lg">Find your mock <StudioIcon name="search"/></Link>{guestPaper&&<Link data-heatmap-label="Try Mock 1" href={"/tests/"+guestPaper.slug} className="btn btn-ghost btn-lg">Try Mock 1</Link>}</div>
-        <p className="studio-trial-note">Try Mock 1 as a guest. Create an account to see your result.</p>
+        <p className="studio-trial-note">Try SNAP Mock 1 as a guest. Create an account to see your result.</p>
         <div className="studio-catalogue-facts" aria-label="Published practice catalogue"><div><strong>{tests.length.toLocaleString("en-IN")}</strong><span>papers ready to attempt</span></div><div><strong>{questionCount.toLocaleString("en-IN")}</strong><span>questions to work through</span></div></div>
       </div>
       <PracticePreview/>
@@ -58,6 +62,11 @@ export default async function Home() {
         return <Link href={"/exams?type="+format.kind} className={`studio-format studio-tone-${format.tone}`} key={format.kind}><span className="studio-format-icon"><StudioIcon name={format.icon}/></span><span className="studio-format-count">{count?`${count} available`:"No papers yet"}</span><h3>{format.name}</h3><p>{format.description}</p><span className="studio-format-action">Find your paper <span aria-hidden="true">↗</span></span></Link>;
       })}</div>
     </section>
+
+    {collections.length>0&&<section className="studio-section wrap" aria-labelledby="exam-collections-title">
+      <div className="studio-section-heading"><div><h2 id="exam-collections-title">Practice by exam</h2><p>Choose your exam first, then find the right format and difficulty. Counts include published papers only.</p></div><Link className="studio-text-link" href="/guides">Explore exam guides</Link></div>
+      <ExamCollectionCards collections={collections}/>
+    </section>}
 
     <section className="studio-section wrap" aria-labelledby="progress-title">
       <div className="studio-section-heading"><div><h2 id="progress-title">The real progress happens after submit.</h2><p>Keep the insights. Work on the gaps. Give your next attempt a head start.</p></div></div>

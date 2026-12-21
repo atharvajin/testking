@@ -26,7 +26,7 @@ test('canonicals omit tracking parameters and preview metadata stays noindex',()
   const preview=load('../lib/seo.ts',{'@/lib/public-routes':routes},{VERCEL_ENV:'preview'});assert.equal(preview.publicMetadata('/').robots.index,false);
 });
 test('sitemap contains live canonical public pages but no private, query or coming-soon URLs',async()=>{
-  const modules={'@/lib/public-routes':routes,'@/lib/queries':{getExams:async()=>[{slug:'snap',status:'live'},{slug:'xat',status:'coming_soon'}]}};
+  const modules={'@/lib/public-routes':routes,'@/lib/practice-exams':{PRACTICE_EXAMS:[{slug:'cmat'},{slug:'mah-mba-cet'},{slug:'ssc-gd'}]},'@/lib/queries':{getExams:async()=>[{slug:'snap',status:'live'},{slug:'xat',status:'coming_soon'}]}};
   const entries=await load('../app/sitemap.ts',modules,{VERCEL_ENV:'production'}).default();const urls=entries.map(entry=>entry.url);
   assert.ok(urls.includes('https://ilovemocks.in/snap-mock-test'));assert.ok(urls.includes('https://ilovemocks.in/snap-exam-pattern'));
   assert.ok(!urls.some(url=>/xat-mock-test|login|dashboard|results|\?|#/.test(url)));

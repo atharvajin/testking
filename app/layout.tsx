@@ -1,3 +1,4 @@
+import PerformanceVitals from "@/components/PerformanceVitals";
 import BackToTop from "@/components/BackToTop";
 import SiteSearch from "@/components/SiteSearch";
 import "./checklist.css";
@@ -7,12 +8,12 @@ import "./globals.css";
 import "./design-system.css";
 import "./studio-workspaces.css";
 import Header from "@/components/Header";
-import { Suspense } from "react";
-import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import HeatmapPreview from "@/components/HeatmapPreview";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import { headers } from "next/headers";
+import { Suspense } from "react";
+import PageLoading from "@/components/PageLoading";
 
 const uiFont = localFont({
   src: "./fonts/plus-jakarta-latin.woff2",
@@ -45,6 +46,10 @@ export default async function RootLayout({
   const incoming = await headers();
   const nonce=incoming.get("x-nonce")||undefined;
   const preview = incoming.get("x-heatmap-preview") === "1";
+  // Resolve the account header before emitting its following siblings. A streamed
+  // header boundary can move the hydration cursor into main when it resolves
+  // during an early header interaction. getUser remains request-cached.
+  const header = await Header();
   return (
     <html
       lang="en-IN"
@@ -76,9 +81,14 @@ export default async function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <Suspense fallback={<SiteHeader name={null} loading/>}><Header /></Suspense>
-        <main id="main-content" tabIndex={-1}>{children}</main>
-        {preview ? <HeatmapPreview/> : <SiteAnalytics />}
+        {header}
+        <main id="main-content" tabIndex={-1}>
+          {/* Keep a stable hydration boundary while the route's streamed loading
+              segment is replaced. The shared shell must not finish hydrating
+              main before that segment's client tree is available. */}
+          <Suspense fallback={<PageLoading/>}>{children}</Suspense>
+        </main>
+        {preview ? <HeatmapPreview/> : <><SiteAnalytics /><PerformanceVitals/></>}
         <Footer />
         <BackToTop/>
         <SiteSearch/>

@@ -7,6 +7,7 @@ import { UUID, validProgress } from "@/lib/exam";
 import type { AnswerRow, IncorrectQuestion } from "@/lib/types";
 import { GUEST_MOCK_SLUG, isGuest } from "@/lib/guest-access";
 import {analyticsPage} from "@/lib/site-analytics";
+import { practiceExam } from "@/lib/practice-exams";
 
 function userMessage(
   error: { code?: string; message: string },
@@ -35,7 +36,7 @@ export async function startAttempt(
   const {data:test,error:testError}=await supabase.from("tests").select("slug,difficulty,kind,exams(slug)").eq("id",testId).maybeSingle();
   if(testError||!test)throw new Error("Could not load this mock.");
   const exam = Array.isArray(test.exams) ? test.exams[0] : test.exams;
-  if (test.slug !== GUEST_MOCK_SLUG && test.kind !== "personalized" && exam?.slug !== "xat") throw new Error("This mock is no longer available. Please choose Mock 1.");
+  if (test.slug !== GUEST_MOCK_SLUG && test.kind !== "personalized" && exam?.slug !== "xat" && !practiceExam(exam?.slug ?? "")) throw new Error("This mock is no longer available. Please choose an available paper.");
   const difficulty=test.difficulty??"medium";
   if (isGuest(user)) {
     if (test?.slug !== GUEST_MOCK_SLUG) redirect("/guest-signup");

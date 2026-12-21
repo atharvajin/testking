@@ -1,0 +1,847 @@
+{
+  "version": 1,
+  "reviewed_on": "2026-12-21",
+  "status": "private review drafts; no student mocks published",
+  "content_origin": "Original AI-assisted ILoveMocks practice drafts. Not PYQs. No questions copied from the existing XAT banks.",
+  "overlap": "No repeated questions across full papers, sectionals, daily sets or the existing original XAT banks.",
+  "question_appearances": 740,
+  "unique_questions": 740,
+  "content_review": "AI-assisted editorial review is recorded in semantic-review.json; content-qa.py independently checks rendered numerical, arrangement and grid questions. Human examiner signoff is not claimed. Student-performance difficulty calibration is pending.",
+  "difficulty_method": "Introductory daily sets and Quant sectionals are composed from direct questions; reasoning sectionals and final daily sets use more demanding items. Questions are swapped, never repeated. Labels are derived from the final mix: Easy = at least 60% direct and no more than 10% hard; Hard = at least 40% demanding and no more than 20% easy; otherwise Medium. Question rationales are in answer-audit.json. Editorial estimates, not empirical calibration.",
+  "banks": [
+    {
+      "id": "cmat-full-length-1",
+      "file": "banks/cmat-2027-full-length-1.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "full_length",
+      "question_count": 100,
+      "duration_minutes": 180,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 93,
+        "easy": 7
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QTDI": 20,
+        "LR": 20,
+        "LC": 20,
+        "GA": 20,
+        "IE": 20
+      },
+      "sha256": "7337c3592bc0ae9eccbb11be32847814791933a2a84f0c4187463cd0334deed4",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-sectional-qtdi-1",
+      "file": "banks/cmat-2027-sectional-qtdi-1.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 36,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 20
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QTDI": 20
+      },
+      "sha256": "01effee67f1551ca068dc04458e20a7f3a04c2208b628e67ca2bba5f174c25be",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-sectional-lr-1",
+      "file": "banks/cmat-2027-sectional-lr-1.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 36,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "hard",
+      "difficulty_counts": {
+        "hard": 20
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "LR": 20
+      },
+      "sha256": "5db319ea5ac7abdb41c0a2a959c6d28dbb948cab03e784e6333929f91f1bbcf3",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-sectional-lc-1",
+      "file": "banks/cmat-2027-sectional-lc-1.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 36,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 15,
+        "easy": 5
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "LC": 20
+      },
+      "sha256": "7daa64e23a1cb24af8af442e19464f5854c7db92fd2d6b660f7b490e5294dbf6",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-sectional-ga-1",
+      "file": "banks/cmat-2027-sectional-ga-1.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 36,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 11,
+        "easy": 9
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "GA": 20
+      },
+      "sha256": "cf389f7f57dd49eb20233d527dd64cfeecf29e62fe5b55fb0ffea679f4279a2f",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-sectional-ie-1",
+      "file": "banks/cmat-2027-sectional-ie-1.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 36,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "easy": 3,
+        "medium": 17
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "IE": 20
+      },
+      "sha256": "0194fc39ede78f7be7aa6ad3e0ae9c369ce5cb0c5f816c35ee0541d56ef6e900",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-daily-1",
+      "file": "banks/cmat-2027-daily-1.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 18,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 10
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QTDI": 2,
+        "LR": 2,
+        "LC": 2,
+        "GA": 2,
+        "IE": 2
+      },
+      "sha256": "573c778b7a0bf53d92cd8d4d26d0d430860afe8753ac0f2fe89e0e9033d449c4",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-daily-2",
+      "file": "banks/cmat-2027-daily-2.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 18,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 7,
+        "easy": 3
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QTDI": 2,
+        "LR": 2,
+        "LC": 2,
+        "GA": 2,
+        "IE": 2
+      },
+      "sha256": "14f471b2a7ad9054a0d4fc465e88cd1ecb70dbd42921560f2e47dd0f27b78dcc",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-daily-3",
+      "file": "banks/cmat-2027-daily-3.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 18,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 8,
+        "easy": 2
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QTDI": 2,
+        "LR": 2,
+        "LC": 2,
+        "GA": 2,
+        "IE": 2
+      },
+      "sha256": "1146e5f512c051393ad254da3b5211b68692f7d4071b77b767cc2922aefbebaf",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-daily-4",
+      "file": "banks/cmat-2027-daily-4.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 18,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 8,
+        "hard": 1,
+        "easy": 1
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QTDI": 2,
+        "LR": 2,
+        "LC": 2,
+        "GA": 2,
+        "IE": 2
+      },
+      "sha256": "a26e1a7c6ecb6067800683c9d6c350aae9cc427acbbbad7dcca5676081b64e66",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "cmat-daily-5",
+      "file": "banks/cmat-2027-daily-5.csv",
+      "exam_slug": "cmat",
+      "exam_name": "CMAT",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 18,
+      "correct_mark": 4,
+      "wrong_mark": -1,
+      "options": 4,
+      "difficulty": "hard",
+      "difficulty_counts": {
+        "medium": 4,
+        "hard": 6
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QTDI": 2,
+        "LR": 2,
+        "LC": 2,
+        "GA": 2,
+        "IE": 2
+      },
+      "sha256": "3e0d951f57f31ee7bf0b506fed820c37c4d7a3029b185b927c4846df097a5654",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-full-length-1",
+      "file": "banks/mah-mba-cet-2027-full-length-1.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "full_length",
+      "question_count": 150,
+      "duration_minutes": 120,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 85,
+        "easy": 61,
+        "hard": 4
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "LR": 60,
+        "AR": 10,
+        "QA": 40,
+        "VARC": 40
+      },
+      "sha256": "fe3eb4045a48cc0ba1d59f977a5e5ad9f04d030eb8a36d3bec559acbbf458138",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-sectional-lr-1",
+      "file": "banks/mah-mba-cet-2027-sectional-lr-1.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 16,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "hard",
+      "difficulty_counts": {
+        "hard": 20
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "LR": 20
+      },
+      "sha256": "4cab55ce5c03a4d2fe259149be3912f7da0c44692b55920be9d529264dfee1fd",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-sectional-ar-1",
+      "file": "banks/mah-mba-cet-2027-sectional-ar-1.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 16,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 18,
+        "easy": 2
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "AR": 20
+      },
+      "sha256": "13e2ebe18e2f553fff5e3ac47ef402380cea6b4c882c531502e549dc61e77cce",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-sectional-qa-1",
+      "file": "banks/mah-mba-cet-2027-sectional-qa-1.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 16,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 20
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QA": 20
+      },
+      "sha256": "c4147dfd49621b178c3ce27a8c86eb0346dc003cae42442ee1d716bb9da3f150",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-sectional-varc-1",
+      "file": "banks/mah-mba-cet-2027-sectional-varc-1.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 16,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 15,
+        "easy": 4,
+        "hard": 1
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "VARC": 20
+      },
+      "sha256": "7374964874e053a8e3ee000d725dfcec8935f449c80c299eb6ccf3215f8e3d26",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-daily-1",
+      "file": "banks/mah-mba-cet-2027-daily-1.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 10
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "LR": 3,
+        "AR": 3,
+        "QA": 2,
+        "VARC": 2
+      },
+      "sha256": "86b4dea0f44bca728d76e9675a70a7c2051bd91c8d92e0d1f2f0afd191c5efa3",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-daily-2",
+      "file": "banks/mah-mba-cet-2027-daily-2.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 6,
+        "easy": 3,
+        "hard": 1
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QA": 3,
+        "VARC": 3,
+        "LR": 2,
+        "AR": 2
+      },
+      "sha256": "7b05085e33b6426211f701c1dc6a16e5610bfe07ac41c9ac77d8022f5c96af64",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-daily-3",
+      "file": "banks/mah-mba-cet-2027-daily-3.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "easy": 5,
+        "medium": 4,
+        "hard": 1
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "LR": 3,
+        "AR": 3,
+        "QA": 2,
+        "VARC": 2
+      },
+      "sha256": "429dfa49fd0ade3218c226e513b5340bb74ec8f507ac43389ca799c91a9ec6a9",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-daily-4",
+      "file": "banks/mah-mba-cet-2027-daily-4.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "easy": 5,
+        "medium": 3,
+        "hard": 2
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "QA": 3,
+        "VARC": 3,
+        "LR": 2,
+        "AR": 2
+      },
+      "sha256": "8de3a90ffee21d7821e6354d8d92595955c550a65268063261f08169d34927e0",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "mah-mba-cet-daily-5",
+      "file": "banks/mah-mba-cet-2027-daily-5.csv",
+      "exam_slug": "mah-mba-cet",
+      "exam_name": "MAH MBA CET",
+      "exam_year": 2027,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 1,
+      "wrong_mark": 0,
+      "options": 5,
+      "difficulty": "hard",
+      "difficulty_counts": {
+        "hard": 5,
+        "medium": 5
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "LR": 3,
+        "AR": 3,
+        "QA": 2,
+        "VARC": 2
+      },
+      "sha256": "5cc367a02fc74d2abe2ef59f581fb46ceb6f11c92e0a84def2ae5fcbf683f412",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-full-length-1",
+      "file": "banks/ssc-gd-2026-full-length-1.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "full_length",
+      "question_count": 80,
+      "duration_minutes": 60,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "medium": 24,
+        "easy": 53,
+        "hard": 3
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "GIR": 20,
+        "GK": 20,
+        "MATH": 20,
+        "ENGLISH": 20
+      },
+      "sha256": "d10b0ef0dcd41bddacff62df979c9789adf9299bda6c909fbfe08d24d4e88062",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-sectional-gir-1",
+      "file": "banks/ssc-gd-2026-sectional-gir-1.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 15,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "hard",
+      "difficulty_counts": {
+        "hard": 20
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "GIR": 20
+      },
+      "sha256": "be6705a97e6d73c17499d93b98834afaa69d2575d5b3ae10437a946096b59d3c",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-sectional-gk-1",
+      "file": "banks/ssc-gd-2026-sectional-gk-1.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 15,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "medium",
+      "difficulty_counts": {
+        "medium": 11,
+        "hard": 2,
+        "easy": 7
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "GK": 20
+      },
+      "sha256": "48d798296c2ded0d8807e8a65d9b882663801379699b2967ba08600b345c93da",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-sectional-math-1",
+      "file": "banks/ssc-gd-2026-sectional-math-1.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 15,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 20
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "MATH": 20
+      },
+      "sha256": "421844948e5d9961b0447a5c2033ea179a003bd80328f5c5023a5aece5cdcbdb",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-sectional-english-1",
+      "file": "banks/ssc-gd-2026-sectional-english-1.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "sectional_sprint",
+      "question_count": 20,
+      "duration_minutes": 15,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 20
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "ENGLISH": 20
+      },
+      "sha256": "639e575eb1f9458ad30e359e4844c64861be0d34ca78dfd694b68ccd879d2f69",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-daily-1",
+      "file": "banks/ssc-gd-2026-daily-1.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 10
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "GIR": 3,
+        "GK": 3,
+        "MATH": 2,
+        "ENGLISH": 2
+      },
+      "sha256": "37ade0778beb3dee56b106902f26182d90b914b73e4f775caffef2fa6be70175",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-daily-2",
+      "file": "banks/ssc-gd-2026-daily-2.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 6,
+        "medium": 4
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "MATH": 3,
+        "ENGLISH": 3,
+        "GIR": 2,
+        "GK": 2
+      },
+      "sha256": "988f47cf47b30a6c7d6852fbb489e8bdd89bccffa528a78df96053ee34b88145",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-daily-3",
+      "file": "banks/ssc-gd-2026-daily-3.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "medium": 3,
+        "easy": 7
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "GIR": 3,
+        "GK": 3,
+        "MATH": 2,
+        "ENGLISH": 2
+      },
+      "sha256": "79fec34019611b9a87d8e011342fe6b0beab99ec5529d84099d00357c131c660",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-daily-4",
+      "file": "banks/ssc-gd-2026-daily-4.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "easy",
+      "difficulty_counts": {
+        "easy": 8,
+        "medium": 2
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "MATH": 3,
+        "ENGLISH": 3,
+        "GIR": 2,
+        "GK": 2
+      },
+      "sha256": "68b3f5501c0f78b17aaf3688d52b6234465c92681b4300a35dd044e43c1f7363",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    },
+    {
+      "id": "ssc-gd-daily-5",
+      "file": "banks/ssc-gd-2026-daily-5.csv",
+      "exam_slug": "ssc-gd",
+      "exam_name": "SSC GD",
+      "exam_year": 2026,
+      "mock_type": "daily_practice",
+      "question_count": 10,
+      "duration_minutes": 8,
+      "correct_mark": 2,
+      "wrong_mark": -0.25,
+      "options": 4,
+      "difficulty": "hard",
+      "difficulty_counts": {
+        "hard": 6,
+        "medium": 2,
+        "easy": 2
+      },
+      "difficulty_status": "provisional editorial estimate; subject review and performance calibration pending",
+      "section_counts": {
+        "GIR": 3,
+        "GK": 3,
+        "MATH": 2,
+        "ENGLISH": 2
+      },
+      "sha256": "e931df02efe3d45016dd45648d3bf13538418d881ec84beb62f9f22f5a29b37c",
+      "status": "draft; independent subject-expert review required",
+      "overlap": "None: separate questions in every full paper, sectional and daily set."
+    }
+  ]
+}

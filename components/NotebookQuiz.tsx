@@ -1,4 +1,6 @@
 "use client";
+import {hasFullCredit,hasQuestionMedia} from "@/lib/question-media";
+import QuestionContent from "@/components/QuestionContent";
 import { useState } from "react";
 import type { ReviewItem } from "@/components/ResultReview";
 import { sectionStyle } from "@/lib/presentation";
@@ -7,7 +9,7 @@ import AiExplain from "@/components/AiExplain";
 export default function NotebookQuiz({ items }: { items: ReviewItem[] }) {
   return (
     <div className="nb-list">
-      {items.map((q, i) => (
+      {items.filter(q=>!hasFullCredit(q.stem)).map((q, i) => (
         <NotebookCard key={q.attemptId + q.id} question={q} number={i + 1} />
       ))}
     </div>
@@ -30,7 +32,7 @@ function NotebookCard({
         {q.topic && <span className="chip">{q.topic}</span>}
         <span className="chip">Question {number}</span>
       </div>
-      <p className="ex-stem">{q.stem}</p>
+      <p className="ex-stem"><QuestionContent text={q.stem}/></p>
       <div className="ex-opts">
         {q.options.map((option, i) => (
           <button
@@ -85,7 +87,7 @@ function NotebookCard({
               Try again
             </button>
           </div>
-          <AiExplain attemptId={q.attemptId} questionId={q.id} />
+          {hasQuestionMedia(q.stem) ? <p className="small muted">AI explanations are unavailable for original-paper images.</p> : <AiExplain attemptId={q.attemptId} questionId={q.id} />}
         </>
       )}
     </article>

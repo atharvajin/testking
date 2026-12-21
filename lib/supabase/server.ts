@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { diagnosticFetch } from "@/lib/server-diagnostics";
 import { cookies, headers } from "next/headers";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
@@ -12,11 +13,11 @@ export const createClient = cache(async () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
-      cookieOptions:{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/"},
+      cookieOptions:{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:7*86400},
       auth:{flowType:"pkce"},
       global: {
         fetch: (input: RequestInfo | URL, init?: RequestInit) =>
-          fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
+          diagnosticFetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(10000) }),
       },
       cookies: {
         getAll() {
@@ -45,9 +46,9 @@ export const getUser = cache(async () => {
   const { data, error: authError } = await supabase.auth.getClaims();
   const claims = data?.claims;
   const user = claims?.sub ? { id: claims.sub, email: claims.email, is_anonymous: claims.is_anonymous === true, user_metadata: claims.user_metadata ?? {} } : null;
-  if (!user) return { data: { user: null }, error: authError };
+  if (!user) return { data: { user: null, profile: null }, error: authError };
   const { data: profile, error } = await getProfile(user.id);
   if (error) throw new Error("Could not verify account status.");
-  if (!profile || profile.is_banned) return { data: { user: null }, error: null };
-  return { data: { user }, error: null };
+  if (!profile || profile.is_banned) return { data: { user: null, profile: null }, error: null };
+  return { data: { user, profile }, error: null };
 });
