@@ -205,9 +205,9 @@ test('slow streamed results hydrate while the shared header is used',async({page
  await request.post(fixture+'/__fixture/render-latency',{data:{ms:350}});
  for(let i=0;i<6;i++){
   await page.goto(result,{waitUntil:'commit'});
-  const search=page.getByRole('button',{name:'Search website',exact:true}).first();
-  // The desktop header is interactive while the result segment is still loading.
-  if(await search.isVisible()){await search.click();await expect(page.getByRole('dialog')).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toBeHidden();}
+  // This control is in the shared header at both viewport sizes. A global
+  // search locator can resolve to the footer when mobile navigation is closed.
+  await page.getByRole('button',{name:/^Switch to (dark|light) theme$/}).click();
   await expect(page.getByRole('heading',{name:'Review your solutions'})).toBeVisible();
  }
  expect(errors).toEqual([]);
