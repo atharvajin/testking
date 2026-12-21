@@ -49,6 +49,40 @@ test("multi-day milestones cover both ends without spilling into the following d
   assert.equal(calendar.eventOnDay(event,"2027-01-22"),true);
   assert.equal(calendar.eventOnDay(event,"2027-01-23"),false);
 });
+
+test("SSC GD's broad tentative window never creates daily exams or an exact milestone",()=>{
+  const window=events.find(event=>event.id==='ssc-gd-2027-tentative-window');
+  assert.equal(calendar.isCalendarWindow(window),true);
+  for(const month of ['2027-01','2027-02','2027-03']){
+    assert.equal(calendar.monthDays(month).filter(day=>calendar.eventOnDay(window,day)).length,0);
+  }
+  assert.ok(calendar.pendingMilestones(window.examId,[{...window,kind:'exam'}]).includes('exam'));
+  const cet=events.find(event=>event.id==='mah-mba-cet-2027-attempt-1');
+  assert.equal(calendar.isCalendarWindow(cet),false);
+  assert.deepEqual(['2027-01-27','2027-01-28','2027-01-29','2027-01-30','2027-01-31'].map(day=>calendar.eventOnDay(cet,day)),[false,true,true,true,false]);
+});
+
+test("exports omit broad scheduling windows while preserving dated multi-day events",()=>{
+  const window=events.find(event=>event.precision==='window');
+  const cet=events.find(event=>event.id==='mah-mba-cet-2027-attempt-1');
+  const ics=calendar.calendarIcs([window,cet],exams).replace(/\r\n /g,'');
+  assert.ok(!ics.includes(window.id));assert.ok(ics.includes(cet.id));
+  assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,1);
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20270128'));
+  assert.ok(ics.includes('DTEND;VALUE=DATE:20270131'));
+});
+
+test("Planner never turns a broad exam window into a suggested target day",async()=>{
+  const api=load('../lib/planner-data.ts',{
+    '@/lib/supabase/server':{},'@/lib/catalog':{getCatalog:async()=>({exams:[],tests:[],sections:[]})},
+    '@/lib/planner':{},'@/lib/practice-exams':{practiceExam:()=>undefined},
+    '@/lib/exam-calendar':{...calendar,indiaToday:()=> '2026-12-21'},
+    '@/lib/exam-calendar-data':{CALENDAR_EXAMS:exams.filter(exam=>['ssc-gd-2027','cmat-2027'].includes(exam.id)),CALENDAR_EVENTS:events.map(event=>event.precision==='window'?{...event,kind:'exam'}:event)},
+  });
+  const {exams:choices}=await api.getPlannerExams();
+  assert.equal(choices.find(exam=>exam.slug==='ssc-gd').examDate,undefined);
+  assert.equal(choices.find(exam=>exam.slug==='cmat').examDate,'2027-02-11');
+});
 test("calendar exports use exclusive all-day ends, stable IDs, tentative status, and valid UTF-8 line folding",()=>{
   const fixture={...events[0],title:"Admit, card; details\n"+"परीक्षा ".repeat(35),date:"2026-12-31",tentative:true};
   const ics=calendar.calendarIcs([fixture],exams,new Date("2026-12-05T06:00:00Z"));

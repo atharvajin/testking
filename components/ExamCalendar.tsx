@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { calendarIcs, countdown, daysUntil, eventOnDay, indiaToday, MILESTONE_LABELS, monthDays, normalizeExamSelection, pendingMilestones, SELECTION_KEY, shiftMonth, sortedEvents, type CalendarEvent, type CalendarExam, type ExamCategory, type Milestone } from "@/lib/exam-calendar";
+import { calendarIcs, countdown, daysUntil, eventOnDay, indiaToday, isCalendarWindow, MILESTONE_LABELS, monthDays, normalizeExamSelection, pendingMilestones, SELECTION_KEY, shiftMonth, sortedEvents, type CalendarEvent, type CalendarExam, type ExamCategory, type Milestone } from "@/lib/exam-calendar";
 
 const CATEGORIES: (ExamCategory | "All")[] = ["All","Management","College entrance","Government"];
 const DAY_NAMES = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -20,6 +20,19 @@ function EventCard({ event, exam, today, compact = false }: { event: CalendarEve
     <div className="cal-event-meta"><span>{MILESTONE_LABELS[event.kind]}</span><time dateTime={event.date}>{dateLabel(event.date)}</time>{event.tentative && <span className="cal-tentative">Tentative</span>}</div>
     {!compact && event.note && <p>{event.note}</p>}
     <a href={event.sourceUrl} target="_blank" rel="noreferrer" className="cal-source">{compact ? "Official source" : event.sourceLabel} <span aria-hidden="true">↗</span></a>
+  </article>;
+}
+
+function WindowCard({ event, exam }: { event: CalendarEvent; exam: CalendarExam }) {
+  return <article className={`cal-event-card cal-color-${exam.color}`} aria-label={`${exam.name} scheduling window`}>
+    <div className="cal-event-top"><span className="cal-exam-badge">{exam.name}</span><span className="cal-tentative">Exact dates awaited</span></div>
+    <h3>{event.title}</h3>
+    <p>
+      <time dateTime={event.date}>{dateLabel(event.date,{month:"short",year:"numeric"})}</time>
+      {event.endDate&&<> – <time dateTime={event.endDate}>{dateLabel(event.endDate,{month:"short",year:"numeric"})}</time></>}
+    </p>
+    <p>{event.note}</p>
+    <a href={event.sourceUrl} target="_blank" rel="noreferrer" className="cal-source">Check official schedule ↗</a>
   </article>;
 }
 
@@ -57,7 +70,9 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   const examMap=useMemo(()=>new Map(exams.map(exam=>[exam.id,exam])),[exams]);
   const followed=useMemo(()=>exams.filter(exam=>selected.includes(exam.id)),[exams,selected]);
   const selectedEvents=useMemo(()=>sortedEvents(events.filter(event=>selected.includes(event.examId))),[events,selected]);
-  const filtered=useMemo(()=>selectedEvents.filter(event=>kind==="all" || event.kind===kind),[selectedEvents,kind]);
+  const datedEvents=useMemo(()=>selectedEvents.filter(event=>!isCalendarWindow(event)),[selectedEvents]);
+  const windows=useMemo(()=>selectedEvents.filter(event=>isCalendarWindow(event) && (event.endDate??event.date)>=today),[selectedEvents,today]);
+  const filtered=useMemo(()=>datedEvents.filter(event=>kind==="all" || event.kind===kind),[datedEvents,kind]);
   const upcoming=useMemo(()=>filtered.filter(event=>(event.endDate??event.date)>=today),[filtered,today]);
   const next=upcoming[0];
   const monthEvents=useMemo(()=>filtered.filter(event=>event.date.slice(0,7)<=month && (event.endDate??event.date).slice(0,7)>=month),[filtered,month]);
@@ -67,14 +82,14 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
   const searchable=query.trim().toLowerCase();
   const matchingExams=exams.filter(exam=>(category==="All"||exam.category===category) && `${exam.name} ${exam.description} ${exam.searchTerms}`.toLowerCase().includes(searchable));
   const awaiting=followed.map(exam=>({exam,milestones:pendingMilestones(exam.id,events)})).filter(item=>item.milestones.length);
-  const soon=selectedEvents.filter(event=>daysUntil(event.date,today)>=0 && daysUntil(event.date,today)<=30).length;
+  const soon=datedEvents.filter(event=>daysUntil(event.date,today)>=0 && daysUntil(event.date,today)<=30).length;
   const toggle=(id:string)=>setSelected(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id]);
   const scrollTo=(element:HTMLElement|null)=>element?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   const jump=(date:string)=>{setMonth(date.slice(0,7));setDay(date);scrollTo(boardRef.current);};
   const chooseDay=(date:string)=>{setDay(date);if(date.slice(0,7)!==month)setMonth(date.slice(0,7));setDayOpen(true);};
   const move=(delta:number)=>{const nextMonth=shiftMonth(month,delta);setMonth(nextMonth);setDay(nextMonth+"-01");};
   const exportCalendar=()=>{
-    const exported=selectedEvents.filter(event=>(event.endDate??event.date)>=today);
+    const exported=datedEvents.filter(event=>(event.endDate??event.date)>=today);
     const blob=new Blob([calendarIcs(exported,exams)],{type:"text/calendar;charset=utf-8"});
     const url=URL.createObjectURL(blob),link=document.createElement("a");
     link.href=url;link.download="ilovemocks-exam-calendar.ics";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -126,6 +141,10 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
         </div>
       </aside>
       <div className="cal-main-column">
+        {windows.length>0&&<section className="cal-windows" aria-labelledby="calendar-window-title">
+          <div className="cal-section-heading"><h2 id="calendar-window-title">Tentative exam windows</h2><p>Broad scheduling windows, not individual exam days. These stay out of day cells, countdowns and calendar exports.</p></div>
+          {windows.map(event=><WindowCard key={event.id} event={event} exam={examMap.get(event.examId)!}/>)}
+        </section>}
         <section ref={boardRef} className="cal-board" aria-labelledby="calendar-month-title">
           <div className="cal-board-toolbar"><div className="cal-month-switch"><button aria-label="Previous month" onClick={()=>move(-1)}>‹</button><h2 id="calendar-month-title">{dateLabel(month+"-01",{month:"long",year:"numeric"})}</h2><button aria-label="Next month" onClick={()=>move(1)}>›</button><button className="cal-today" onClick={()=>jump(today)}>Today</button></div><div className="cal-view-switch" aria-label="Calendar view"><button aria-pressed={view==="month"} onClick={()=>setView("month")}>Month</button><button aria-pressed={view==="agenda"} onClick={()=>setView("agenda")}>Agenda</button></div></div>
           <div className="cal-following" aria-label="Following exams">{followed.length ? followed.map(exam=><button className={`cal-follow-chip cal-color-${exam.color}`} key={exam.id} aria-label={`Unfollow ${exam.name}`} onClick={()=>toggle(exam.id)}><span className="cal-exam-dot"/>{exam.shortName}<span aria-hidden="true">×</span></button>) : <span className="cal-small">Choose exams to bring your calendar to life.</span>}</div>
@@ -141,7 +160,7 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
           <section className="cal-upcoming-panel" aria-labelledby="calendar-upcoming-title"><div className="cal-section-heading"><span className="cal-eyebrow">KEEP THESE CLOSE</span><h2 id="calendar-upcoming-title">Coming up next</h2></div>{upcoming.length ? upcoming.slice(0,4).map(event=><div className="cal-upcoming-item" key={event.id}><button className="cal-upcoming-date" aria-label={`Find ${examMap.get(event.examId)!.name} ${event.title} on calendar`} onClick={()=>jump(event.date)}><b>{dateLabel(event.date,{day:"numeric"})}</b><span>{dateLabel(event.date,{month:"short"})}</span></button><EventCard compact event={event} exam={examMap.get(event.examId)!} today={today}/></div>) : <p className="cal-small">No upcoming verified dates match this shortlist and filter.</p>}</section>
         </div>
         <section className="cal-awaiting" aria-labelledby="calendar-awaiting-title"><div className="cal-section-heading"><span className="cal-eyebrow">NO GUESSWORK</span><h2 id="calendar-awaiting-title">Awaiting verified dates <span className="cal-count-bubble">{awaiting.length}</span></h2><p>These milestones have no verified date in this edition. They won’t appear as guessed dates on your calendar.</p></div>{awaiting.length ? <div className="cal-awaiting-list">{awaiting.map(({exam,milestones})=><details key={exam.id} className={`cal-awaiting-exam cal-color-${exam.color}`}><summary><span className="cal-exam-dot"/><b>{exam.name}</b><span>{milestones.length} milestones</span></summary><div className="cal-awaiting-detail"><div>{milestones.map(milestone=><span className="cal-pending-chip" key={milestone}>{MILESTONE_LABELS[milestone]} · Date not verified</span>)}</div><a className="cal-source" target="_blank" rel="noreferrer" href={exam.officialUrl}>Check official exam portal ↗</a></div></details>)}</div> : <p className="cal-small">{selected.length?"All tracked milestones have a verified calendar date.":"Your selected exams will appear here."}</p>}</section>
-        <section className="cal-export-bar"><div><h2>Take your dates with you.</h2><p>Export upcoming dates for your followed exams to Google, Apple or Outlook Calendar.</p><small>Source review: {dateLabel(reviewedOn)}. Schedules can change; confirm with the official notice. Exported files do not update automatically.</small></div><button className="btn btn-pen" disabled={!selectedEvents.some(event=>(event.endDate??event.date)>=today)} onClick={exportCalendar}>Export .ics <span aria-hidden="true">↗</span></button></section>
+        <section className="cal-export-bar"><div><h2>Take your dates with you.</h2><p>Export upcoming dates for your followed exams to Google, Apple or Outlook Calendar.</p><small>Source review: {dateLabel(reviewedOn)}. Schedules can change; confirm with the official notice. Exported files do not update automatically.</small></div><button className="btn btn-pen" disabled={!datedEvents.some(event=>(event.endDate??event.date)>=today)} onClick={exportCalendar}>Export .ics <span aria-hidden="true">↗</span></button></section>
         {exportMessage && <p className="notice" role="status">{exportMessage}</p>}
       </div>
     </div>

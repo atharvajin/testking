@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCatalog } from "@/lib/catalog";
 import { CALENDAR_EXAMS, CALENDAR_EVENTS } from "@/lib/exam-calendar-data";
 import { EMPTY_PLANNER, validatePlanner, type PlannerContext, type PlannerState, type PlannerExam } from "@/lib/planner";
-import { indiaToday } from "@/lib/exam-calendar";
+import { indiaToday, isCalendarWindow } from "@/lib/exam-calendar";
 import { practiceExam } from "@/lib/practice-exams";
 
 export async function getPlannerExams() {
@@ -13,7 +13,7 @@ export async function getPlannerExams() {
     const slug = source.id.replace(/-20\d{2}$/, "");
     let exam = exams.find(exam => exam.slug === slug);
     if (!exam) { exam = { slug, name: source.shortName, sections: [], available: false }; exams.push(exam); }
-    const event = CALENDAR_EVENTS.filter(event => event.examId === source.id && event.kind === "exam" && event.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+    const event = CALENDAR_EVENTS.filter(event => event.examId === source.id && event.kind === "exam" && !isCalendarWindow(event) && event.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
     Object.assign(exam, { calendarId: source.id, ...(event ? { examDate: event.date, tentative: event.tentative === true } : {}) });
   }
   for (const exam of exams) {

@@ -43,6 +43,39 @@ async function begin(page:Page,slug='snap-mock-1'){
   await expect(page.getByRole('region',{name:'Current question'})).toBeVisible();
 }
 
+test('broad SSC GD windows appear once and never fill day cells, agendas or exports',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-06T06:00:00Z'));
+ await page.goto('/calendar?exams=ssc-gd-2027');
+ const windowPanel=page.getByRole('region',{name:'Tentative exam windows'});
+ await expect(windowPanel.getByRole('article',{name:'SSC GD 2027 scheduling window'})).toHaveCount(1);
+ await expect(windowPanel).toContainText('Jan 2027');await expect(windowPanel).toContainText('Mar 2027');
+ await expect(page.getByRole('button',{name:/Export .ics/})).toBeDisabled();
+ const monthHeading=page.locator('#calendar-month-title');
+ const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ const [monthName,year]=String(await monthHeading.innerText()).trim().split(/\s+/);
+ const offset=(2027-Number(year))*12-monthNames.indexOf(monthName);
+ expect(Math.abs(offset)).toBeLessThan(36);
+ for(let i=0;i<Math.abs(offset);i++){
+  const previous=await monthHeading.innerText();
+  await page.getByRole('button',{name:offset>0?'Next month':'Previous month',exact:true}).click();
+  await expect(monthHeading).not.toHaveText(previous);
+ }
+ await expect(monthHeading).toHaveText('January 2027');
+ await expect(page.locator('.cal-day .cal-day-event').filter({hasText:'SSC GD'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Wednesday, 6 January 2027, 0 events',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('No verified event');
+ await page.getByRole('button',{name:'Close day details'}).click();
+ for(const month of ['February 2027','March 2027']){
+  await page.getByRole('button',{name:'Next month',exact:true}).click();await expect(monthHeading).toHaveText(month);
+  await expect(page.locator('.cal-day .cal-day-event').filter({hasText:'SSC GD'})).toHaveCount(0);
+  await expect(windowPanel.getByRole('article')).toHaveCount(1);
+ }
+ await page.getByRole('button',{name:'Agenda',exact:true}).click();
+ await expect(page.locator('.cal-agenda .cal-agenda-row')).toHaveCount(0);
+ await expect(windowPanel.getByRole('article')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
+});
+
 test('new exam guides contain server-rendered content and hydrate with their CSP nonces intact',async({page})=>{
  const errors:{path:string;message:string}[]=[];
  page.on('pageerror',error=>errors.push({path:new URL(page.url()).pathname,message:error.message}));
