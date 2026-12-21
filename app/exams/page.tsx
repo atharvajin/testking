@@ -4,7 +4,7 @@ import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { getExams } from "@/lib/queries";
 
-export const metadata = publicMetadata("/exams", "Indian Exam Mock Test Catalogue", "Browse the iLoveMocks exam catalogue for SNAP, XAT and other Indian competitive exams. See which exam series are live and find available practice papers.");
+export const metadata = publicMetadata("/exams", "Indian Exam Mock Test Catalogue", "Explore SNAP, XAT, CMAT, MAH MBA CET and SSC GD. Choose an exam, then browse its available full-length mocks, sectional tests, daily practice and PYQs.");
 
 export default async function ExamsPage({ searchParams }: {
   searchParams: Promise<{ type?: string | string[]; q?: string | string[] }>;
@@ -23,7 +23,7 @@ export default async function ExamsPage({ searchParams }: {
         <div>
           <h1>Choose your exam.</h1>
           <p className="lead">
-            Select an exam to explore its full-length mocks, sectional tests, daily practice and previous year papers.
+            Select an exam, then filter its published papers by format and difficulty. Previous-year papers appear only where verified papers and answer keys are available.
           </p>
         </div>
       </div>

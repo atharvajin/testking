@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { calendarIcs, countdown, daysUntil, eventOnDay, indiaToday, MILESTONE_LABELS, monthDays, normalizeExamSelection, pendingMilestones, SELECTION_KEY, shiftMonth, sortedEvents, type CalendarEvent, type CalendarExam, type ExamCategory, type Milestone } from "@/lib/exam-calendar";
 
 const CATEGORIES: (ExamCategory | "All")[] = ["All","Management","College entrance","Government"];
@@ -22,7 +23,7 @@ function EventCard({ event, exam, today, compact = false }: { event: CalendarEve
   </article>;
 }
 
-export default function ExamCalendar({ exams, events, reviewedOn, defaults, initialToday, selectionOverride = false }: { exams: CalendarExam[]; events: CalendarEvent[]; reviewedOn: string; defaults: string[]; initialToday: string; selectionOverride?: boolean }) {
+export default function ExamCalendar({ exams, events, reviewedOn, defaults, initialToday, selectionOverride = false, practiceLinks = [] }: { exams: CalendarExam[]; events: CalendarEvent[]; reviewedOn: string; defaults: string[]; initialToday: string; selectionOverride?: boolean; practiceLinks?: { slug: string; href: string }[] }) {
   const [selected,setSelected]=useState(defaults);
   const [loaded,setLoaded]=useState(false);
   const [today,setToday]=useState(initialToday);
@@ -128,6 +129,7 @@ export default function ExamCalendar({ exams, events, reviewedOn, defaults, init
         <section ref={boardRef} className="cal-board" aria-labelledby="calendar-month-title">
           <div className="cal-board-toolbar"><div className="cal-month-switch"><button aria-label="Previous month" onClick={()=>move(-1)}>‹</button><h2 id="calendar-month-title">{dateLabel(month+"-01",{month:"long",year:"numeric"})}</h2><button aria-label="Next month" onClick={()=>move(1)}>›</button><button className="cal-today" onClick={()=>jump(today)}>Today</button></div><div className="cal-view-switch" aria-label="Calendar view"><button aria-pressed={view==="month"} onClick={()=>setView("month")}>Month</button><button aria-pressed={view==="agenda"} onClick={()=>setView("agenda")}>Agenda</button></div></div>
           <div className="cal-following" aria-label="Following exams">{followed.length ? followed.map(exam=><button className={`cal-follow-chip cal-color-${exam.color}`} key={exam.id} aria-label={`Unfollow ${exam.name}`} onClick={()=>toggle(exam.id)}><span className="cal-exam-dot"/>{exam.shortName}<span aria-hidden="true">×</span></button>) : <span className="cal-small">Choose exams to bring your calendar to life.</span>}</div>
+          {followed.some(exam=>practiceLinks.some(link=>link.slug===exam.id.replace(/-20\d{2}$/, "")))&&<nav className="cal-following" aria-label="Related exam pages">{followed.flatMap(exam=>{const link=practiceLinks.find(link=>link.slug===exam.id.replace(/-20\d{2}$/, ""));return link?[<Link className="cal-follow-chip" key={exam.id} href={link.href}>Explore {exam.shortName} practice →</Link>]:[];})}</nav>}
           <div className="cal-filter-row"><label>Show <select aria-label="Filter event type" value={kind} onChange={e=>setKind(e.target.value as typeof kind)}><option value="all">All milestones</option>{Object.entries(MILESTONE_LABELS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><span>{monthEvents.length} event{monthEvents.length===1?"":"s"} this month</span></div>
           {view==="month" ? <div className="cal-month-grid" role="group" aria-label="Month dates">
             {DAY_NAMES.map(name=><div className="cal-weekday" key={name}>{name}</div>)}

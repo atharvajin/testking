@@ -97,16 +97,27 @@ with invented or memory-based material and label it authentic.
 ## Release and verification
 
 - New application work belongs on `dev`; `main` remains a separate QA release.
-- `20261221010000_upcoming_mcq_exams.sql` is staged, not automatically applied.
-  Preview shares the live database, so explicit migration/data approval is needed.
+- `20261221010000_upcoming_mcq_exams.sql` was applied after explicit user approval.
+  Preview shares the live database. The reviewed banks were uploaded privately;
+  student publication and the compatible application release are separate steps.
 - The migration extends bank exam choices and paper years, adds profile validation
   and a text-duplicate lookup index, and registers new series as coming soon.
   It neither submits student attempts nor rewrites historical scores or snapshots.
-- A read-only public catalogue check found an existing coming-soon CMAT row with
-  the expected 100/180/+4/−1 values. The other two new slugs were not present.
-- Before applying, verify the existing importer definition matches the migration
-  guards and take the normal recovery precautions. Then verify Admin upload,
-  publication and a disposable student journey in an appropriate test environment.
+- The latest read-only check verifies all 31 active private banks against the
+  corrected CSV bytes, parsed questions, storage checksums and publication rules.
+  It confirms 740 questions, no published-question overlap and no anonymous access.
+- The user has requested publication. Prepare the exact current draft IDs with
+  `prepare-publication.py --draft-report <private-audit.json> --output <local-plan.json>`.
+  This offline command validates hashes and metadata and prepares readable mock
+  names; it does not connect to the database or publish anything.
+- Release the compatible application through the tested dev-to-main PR after QA
+  confirmation, then publish the 31 planned mocks using the existing MFA-protected
+  Admin workflow. Read bank status after any interrupted request before retrying.
+  Do not publish new-exam data while production still runs an incompatible runner.
+- Home collections, exam counts, search and planner use the public catalogue.
+  They update after successful Admin publication invalidates its shared cache.
+  Guides link to each exam's practice page, calendar selection and study planner.
+  Calendar keeps its curated schedule independent of database availability.
 - Isolated tests validate all 31 banks against the real PostgreSQL importer,
   reject invalid profiles and question reuse, and preserve a historical score.
   Further checks independently calculate all 174 Quant/Elementary Math answers,

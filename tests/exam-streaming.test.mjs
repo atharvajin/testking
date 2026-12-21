@@ -11,7 +11,7 @@ function load(file,modules){const exports={};const {outputText}=ts.transpileModu
 const paper={id:'paper',exam_id:'snap',name:'SNAP Paper',slug:'snap-paper',status:'live',kind:'full',difficulty:'medium',total_questions:60,duration_minutes:60};
 test('exam page returns its public content while scoped private history is still pending',async()=>{
  const pending=new Promise(()=>{});let requested;
- const api=load('../app/exams/[slug]/page.tsx',{'@/lib/practice-exams':{practiceExam:()=>undefined},'react/jsx-runtime':jsx,'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('missing');}},'@/components/ExamPattern':{ExamPattern:()=>null},'@/components/TestTable':{default:'test-table'},'@/lib/queries':{getExam:async()=>({id:'snap',name:'SNAP',status:'live'}),getTestsForExam:async()=>[paper],getSections:async()=>[],getAttemptsForUser:ids=>{requested=ids;return pending;}}});
+ const api=load('../app/exams/[slug]/page.tsx',{'@/lib/exam-collections':load('../lib/exam-collections.ts',{}),'@/lib/practice-exams':{practiceExam:()=>undefined},'react/jsx-runtime':jsx,'next/link':{default:()=>null},'next/navigation':{notFound:()=>{throw Error('missing');}},'@/components/ExamPattern':{ExamPattern:()=>null},'@/components/TestTable':{default:'test-table'},'@/lib/queries':{getExam:async()=>({id:'snap',name:'SNAP',status:'live'}),getTestsForExam:async()=>[paper],getSections:async()=>[],getAttemptsForUser:ids=>{requested=ids;return pending;}}});
  const result=await api.default({params:Promise.resolve({slug:'snap'}),searchParams:Promise.resolve({})});
  assert.ok(result);assert.deepEqual(Array.from(requested),['paper']);
 });

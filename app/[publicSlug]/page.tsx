@@ -8,6 +8,7 @@ import { getGuide } from "@/lib/guides";
 import { GUIDE_PATHS, examMockPath } from "@/lib/public-routes";
 import { publicMetadata, PRIVATE_METADATA } from "@/lib/seo";
 import PracticeExamGuide, { practiceGuide } from "@/components/PracticeExamGuide";
+import { practiceExam } from "@/lib/practice-exams";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{publicSlug:string}>; searchParams: Promise<{type?:string;q?:string}> };
@@ -47,8 +48,9 @@ export async function generateMetadata({params}:Props) {
   if (guide) return publicMetadata(path, copy?.title ?? guide.title, copy?.description ?? guide.description);
   const exam=(await getExams()).find(exam=>examMockPath(exam.slug)===path);
   if(!exam)notFound();
+  const profile = practiceExam(exam.slug);
   return {
-    ...publicMetadata(path, copy?.title ?? `${exam.name} mock tests`, copy?.description ?? exam.tagline ?? `Explore the ${exam.name} mock test series.`),
+    ...publicMetadata(path, copy?.title ?? (profile ? `${exam.name} Mock Tests: Full-Length, Sectional and Daily Practice` : `${exam.name} mock tests`), copy?.description ?? (profile ? `Explore ${exam.name} practice papers with format and difficulty filters, explanations and timed results. Uses the ${profile.year} practice pattern; check the official notice for updates.` : exam.tagline ?? `Explore the ${exam.name} mock test series.`)),
     ...(exam.status !== "live" ? PRIVATE_METADATA : {}),
   };
 }

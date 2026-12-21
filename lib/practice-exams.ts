@@ -7,6 +7,7 @@ export type PracticeExam = {
   name: string;
   category: "Management" | "Government";
   year: number;
+  calendarId: string;
   editions: number[];
   options: 4 | 5;
   minutes: number;
@@ -21,7 +22,7 @@ export type PracticeExam = {
 
 export const PRACTICE_EXAMS: PracticeExam[] = [
   {
-    slug: "cmat", name: "CMAT", category: "Management", year: 2027,
+    slug: "cmat", name: "CMAT", category: "Management", year: 2027, calendarId: "cmat-2027",
     editions: [2022, 2023, 2024, 2025, 2026, 2027], options: 4, minutes: 180, correct: 4, wrong: -1,
     reviewed: "2026-12-21", officialUrl: "https://cmat.nta.nic.in/",
     sourceUrl: "https://nta.gov.in/uploads/CMAT_FAQ_40c59cb9ba.pdf",
@@ -35,7 +36,7 @@ export const PRACTICE_EXAMS: PracticeExam[] = [
     ],
   },
   {
-    slug: "mah-mba-cet", name: "MAH MBA CET", category: "Management", year: 2027,
+    slug: "mah-mba-cet", name: "MAH MBA CET", category: "Management", year: 2027, calendarId: "mah-mba-cet-2027",
     editions: [2022, 2023, 2024, 2025, 2026, 2027], options: 5, minutes: 120, correct: 1, wrong: 0,
     reviewed: "2026-12-21", officialUrl: "https://cetcell.mahacet.org/",
     sourceUrl: "https://cetcell.mahacet.org/wp-content/uploads/2026/11/Cet_2027_28.pdf",
@@ -48,7 +49,7 @@ export const PRACTICE_EXAMS: PracticeExam[] = [
     ],
   },
   {
-    slug: "ssc-gd", name: "SSC GD", category: "Government", year: 2026,
+    slug: "ssc-gd", name: "SSC GD", category: "Government", year: 2026, calendarId: "ssc-gd-2027",
     editions: [2023, 2024, 2025, 2026], options: 4, minutes: 60, correct: 2, wrong: -0.25,
     reviewed: "2026-12-21", officialUrl: "https://ssc.gov.in/",
     sourceUrl: "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf",

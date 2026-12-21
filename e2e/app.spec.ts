@@ -94,6 +94,28 @@ test('all 31 upcoming banks complete private download, creation, answer recovery
    const response=await page.request.post('/api/admin/question-banks/publish',{data:details,headers:{origin:'https://localhost:3100'}});expect(await response.json()).toMatchObject({ok:true});
   }
  }
+ await page.goto('/');
+ const collections=page.getByRole('region',{name:'Practice by exam',exact:true});
+ for(const [name,papers,questions] of [['CMAT',11,250],['MAH MBA CET',10,280],['SSC GD',10,210]] as const){
+  const card=collections.getByRole('article').filter({has:page.getByRole('link',{name,exact:true})});
+  await expect(card).toContainText(`${papers} papers · ${questions} questions`);
+  await expect(card).not.toContainText('previous-year');
+ }
+ for(const name of ['CMAT','MAH MBA CET','SSC GD']){
+  if(await page.getByRole('button',{name:'Open menu'}).isVisible())await page.getByRole('button',{name:'Open menu'}).click();
+  await page.getByRole('button',{name:'Search website',exact:true}).first().click();
+  await page.getByRole('dialog',{name:'Search iLoveMocks'}).getByRole('combobox').fill(name);
+  await expect(page.getByRole('option').filter({hasText:name+' mock tests'})).toBeVisible();
+  await page.keyboard.press('Escape');
+ }
+ await page.goto('/calendar?exams=cmat-2027,mah-mba-cet-2027,ssc-gd-2027');
+ const practiceLinks=page.getByRole('navigation',{name:'Related exam pages'});
+ await expect(practiceLinks.getByRole('link')).toHaveCount(3);
+ await expect(practiceLinks.getByRole('link',{name:'Explore SSC GD practice →'})).toHaveAttribute('href','/ssc-gd-mock-test');
+ await page.goto('/guides');
+ for(const name of ['CMAT','MAH MBA CET','SSC GD'])await expect(page.getByRole('link',{name:`Browse ${name} practice papers`,exact:true})).toBeVisible();
+ await page.goto('/planner');
+ for(const name of ['CMAT','MAH MBA CET','SSC GD'])await expect(page.getByRole('checkbox',{name,exact:true})).toBeVisible();
  for(const [slug,count]of [['cmat',11],['mah-mba-cet',10],['ssc-gd',10]] as const){
   await page.goto('/'+slug+'-mock-test');await expect(page.getByText(count+' matching papers',{exact:true})).toBeVisible();
   for(const level of ['easy','medium','hard']){
