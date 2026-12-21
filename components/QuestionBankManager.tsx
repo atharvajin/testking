@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { checkBankUpload, sendBankUpload } from "@/lib/question-bank-upload-client";
 import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
@@ -35,6 +35,14 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
   const request = useRef<FormData | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const navigated = useRef<AdminActionResult | null>(null);
+  useEffect(() => {
+    if (!state?.ok || uploading || navigated.current === state) return;
+    navigated.current = state;
+    // Commit the saved message and clear aria-busy before starting a browser
+    // navigation. A slow next document must not leave the old form spinning.
+    window.location.replace(afterUploadHref || "/admin/question-banks");
+  }, [state, uploading, afterUploadHref]);
   const complete = (result: AdminActionResult) => {
     setState(result);
     if (!result.ok) {
@@ -44,9 +52,7 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
     request.current = null;
     if (fileInput.current) fileInput.current.value = "";
     setFileName(null);
-    // The save is already acknowledged. Use a fresh document so an old pending
-    // RSC refresh cannot retain the previous bank list after a successful save.
-    window.location.replace(afterUploadHref || "/admin/question-banks");
+    // The effect navigates after this acknowledgement has reached the DOM.
   };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

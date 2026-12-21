@@ -147,17 +147,21 @@ test('private bank upload finishes while the list refresh is delayed',async({pag
  let state=await(await request.get(fixture+'/__fixture/state')).json();expect(state.storageWrites).toBe(0);expect(state.uploadWrites).toBe(0);
  const csv='section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n';
  await form.locator('[name=file]').setInputFiles({name:'upload-regression.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+ await page.evaluate(()=>window.addEventListener('beforeunload',()=>{const form=document.querySelector('form.qb-drop');sessionStorage.setItem('qa-upload-handoff',JSON.stringify({busy:form?.getAttribute('aria-busy'),message:form?.querySelector('[role="status"]')?.textContent}));},{once:true}));
  let release!:()=>void;const refreshGate=new Promise<void>(resolve=>{release=resolve;});
- await page.route('**/admin/question-banks*',async route=>{if(route.request().isNavigationRequest())await refreshGate;await route.continue();});
+ let requested!:()=>void;const navigating=new Promise<void>(resolve=>{requested=resolve;});
+ await page.route('**/admin/question-banks*',async route=>{if(route.request().isNavigationRequest()){requested();await refreshGate;}await route.continue();});
  try{
-  await form.getByRole('button',{name:'Upload question bank',exact:true}).click();
-  await expect(form.getByRole('status')).toContainText('Saved 1 question as a private bank.');
-  await expect(form).toHaveAttribute('aria-busy','false');
+  await form.getByRole('button',{name:'Upload question bank',exact:true}).click({noWaitAfter:true});
+  await navigating;
   state=await(await request.get(fixture+'/__fixture/state')).json();expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);
   const bank=state.banks.find((b:any)=>b.file_name==='upload-regression.csv');expect(bank.status).toBe('parsed');expect(bank.imported_test_id).toBeNull();
  }finally{release();}
  await expect(page).toHaveURL(/\/admin\/question-banks$/);
  await expect(page.getByRole('row').filter({hasText:'upload-regression.csv'})).toContainText('Ready');
+ // Capture in the browser's beforeunload callback: automation evaluations can
+ // wait for the replacement document instead of reading a page mid-navigation.
+ expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('qa-upload-handoff')||'null'))).toEqual({busy:'false',message:'Saved 1 question as a private bank. No mock has been published.'});
 });
 
 test('lost upload acknowledgement recovers and safe retries do not duplicate a bank',async({page,request})=>{
