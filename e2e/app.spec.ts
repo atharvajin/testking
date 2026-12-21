@@ -88,7 +88,7 @@ test('upcoming exam Admin publication, private downloads, filters and saved resu
  for(const [slug,count]of [['cmat',11],['mah-mba-cet',10],['ssc-gd',10]] as const){
   await page.goto('/'+slug+'-mock-test');await expect(page.getByText(count+' matching papers',{exact:true})).toBeVisible();
   for(const level of ['easy','medium','hard']){
-   await page.getByLabel('Difficulty',{exact:true}).selectOption(level);
+   await page.getByRole('combobox',{name:/^Difficulty/}).selectOption(level);
    const matching=upcomingBanks.filter((bank:any)=>bank.exam_slug===slug&&bank.difficulty===level).length;
    await expect(page.getByText(matching+' matching paper'+(matching===1?'':'s'),{exact:true})).toBeVisible();
   }

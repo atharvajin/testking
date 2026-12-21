@@ -8,8 +8,6 @@ import "./globals.css";
 import "./design-system.css";
 import "./studio-workspaces.css";
 import Header from "@/components/Header";
-import { Suspense } from "react";
-import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import HeatmapPreview from "@/components/HeatmapPreview";
 import SiteAnalytics from "@/components/SiteAnalytics";
@@ -46,6 +44,10 @@ export default async function RootLayout({
   const incoming = await headers();
   const nonce=incoming.get("x-nonce")||undefined;
   const preview = incoming.get("x-heatmap-preview") === "1";
+  // Resolve the account header before emitting its following siblings. A streamed
+  // header boundary can move the hydration cursor into main when it resolves
+  // during an early header interaction. getUser remains request-cached.
+  const header = await Header();
   return (
     <html
       lang="en-IN"
@@ -77,7 +79,7 @@ export default async function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <Suspense fallback={<SiteHeader name={null} loading/>}><Header /></Suspense>
+        {header}
         <main id="main-content" tabIndex={-1}>{children}</main>
         {preview ? <HeatmapPreview/> : <><SiteAnalytics /><PerformanceVitals/></>}
         <Footer />
