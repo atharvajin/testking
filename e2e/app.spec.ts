@@ -136,6 +136,47 @@ test('all 31 upcoming banks complete private download, creation, answer recovery
  expect(hydrationErrors).toEqual([]);
 });
 
+test('private bank upload finishes while the list refresh is delayed',async({page,request})=>{
+ await login(page,true);await page.goto('/admin/question-banks?page=2');
+ const form=page.locator('form.qb-drop');
+ await form.getByRole('combobox',{name:'Mock type',exact:true}).selectOption('daily_practice');
+ await form.getByRole('combobox',{name:'Paper difficulty',exact:true}).selectOption('easy');
+ await form.locator('[name=file]').setInputFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('question,answer\nNo options,A')});
+ await form.getByRole('button',{name:'Upload question bank',exact:true}).click();
+ await expect(form.getByRole('alert')).toBeVisible();
+ let state=await(await request.get(fixture+'/__fixture/state')).json();expect(state.storageWrites).toBe(0);expect(state.uploadWrites).toBe(0);
+ const csv='section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n';
+ await form.locator('[name=file]').setInputFiles({name:'upload-regression.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+ let release!:()=>void;const refreshGate=new Promise<void>(resolve=>{release=resolve;});
+ await page.route('**/admin/question-banks*',async route=>{if(route.request().headers().rsc==='1')await refreshGate;await route.continue();});
+ try{
+  await form.getByRole('button',{name:'Upload question bank',exact:true}).click();
+  await expect(form.getByRole('status')).toContainText('Saved 1 question as a private bank.');
+  await expect(form).toHaveAttribute('aria-busy','false');
+  state=await(await request.get(fixture+'/__fixture/state')).json();expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);
+  const bank=state.banks.find((b:any)=>b.file_name==='upload-regression.csv');expect(bank.status).toBe('parsed');expect(bank.imported_test_id).toBeNull();
+ }finally{release();}
+ await expect(page).toHaveURL(/\/admin\/question-banks$/);
+ await expect(page.getByRole('row').filter({hasText:'upload-regression.csv'})).toContainText('Ready');
+});
+
+test('lost upload acknowledgement recovers and safe retries do not duplicate a bank',async({page,request})=>{
+ await login(page,true);await page.goto('/admin/question-banks');const form=page.locator('form.qb-drop');
+ await form.getByRole('combobox',{name:'Mock type',exact:true}).selectOption('daily_practice');
+ await form.getByRole('combobox',{name:'Paper difficulty',exact:true}).selectOption('easy');
+ await form.locator('[name=file]').setInputFiles({name:'lost-response.csv',mimeType:'text/csv',buffer:Buffer.from('section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n')});
+ await page.route('**/api/admin/question-banks/upload',async route=>{await route.fetch();await route.abort('failed');});
+ await form.getByRole('button',{name:'Upload question bank',exact:true}).click();
+ await expect(form.getByRole('status')).toContainText('Saved 1 question');await expect(form).toHaveAttribute('aria-busy','false');
+ let state=await(await request.get(fixture+'/__fixture/state')).json();const bank=state.banks.find((b:any)=>b.file_name==='lost-response.csv');
+ expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);
+ await page.unroute('**/api/admin/question-banks/upload');
+ const csv='section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n';
+ const retry=await page.request.post('/api/admin/question-banks/upload',{headers:{origin:'https://localhost:3100'},multipart:{upload_id:bank.id,exam_slug:'snap',mock_type:'daily_practice',difficulty:'easy',file:{name:'lost-response.csv',mimeType:'text/csv',buffer:Buffer.from(csv)}}});
+ expect(retry.status()).toBe(200);expect((await retry.json()).bankId).toBe(bank.id);
+ state=await(await request.get(fixture+'/__fixture/state')).json();expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);
+});
+
 test('all ten original XAT banks create mocks and complete save, clear, review and result workflows',async({page,request})=>{
  test.setTimeout(240000);
  await request.post(fixture+'/__fixture/original-banks');

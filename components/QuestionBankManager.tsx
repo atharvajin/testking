@@ -1,22 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  uploadQuestionBankFile,
-} from "@/lib/question-bank-actions";
+import { checkBankUpload, sendBankUpload } from "@/lib/question-bank-upload-client";
 import type { AdminActionResult, QuestionBankFile } from "@/lib/admin-types";
 import { DIFFICULTIES } from "@/lib/mock-types";
 import { CreateMockFromBank } from "@/components/CreateMockFromBank";
 import { ArchiveBankButton } from "@/components/ArchiveBankButton";
 import { BANK_EXAMS } from "@/lib/practice-exams";
-
-const date = (value: string) =>
-  new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-
-const size = (bytes: number) =>
-  bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
 
 const MOCK_TYPES: { value: string; label: string; min: number }[] = [
   { value: "full_length", label: "Full-length mock test", min: 1 },
@@ -39,22 +31,49 @@ function BankRow({ bank }: { bank: QuestionBankFile }) {
 
 export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: { banks: QuestionBankFile[];uploadOnly?:boolean;afterUploadHref?:string }) {
   const router=useRouter();
-  const [state, upload, uploading] = useActionState(
-    async (_prev: AdminActionResult | null, formData: FormData) => uploadQuestionBankFile(formData),
-    null,
-  );
+  const [state, setState] = useState<AdminActionResult | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const busy = useRef(false);
+  const request = useRef<FormData | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const handledUpload=useRef<AdminActionResult|null>(null);
-  useEffect(()=>{
-    if(!state?.ok||handledUpload.current===state)return;
-    handledUpload.current=state;
-    if(afterUploadHref)window.location.replace(afterUploadHref);else router.refresh();
-  },[state,router,afterUploadHref]);
+  const complete = (result: AdminActionResult) => {
+    setState(result);
+    if (!result.ok) {
+      if (!result.unconfirmed) request.current = null;
+      return;
+    }
+    request.current = null;
+    if (fileInput.current) fileInput.current.value = "";
+    setFileName(null);
+    // The save is already acknowledged. Refreshing this list is a separate
+    // operation and never controls the upload button's pending state.
+    if (afterUploadHref) router.replace(afterUploadHref); else router.refresh();
+  };
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy.current) return;
+    const form = request.current ?? new FormData(event.currentTarget);
+    if (!form.has("upload_id")) form.set("upload_id", crypto.randomUUID());
+    request.current = form;
+    busy.current = true;
+    setUploading(true);
+    setState(null);
+    try { complete(await sendBankUpload(form)); }
+    finally { busy.current = false; setUploading(false); }
+  };
+  const check = async () => {
+    if (busy.current || !request.current) return;
+    busy.current = true;
+    setUploading(true);
+    try { complete(await checkBankUpload(String(request.current.get("upload_id")))); }
+    finally { busy.current = false; setUploading(false); }
+  };
 
   return (
     <div className="qb-manager">
-      <form action={upload} className="qb-drop">
+      <form onSubmit={submit} action="/api/admin/question-banks/upload" method="post" encType="multipart/form-data" className="qb-drop" aria-busy={uploading}>
+        <fieldset disabled={uploading || state?.unconfirmed === true} style={{border:0,padding:0,margin:0,minWidth:0,display:"contents"}}>
         <div className="qb-drop-icon" aria-hidden="true">
           ⬆️
         </div>
@@ -87,6 +106,8 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
             onChange={(e) => {
               const file = (e.target as HTMLInputElement).files?.[0];
               setFileName(file ? file.name : null);
+              request.current = null;
+              setState(null);
             }}
           />
           <button
@@ -97,11 +118,13 @@ export function QuestionBankManager({ banks,uploadOnly=false,afterUploadHref }: 
             {fileName ? `Choose file: ${fileName}` : "Choose file"}
           </button>
         </div>
-        <button className="btn btn-pen" disabled={uploading || !fileName}>
-          {uploading ? "Reading the file…" : "Upload question bank"}
+        </fieldset>
+        <button type="submit" className="btn btn-pen" disabled={uploading || !fileName}>
+          {uploading ? "Saving question bank…" : state?.unconfirmed ? "Retry this upload safely" : "Upload question bank"}
         </button>
+        {state?.unconfirmed && <button type="button" className="btn btn-quiet" onClick={check} disabled={uploading}>Check upload status</button>}
         {state && (
-          <p className={"notice" + (state.ok ? "" : " error")} role="status">
+          <p className={"notice" + (state.ok ? "" : " error")} role={state.ok ? "status" : "alert"}>
             {state.ok ? state.message : state.error}
           </p>
         )}

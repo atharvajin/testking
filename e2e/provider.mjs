@@ -13,9 +13,10 @@ exams.push(...practiceProfiles.map((p,i)=>({id:id(i+3),slug:p.slug,name:p.name,t
 const papers=exams.slice(0,2).map((exam,i)=>({id:id(i+101),exam_id:exam.id,slug:i?'xat-fixture':'snap-mock-1',name:exam.name+' browser mock',description:'Synthetic questions for automated testing',status:'live',kind:'full',difficulty:'medium',total_questions:3,duration_minutes:exam.duration_minutes,sort_order:i}));
 const sections=exams.slice(0,2).flatMap((exam,i)=>(i?['verbal-ability-logical-reasoning','decision-making','general-knowledge']:['ge']).map((slug,j)=>({id:id(201+i*10+j),test_id:papers[i].id,name:i?['Verbal Ability & Logical Reasoning','Decision Making','General Knowledge'][j]:'General English',slug,question_count:i?1:3,sort_order:j})));
 let state;
+const storedFiles=new Map();
 const initialExams=exams.map(e=>({...e}));
 const initialPapers=papers.map(p=>({...p})),initialSections=sections.map(s=>({...s}));
-function reset(){state={xatImages:false,attempts:[],answers:{},receipts:new Set(),bankFailure:false,banks:Array.from({length:55},(_,i)=>({id:id(1000+i),file_name:`Fixture bank ${String(i+1).padStart(3,'0')}.csv`,mime_type:'text/csv',size_bytes:100,status:'parsed',question_count:3,parse_error:null,created_at:new Date(Date.UTC(2026,0,1,0,0,-i)).toISOString(),imported_test_id:null,archived_at:null,mock_type:'full_length',difficulty:'medium',exam_slug:'snap'}))};}
+function reset(){storedFiles.clear();state={uploadWrites:0,storageWrites:0,xatImages:false,attempts:[],answers:{},receipts:new Set(),bankFailure:false,banks:Array.from({length:55},(_,i)=>({id:id(1000+i),file_name:`Fixture bank ${String(i+1).padStart(3,'0')}.csv`,mime_type:'text/csv',size_bytes:100,status:'parsed',question_count:3,parse_error:null,created_at:new Date(Date.UTC(2026,0,1,0,0,-i)).toISOString(),imported_test_id:null,archived_at:null,mock_type:'full_length',difficulty:'medium',exam_slug:'snap'}))};}
 reset();
 const resetBase=reset;
 function resetPapers(){exams.splice(0,exams.length,...initialExams.map(e=>({...e})));papers.splice(0,papers.length,...initialPapers.map(p=>({...p})));sections.splice(0,sections.length,...initialSections.map(s=>({...s})));resetBase();}
@@ -29,8 +30,8 @@ const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1:54329');
   const reply=(data,status=200,headers={})=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store',...headers});res.end(data===undefined?'':JSON.stringify(data));};
   try{
-    let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>1048576)return reply({},413);}
-    const body=raw?JSON.parse(raw):{};
+    const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>4*1024*1024)return reply({},413);chunks.push(chunk);}
+    const raw=Buffer.concat(chunks),body=raw.length&&(req.headers['content-type']||'').includes('application/json')?JSON.parse(raw.toString()):{};
     if(url.pathname==='/health')return reply({ok:true});
     if(url.pathname==='/__fixture/xat-images'){state.xatImages=true;return reply({ok:true});}
     if(url.pathname==='/__fixture/reset'){resetPapers();return reply({ok:true});}
@@ -47,6 +48,18 @@ const server=createServer(async(req,res)=>{
       return reply({message:'Unsupported fixture auth call'},400);
     }
     const u=principal(req);
+    if(url.pathname.startsWith('/storage/v1/object/question-banks/')){
+      if(!u?.email.startsWith('admin'))return reply({message:'Administrator required'},403);
+      const path=decodeURIComponent(url.pathname.slice('/storage/v1/object/question-banks/'.length));
+      if(req.method==='POST'){
+        if(storedFiles.has(path))return reply({statusCode:'409',message:'The resource already exists'},409);
+        storedFiles.set(path,raw);state.storageWrites++;return reply({Key:'question-banks/'+path},200);
+      }
+      if(req.method==='GET'){
+        if(!storedFiles.has(path))return reply({message:'Not found'},404);
+        res.writeHead(200,{'Content-Type':'text/csv'});res.end(storedFiles.get(path));return;
+      }
+    }
     if(url.pathname.startsWith('/rest/v1/rpc/')){
       const name=url.pathname.split('/').at(-1);
       if(['consume_auth_limit','record_security_audit','log_event','log_page_view','prepare_guest_claim'].includes(name))return reply(name==='prepare_guest_claim'?randomUUID():null);
@@ -105,6 +118,11 @@ const server=createServer(async(req,res)=>{
     }
     if(url.pathname.startsWith('/rest/v1/')){
       const table=url.pathname.split('/').at(-1);
+      if(table==='question_banks'&&req.method==='POST'){
+        if(!u?.email.startsWith('admin'))return reply({message:'Administrator required'},403);
+        if(state.banks.some(b=>b.id===body.id))return reply({code:'23505',message:'Duplicate bank ID'},409);
+        state.banks.unshift({...body,created_at:new Date().toISOString(),archived_at:null,imported_test_id:null});state.uploadWrites++;return reply(null,201);
+      }
       if(table==='question_banks'&&state.bankFailure)return reply({code:'XX000',message:'Synthetic provider failure'},503);
       let rows=table==='exams'?exams:table==='tests'?papers.map(p=>({...p,exams:{slug:exams.find(e=>e.id===p.exam_id).slug}})):table==='sections'?sections:table==='profiles'?(u?[{id:u.id,is_admin:u.email.startsWith('admin'),is_banned:false}]:[]):table==='attempts'?state.attempts.filter(a=>a.user_id===u?.id):table==='attempt_answers'?Object.entries(state.answers).flatMap(([attempt_id,rows])=>rows.map(r=>({...r,attempt_id}))):table==='question_banks'?(u?.email.startsWith('admin')?state.banks:[]):[];
       for(const [key,value]of url.searchParams){if(value.startsWith('eq.'))rows=rows.filter(r=>String(r[key])===value.slice(3));if(value.startsWith('in.('))rows=rows.filter(r=>value.slice(4,-1).split(',').includes(r[key]));}
