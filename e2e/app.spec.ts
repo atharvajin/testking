@@ -1,9 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {upcomingBanks as parsedUpcomingBanks} from './upcoming-banks.mjs';
+import {parseCsvBank} from '../lib/question-bank-parse';
+import {normalizePracticeSections} from '../lib/practice-exams';
 const originalBanks=JSON.parse(readFileSync('data/xat-practice/manifest.json','utf8')).banks.map((bank:any)=>({...bank,key:bank.id,file_name:bank.file.split('/').at(-1)}));
 const upcomingBanks=JSON.parse(readFileSync('data/upcoming-exams/manifest.json','utf8')).banks.map((bank:any,i:number)=>({...bank,index:i,id:`99000000-0000-4000-8000-${String(50000+i).padStart(12,'0')}`,key:bank.id,file_name:bank.file.split('/').at(-1)}));
+const parsedUpcomingBanks=upcomingBanks.map((bank:any)=>({...bank,parsed_sections:normalizePracticeSections(parseCsvBank(readFileSync('data/upcoming-exams/'+bank.file,'utf8')).sections,bank.exam_slug)}));
 
 const fixture='http://127.0.0.1:54329';
 test.beforeEach(async({page,request})=>{
