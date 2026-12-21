@@ -165,12 +165,14 @@ test('lost upload acknowledgement recovers and safe retries do not duplicate a b
  await form.getByRole('combobox',{name:'Mock type',exact:true}).selectOption('daily_practice');
  await form.getByRole('combobox',{name:'Paper difficulty',exact:true}).selectOption('easy');
  await form.locator('[name=file]').setInputFiles({name:'lost-response.csv',mimeType:'text/csv',buffer:Buffer.from('section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n')});
- await page.route('**/api/admin/question-banks/upload',async route=>{await route.fetch();await route.abort('failed');});
+ // Keep native multipart serialization (route.fetch can omit WebKit file bytes).
+ // Lose only the acknowledgement after the real request has committed.
+ await page.evaluate(()=>{const send=window.fetch;window.fetch=async(input,options)=>{const response=await send(input,options);if(input==='/api/admin/question-banks/upload'&&options?.method==='POST'){(window as any).__uploadAckStatus=response.status;window.fetch=send;await response.arrayBuffer();throw new TypeError('Synthetic lost upload acknowledgement');}return response;};});
  await form.getByRole('button',{name:'Upload question bank',exact:true}).click();
  await expect(form.getByRole('status')).toContainText('Saved 1 question');await expect(form).toHaveAttribute('aria-busy','false');
  let state=await(await request.get(fixture+'/__fixture/state')).json();const bank=state.banks.find((b:any)=>b.file_name==='lost-response.csv');
+ expect(await page.evaluate(()=>(window as any).__uploadAckStatus)).toBe(200);
  expect(state.uploadWrites).toBe(1);expect(state.storageWrites).toBe(1);
- await page.unroute('**/api/admin/question-banks/upload');
  const csv='section,question,option_a,option_b,option_c,option_d,answer\nGeneral English,Choose Alpha.,Alpha,Beta,Gamma,Delta,A\n';
  const retry=await page.request.post('/api/admin/question-banks/upload',{headers:{origin:'https://localhost:3100'},multipart:{upload_id:bank.id,exam_slug:'snap',mock_type:'daily_practice',difficulty:'easy',file:{name:'lost-response.csv',mimeType:'text/csv',buffer:Buffer.from(csv)}}});
  expect(retry.status()).toBe(200);expect((await retry.json()).bankId).toBe(bank.id);
